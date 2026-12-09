@@ -85,7 +85,9 @@
       g.append("rect").attr("x", m.l).attr("y", (d) => y(d.label)).attr("width", width - m.r - m.l).attr("height", y.bandwidth()).attr("rx", y.bandwidth() / 2).attr("fill", "#F1F1EB");
       const bar = g.append("rect").attr("x", m.l).attr("y", (d) => y(d.label)).attr("height", y.bandwidth()).attr("rx", y.bandwidth() / 2).attr("fill", (d) => d.color || opts.color || C.forest).attr("width", 0);
       (reduce ? bar : bar.transition().duration(600)).attr("width", (d) => Math.max(y.bandwidth(), x(d.value) - m.l));
-      g.append("text").attr("x", m.l - 10).attr("y", (d) => y(d.label) + y.bandwidth() / 2).attr("dy", "0.35em").attr("text-anchor", "end").attr("font-size", 12).attr("fill", C.ink).text((d) => d.label);
+      const maxChars = Math.floor((m.l - 14) / 6.4);
+      g.append("text").attr("x", m.l - 10).attr("y", (d) => y(d.label) + y.bandwidth() / 2).attr("dy", "0.35em").attr("text-anchor", "end").attr("font-size", 12).attr("fill", C.ink)
+        .text((d) => (d.label.length > maxChars ? d.label.slice(0, maxChars - 1) + "…" : d.label)).append("title").text((d) => d.label);
       g.append("text").attr("class", "val").attr("x", width - m.r + 8).attr("y", (d) => y(d.label) + y.bandwidth() / 2).attr("dy", "0.35em").text((d) => fmt(d.value));
       g.on("pointerenter pointermove", (ev, d) => tipAt(tip, el, x(d.value), y(d.label), `<strong>${d.label}</strong>${fmt(d.value)}`)).on("pointerleave", () => tip.style("opacity", 0));
     };
