@@ -1,12 +1,15 @@
 {% extends "layouts/base.html" %}
-{% from "components/ui.html" import crumbs %}
+{% from "components/ui.html" import page_visual, crumbs %}
 {% from "components/icons.html" import icon %}
+{% from "components/suite_icons.html" import sicon %}
 {% block main %}
-<section class="page-head"><div class="wrap">
+<section class="page-head"><div class="wrap has-visual"><div>
   {{ crumbs([("Contact", None)]) }}
   <span class="eyebrow">Contact</span>
   <h1>Describe the workflow you want to fix</h1>
   <p class="lead">A short description is enough. You will get a reference number on screen. For a structured brief with modules, data sources and MCP options, use the <a href="/solution-builder">Solution Builder</a>.</p>
+</div>
+  {{ page_visual("valley.jpg", "Reply by email", "A reference number, straight away", "Your message is stored the moment you send it. Keep the reference; we use it in every reply.", icon=sicon("mail")) }}
 </div></section>
 <section class="section section--tight"><div class="wrap grid-2">
   <div>

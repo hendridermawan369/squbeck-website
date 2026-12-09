@@ -41,8 +41,41 @@ A11Y_JS = """() => {
 
 def settle(page):
     page.wait_for_load_state("networkidle")
-    page.evaluate("document.querySelectorAll('.reveal').forEach(e => e.classList.add('is-in'))")
+    page.evaluate("document.querySelectorAll('.reveal').forEach(e => { e.classList.add('is-in'); e.style.transitionDelay = '0ms'; })")
+    page.wait_for_timeout(800)
     page.wait_for_timeout(500)
+
+
+def gallery(page, out):
+    """Screens for case-study galleries, taken from the running demos."""
+    def shot(slug, key):
+        (out / slug).mkdir(exist_ok=True)
+        page.wait_for_timeout(900)
+        page.screenshot(path=str(out / slug / f"{key}.png"))
+    def view(slug, v):
+        page.goto(f"{BASE}/portfolio/{slug}/demo#{v}")
+        settle(page)
+        page.wait_for_selector(f"#v-{v}:not([hidden])")
+    s = "work-order-to-cash-reconciliation"
+    view(s, "overview"); page.wait_for_selector(".tile__value"); shot(s, "overview")
+    view(s, "billing"); page.wait_for_selector(".bill"); shot(s, "billing")
+    view(s, "receipts"); page.locator("[data-line]").first.click(); page.wait_for_selector(".cand"); shot(s, "receipts")
+    view(s, "exceptions"); page.wait_for_selector("[data-exceptions] table"); shot(s, "exceptions")
+    view(s, "reports"); page.wait_for_selector("[data-rp-period] option", state="attached"); page.select_option("[data-rp-period]", index=1)
+    page.click("[data-rp-generate]"); page.wait_for_selector("[data-rp-current] .tile"); shot(s, "reports")
+    w = "workforce-headcount-and-leave"
+    for v in ("overview", "people", "leave"):
+        view(w, v); page.wait_for_selector(f"#v-{v} table, #v-{v} .tile__value"); shot(w, v)
+    view(w, "reports"); page.wait_for_selector("[data-rp-period] option", state="attached"); page.click("[data-rp-generate]"); page.wait_for_selector("[data-rp-current] .tile"); shot(w, "reports")
+    d = "databridge-excel-import"
+    view(d, "import"); shot(d, "upload")
+    page.click("[data-target] button[data-t=employees]")
+    page.set_input_files("[data-file]", str(ROOT / "frontend" / "static" / "samples" / "employees-hr-export.xlsx"))
+    page.wait_for_selector("[data-map-card]:not([hidden])"); page.evaluate("document.querySelector('[data-map-card]').scrollIntoView({block:'start'}); window.scrollBy(0,-80)"); shot(d, "mapping")
+    page.click("[data-validate]"); page.wait_for_selector("[data-results]:not([hidden]) .tile__value")
+    page.evaluate("document.querySelector('[data-v-tiles]').scrollIntoView({block:'start'}); window.scrollBy(0,-80)"); shot(d, "validation")
+    page.locator("[data-commit] .thumb").focus(); page.keyboard.press("Enter"); page.wait_for_timeout(800)
+    view(d, "history"); page.wait_for_selector("[data-history] table"); shot(d, "history")
 
 
 def main():
@@ -72,6 +105,7 @@ def main():
         page.evaluate("document.querySelector('[data-v-tiles]').scrollIntoView({block: 'start'}); window.scrollBy(0, -80)")
         page.wait_for_timeout(500)
         page.screenshot(path=str(out / "databridge-import.png"))
+        gallery(page, out)
         ctx.close()
         if CARDS_ONLY:
             browser.close()

@@ -1,5 +1,7 @@
 # QUALITY_GATES
 
+Pass 3 (polish + Phase 3 export + Phase 4 ReportPilot): `pytest` 38 passed; `flows.py` 10/10 PASS on dev SQLite and production mode on PostgreSQL 16 (migration `reportpilot runs` applied incrementally); `capture.py` 0 console errors, 0 CSP violations, 0 px overflow on 21 pages × 4 widths after fixing an 80 px overflow of the suites table at 768 px.
+
 Pass 2 (theme v2 + DataBridge): `pytest` 34 passed; `flows.py` 9/9 PASS on dev SQLite and on production mode with PostgreSQL 16 (incremental migration applied); `capture.py` 0 console errors, 0 CSP violations, 0 px overflow, structural a11y checks clean on 21 pages × 4 widths. Note: rerunning flows within an hour on the same database trips the 5-per-hour inquiry limit by design.
 
 Pass 1 results recorded on 9 Dec 2026 in the build workspace (Linux, Python 3.13, Chromium 158 via Playwright). Values: PASS / FAIL / NOT TESTED / N/A.

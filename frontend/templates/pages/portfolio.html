@@ -1,11 +1,14 @@
 {% extends "layouts/base.html" %}
-{% from "components/ui.html" import crumbs, project_card, cta_band %}
+{% from "components/ui.html" import page_visual, crumbs, project_card, cta_band %}
+{% from "components/suite_icons.html" import sicon %}
 {% block main %}
-<section class="page-head"><div class="wrap">
+<section class="page-head"><div class="wrap has-visual"><div>
   {{ crumbs([("Portfolio", None)]) }}
   <span class="eyebrow">Selected work</span>
   <h1>Completed work, and nothing else</h1>
   <p class="lead">This page lists projects that exist and can be shown. Today that is {{ catalog.PROJECTS | length }} independent demo projects built by SQUBECK with synthetic data. Client work will appear here only with the client's permission.</p>
+</div>
+  {{ page_visual("fields.jpg", "Open inside this site", "Click any screenshot to use the app", "Each project opens as a working application with synthetic data, a reset button and a link back to its case study.", stats=[((catalog.PROJECTS|selectattr("demo")|list|length),"working demos"),((catalog.PROJECTS|length),"published projects")], icon=sicon("spark")) }}
 </div></section>
 <section class="section section--tight"><div class="wrap">
   <div class="toolbar">

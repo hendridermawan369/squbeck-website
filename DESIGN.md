@@ -84,3 +84,13 @@ Only interaction feedback: hover transitions (200ms), chevron rotation, 300ms ch
 | App shell (all demos) | 264px sidebar with collapsible groups, icons, counts and a role chip; sticky top bar with breadcrumb, bell, data date, Reset, Case study, CTA; lime gradient KPI tiles; 18px-radius cards; receipt-style cards with a primary action | Clinic dashboard ("Klinik" references) |
 | Charts | **D3.js v7** (`static/js/charts.js`): grouped bars with value labels and a hover highlight band, bars + line on a right axis, rounded horizontal bars, area trend. Every chart keeps an aria-label and a "Show data table" alternative. Lime bars fall below 3:1 against white, so values are labelled directly on the bars and listed in the table. | d3js.org; clinic revenue charts |
 | Micro-interactions | Accordion (one open), liquid tabs, toast stack with undo countdown ring, slide to confirm (Enter/Space on the thumb is the keyboard path), bell ring with badge, command palette, tilt cards. All respect `prefers-reduced-motion`. Not used: pull-to-refresh, pattern unlock, streak, dynamic island, voice record (no matching task on this site). | Interaction reference grid |
+
+## 11. Theme v3 polish (owner feedback, 9 Dec 2026, evening)
+
+| Feedback | Change |
+|---|---|
+| "Font yang kaku" (monospace labels) | IBM Plex Mono removed from the UI. `--font-mono` now maps to Public Sans with tabular figures; eyebrows became sentence-case pills; status badges are soft pills; section numbers use Manrope. |
+| "Ctrl K" on the Search button | Removed. The shortcut still works and is listed inside the palette footer. |
+| Square shapes (inputs, tables, candidates) | Inputs 14px radius with a lime focus ring and custom chevron; tables, definition lists, module groups, rows, pipeline steps and candidate cards are rounded cards. |
+| No transitions | Hero entrance (image settles, text staggers), page-head entrance, scroll reveal (IntersectionObserver, only for content below the fold so nothing above it flickers), header shadow on scroll, mega menu / popover / dialog drop-in, accordion height animation, app view fade, staggered tiles and cards, table row fade, button press. All disabled under `prefers-reduced-motion`. Cross-document View Transitions were tried and dropped: they abort on fast redirects and log errors. |
+| Empty areas, need assets | Page heads now pair the text with a photo panel and glass card (About, Services, Solutions, How We Work, Contact, Portfolio, Builder) using four original landscape renders; 37 Lucide icons for suites, capabilities and business lines; flow chips on business-line cards; case studies gained galleries of 4–5 real screenshots per demo with a lightbox. |

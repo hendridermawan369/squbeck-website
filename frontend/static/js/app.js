@@ -23,5 +23,6 @@
   }));
   $("[data-app-toggle]").addEventListener("click", (e) => { const o = !frame.classList.contains("nav-open"); frame.classList.toggle("nav-open", o); e.currentTarget.setAttribute("aria-expanded", String(o)); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") frame.classList.remove("nav-open"); });
+  addEventListener("hashchange", () => { const v = location.hash.slice(1); if (items.some((b) => b.dataset.view === v)) show(v, false); });
   window.SQBApp = { onView: (f) => listeners.push(f), show, start: () => show(location.hash.slice(1) || items[0].dataset.view, false) };
 })();

@@ -15,6 +15,7 @@ from functools import lru_cache
 
 from fastapi import APIRouter, HTTPException, Query
 from fastapi.responses import StreamingResponse
+from pydantic import BaseModel, ConfigDict, Field
 
 from ..config import ROOT
 
@@ -253,6 +254,35 @@ def wtc_export(view: str = Query(..., pattern="^(unbilled|exceptions)$"), region
         w.writerow([r[c] if r[c] is not None else "" for c in cols])
     return StreamingResponse(iter([buf.getvalue()]), media_type="text/csv",
                              headers={"Content-Disposition": f'attachment; filename="squbeck-demo-{view}.csv"'})
+
+
+class InvoiceExportIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    work_order_ids: list[str] = Field(min_length=1, max_length=200)
+
+
+@router.post("/work-to-cash/invoice-export")
+def wtc_invoice_export(body: InvoiceExportIn):
+    """Invoice drafts as a CSV in a generic accounting-import layout (one row per invoice line).
+    Only accepted, not-yet-invoiced work can be exported; anything else is rejected with its stage."""
+    by_id = {r["work_order_id"]: r for r in _work_orders()}
+    bad = [f"{i} ({by_id[i]['stage'] if i in by_id else 'unknown'})" for i in body.work_order_ids if by_id.get(i, {}).get("stage") != "Ready to bill"]
+    if bad:
+        raise HTTPException(422, "Only work in 'Ready to bill' can be invoiced: " + ", ".join(bad[:5]))
+    today = as_of()
+    buf = io.StringIO()
+    w = csv.writer(buf)
+    w.writerow(["draft_invoice_no", "invoice_date", "due_date", "customer", "reference", "line", "description", "quantity", "unit_price_usd", "amount_usd"])
+    for i in dict.fromkeys(body.work_order_ids):
+        r = by_id[i]
+        no = "DRAFT-" + i.split("-")[-1]
+        common = [no, today.isoformat(), (today + timedelta(days=30)).isoformat(), r["customer_name"], f"{i} accepted {r['acceptance_date']}"]
+        w.writerow(common + [1, f"{r['job_type']} labour ({r['skill']})", r["labour_hours"], r["labour_rate"], r["labour_amount"]])
+        if r["parts_cost"]:
+            parts = round(r["parts_cost"] * 1.15, 2)
+            w.writerow(common + [2, "Parts and materials (cost + 15%)", 1, parts, parts])
+    return StreamingResponse(iter([buf.getvalue()]), media_type="text/csv",
+                             headers={"Content-Disposition": f'attachment; filename="squbeck-invoice-drafts-{today.isoformat()}.csv"'})
 
 
 # =========================================================================== workforce

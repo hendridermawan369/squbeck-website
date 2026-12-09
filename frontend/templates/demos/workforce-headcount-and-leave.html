@@ -7,6 +7,8 @@
       <li><button class="nav-item" type="button" data-view="people" data-title="Employees">Employees</button></li></ul></div>
 <div class="nav-group"><button type="button" aria-expanded="true">{{ ic("calendar") }}<span>Time & leave</span>{{ ic("chev", "chev") }}</button>
   <ul><li><button class="nav-item" type="button" data-view="leave" data-title="Annual leave">Annual leave<span class="count" data-count="risk"></span></button></li></ul></div>
+<div class="nav-group"><button type="button" aria-expanded="true">{{ ic("history") }}<span>Reports</span>{{ ic("chev", "chev") }}</button>
+  <ul><li><button class="nav-item" type="button" data-view="reports" data-title="Monthly report">Monthly report</button></li></ul></div>
 {% endblock %}
 {% block views %}
 <div class="view-head"><div class="search-row">
@@ -45,6 +47,19 @@
   </div>
   <div class="card table-card"><div class="card__head"><h2>Highest risk first</h2></div><div data-leave-table></div></div>
 </section>
+<section class="view" id="v-reports" aria-labelledby="h-rp" hidden data-reportpilot="workforce">
+  <div class="view-head"><div><h1 id="h-rp">Monthly management report</h1><p>ReportPilot freezes the month's figures in a snapshot, writes a factual summary from them, and renders PDF and Excel from that snapshot. Approval locks the version.</p></div></div>
+  <div class="grid-main">
+    <div class="card"><div class="card__head"><h2>Generate</h2></div>
+      <div class="search-row"><div class="field"><label for="rp-period">Reporting month</label><select id="rp-period" data-rp-period></select></div>
+        <button class="btn btn--lime" type="button" data-rp-generate>Generate snapshot<span class="disc">{{ icon("arrow-right") }}</span></button></div>
+      <div data-rp-current></div></div>
+    <div class="card"><div class="card__head"><h2>How approval works</h2></div>
+      <ul class="checklist small"><li>Generating creates a new <b>Draft</b> version; earlier versions are kept.</li><li>Drafts download with a DRAFT watermark.</li>
+        <li>The reviewer slides to approve; the version is then locked and the name and time are printed in the report.</li><li>No AI writes numbers: the summary is a template filled from computed values.</li></ul></div>
+  </div>
+  <div class="card table-card"><div class="card__head"><h2>Report history (this browser session)</h2></div><div data-rp-history></div></div>
+</section>
 {% endblock %}
 {% block footnote %}Synthetic employees. Identity numbers, birth dates, bank, medical and family data from the source workbook are excluded.{% endblock %}
-{% block scripts %}<script src="/static/vendor/d3.min.js" defer></script><script src="/static/js/charts.js" defer></script><script src="/static/js/app.js" defer></script><script src="/static/js/demos/common.js" defer></script><script src="/static/js/demos/workforce.js" defer></script>{% endblock %}
+{% block scripts %}<script src="/static/vendor/d3.min.js" defer></script><script src="/static/js/charts.js" defer></script><script src="/static/js/app.js" defer></script><script src="/static/js/demos/common.js" defer></script><script src="/static/js/demos/reportpilot.js" defer></script><script src="/static/js/demos/workforce.js" defer></script>{% endblock %}

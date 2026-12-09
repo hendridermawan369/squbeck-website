@@ -1,11 +1,13 @@
 {% extends "layouts/base.html" %}
 {% from "components/ui.html" import status, crumbs, cta_band %}
 {% from "components/icons.html" import icon %}
+{% from "components/suite_icons.html" import sicon %}
 {% block main %}
 <section class="page-head"><div class="wrap">
   {{ crumbs([("Solutions", "/solutions"), (line.name, None)]) }}
   <span class="eyebrow">Business line · {{ line.scope }}</span>
-  <h1>{{ line.name }}</h1>
+  <div class="suite-name"><span class="icon-tile icon-tile--lg">{{ sicon(line.icon) }}</span><h1>{{ line.name }}</h1></div>
+  <div class="flow-chips">{% for f in line.flow %}<span>{{ f }}</span>{% if not loop.last %}<i></i>{% endif %}{% endfor %}</div>
   <p class="lead">{{ line.handoff }}</p>
   <div class="btn-row">{{ status(line.status) }}<span class="small muted">{{ line.status_note }}</span></div>
 </div></section>

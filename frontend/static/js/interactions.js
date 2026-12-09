@@ -113,3 +113,35 @@
     img.src = b.dataset.shot; link.href = b.dataset.href;
   }));
 })();
+/* scroll reveal, header state, page visuals, gallery lightbox */
+(() => {
+  "use strict";
+  const { $, $$ } = window.SQB;
+  document.documentElement.classList.replace("no-js", "js");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const header = $(".site-header");
+  if (header) { const onScroll = () => header.classList.toggle("scrolled", scrollY > 24); addEventListener("scroll", onScroll, { passive: true }); onScroll(); }
+  $$(".page-visual").forEach((v) => requestAnimationFrame(() => v.classList.add("is-in")));
+  if (reduce || !("IntersectionObserver" in window) || document.body.classList.contains("app-body")) return;
+  const SEL = [".section-head", ".rows > li", ".line", ".pipeline > li", ".process > li", ".project-card", ".accordion details", ".showcase",
+    ".cta-panel", ".modules section", ".def", ".panel", ".index-list > div", ".suite-table tbody tr", ".grid-2 > *", ".gallery figure",
+    ".channels > div", ".split > div > h2", ".prose > *", ".lines + .index-list", ".showcase-meta"].join(",");
+  const io = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+  const fold = innerHeight;
+  $$(SEL).forEach((el) => {
+    if (el.getBoundingClientRect().top < fold * 0.9) return; // already on screen: never hide it
+    const sibs = el.parentElement ? [...el.parentElement.children] : [];
+    el.style.transitionDelay = Math.min(sibs.indexOf(el), 6) * 70 + "ms";
+    el.classList.add("reveal"); io.observe(el);
+  });
+})();
+(() => {
+  const { $, $$ } = window.SQB;
+  const shots = $$("[data-zoom]"); if (!shots.length) return;
+  const dlg = document.createElement("dialog"); dlg.className = "lightbox"; dlg.setAttribute("aria-label", "Screenshot");
+  dlg.innerHTML = '<button class="icon-round" type="button" aria-label="Close">✕</button><img alt=""><p></p>';
+  document.body.append(dlg);
+  $("button", dlg).addEventListener("click", () => dlg.close());
+  dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+  shots.forEach((b) => b.addEventListener("click", () => { $("img", dlg).src = b.dataset.zoom; $("img", dlg).alt = b.dataset.caption; $("p", dlg).textContent = b.dataset.caption; dlg.showModal(); }));
+})();

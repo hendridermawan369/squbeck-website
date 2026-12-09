@@ -56,3 +56,15 @@
   </div>
 </div></section>
 {%- endmacro %}
+
+{% macro page_visual(img, chip, title, text, stats=None, icon=None) -%}
+<figure class="page-visual" aria-label="{{ title }}">
+  <img class="bg" src="/static/img/photos/{{ img }}" alt="" width="1600" height="1280">
+  {% if icon %}<span class="float-icon">{{ icon }}</span>{% endif %}
+  <figcaption class="glass">
+    <div class="glass__top"><span class="pill-open">{{ chip }}</span></div>
+    <h2>{{ title }}</h2><p>{{ text }}</p>
+    {% if stats %}<div class="stat-row">{% for v, l in stats %}<div><b>{{ v }}</b><span>{{ l }}</span></div>{% endfor %}</div>{% endif %}
+  </figcaption>
+</figure>
+{%- endmacro %}

@@ -93,11 +93,23 @@
         ${drafts[r.work_order_id] ? `<button class="btn btn--secondary btn--small" type="button" data-undraft="${esc(r.work_order_id)}">Remove draft</button>` : `<button class="btn btn--lime btn--small" type="button" data-draft="${esc(r.work_order_id)}">Create invoice draft</button>`}
       </article>`).join("") || '<div class="empty">Nothing waiting. Every accepted job has an invoice.</div>';
       const pg = $("[data-billing-pager]"); pg.innerHTML = ""; pg.append(D.pager(d.total, d.page, d.size, (p) => { state.billPage = p; billing(); }));
+      const exp = $("[data-invoice-export]"), n = Object.keys(drafts).length;
+      exp.disabled = !n; exp.lastChild.textContent = n ? ` Export ${n} invoice draft${n > 1 ? "s" : ""}` : " Export invoice drafts";
       const set = (id, on) => { const s = S.get().drafts || {}; if (on) s[id] = new Date().toISOString(); else delete s[id]; S.set("drafts", s); renderSession(); billing(); };
       $$("[data-draft]", el).forEach((b) => b.addEventListener("click", () => { const id = b.dataset.draft; set(id, true); SQB.toast({ title: "Invoice draft created", body: `${id} · kept in this tab`, undo: () => set(id, false) }); }));
       $$("[data-undraft]", el).forEach((b) => b.addEventListener("click", () => set(b.dataset.undraft, false)));
     } catch (err) { fail(el, err); }
   };
+
+  $("[data-invoice-export]").addEventListener("click", async () => {
+    const ids = Object.keys(S.get().drafts || {});
+    try {
+      const res = await fetch(`${API}/invoice-export`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ work_order_ids: ids }) });
+      if (!res.ok) throw new Error((await res.json()).detail);
+      SQB.download(`squbeck-invoice-drafts.csv`, await res.blob());
+      SQB.toast({ title: "Invoice drafts exported", body: `${ids.length} draft(s) in an accounting-import CSV. Nothing was posted.` });
+    } catch (err) { SQB.toast({ title: "Export failed", body: err.message }); }
+  });
 
   /* ---------- unidentified receipts with slide-to-confirm */
   const receipts = async () => {
@@ -193,8 +205,8 @@
   /* ---------- wiring */
   const loaders = { overview, billing, receipts, exceptions, orders };
   let current = "overview";
-  SQBApp.onView((v) => { current = v; if (v !== "overview") loaders[v](); });
-  const refresh = () => { overview().then(() => { if (current !== "overview") loaders[current](); }); };
+  SQBApp.onView((v) => { current = v; if (v !== "overview") loaders[v]?.(); });
+  const refresh = () => { overview().then(() => { if (current !== "overview") loaders[current]?.(); }); };
   $$("[data-filter]").forEach((s) => s.addEventListener("change", () => { state[s.dataset.filter] = s.value; state.allPage = state.billPage = state.excPage = 1; refresh(); }));
   $$("[data-window] button").forEach((b) => b.addEventListener("click", () => { $$("[data-window] button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); state.window = Number(b.dataset.w); overview(); }));
   let t; $("[data-all-q]").addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => { state.allPage = 1; orders(); }, 250); });

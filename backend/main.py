@@ -9,7 +9,7 @@ from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from .api import admin, auth, databridge, demos, inquiries, public
+from .api import admin, auth, databridge, demos, inquiries, public, reportpilot
 from .config import ROOT, settings
 from .web import pages
 
@@ -74,7 +74,7 @@ async def unhandled(request: Request, exc: Exception):
     return JSONResponse({"detail": "Something went wrong on our side. Nothing was lost; please retry."}, status_code=500)
 
 
-for r in (public.router, inquiries.router, auth.router, admin.router, demos.router, databridge.router, pages.router):
+for r in (public.router, inquiries.router, auth.router, admin.router, demos.router, databridge.router, reportpilot.router, pages.router):
     app.include_router(r)
 
 app.mount("/static", StaticFiles(directory=str(ROOT / "frontend" / "static")), name="static")

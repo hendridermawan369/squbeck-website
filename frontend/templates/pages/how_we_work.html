@@ -1,11 +1,14 @@
 {% extends "layouts/base.html" %}
-{% from "components/ui.html" import crumbs, cta_band %}
+{% from "components/ui.html" import page_visual, crumbs, cta_band %}
+{% from "components/suite_icons.html" import sicon %}
 {% block main %}
-<section class="page-head"><div class="wrap">
+<section class="page-head"><div class="wrap has-visual"><div>
   {{ crumbs([("How We Work", None)]) }}
   <span class="eyebrow">How we work</span>
   <h1>Start small, measure, then grow</h1>
   <p class="lead">We prefer one workflow that demonstrably improves over a large system that is late. Here is the sequence, with what you get at each step.</p>
+</div>
+  {{ page_visual("mist.jpg", "90-day outline", "Understand, pilot, decide", "Thirty days to trace one delayed transaction, thirty to run the pilot, thirty to compare against the baseline.", stats=[("30","understand"),("60","pilot"),("90","decide")], icon=sicon("route")) }}
 </div></section>
 <section class="section section--tight"><div class="wrap split"><div class="section-head__num">(01)</div><div>
   <h2>Delivery steps</h2>

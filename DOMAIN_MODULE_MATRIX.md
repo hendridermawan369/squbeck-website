@@ -279,7 +279,7 @@ Service contracts, client assets, work orders, technician assignment, inspection
 | Work execution | Inspection Checklists | Concept | – | Safety and functional checks with photos. |
 | Work execution | Work Order Parts | Concept | – | Parts and lots used per job. |
 | Work execution | Completion Evidence & Customer Acceptance | Functional Demo | /portfolio/work-order-to-cash-reconciliation/demo | Evidence completeness and sign-off. |
-| Work execution | Billable Work Queue | Functional Demo | /portfolio/work-order-to-cash-reconciliation/demo | Accepted work not yet invoiced, by age and value. |
+| Work execution | Billable Work Queue | Functional Demo | /portfolio/work-order-to-cash-reconciliation/demo | Accepted work not yet invoiced, by age and value, with invoice-draft export. |
 | Work execution | Service SLA | Concept | – | Target versus actual completion. |
 
 **Entities (synthetic workbook sheets):** SERVICE_SLA (5,000), INSPECTION_CHECKLISTS (5,000), WORK_ORDER_PARTS (5,000), MAINTENANCE_PLANS (360), TECH_ASSIGNMENTS (5,000), CLIENT_ASSETS (360), SERVICE_CONTRACTS (360), FIELD_EVIDENCE (5,000), WORK_ORDERS (5,000)
@@ -718,7 +718,7 @@ Demand plan, bill of materials, production orders, QC release, finished goods, d
 | Capability | Group | Status | Note | Used by |
 |---|---|---|---|---|
 | DataBridge | Data & Reporting | Functional Demo | Upload, header detection, mapping templates, validation, commit and rollback run in the import demo for two target schemas. Scheduled synchronisation, SQL/API sources and transformation rules are Concept. | HRIS, Accounting, Finance, Education, Logistics |
-| ReportPilot | Data & Reporting | Concept | Not built. The demos offer CSV export of tables only. | HRIS, Accounting, Finance, Operations, Commercial |
+| ReportPilot | Data & Reporting | Functional Demo | Monthly snapshots, a template-based summary, approval that locks the version, and PDF/Excel downloads run in the work-to-cash and workforce demos. Scheduling, email distribution and PowerPoint output are Concept. | HRIS, Accounting, Finance, Operations, Commercial |
 | FinSight | Data & Reporting | Concept | Not built. | Finance, Accounting, Project Management |
 | Workforce360 | People & Operations | Functional Demo | Headcount at any reporting date, movement, turnover and leave balances run in the workforce demo. Manpower planning and the monthly report are Concept. | HRIS |
 | PayFlow | People & Operations | Concept | Not built. Payroll rules would come from a validated policy configuration, not hard-coded country rules. | HRIS, Finance |
@@ -733,7 +733,7 @@ Demand plan, bill of materials, production orders, QC release, finished goods, d
 | Layer | Status | Note |
 |---|---|---|
 | Workflow | Functional Demo | Fixed stages run in both demos. A configurable workflow builder is Concept. |
-| Automation | Concept | Rule-based steps (matching proposals) run in the demo; scheduled jobs are not built. |
+| Automation | Functional Demo | Rule-based matching, import validation and monthly report generation run in the demos. Scheduled jobs are not built. |
 | AI Agent | Concept | Not built. No AI is called anywhere on this website. |
 | Agentic AI | Concept | Not built. |
 | Mobile | Concept | Public site and demos are responsive. A PWA or native app follows validated field needs. |

@@ -1,11 +1,13 @@
 {% extends "layouts/base.html" %}
-{% from "components/ui.html" import crumbs, cta_band %}
+{% from "components/ui.html" import page_visual, crumbs, cta_band %}
 {% block main %}
-<section class="page-head"><div class="wrap">
+<section class="page-head"><div class="wrap has-visual"><div>
   {{ crumbs([("About", None)]) }}
   <span class="eyebrow">About SQUBECK</span>
   <h1>An independent studio, stated plainly</h1>
   <p class="lead">SQUBECK is a one-founder software studio that builds business systems for operations, finance and reporting. We work with international SMEs, startups, professional services firms and departments of larger companies.</p>
+</div>
+  {{ page_visual("mist.jpg", "Founder-led", "One studio, one accountable builder", "You talk to the person who designs and writes the software. Specialists join only when a project needs them, and you know who they are.", icon='<img src="/static/img/logo/squbeck-symbol-light.svg" alt="">'|safe) }}
 </div></section>
 <section class="section section--tight"><div class="wrap split"><div class="section-head__num">(01)</div><div class="prose">
   <h2>Founder</h2>

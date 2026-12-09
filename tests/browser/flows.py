@@ -224,6 +224,25 @@ def databridge(page):
     expect(page.locator("[data-records]")).to_contain_text("No committed records")
 
 
+@flow("reportpilot-and-invoice-export")
+def reports(page):
+    page.goto(BASE + "/portfolio/work-order-to-cash-reconciliation/demo#billing")
+    page.locator("[data-draft]").first.click()
+    with page.expect_download() as dl:
+        page.locator("[data-invoice-export]").click()
+    assert dl.value.suggested_filename.endswith(".csv")
+    page.locator(".nav-item", has_text="Monthly report").click()
+    page.locator("[data-rp-generate]").click()
+    expect(page.locator("[data-rp-current]")).to_contain_text("version 1")
+    page.fill("[data-rp-rev]", "Finance Manager")
+    page.locator("[data-rp-approve] .thumb").focus()
+    page.keyboard.press("Enter")
+    expect(page.locator("[data-rp-current]")).to_contain_text("Approved by Finance Manager")
+    with page.expect_download() as dl:
+        page.locator("[data-rp-current] a", has_text="PDF").click()
+    assert dl.value.suggested_filename.endswith(".pdf") and "DRAFT" not in dl.value.suggested_filename
+
+
 @flow("command-palette")
 def cmdk(page):
     page.goto(BASE + "/")
@@ -245,7 +264,7 @@ if __name__ == "__main__":
     t0 = time.time()
     with sync_playwright() as p:
         browser = p.chromium.launch()
-        for f in (keyboard, mobile, contact, builder, admin, demo, databridge, cmdk, notfound):
+        for f in (keyboard, mobile, contact, builder, admin, demo, databridge, reports, cmdk, notfound):
             f(browser)
         browser.close()
     for name, status, detail in results:

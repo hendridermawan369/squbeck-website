@@ -17,6 +17,12 @@
   </figure>
   {% if project.demo %}<div class="btn-row"><a class="btn btn--primary" href="/portfolio/{{ project.slug }}/demo">{{ icon("play") }} Open the working demo</a><span class="small muted">Runs inside this site. Synthetic data, resettable.</span></div>{% endif %}
 </div></section>
+{% if project.gallery %}
+<section class="section section--tight" aria-labelledby="gal-h"><div class="wrap">
+  <span class="eyebrow">Inside the app</span><h2 id="gal-h">Screens from the working demo</h2>
+  <div class="gallery">{% for g in project.gallery %}<figure><button type="button" data-zoom="{{ g.src }}" data-caption="{{ g.caption }}" aria-label="Enlarge: {{ g.caption }}"><img src="{{ g.src }}" alt="{{ g.caption }}" width="1440" height="900" loading="lazy"></button><figcaption>{{ g.caption }}</figcaption></figure>{% endfor %}</div>
+</div></section>
+{% endif %}
 <section class="section section--tight"><div class="wrap split"><div class="section-head__num">(01)</div><div class="prose">
   <h2>Context and problem</h2><p>{{ project.problem }}</p>
   <h2>What was built</h2><ul class="checklist">{% for b in project.built %}<li>{{ b }}</li>{% endfor %}</ul>

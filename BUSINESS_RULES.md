@@ -60,3 +60,21 @@ Employed on date d ⇔ join date ≤ d and (no separation date or separation dat
 | Commit | Only valid rows, one transaction, into `sandbox_records`; job status Committed |
 | Rollback | Deletes exactly that job's rows; status Rolled back; UI gives a 6-second undo before calling the API |
 | Isolation & retention | Anonymous session cookie (HttpOnly); every query filters by session; jobs, records and templates older than 24 h are deleted on the next upload; 20 uploads per session per hour |
+
+## 6. Invoice draft export (Phase 3 pilot slice)
+
+Only work orders in "Ready to bill" can be exported (others are rejected with their stage). One CSV row per invoice line: labour (hours × skill rate) and, when parts were used, parts at cost + 15%. Draft number `DRAFT-<work order number>`, invoice date = data date, due date +30 days. Nothing is posted anywhere. Pinned by `test_invoice_export_only_ready_to_bill`.
+
+## 7. ReportPilot monthly reports (Phase 4, `backend/modules/reportpilot/`)
+
+| Rule | Detail |
+|---|---|
+| Periods | The 12 months up to the data date |
+| Snapshot | Computed once at generation and stored as JSON; PDF and Excel always render from the stored snapshot, so reprints reproduce the same figures even if data changes |
+| Versions | Generating the same source and month again creates version n+1 as a Draft; earlier versions are kept |
+| Approval | Reviewer name required (2–80 chars); approval locks the version (a second approval returns 409); approver and UTC time are printed in the report |
+| Draft marking | Draft PDFs carry a DRAFT watermark and `-DRAFT` in the file name |
+| Summary text | Deterministic template filled from computed KPIs; states values and changes only, never causes |
+| Work-to-cash KPIs | Invoiced, collected, invoices issued, median days completion→invoice, approved-not-invoiced at month end (value and >14 days), exceptions received and their value; previous month and % change; 6-month trend; invoiced by job type; 10 oldest unbilled jobs |
+| Workforce KPIs | Headcount at month end, hires, exits, trailing-12-month turnover, average tenure; 6-month trend; by department and location |
+| Isolation | Same anonymous demo session as DataBridge; 30 reports per session per hour |

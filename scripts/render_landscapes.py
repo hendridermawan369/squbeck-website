@@ -74,3 +74,7 @@ def render(w, h, mood, path, tree=True):
 
 render(1920, 1080, "day", "hero.jpg", tree=False)
 render(1600, 900, "dusk", "fields.jpg", tree=False)
+rng = np.random.default_rng(21)
+render(1600, 1280, "day", "mist.jpg", tree=False)
+rng = np.random.default_rng(42)
+render(1600, 1280, "dusk", "valley.jpg", tree=False)

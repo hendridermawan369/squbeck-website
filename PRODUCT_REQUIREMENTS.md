@@ -51,6 +51,10 @@ Fragmented spreadsheets; repetitive monthly reporting; inconsistent data; manual
 | F20 | Theme v2 from owner references: photo hero, app-shell dashboards, D3 charts, micro-interactions | P0 | Done | DESIGN.md §10; `capture.py` 0 console/CSP errors at 4 widths |
 | F21 | DataBridge v1 (Phase 3): upload .csv/.xlsx, header detection + override, suggested and editable mapping, mapping templates in DB, type conversion, validation report with quality score, one-transaction commit, history, rollback | P0 | Done | `tests/test_databridge.py` (5 tests); flow databridge-import-commit-rollback (dev + PostgreSQL) |
 | F22 | Command palette over pages, suites, modules and demos | P1 | Done | flow command-palette |
+| F23 | Phase 3 pilot slice: export invoice drafts (labour + parts lines) as an accounting-import CSV, only for work that is ready to bill | P0 | Done | `test_invoice_export_only_ready_to_bill`; flow reportpilot-and-invoice-export |
+| F24 | Phase 4 ReportPilot v1: monthly snapshot (work-to-cash, workforce), template summary, versioning, slide-to-approve, PDF (DRAFT watermark until approved) and Excel from the frozen snapshot | P0 | Done | `tests/test_reportpilot.py` (4 tests); flow reportpilot-and-invoice-export (dev + PostgreSQL) |
+| F25 | Theme v3 polish: no monospace, rounded controls, motion, page visuals, icons, screenshot galleries | P0 | Done | DESIGN.md §11; capture.py clean |
+| F26 | ReportPilot scheduling, email distribution, PowerPoint output; DataBridge scheduled sync | P1 | Not started | Needs worker/cron (DEPLOYMENT §7) and a mail provider |
 | F19 | Production URL on Vercel with managed PostgreSQL | P0 | Blocked | Needs GitHub connection, Vercel account and database (see DEPLOYMENT.md) |
 
 ## 5. Non-functional requirements

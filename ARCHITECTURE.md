@@ -32,6 +32,7 @@ browser ──► FastAPI (backend/main.py)
 | `scripts/gen_domain_matrix.py` | Catalog → `DOMAIN_MODULE_MATRIX.md`. |
 | `scripts/vercel_build.py` | Vercel build step: checks secret, runs Alembic for the environment's DB. |
 | `frontend/static/js/site.js` | `window.SQB` helpers, nav, catalog filter. `interactions.js`: toast/undo, liquid tabs, accordion, command palette, slide to confirm, bell. `charts.js`: D3 charts. `app.js`: demo app shell. Page scripts: `contact.js`, `builder.js`, `suite.js`, `admin/admin.js`, `demos/*.js`. No inline scripts (CSP). |
+| `backend/modules/reportpilot/` + `api/reportpilot.py` | Phase 4 snapshots (`compute.py`), PDF/Excel rendering (`render.py`), session-scoped API (`report_runs`). |
 | `backend/modules/databridge/` + `api/databridge.py` | Phase 3 import engine and session-scoped API (`import_jobs`, `mapping_templates`, `sandbox_records`). |
 
 ## Request handling rules

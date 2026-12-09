@@ -31,7 +31,7 @@ def m(name: str, desc: str, status: str = "Concept", evidence: str | None = None
 # --------------------------------------------------------------------------- business lines
 BUSINESS_LINES = [
     {
-        "slug": "accounting-tax-automation", "name": "Accounting & Tax Automation", "scope": "Cross-industry",
+        "slug": "accounting-tax-automation", "icon": "accounting-tax-automation", "flow": ["Invoices", "Bank lines", "Match", "Review", "Export"], "name": "Accounting & Tax Automation", "scope": "Cross-industry",
         "status": "Functional Demo", "status_note": "Payment matching and withholding-evidence flags run in the work-order-to-cash demo. Tax treatment, filing and posting to a ledger are Concept.",
         "buyer": "Finance managers and tax leads in companies that already run accounting software but reconcile in spreadsheets.",
         "handoff": "Invoices, bank statements and withholding slips live in different files, so closing a month means matching them by hand.",
@@ -43,7 +43,7 @@ BUSINESS_LINES = [
         "demo": DEMO_ENG,
     },
     {
-        "slug": "engineering-support-services", "name": "Engineering Support Services", "scope": "Field service and maintenance firms",
+        "slug": "engineering-support-services", "icon": "engineering-support-services", "flow": ["Work order", "Evidence", "Acceptance", "Invoice", "Payment"], "name": "Engineering Support Services", "scope": "Field service and maintenance firms",
         "status": "Functional Demo", "status_note": "Work order to invoice to payment runs end to end in the demo with synthetic data. Technician mobile capture and accounting export are Concept.",
         "buyer": "Operations and finance owners at maintenance, installation and inspection contractors.",
         "handoff": "Technicians finish jobs, but completion evidence and customer approval arrive by chat, so invoices go out days or weeks late.",
@@ -55,7 +55,7 @@ BUSINESS_LINES = [
         "demo": DEMO_ENG,
     },
     {
-        "slug": "health-services-pharmacy", "name": "Health Services & Pharmacy", "scope": "Clinics and pharmacies (administrative scope)",
+        "slug": "health-services-pharmacy", "icon": "health-services-pharmacy", "flow": ["Appointment", "Visit", "Bill", "Daily close", "Stock"], "name": "Health Services & Pharmacy", "scope": "Clinics and pharmacies (administrative scope)",
         "status": "Concept", "status_note": "Synthetic sample data exists. No working module yet.",
         "buyer": "Clinic administrators and pharmacy owners running scheduling, cashier close and stock in separate tools.",
         "handoff": "Daily cash close and pharmacy stock by batch and expiry are reconciled after hours, and branch variances surface late.",
@@ -67,7 +67,7 @@ BUSINESS_LINES = [
         "demo": None,
     },
     {
-        "slug": "education", "name": "Education", "scope": "Schools and course centres",
+        "slug": "education", "icon": "education-line", "flow": ["Enrolment", "Fee invoice", "Installment", "Bank match", "Overdue"], "name": "Education", "scope": "Schools and course centres",
         "status": "Concept", "status_note": "Synthetic sample data exists. No working module yet.",
         "buyer": "School bursars and course-centre owners who track fees, installments and attendance in spreadsheets.",
         "handoff": "Fee invoices, installment plans and bank transfers are matched manually, so overdue balances per learner are unclear.",
@@ -231,7 +231,7 @@ SUITES: list[dict] = [
             m("Technician Assignment", "Skill-based scheduling and hours."), m("Inspection Checklists", "Safety and functional checks with photos."),
             m("Work Order Parts", "Parts and lots used per job."),
             m("Completion Evidence & Customer Acceptance", "Evidence completeness and sign-off.", FD, DEMO_ENG),
-            m("Billable Work Queue", "Accepted work not yet invoiced, by age and value.", FD, DEMO_ENG),
+            m("Billable Work Queue", "Accepted work not yet invoiced, by age and value, with invoice-draft export.", FD, DEMO_ENG),
             m("Service SLA", "Target versus actual completion.")])],
         "flows": ["Work order → assignment → checklist and parts → completion evidence → coordinator review → customer acceptance → billable queue → invoice → payment"],
         "reports": ["Completion-to-invoice days", "Unbilled approved work", "SLA achievement"],
@@ -456,7 +456,7 @@ CAPABILITIES = [
 LAYERS = [
     {"name": "Workflow", "status": "Functional Demo", "note": "Fixed stages run in both demos. A configurable workflow builder is Concept.",
      "desc": "Request, validation, role-based review, execution, exception handling, report and audit in one shared model."},
-    {"name": "Automation", "status": "Concept", "note": "Rule-based steps (matching proposals) run in the demo; scheduled jobs are not built.",
+    {"name": "Automation", "status": "Functional Demo", "note": "Rule-based matching, import validation and monthly report generation run in the demos. Scheduled jobs are not built.",
      "desc": "Rule-based steps such as imports, matching, reminders and scheduled reports. Deterministic and auditable."},
     {"name": "AI Agent", "status": "Concept", "note": "Not built. No AI is called anywhere on this website.",
      "desc": "Answers questions and prepares drafts from approved sources, showing where each answer came from."},
@@ -532,6 +532,8 @@ PROJECTS = [
             "Invoice-to-bank matching that proposes candidates for unreferenced receipts by customer, amount and date.",
             "Exception queue for short payments, partial payments and missing withholding evidence, with a reviewer decision.",
             "Trace view showing one job from request to cash on a single timeline.",
+            "Export of invoice drafts as an accounting-import CSV (labour and parts lines), limited to work that is ready to bill.",
+            "Monthly management report (ReportPilot): frozen snapshot, factual summary, approval, PDF and Excel.",
         ],
         "constraints": "Synthetic data only. Reviewer decisions are kept in your browser session and reset when you click Reset. No accounting system is connected; invoice export is shown as a file, not posted to a ledger. Withholding uses a 2% sample rate to illustrate evidence tracking, not a tax rule.",
         "role": "SQUBECK designed the data model, the matching rules, the interface and the tests.",
@@ -552,6 +554,7 @@ PROJECTS = [
             "Monthly movement chart for the 24 months before the reporting date.",
             "Searchable employee directory with server-side pagination.",
             "Annual leave balances with carry-forward days at risk of expiry.",
+            "Monthly workforce report with approval and PDF/Excel downloads.",
         ],
         "constraints": "5,000 synthetic employees. Personal identifiers, birth dates, bank and medical fields from the source workbook are excluded from the demo. Read-only.",
         "role": "SQUBECK designed the effective-date logic, the dashboard and the tests.",
@@ -589,11 +592,30 @@ PROJECTS.append({
     "outcome": "Not a client project, so there are no business results to report. On the bundled work-order sample the validator flags 6 of 60 rows (quality score 90%), each with a row number and reason.",
 })
 for _cap in CAPABILITIES:
+    if _cap["slug"] == "reportpilot":
+        _cap["status"] = "Functional Demo"
+        _cap["status_note"] = ("Monthly snapshots, a template-based summary, approval that locks the version, and PDF/Excel downloads run in the "
+                               "work-to-cash and workforce demos. Scheduling, email distribution and PowerPoint output are Concept.")
+        _cap["demo"] = DEMO_ENG + "#reports"
     if _cap["slug"] == "databridge":
         _cap["status"] = "Functional Demo"
         _cap["status_note"] = ("Upload, header detection, mapping templates, validation, commit and rollback run in the import demo for two target schemas. "
                                "Scheduled synchronisation, SQL/API sources and transformation rules are Concept.")
         _cap["demo"] = "/portfolio/databridge-excel-import/demo"
+
+GALLERIES = {
+    "work-order-to-cash-reconciliation": [("overview", "Billing summary: KPIs for the selected period, invoiced vs collected, unbilled ageing"),
+        ("billing", "Ready to bill: accepted jobs as cards, oldest first, with invoice-draft action and undo"),
+        ("receipts", "Unidentified receipts: candidates ranked by the matching rules, slide to confirm"),
+        ("exceptions", "Payment exceptions: type breakdown and a decision per receipt"),
+        ("reports", "Monthly report: snapshot, approval and PDF/Excel downloads")],
+    "workforce-headcount-and-leave": [("overview", "Workforce summary on a chosen reporting date"), ("people", "Employee directory with status on the date"),
+        ("leave", "Annual leave balances and carry-forward at risk"), ("reports", "Monthly workforce report with approval")],
+    "databridge-excel-import": [("upload", "Upload with sample files and target choice"), ("mapping", "Suggested column mapping with sample values"),
+        ("validation", "Validation report: quality score, problems by row and field"), ("history", "Import history with rollback")],
+}
+for _p in PROJECTS:
+    _p["gallery"] = [{"src": f"/static/img/screens/{_p['slug']}/{k}.png", "caption": c} for k, c in GALLERIES.get(_p["slug"], [])]
 
 # --------------------------------------------------------------------------- helpers
 def _load_samples() -> dict:
@@ -636,3 +658,4 @@ def module_catalog() -> list[dict]:
 
 
 MODULE_IDS = {x["id"] for x in module_catalog()}
+MODULE_COUNT = sum(len(suite_modules(s)) for s in SUITES)

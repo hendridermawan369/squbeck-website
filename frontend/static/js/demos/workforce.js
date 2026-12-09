@@ -70,8 +70,8 @@
 
   const loaders = { overview, people, leave };
   let current = "overview";
-  SQBApp.onView((v) => { current = v; loaders[v](); });
-  const reload = () => { state.page = state.leavePage = 1; loaders[current](); };
+  SQBApp.onView((v) => { current = v; loaders[v]?.(); });
+  const reload = () => { state.page = state.leavePage = 1; loaders[current]?.(); };
   const dateInput = $("[data-wf-date]");
   const syncQuick = () => { $$("[data-quick-dates] button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.d === state.as_of))); $("[data-quick-dates]")._place?.(); };
   dateInput.addEventListener("change", () => { if (dateInput.value && dateInput.checkValidity()) { state.as_of = dateInput.value; syncQuick(); reload(); } });

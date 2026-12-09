@@ -26,6 +26,14 @@ Updated 9 Dec 2026, second pass: theme v2 from owner references + Phase 3 DataBr
 - [x] Alembic revision `databridge imports`; tested incrementally on PostgreSQL 16
 - [x] 34 pytest tests, 9 browser flows (dev + production mode on PostgreSQL)
 
+## Done in pass 3
+- [x] Typography without monospace, rounded controls, removed Ctrl K label
+- [x] Motion: hero/page entrance, scroll reveal, header, menus, accordion, app views, tiles, tables
+- [x] Assets: 4 landscape renders, page-head visuals, 37 icons, flow chips, 13 gallery screenshots with lightbox
+- [x] Phase 3: invoice-draft export (accounting-import CSV)
+- [x] Phase 4: ReportPilot v1 in both demos (snapshot, versions, approval, PDF/Excel)
+- [x] 38 pytest tests; 10 browser flows on dev and PostgreSQL; capture clean on 21 pages × 4 widths
+
 ## Blocked (needs the owner)
 - [ ] Connect GitHub to Claude or push the repo yourself (DEPLOYMENT §1)
 - [ ] Create Vercel Pro project and Neon databases, set env vars (DEPLOYMENT §2–4)

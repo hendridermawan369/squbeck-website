@@ -1,12 +1,15 @@
 {% extends "layouts/base.html" %}
-{% from "components/ui.html" import crumbs, cta_band %}
+{% from "components/ui.html" import page_visual, crumbs, cta_band %}
 {% from "components/icons.html" import icon %}
+{% from "components/suite_icons.html" import sicon %}
 {% block main %}
-<section class="page-head"><div class="wrap">
+<section class="page-head"><div class="wrap has-visual"><div>
   {{ crumbs([("Services", None)]) }}
   <span class="eyebrow">Services</span>
   <h1>Professional work you can hire us for</h1>
   <p class="lead">Services are the work we do with you: discovery, building, integrating, training and support. The software those services produce is described under <a href="/solutions">Solutions</a>.</p>
+</div>
+  {{ page_visual("valley.jpg", "Commercial model", "Pilot, implement, then decide", "A fixed-scope paid pilot on one workflow comes first. Implementation and optional subscription follow only when the pilot proves itself.", stats=[("1","workflow per pilot"),("3","stages"),("0","fixed prices before discovery")], icon=sicon("shield")) }}
 </div></section>
 <section class="section section--tight"><div class="wrap">
   <div class="panel panel--quiet">

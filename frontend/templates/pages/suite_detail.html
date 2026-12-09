@@ -1,11 +1,12 @@
 {% extends "layouts/base.html" %}
 {% from "components/ui.html" import status as badge, crumbs, cta_band %}
 {% from "components/icons.html" import icon %}
+{% from "components/suite_icons.html" import sicon %}
 {% block main %}
 <section class="page-head"><div class="wrap">
   {{ crumbs([("Solutions", "/solutions"), (suite.name ~ " suite", None)]) }}
   <span class="eyebrow">{{ GROUP_NAME[suite.group] }} · {{ suite.full }}</span>
-  <h1>{{ suite.name }}</h1>
+  <div class="suite-name"><span class="icon-tile icon-tile--lg">{{ sicon(suite.slug) }}</span><h1>{{ suite.name }}</h1></div>
   <p class="lead">{{ suite.summary }}</p>
   <div class="btn-row">{{ badge(status.label) }}<span class="small muted">{{ status.text }}.</span></div>
 </div></section>

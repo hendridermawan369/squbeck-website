@@ -10,6 +10,8 @@
 <div class="nav-group"><button type="button" aria-expanded="true">{{ ic("wallet") }}<span>Finance</span>{{ ic("chev", "chev") }}</button>
   <ul><li><button class="nav-item" type="button" data-view="receipts" data-title="Unidentified receipts">Unidentified receipts<span class="count" data-count="receipts"></span></button></li>
       <li><button class="nav-item" type="button" data-view="exceptions" data-title="Payment exceptions">Payment exceptions<span class="count" data-count="exceptions"></span></button></li></ul></div>
+<div class="nav-group"><button type="button" aria-expanded="true">{{ ic("history") }}<span>Reports</span>{{ ic("chev", "chev") }}</button>
+  <ul><li><button class="nav-item" type="button" data-view="reports" data-title="Monthly report">Monthly report</button></li></ul></div>
 {% endblock %}
 {% block topbar_tools %}
 <div class="bell" data-bell-wrap>
@@ -48,7 +50,8 @@
 
 <section class="view" id="v-billing" aria-labelledby="h-billing" hidden>
   <div class="view-head"><div><h1 id="h-billing">Ready to bill</h1><p>Accepted work waiting for an invoice, oldest first. Creating a draft only marks it in this browser tab; you can undo for six seconds.</p></div>
-    <a class="btn btn--secondary btn--small" data-export="unbilled" href="#">{{ icon("download") }} Export CSV</a></div>
+    <div class="btn-row"><button class="btn btn--lime btn--small" type="button" data-invoice-export disabled>{{ icon("download") }} Export invoice drafts</button>
+    <a class="btn btn--secondary btn--small" data-export="unbilled" href="#">{{ icon("download") }} Export queue CSV</a></div></div>
   <div class="tiles" data-bill-tiles></div>
   <div class="bill-cards" data-billing></div>
   <div data-billing-pager></div>
@@ -78,6 +81,19 @@
 </section>
 <dialog data-dialog aria-labelledby="dlg-title"><div class="dialog__head"><h2 id="dlg-title">Work order</h2>
   <button class="icon-btn" type="button" data-close aria-label="Close">{{ icon("x") }}</button></div><div class="dialog__body" data-dialog-body></div></dialog>
+<section class="view" id="v-reports" aria-labelledby="h-rp" hidden data-reportpilot="work_to_cash">
+  <div class="view-head"><div><h1 id="h-rp">Monthly management report</h1><p>ReportPilot freezes the month's figures in a snapshot, writes a factual summary from them, and renders PDF and Excel from that snapshot. Approval locks the version.</p></div></div>
+  <div class="grid-main">
+    <div class="card"><div class="card__head"><h2>Generate</h2></div>
+      <div class="search-row"><div class="field"><label for="rp-period">Reporting month</label><select id="rp-period" data-rp-period></select></div>
+        <button class="btn btn--lime" type="button" data-rp-generate>Generate snapshot<span class="disc">{{ icon("arrow-right") }}</span></button></div>
+      <div data-rp-current></div></div>
+    <div class="card"><div class="card__head"><h2>How approval works</h2></div>
+      <ul class="checklist small"><li>Generating creates a new <b>Draft</b> version; earlier versions are kept.</li><li>Drafts download with a DRAFT watermark.</li>
+        <li>The reviewer slides to approve; the version is then locked and the name and time are printed in the report.</li><li>No AI writes numbers: the summary is a template filled from computed values.</li></ul></div>
+  </div>
+  <div class="card table-card"><div class="card__head"><h2>Report history (this browser session)</h2></div><div data-rp-history></div></div>
+</section>
 {% endblock %}
 {% block footnote %}Synthetic data; customers and amounts are invented. Withholding uses a 2% sample rate to show evidence tracking and is not a tax rule.{% endblock %}
-{% block scripts %}<script src="/static/vendor/d3.min.js" defer></script><script src="/static/js/charts.js" defer></script><script src="/static/js/app.js" defer></script><script src="/static/js/demos/common.js" defer></script><script src="/static/js/demos/work-to-cash.js" defer></script>{% endblock %}
+{% block scripts %}<script src="/static/vendor/d3.min.js" defer></script><script src="/static/js/charts.js" defer></script><script src="/static/js/app.js" defer></script><script src="/static/js/demos/common.js" defer></script><script src="/static/js/demos/reportpilot.js" defer></script><script src="/static/js/demos/work-to-cash.js" defer></script>{% endblock %}

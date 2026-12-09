@@ -1,6 +1,7 @@
 {% extends "layouts/base.html" %}
 {% from "components/ui.html" import status, section_head, project_card, cta_band %}
 {% from "components/icons.html" import icon %}
+{% from "components/suite_icons.html" import sicon %}
 {% block main %}
 <section class="hero" aria-labelledby="hero-title">
   <div class="hero__panel">
@@ -67,7 +68,9 @@
       {% for b in catalog.BUSINESS_LINES %}
       <article class="line">
         <div class="line__meta"><span class="tag">{{ b.scope }}</span>{{ status(b.status) }}</div>
+        <span class="icon-tile">{{ sicon(b.icon) }}</span>
         <h3><a href="/solutions/lines/{{ b.slug }}">{{ b.name }}</a></h3>
+        <div class="flow-chips" aria-label="Flow">{% for f in b.flow %}<span>{{ f }}</span>{% if not loop.last %}<i></i>{% endif %}{% endfor %}</div>
         <p>{{ b.handoff }}</p>
         <span class="link-arrow">Pilot and status {{ icon("arrow-right") }}</span>
       </article>
@@ -75,7 +78,7 @@
     </div>
     <div class="index-list" aria-label="All business suites">
       {% for g in catalog.GROUPS %}
-      <div><h4>{{ g.name }}</h4><ul>{% for s in catalog.SUITES if s.group == g.key %}<li><a href="/solutions/suites/{{ s.slug }}">{{ s.name }}</a></li>{% endfor %}</ul></div>
+      <div><h4>{{ g.name }}</h4><ul>{% for s in catalog.SUITES if s.group == g.key %}<li><a href="/solutions/suites/{{ s.slug }}"><span class="icon-tile icon-tile--sm">{{ sicon(s.slug) }}</span>{{ s.name }}</a></li>{% endfor %}</ul></div>
       {% endfor %}
     </div>
     <p class="small muted">Statuses are shown on every solution page. A catalog page does not mean the software is finished.</p>

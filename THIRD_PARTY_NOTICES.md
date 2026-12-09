@@ -19,7 +19,7 @@
 | Lucide icons (lucide-static) | 1.89.0 | ISC | 13 icons inlined in `components/icons.html` |
 | Manrope (Fontsource variable) | 5.3.2 | SIL OFL 1.1 | display font, self-hosted |
 | Public Sans (Fontsource) | 5.3.1 | SIL OFL 1.1 | body font, self-hosted |
-| IBM Plex Mono (Fontsource) | 5.3.2 | SIL OFL 1.1 | numerals and labels, self-hosted |
+| IBM Plex Mono (Fontsource) | 5.3.2 | SIL OFL 1.1 | file kept in `static/fonts`; no longer used by the UI since theme v3 |
 
 ## Development only
 

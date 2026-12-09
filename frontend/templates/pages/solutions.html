@@ -1,12 +1,15 @@
 {% extends "layouts/base.html" %}
-{% from "components/ui.html" import status, crumbs, cta_band %}
+{% from "components/ui.html" import page_visual, status, crumbs, cta_band %}
 {% from "components/icons.html" import icon %}
+{% from "components/suite_icons.html" import sicon %}
 {% block main %}
-<section class="page-head"><div class="wrap">
+<section class="page-head"><div class="wrap has-visual"><div>
   {{ crumbs([("Solutions", None)]) }}
   <span class="eyebrow">Solutions</span>
   <h1>What we build, and how far each part has got</h1>
   <p class="lead">Four business lines are the commercial entry points. They draw on 17 business suites and ten reusable capabilities. Pick across areas freely: a finance module and an engineering module can share one core.</p>
+</div>
+  {{ page_visual("fields.jpg", "Live status", "Know what runs today", "Every suite, module and capability shows its real status. Demos run inside this site on synthetic data.", stats=[(catalog.SUITES|length,"suites"),(catalog.MODULE_COUNT,"modules"),((catalog.PROJECTS|selectattr("demo")|list|length),"working demos")], icon=sicon("layers")) }}
 </div></section>
 
 <section class="section section--tight"><div class="wrap">
@@ -14,7 +17,10 @@
     <h2>Business lines</h2>
     <div class="lines">{% for b in catalog.BUSINESS_LINES %}
       <article class="line"><div class="line__meta"><span class="tag">{{ b.scope }}</span>{{ status(b.status) }}</div>
-        <h3><a href="/solutions/lines/{{ b.slug }}">{{ b.name }}</a></h3><p>{{ b.status_note }}</p>
+        <span class="icon-tile">{{ sicon(b.icon) }}</span>
+        <h3><a href="/solutions/lines/{{ b.slug }}">{{ b.name }}</a></h3>
+        <div class="flow-chips" aria-label="Flow">{% for f in b.flow %}<span>{{ f }}</span>{% if not loop.last %}<i></i>{% endif %}{% endfor %}</div>
+        <p>{{ b.status_note }}</p>
         <span class="link-arrow">Pilot, measures and caveats {{ icon("arrow-right") }}</span></article>{% endfor %}
     </div>
   </div></div>
@@ -44,7 +50,7 @@
       {% for s in catalog.SUITES %}{% set st = suite_status(s) %}
         <tr data-suite data-group="{{ s.group }}" data-status="{{ st.label }}"
             data-text="{{ (s.name ~ ' ' ~ s.full ~ ' ' ~ s.summary ~ ' ' ~ (catalog.suite_modules(s) | map(attribute='name') | join(' '))) | lower }}">
-          <td><a href="/solutions/suites/{{ s.slug }}">{{ s.name }}</a><span class="full">{{ s.full }}</span></td>
+          <td><div class="suite-name"><span class="icon-tile">{{ sicon(s.slug) }}</span><div><a href="/solutions/suites/{{ s.slug }}">{{ s.name }}</a><span class="full">{{ s.full }}</span></div></div></td>
           <td>{{ s.summary }}</td>
           <td class="small">{{ GROUP_NAME[s.group] }}</td>
           <td>{{ status(st.label) }}<div class="small muted">{{ st.text }}</div></td>
@@ -64,7 +70,7 @@
     <div class="catalog-group"><h3>{{ name }}</h3>
       <ol class="rows">{% for x in catalog.CAPABILITIES if x.group == key %}
         <li><span class="mono">{{ "%02d" | format(loop.index) }}</span>
-          <h3><a href="/solutions/capabilities/{{ x.slug }}">{{ x.name }}</a><span class="full small muted"> · {{ x.tagline }}</span></h3>
+          <h3 class="suite-name"><span class="icon-tile icon-tile--sm">{{ sicon(x.slug) }}</span><span><a href="/solutions/capabilities/{{ x.slug }}">{{ x.name }}</a><span class="full small muted"> · {{ x.tagline }}</span></span></h3>
           <p>{{ status(x.status) }} {{ x.status_note }}</p></li>{% endfor %}</ol>
     </div>{% endfor %}
   </div></div>
