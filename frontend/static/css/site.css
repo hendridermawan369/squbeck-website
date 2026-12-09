@@ -475,3 +475,5 @@ dialog::backdrop { background: rgba(20, 33, 43, .45); }
 .basket { position: static; }
 @media (max-width: 760px) { .rows > li { row-gap: 6px; padding: var(--s4) 0; } }
 [data-counts] { grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); }
+.modules { display: block; columns: 2; column-gap: var(--s6); }
+@media (max-width: 760px) { .modules { columns: 1; } }
