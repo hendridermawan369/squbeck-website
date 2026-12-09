@@ -175,29 +175,63 @@ def demo(page):
     page.goto(BASE + "/portfolio")
     page.locator('a.project-card__media[href$="work-order-to-cash-reconciliation/demo"]').click()
     expect(page).to_have_url(BASE + "/portfolio/work-order-to-cash-reconciliation/demo")
-    expect(page.locator(".kpi__value").first).not_to_have_text("")
-    page.get_by_role("tab", name="Unidentified receipts").click()
+    expect(page.locator(".tile__value").first).not_to_have_text("")
+    expect(page.locator("[data-chart=monthly] svg rect").first).to_be_attached()
+    page.locator(".nav-item", has_text="Unidentified receipts").click()
     page.locator("[data-line]").first.click()
-    page.locator("[data-confirm]").first.click()
+    thumb = page.locator(".slide-confirm .thumb")
+    thumb.focus()
+    page.keyboard.press("Enter")  # keyboard path of slide-to-confirm
     expect(page.locator("[data-session]")).to_contain_text("1 receipt match")
-    page.get_by_role("tab", name="Ready to bill").click()
+    page.locator(".nav-item", has_text="Ready to bill").click()
     page.locator("[data-draft]").first.click()
     expect(page.locator("[data-session]")).to_contain_text("1 invoice draft")
+    page.locator(".toast", has_text="Invoice draft created").locator(".undo").click()
+    expect(page.locator("[data-session]")).to_contain_text("0 invoice draft")
     page.locator("[data-billing] [data-wo]").first.click()
     expect(page.locator("[data-dialog]")).to_contain_text("Timeline")
     page.keyboard.press("Escape")
-    page.get_by_role("button", name="Reset demo").click()
+    page.get_by_role("button", name="Reset").click()
     expect(page.locator("[data-session]")).to_be_hidden()
-    page.get_by_role("link", name="View case study").click()
+    page.get_by_role("link", name="Case study").click()
     expect(page).to_have_url(BASE + "/portfolio/work-order-to-cash-reconciliation")
     page.goto(BASE + "/portfolio/workforce-headcount-and-leave/demo")
-    first = page.locator(".kpi__value").first
+    first = page.locator(".tile__value").first
     expect(first).not_to_have_text("")
     now = first.inner_text()
-    page.get_by_role("button", name="31 Dec 2022").click()
+    page.locator("[data-quick-dates] button", has_text="Dec 2022").click()
     expect(first).not_to_have_text(now)
-    page.get_by_role("tab", name="Annual leave").click()
-    expect(page.locator("[data-leave-kpis] .kpi")).to_have_count(4)
+    page.locator(".nav-item", has_text="Annual leave").click()
+    expect(page.locator("[data-leave-tiles] .tile")).to_have_count(4)
+
+
+@flow("databridge-import-commit-rollback")
+def databridge(page):
+    page.goto(BASE + "/portfolio/databridge-excel-import/demo")
+    page.set_input_files("[data-file]", str(Path(__file__).resolve().parents[2] / "frontend/static/samples/work-orders-export.csv"))
+    expect(page.locator("[data-map-card]")).to_be_visible()
+    expect(page.locator("#m-work_order_id")).to_have_value("WO No")
+    page.get_by_role("button", name="Validate").click()
+    expect(page.locator("[data-v-tiles] .tile__value").first).to_have_text("90.0%")
+    page.locator("[data-commit] .thumb").focus()
+    page.keyboard.press("Enter")
+    expect(page.locator(".toast", has_text="Import committed")).to_be_visible()
+    page.locator(".nav-item", has_text="Import history").click()
+    expect(page.locator("[data-history]")).to_contain_text("Committed")
+    page.get_by_role("button", name="Roll back").first.click()
+    expect(page.locator("[data-history]")).to_contain_text("Rolled back", timeout=12000)
+    page.locator(".nav-item", has_text="Committed records").click()
+    expect(page.locator("[data-records]")).to_contain_text("No committed records")
+
+
+@flow("command-palette")
+def cmdk(page):
+    page.goto(BASE + "/")
+    page.keyboard.press("Control+k")
+    expect(page.locator(".cmdk input")).to_be_focused()
+    page.keyboard.type("pharmacy suite")
+    page.keyboard.press("Enter")
+    expect(page).to_have_url(BASE + "/solutions/suites/pharmacy")
 
 
 @flow("not-found")
@@ -211,7 +245,7 @@ if __name__ == "__main__":
     t0 = time.time()
     with sync_playwright() as p:
         browser = p.chromium.launch()
-        for f in (keyboard, mobile, contact, builder, admin, demo, notfound):
+        for f in (keyboard, mobile, contact, builder, admin, demo, databridge, cmdk, notfound):
             f(browser)
         browser.close()
     for name, status, detail in results:

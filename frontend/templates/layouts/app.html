@@ -1,0 +1,35 @@
+{% extends "layouts/base.html" %}
+{% from "components/icons.html" import icon, ic %}
+{% block body_class %}app-body{% endblock %}
+{% block head %}<meta name="robots" content="noindex">{% endblock %}
+{% block header %}<a class="skip" href="#app-content">Skip to content</a>{% endblock %}
+{% block footer %}{% endblock %}
+{% block main_wrap %}
+<div class="app-frame" data-app>
+  <aside class="sidebar" id="sidebar" aria-label="{{ app_title }} navigation">
+    <div class="sidebar__brand"><img src="/static/img/logo/squbeck-symbol-light.svg" alt="" width="26" height="26">
+      <div><span>{{ app_title }}</span><small>SQUBECK · independent demo</small></div></div>
+    <nav>{% block sidenav %}{% endblock %}</nav>
+    <div class="sidebar__user"><span class="avatar" aria-hidden="true">{{ app_initials }}</span><div><strong>{{ app_role }}</strong><small>Demo role · synthetic data</small></div></div>
+  </aside>
+  <div class="app-main">
+    <header class="topbar">
+      <button class="icon-round app-toggle" type="button" aria-controls="sidebar" aria-expanded="false" data-app-toggle aria-label="Open navigation">{{ ic("menu") }}</button>
+      <a class="icon-round hide-sm" href="/portfolio" aria-label="Back to Portfolio">{{ icon("arrow-left") }}</a>
+      <nav class="crumb" aria-label="Breadcrumb"><span data-crumb-group></span><span aria-hidden="true">›</span><strong data-crumb-page></strong></nav>
+      <span class="spacer"></span>
+      {% block topbar_tools %}{% endblock %}
+      <span class="date-chip hide-sm" data-asof>Synthetic data</span>
+      <button class="btn btn--secondary btn--small hide-sm" type="button" data-reset>{{ icon("rotate-ccw") }} Reset</button>
+      <a class="btn btn--secondary btn--small hide-sm" href="/portfolio/{{ project.slug }}">Case study</a>
+      <a class="btn btn--primary btn--small" href="/contact?topic={{ 'Workflow Discovery and Paid Pilot' | urlencode }}">Discuss a pilot<span class="disc">{{ icon("arrow-right") }}</span></a>
+    </header>
+    <main class="app-content" id="app-content" tabindex="-1">
+      <noscript><div class="alert alert--error">This demo needs JavaScript. The <a href="/portfolio/{{ project.slug }}">case study</a> describes it without.</div></noscript>
+      {% block views %}{% endblock %}
+      <p class="demo-foot">{% block footnote %}{% endblock %} <a href="/portfolio/{{ project.slug }}">Read how it was built</a> · <a href="/portfolio">Back to Portfolio</a></p>
+    </main>
+  </div>
+</div>
+<span class="watermark" aria-hidden="true">SYNTHETIC DATA</span>
+{% endblock %}

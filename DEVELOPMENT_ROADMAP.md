@@ -5,7 +5,7 @@
 | 0 Discovery & design foundation | Docs, tokens, quality gates, data curation, reference review | **Done** except buyer interviews (owner activity) and 8 blocked design references | Docs exist with real decisions |
 | 1 Corporate website | Pages, catalog with statuses, portfolio, demos, contact, builder, admin | **Done locally**; not yet deployed | Browser flows pass on Production URL |
 | 2 Shared framework (minimum) | FastAPI, DB, auth, audit, migrations, error handling | **Partial**: done for inquiries/admin; tenant isolation, org/branch settings, email not started | Tenant-isolated tables + tests before any client data |
-| 3 DataBridge + first engineering pilot | Import/mapping/validation; work order → evidence → billable queue → invoice export | Not started (demo exists on synthetic data) | Paid pilot agreed with a buyer; baseline recorded |
+| 3 DataBridge + first engineering pilot | Import/mapping/validation; work order → evidence → billable queue → invoice export | **DataBridge v1 done** (demo, session-scoped, tested on PostgreSQL); engineering pilot waits for a paying buyer and anonymised samples | Paid pilot agreed with a buyer; baseline recorded |
 | 4 Finance reconciliation + ReportPilot | Bank import, match proposals, withholding evidence, report templates, scheduling | Not started (matching rules exist in demo) | Pilot vs baseline comparison |
 | 5 Validated sector expansion | Education fees, Health & Pharmacy admin; TimeOps, Workforce360, FinSight | Workforce360 partial demo | Paid demand per line |
 | 6 Additional applications | PayFlow, SalesPulse, StockIQ, DocuFlow, ServiceTrack | Concept | — |

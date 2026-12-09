@@ -1,0 +1,63 @@
+Field service export - Surabaya branch,,,,,
+
+WO No,Client,Date completed,Service type,Man hours,Invoice amount
+WO-00023,Demo Customer 024,2025-11-08,Inspection,"5,0",$472.62
+WO-00037,Demo Customer 038,09/05/2026,Corrective repair,"9,0",$534.57
+WO-00047,Demo Customer 048,16/09/2026,Scheduled inspection,"9,0",$667.59
+WO-00094,Demo Customer 095,2026-09-02,Electrical maintenance,"6,0",$598.19
+WO-00095,Demo Customer 096,15/09/2026,Inspection,"7,0",$322.00
+WO-00121,Demo Customer 122,31/02/2026,Corrective repair,"3,0",$174.00
+WO-00133,Demo Customer 134,2026-05-07,Corrective repair,"5,0",$451.40
+WO-00144,Demo Customer 145,27/09/2026,Controls & IT field service,"6,0",$515.89
+WO-00192,Demo Customer 193,26/09/2026,IT,"4,0",$411.34
+WO-00259,Demo Customer 260,2025-09-12,Scheduled inspection,"11,0",TBC
+WO-00287,Demo Customer 288,11/09/2026,Scheduled inspection,"9,0",$600.44
+WO-00335,Demo Customer 336,10/09/2026,Scheduled inspection,"7,0",$322.00
+WO-00336,Demo Customer 337,2026-09-23,IT,"8,0",$636.66
+WO-00368,Demo Customer 009,26/02/2026,Controls & IT field service,"10,0",$871.06
+WO-00368,Demo Customer 019,06/07/2026,Electrical maintenance,"10,0",$640.00
+WO-00384,Demo Customer 025,2026-09-22,Controls & IT field service,"6,0",$432.00
+WO-00429,Demo Customer 070,13/08/2026,Repair,"11,0",$938.20
+WO-00432,Demo Customer 073,21/09/2026,Controls & IT field service,"4,0",$288.00
+WO-00480,Demo Customer 121,2026-09-20,Controls & IT field service,"2,0",$563.26
+WO-00528,Demo Customer 169,19/09/2026,Controls & IT field service,"10,0",$988.47
+WO-00553,Demo Customer 194,23/11/2025,Painting,"5,0",$341.78
+WO-00599,Demo Customer 240,2025-10-27,Scheduled inspection,"11,0",$506.00
+WO-00603,Demo Customer 244,18/12/2025,Scheduled inspection,"5,0",$561.61
+WO-00613,Demo Customer 254,27/04/2026,Corrective repair,"5,0",$471.38
+WO-00623,Demo Customer 264,2026-09-04,Inspection,"5,0",$230.00
+WO-00672,Demo Customer 313,16/09/2026,Controls & IT field service,"4,0",$903.88
+WO-00691,Demo Customer 332,03/09/2025,Scheduled inspection,"3,0",$138.00
+WO-00710,,2026-05-08,Electrical maintenance,"2,0",$128.00
+WO-00716,Demo Customer 357,25/07/2026,IT,"8,0",$576.00
+WO-00757,Demo Customer 038,24/04/2026,Corrective repair,"9,0",$648.97
+WO-00790,Demo Customer 071,2025-10-10,Electrical maintenance,"2,0",$457.21
+WO-00811,Demo Customer 092,10/07/2026,Scheduled inspection,"3,0",$268.72
+WO-00815,Demo Customer 096,31/08/2026,Inspection,"7,0",$379.27
+WO-00817,Demo Customer 098,2026-09-26,Corrective repair,"9,0",=SUM(A1:A3)
+WO-00865,Demo Customer 146,25/09/2026,Corrective repair,"7,0",$510.06
+WO-00931,Demo Customer 212,29/08/2025,Scheduled inspection,"3,0",$138.00
+WO-00933,Demo Customer 214,2025-09-24,Repair,"5,0",$384.84
+WO-00936,Demo Customer 217,02/11/2025,Controls & IT field service,"8,0",$576.00
+WO-00961,Demo Customer 242,23/09/2026,Corrective repair,"3,0","$1,370.87"
+WO-00985,Demo Customer 266,2025-11-14,Corrective repair,"7,0",$622.00
+WO-00991,Demo Customer 272,31/01/2026,Inspection,"3,0",$138.00
+WO-00992,Demo Customer 273,13/02/2026,Controls & IT field service,"4,0",$288.00
+WO-01000,Demo Customer 281,2026-05-28,Controls & IT field service,"2,0",$206.24
+WO-01008,Demo Customer 289,09/09/2026,Controls & IT field service,"10,0",$937.00
+WO-01009,Demo Customer 290,22/09/2026,Repair,"11,0",$774.57
+WO-01032,Demo Customer 313,2025-10-31,Controls & IT field service,"4,0",$355.17
+WO-01040,Demo Customer 321,12/02/2026,Controls & IT field service,"2,0",$202.71
+WO-01057,Demo Customer 338,21/09/2026,Corrective repair,"9,0",$522.00
+WO-01089,Demo Customer 010,2026-02-24,Repair,"11,0",$720.55
+WO-01128,Demo Customer 049,29/10/2025,Controls & IT field service,"10,0",$917.34
+WO-01153,Demo Customer 074,19/09/2026,Corrective repair,"5,0",$473.75
+WO-01175,Demo Customer 096,2025-10-15,Scheduled inspection,"7,0",$322.00
+WO-01176,Demo Customer 097,28/10/2025,IT,"8,0","$1,071.21"
+WO-01179,Demo Customer 100,06/12/2025,Scheduled inspection,"11,0",$721.11
+WO-01184,Demo Customer 105,2026-02-09,Controls & IT field service,"6,0",$666.74
+WO-01194,Demo Customer 115,19/06/2026,Electrical maintenance,"6,0",$384.00
+WO-01198,Demo Customer 119,10/08/2026,electrical,"10,0",$695.05
+WO-01201,Demo Customer 122,2026-09-18,Corrective repair,"3,0",$541.94
+WO-01297,Demo Customer 218,16/09/2026,Corrective repair,"9,0",$522.00
+WO-01336,Demo Customer 257,21/05/2026,Controls & IT field service,"8,0",$728.89

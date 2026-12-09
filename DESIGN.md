@@ -1,5 +1,7 @@
 # DESIGN
 
+> **Theme v2 (9 Dec 2026, owner direction).** The owner rejected the first, spec-token look as too plain and supplied references: the Openbrief hero (photo panel, serif accent word, lime pill CTA with arrow disc, glass availability card), a clinic/pharmacy back-office dashboard (sidebar with grouped menus, lime KPI cards, bar charts with value labels, receipt cards with action buttons), a micro-interaction set, and a content board with pill navigation. Explicit owner requirements outrank DESIGN.md (spec §04), so v2 replaces the palette below with the **logo palette** and adds the components listed in §10. Sections 3–7 describe v1 and remain valid where not overridden.
+
 ## 1. Product context
 
 Public marketing site for an independent B2B software studio, plus two embedded operational demos and a private admin. Three visual modes share one token set:
@@ -68,3 +70,17 @@ Only interaction feedback: hover transitions (200ms), chevron rotation, 300ms ch
 - Review the eight blocked references when browsing is available; record findings here.
 - Decide whether the logo's lime accent should enter the UI palette (currently logo-only).
 - Dark theme: not offered. The spec allows it only if complete on every page.
+
+## 10. Theme v2 (current)
+
+| Element | Decision | Reference it follows |
+|---|---|---|
+| Palette | Logo colours: ink `#0F1E17`, forest `#1E3D2E` / `#2F6B45`, lime `#C6F165` (+ tints `#DDF7A6`, `#F2FAE1`), paper `#F4F3EE`. Lime is a background/accent only, never small text on light backgrounds. | Logo pack README; Openbrief and clinic dashboard both use dark green + lime |
+| Type | Manrope / Public Sans kept; **Instrument Serif italic** (OFL) for one accent word in hero headlines | Openbrief "*shape* what's next" |
+| Navigation | Floating rounded pill bar; Search button opens a command palette (Ctrl/⌘+K) | Openbrief nav; "Command palette" reference |
+| Hero | Rounded photo panel, gradient overlay, chip eyebrow, lime CTA with arrow disc, glass card "Paid pilots for one workflow" with real demo thumbnails instead of partner portraits | Openbrief hero |
+| Imagery | `frontend/static/img/photos/hero.jpg`, `fields.jpg` are **original renders** (`scripts/render_landscapes.py`), because no photo library is reachable from the build workspace. Replace them with licensed photographs of the same size (e.g. Unsplash licence permits commercial use) without code changes. Product screenshots stay the main evidence. | Openbrief landscape photo |
+| Showcase | Real demo screenshot framed over a landscape, with liquid-tab switcher | Clinic dashboard video framing |
+| App shell (all demos) | 264px sidebar with collapsible groups, icons, counts and a role chip; sticky top bar with breadcrumb, bell, data date, Reset, Case study, CTA; lime gradient KPI tiles; 18px-radius cards; receipt-style cards with a primary action | Clinic dashboard ("Klinik" references) |
+| Charts | **D3.js v7** (`static/js/charts.js`): grouped bars with value labels and a hover highlight band, bars + line on a right axis, rounded horizontal bars, area trend. Every chart keeps an aria-label and a "Show data table" alternative. Lime bars fall below 3:1 against white, so values are labelled directly on the bars and listed in the table. | d3js.org; clinic revenue charts |
+| Micro-interactions | Accordion (one open), liquid tabs, toast stack with undo countdown ring, slide to confirm (Enter/Space on the thumb is the keyboard path), bell ring with badge, command palette, tilt cards. All respect `prefers-reduced-motion`. Not used: pull-to-refresh, pattern unlock, streak, dynamic island, voice record (no matching task on this site). | Interaction reference grid |

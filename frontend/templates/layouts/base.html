@@ -19,6 +19,8 @@
   <link rel="preload" href="/static/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/static/fonts/public-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static/css/site.css">
+  <link rel="stylesheet" href="/static/css/theme.css">
+  <link rel="preload" href="/static/fonts/instrument-serif-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
   {% block head %}{% endblock %}
 </head>
 <body class="{% block body_class %}{% endblock %}">
@@ -34,7 +36,10 @@
       <li><a class="nav__link" href="{{ href }}" {% if path == href %}aria-current="page"{% endif %}>{{ label }}</a></li>
       {% endfor %}
     </ul>
-    <a class="btn btn--primary btn--small nav__cta" href="/solution-builder">Discuss your project</a>
+    <div class="nav__tools">
+      <button class="btn btn--secondary btn--small search-btn" type="button" data-cmdk aria-label="Search the site (Ctrl+K)">{{ icon("search") }}<span>Search</span><span class="kbd" aria-hidden="true">Ctrl K</span></button>
+      <a class="btn btn--primary btn--small nav__cta" href="/solution-builder">Discuss your project<span class="disc">{{ icon("arrow-right") }}</span></a>
+    </div>
     <button class="btn btn--secondary btn--small nav__toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" data-mobile-toggle>
       <span data-label>Menu</span></button>
   </div>
@@ -91,7 +96,7 @@
   </nav>
 </header>
 {% endblock %}
-<main id="main">{% block main %}{% endblock %}</main>
+{% block main_wrap %}<main id="main">{% block main %}{% endblock %}</main>{% endblock %}
 {% block footer %}
 <footer class="site-footer">
   <div class="wrap">
@@ -114,6 +119,7 @@
 </footer>
 {% endblock %}
 <script src="/static/js/site.js" defer></script>
+<script src="/static/js/interactions.js" defer></script>
 {% block scripts %}{% endblock %}
 </body>
 </html>

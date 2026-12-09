@@ -2,24 +2,43 @@
 {% from "components/ui.html" import status, section_head, project_card, cta_band %}
 {% from "components/icons.html" import icon %}
 {% block main %}
-<section class="hero">
-  <div class="wrap hero__grid">
-    <div>
-      <span class="eyebrow">Independent B2B software studio</span>
-      <h1>Business systems built around the way you work.</h1>
-      <p class="lead">We connect operations, finance, and reporting in modular software built around the way your team works. Start with one delayed workflow and add modules as your needs grow.</p>
-      <div class="btn-row">
-        <a class="btn btn--primary" href="/solutions">Explore solutions {{ icon("arrow-right") }}</a>
-        <a class="btn btn--secondary" href="/portfolio/work-order-to-cash-reconciliation/demo">View live demo</a>
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero__panel">
+    <img class="bg" src="/static/img/photos/hero.jpg" alt="" width="1920" height="1080" fetchpriority="high">
+    <div class="hero__inner">
+      <div>
+        <span class="chip">Independent B2B software studio</span>
+        <h1 id="hero-title">Business systems built around the way you <span class="serif">work.</span></h1>
+        <p class="lead">We connect operations, finance, and reporting in modular software built around the way your team works. Start with one delayed workflow and add modules as your needs grow.</p>
+        <div class="btn-row">
+          <a class="btn btn--lime" href="/solutions">Explore solutions<span class="disc">{{ icon("arrow-right") }}</span></a>
+          <a class="btn btn--glass" href="/portfolio/work-order-to-cash-reconciliation/demo">View live demo</a>
+        </div>
       </div>
-      <p class="hero__note"><span><strong>How engagements start:</strong> a paid pilot on one workflow, one branch and one cycle, measured against your current baseline. Prices are agreed after discovery.</span></p>
+      <aside class="glass" aria-label="How engagements start">
+        <div class="glass__top">
+          <div class="glass__thumbs">{% for p in catalog.PROJECTS %}<img src="{{ p.image }}" alt="" width="44" height="32">{% endfor %}</div>
+          <span class="pill-open">OPEN</span>
+        </div>
+        <h2>Paid pilots for one workflow</h2>
+        <p>One branch, one cycle, measured against your current baseline. Send a brief and receive a reference number straight away.</p>
+        <div class="glass__foot"><a href="/solution-builder">Start a conversation</a><a class="icon-round" href="/solution-builder" aria-label="Open the Solution Builder">{{ icon("arrow-right") }}</a></div>
+      </aside>
     </div>
-    <figure class="shot">
-      <div class="shot__bar" aria-hidden="true"><i></i><i></i><i></i><span>squbeck · work-order-to-cash demo</span></div>
-      <a href="/portfolio/work-order-to-cash-reconciliation/demo"><img src="/static/img/screens/work-order-to-cash.png" width="1440" height="900"
-        alt="The work-order-to-cash demo: billing KPIs, a chart of invoiced versus collected amounts, and the approved-but-unbilled queue"></a>
-      <figcaption>Screenshot of the working demo. Synthetic data as of 30 Sep 2026. Click to open it.</figcaption>
-    </figure>
+  </div>
+</section>
+
+<section class="section section--tight" aria-labelledby="proof-h">
+  <div class="wrap">
+    <div class="view-head"><div><span class="eyebrow">Working software, not mock-ups</span><h2 id="proof-h">Open the demos inside this site</h2></div>
+      <div class="liquid" role="group" aria-label="Choose a demo" data-showcase>
+        {% for p in catalog.PROJECTS if p.demo %}<button type="button" aria-pressed="{{ 'true' if loop.first else 'false' }}" data-shot="{{ p.image }}" data-href="/portfolio/{{ p.slug }}/demo">{{ p.short }}</button>{% endfor %}
+      </div></div>
+    <div class="showcase">
+      <img class="bg" src="/static/img/photos/fields.jpg" alt="" width="1600" height="900" loading="lazy">
+      <a class="frame" href="/portfolio/work-order-to-cash-reconciliation/demo" data-showcase-link><img data-showcase-img src="/static/img/screens/work-order-to-cash.png" width="1440" height="900" alt="Screenshot of a SQUBECK demo running with synthetic data"></a>
+    </div>
+    <div class="showcase-meta"><span class="small muted">Actual screenshots captured by the automated browser test. Synthetic data.</span><a class="link-arrow" href="/portfolio">All completed work {{ icon("arrow-right") }}</a></div>
   </div>
 </section>
 
@@ -84,16 +103,17 @@
 <section class="section" aria-labelledby="services-h">
   <div class="wrap">
     {{ section_head("04", "Services", "What you can hire us to do", "Grouped by the problem you have, not by technology.", id="services-h") }}
-    <ol class="rows">
+    <div class="accordion">
       {% for t, d, href in [
         ("Find the delay and prove a fix", "Workflow discovery and a paid pilot for one workflow, with a baseline and a go/no-go comparison.", "/services#workflow-discovery-paid-pilot"),
-        ("Replace spreadsheets with a system", "Custom web applications, Excel-to-web migration and approval automation on a shared core.", "/services#custom-web-applications-modular-erp"),
+        ("Replace spreadsheets with a system", "Custom web applications, Excel-to-web migration and approval automation on a shared core. The DataBridge demo shows the import step: mapping, validation, commit and rollback.", "/services#custom-web-applications-modular-erp"),
         ("Connect what you already own", "File-based integration with your accounting, ERP or HRIS first, API integration once the mapping is stable.", "/services#system-integration"),
         ("Report without copy and paste", "Dashboards and monthly reports built from validated data, with documented metric definitions.", "/services#monthly-report-automation"),
         ("Keep it running", "Implementation, training, maintenance and support for systems we build.", "/services#maintenance-hosting-support")] %}
-      <li><span class="mono">{{ "%02d" | format(loop.index) }}</span><h3><a href="{{ href }}">{{ t }}</a></h3><p>{{ d }}</p></li>
+      <details {% if loop.first %}open{% endif %}><summary><span class="mono">{{ "%02d" | format(loop.index) }}</span>{{ t }}<span class="plus" aria-hidden="true">{{ icon("x") }}</span></summary>
+        <div class="acc-body"><p class="muted">{{ d }}</p><a class="link-arrow" href="{{ href }}">Details<span class="sr-only"> about {{ t | lower }}</span> {{ icon("arrow-right") }}</a></div></details>
       {% endfor %}
-    </ol>
+    </div>
   </div>
 </section>
 

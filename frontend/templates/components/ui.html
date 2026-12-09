@@ -22,7 +22,7 @@
 {% macro project_card(p, heading="h3") -%}
 <article class="project-card">
   {% if p.demo %}
-  <a class="project-card__media" href="/portfolio/{{ p.slug }}/demo" aria-label="Open the working demo: {{ p.title }}">
+  <a class="project-card__media" data-tilt href="/portfolio/{{ p.slug }}/demo" aria-label="Open the working demo: {{ p.title }}">
     <img src="{{ p.image }}" alt="Screenshot of the {{ p.title | lower }} demo running with synthetic data" width="1440" height="900" loading="lazy">
     <span class="open-hint">{{ icon("play") }} Open demo</span>
   </a>
@@ -42,16 +42,17 @@
 {%- endmacro %}
 
 {% macro cta_band(title="Start with one delayed workflow.", text="Tell us where work, documents or payments get stuck. You get a reference number and a written brief you can share internally.") -%}
-<section class="section section--ink" aria-labelledby="cta-title">
-  <div class="wrap cta-band">
-    <div><span class="eyebrow">Next step</span><h2 id="cta-title">{{ title }}</h2></div>
+<section class="section section--tight" aria-labelledby="cta-title"><div class="wrap">
+  <div class="cta-panel cta-band">
+    <img class="bg" src="/static/img/photos/fields.jpg" alt="" width="1600" height="900" loading="lazy">
+    <div><span class="chip">Next step</span><h2 id="cta-title">{{ title }}</h2></div>
     <div>
       <p class="lead">{{ text }}</p>
       <div class="btn-row">
-        <a class="btn btn--primary" href="/contact">Discuss your project {{ icon("arrow-right") }}</a>
-        <a class="btn btn--secondary" href="/solution-builder">Build a project brief</a>
+        <a class="btn btn--lime" href="/contact">Discuss your project<span class="disc">{{ icon("arrow-right") }}</span></a>
+        <a class="btn btn--glass" href="/solution-builder">Build a project brief</a>
       </div>
     </div>
   </div>
-</section>
+</div></section>
 {%- endmacro %}

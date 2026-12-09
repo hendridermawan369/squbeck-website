@@ -12,7 +12,10 @@
 | psycopg (binary) | 3.3.10 | LGPL-3.0 (dynamic linking, unmodified) | PostgreSQL driver |
 | itsdangerous | 2.2.0 | BSD-3-Clause | signed session cookie |
 | ReportLab (open source) | 5.0.1 | BSD-style | brief PDF |
-| Chart.js | 4.6.3 | MIT | charts (`frontend/static/vendor/chart.umd.min.js`, self-hosted) |
+| D3.js | 7.9.2 | ISC | charts (`frontend/static/vendor/d3.min.js`, self-hosted); Chart.js was removed in theme v2 |
+| Instrument Serif (Fontsource) | 5.3.1 | SIL OFL 1.1 | italic accent words, self-hosted |
+| openpyxl | 3.1.5 | MIT | reading .xlsx uploads (runtime since Phase 3) |
+| python-multipart | 0.0.32 | Apache-2.0 | file uploads |
 | Lucide icons (lucide-static) | 1.89.0 | ISC | 13 icons inlined in `components/icons.html` |
 | Manrope (Fontsource variable) | 5.3.2 | SIL OFL 1.1 | display font, self-hosted |
 | Public Sans (Fontsource) | 5.3.1 | SIL OFL 1.1 | body font, self-hosted |
@@ -20,7 +23,7 @@
 
 ## Development only
 
-pytest (MIT), Playwright (Apache-2.0), pandas (BSD-3), NumPy (BSD-3), python-calamine (MIT), openpyxl (MIT), pyflakes (MIT).
+pytest (MIT), Playwright (Apache-2.0), pandas (BSD-3), NumPy (BSD-3), python-calamine (MIT), Pillow (MIT-CMU), pyflakes (MIT).
 
 ## Reference repositories named in the master spec (§02)
 
@@ -33,4 +36,4 @@ Framer Openbrief was used for structure only (section rhythm, numbering, CTA pat
 
 ## Brand assets and data
 
-SQUBECK logo files supplied by the owner (`frontend/static/img/logo/`). Demo data derived from owner-supplied synthetic workbooks; no real personal or client data.
+Landscape images in `frontend/static/img/photos/` are original renders made by `scripts/render_landscapes.py` (no third-party photos). SQUBECK logo files supplied by the owner (`frontend/static/img/logo/`). Demo data derived from owner-supplied synthetic workbooks; no real personal or client data.

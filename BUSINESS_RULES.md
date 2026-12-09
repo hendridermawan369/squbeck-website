@@ -46,3 +46,17 @@ Re-derived (seeded, reproducible):
 ## 4. Headcount on a reporting date
 
 Employed on date d ⇔ join date ≤ d and (no separation date or separation date > d). Hires/exits = events in (d − 365 days, d]. Turnover = exits ÷ average(headcount at d − 365, headcount at d). Pinned by `test_headcount_on_a_date_uses_history`.
+
+## 5. DataBridge import (Phase 3, `backend/modules/databridge/engine.py`)
+
+| Rule | Detail |
+|---|---|
+| Files | `.csv` (UTF-8 or Latin-1, delimiter sniffed) or `.xlsx` (first sheet, cached values only, formulas never evaluated); ≤ 2 MB, ≤ 5,000 rows, ≤ 40 columns |
+| Header row | First of the top 10 rows whose cells are mostly non-numeric labels; user can override |
+| Mapping | Suggested from field names, labels and synonyms (incl. Indonesian HR terms) with a similarity threshold of 0.72; editable; templates saved per session in `mapping_templates` |
+| Conversion | Dates: ISO, DD/MM/YYYY, DD-MM-YYYY, DD.MM.YYYY, Excel serials. Amounts: `$1,234.50`, `Rp 1.234.567,89`, `7,5`. Enums accept aliases (Tetap → Permanent, PKWT → Fixed Term) |
+| Rejections | Required field empty; unparseable value; outside min/max; unknown enum; value starting with `=` (formula); duplicate key in file; key already committed in this session; termination before join date |
+| Quality score | valid data rows ÷ non-blank data rows × 100 |
+| Commit | Only valid rows, one transaction, into `sandbox_records`; job status Committed |
+| Rollback | Deletes exactly that job's rows; status Rolled back; UI gives a 6-second undo before calling the API |
+| Isolation & retention | Anonymous session cookie (HttpOnly); every query filters by session; jobs, records and templates older than 24 h are deleted on the next upload; 20 uploads per session per hour |

@@ -1,6 +1,6 @@
 # TASKS
 
-Updated 9 Dec 2026 (end of Phase 1 + minimum Phase 2).
+Updated 9 Dec 2026, second pass: theme v2 from owner references + Phase 3 DataBridge v1.
 
 ## Done
 - [x] Phase 0 docs: PRODUCT_REQUIREMENTS, DESIGN, DOMAIN_MODULE_MATRIX (generated), ARCHITECTURE, BUSINESS_RULES, DEPLOYMENT, QUALITY_GATES, roadmap, notices
@@ -17,6 +17,15 @@ Updated 9 Dec 2026 (end of Phase 1 + minimum Phase 2).
 - [x] Vercel config and build script; START_SERVER.bat / start_server.sh
 - [x] 29 pytest tests, 7 browser flows, screenshots at 390/768/1024/1440
 
+## Done in pass 2
+- [x] Theme v2: logo palette, Openbrief-style photo hero, serif accent, pill CTAs, floating nav, showcase, CTA photo panel
+- [x] App shell for all demos (sidebar groups, top bar, bell, lime KPI tiles, receipt cards)
+- [x] D3.js chart library replacing Chart.js (value labels, hover band, combo bar+line, horizontal bars, area)
+- [x] Micro-interactions: command palette, liquid tabs, accordion, toast stack with undo countdown, slide to confirm, bell ring, tilt cards
+- [x] Phase 3: DataBridge v1 (upload, header detection, mapping + templates, validation, commit, history, rollback) as a third portfolio demo; capability status → Functional Demo
+- [x] Alembic revision `databridge imports`; tested incrementally on PostgreSQL 16
+- [x] 34 pytest tests, 9 browser flows (dev + production mode on PostgreSQL)
+
 ## Blocked (needs the owner)
 - [ ] Connect GitHub to Claude or push the repo yourself (DEPLOYMENT §1)
 - [ ] Create Vercel Pro project and Neon databases, set env vars (DEPLOYMENT §2–4)
@@ -28,6 +37,7 @@ Updated 9 Dec 2026 (end of Phase 1 + minimum Phase 2).
 - [ ] Manual screen-reader pass (NVDA + VoiceOver) and Lighthouse run on the Preview URL
 - [ ] Review the eight blocked design references; update DESIGN.md
 - [ ] Organization/tenant model (`organizations`, `organization_id` on domain tables) before the first client pilot
-- [ ] DataBridge v1: upload Excel/CSV, header detection, mapping templates, validation preview, commit/rollback
+- [ ] Replace the rendered landscapes with licensed photographs if wanted (same file names)
+- [ ] DataBridge v2: transformation rules, scheduled sync, SQL/API sources, per-organization targets
 - [ ] Engineering pilot slice on real (anonymised) samples: work order → evidence → billable queue → invoice export file
 - [ ] Buyer interviews (up to five) per spec §28 Phase 0; record findings in PRODUCT.md

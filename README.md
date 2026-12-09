@@ -2,7 +2,7 @@
 
 Corporate website, solution catalog, Solution Builder, inquiry admin and two working portfolio demos ("website in a website") for SQUBECK, an independent B2B software studio.
 
-- Stack: Python 3.12+, FastAPI, SQLAlchemy, Alembic, Jinja2, vanilla JS, Chart.js. SQLite locally, PostgreSQL in Preview/Production.
+- Stack: Python 3.12+, FastAPI, SQLAlchemy, Alembic, Jinja2, vanilla JS, D3.js. SQLite locally, PostgreSQL in Preview/Production.
 - Status: runs locally and in production mode on PostgreSQL; **not deployed yet** (see DEPLOYMENT.md).
 
 ## Run locally
@@ -28,6 +28,7 @@ Admin password hash: `python scripts/hash_password.py`.
 | `/portfolio` | Completed work (2 independent demos), category filter |
 | `/portfolio/work-order-to-cash-reconciliation/demo` | Working demo: work order → invoice → payment matching |
 | `/portfolio/workforce-headcount-and-leave/demo` | Working demo: headcount on any reporting date, leave risk |
+| `/portfolio/databridge-excel-import/demo` | Working demo: Excel/CSV import with mapping, validation, commit, rollback |
 | `/contact`, `/solution-builder` | Inquiry forms (stored with reference numbers) |
 | `/admin` | Private inquiry pipeline |
 | `/api/docs` | OpenAPI (disabled in production unless `SHOW_API_DOCS=true`) |

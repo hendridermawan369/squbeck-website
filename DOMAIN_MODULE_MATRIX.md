@@ -717,7 +717,7 @@ Demand plan, bill of materials, production orders, QC release, finished goods, d
 
 | Capability | Group | Status | Note | Used by |
 |---|---|---|---|---|
-| DataBridge | Data & Reporting | Concept | The demo data on this site was prepared with an offline script, not with DataBridge. The user-facing import tool is not built. | HRIS, Accounting, Finance, Education, Logistics |
+| DataBridge | Data & Reporting | Functional Demo | Upload, header detection, mapping templates, validation, commit and rollback run in the import demo for two target schemas. Scheduled synchronisation, SQL/API sources and transformation rules are Concept. | HRIS, Accounting, Finance, Education, Logistics |
 | ReportPilot | Data & Reporting | Concept | Not built. The demos offer CSV export of tables only. | HRIS, Accounting, Finance, Operations, Commercial |
 | FinSight | Data & Reporting | Concept | Not built. | Finance, Accounting, Project Management |
 | Workforce360 | People & Operations | Functional Demo | Headcount at any reporting date, movement, turnover and leave balances run in the workforce demo. Manpower planning and the monthly report are Concept. | HRIS |

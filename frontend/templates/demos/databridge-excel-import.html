@@ -1,0 +1,64 @@
+{% extends "layouts/app.html" %}
+{% from "components/icons.html" import icon, ic %}
+{% set app_title = "DataBridge" %}{% set app_role = "Data steward" %}{% set app_initials = "DS" %}
+{% block sidenav %}
+<div class="nav-group"><button type="button" aria-expanded="true">{{ ic("upload") }}<span>Import</span>{{ ic("chev", "chev") }}</button>
+  <ul><li><button class="nav-item" type="button" data-view="import" data-title="New import">New import</button></li>
+      <li><button class="nav-item" type="button" data-view="history" data-title="Import history">Import history<span class="count" data-count="history"></span></button></li></ul></div>
+<div class="nav-group"><button type="button" aria-expanded="true">{{ ic("table") }}<span>Data</span>{{ ic("chev", "chev") }}</button>
+  <ul><li><button class="nav-item" type="button" data-view="records" data-title="Committed records">Committed records</button></li></ul></div>
+{% endblock %}
+{% block views %}
+<section class="view" id="v-import" aria-labelledby="h-imp">
+  <div class="view-head"><div><h1 id="h-imp">Import a spreadsheet</h1><p>Upload Excel or CSV, check the detected header row, map columns, validate, then commit. Imports stay in this browser session for 24 hours.</p></div>
+    <div class="stepper" aria-label="Progress" data-stepper><span class="on">1 Upload</span><span>2 Map</span><span>3 Validate</span><span>4 Commit</span></div></div>
+  {% if not settings.storage_ready %}<div class="alert alert--error" role="alert">This deployment has no database, so imports cannot be stored. The rest of the site works.</div>{% endif %}
+  <div class="grid-main">
+    <div class="card">
+      <div class="card__head"><h2>1. Choose a target and a file</h2></div>
+      <div class="liquid" role="group" aria-label="Target table" data-target>
+        <button type="button" data-t="work_orders" aria-pressed="true">Engineering work orders</button><button type="button" data-t="employees" aria-pressed="false">Employee master</button></div>
+      <label class="dropzone" data-drop>
+        <input type="file" accept=".csv,.xlsx" data-file>
+        <strong>Drop a .csv or .xlsx file here</strong><br><span class="small muted">or click to browse · up to 2 MB and 5,000 rows</span>
+      </label>
+      <div data-upload-msg aria-live="polite"></div>
+    </div>
+    <div class="card"><div class="card__head"><h2>Try a deliberately messy file</h2></div>
+      <ul class="checklist small">
+        <li><a href="/static/samples/work-orders-export.csv" download>work-orders-export.csv</a>: title rows above the header, mixed date formats, "$" amounts, a duplicate ID, an invalid date, a formula, an unknown job type.</li>
+        <li><a href="/static/samples/employees-hr-export.xlsx" download>employees-hr-export.xlsx</a>: Indonesian headers (NIK, Tanggal Masuk), "Tetap/PKWT" statuses, an exit date before the join date.</li>
+      </ul><p class="sub">Synthetic data only. Do not upload real personal or client data.</p></div>
+  </div>
+  <div class="card" data-map-card hidden>
+    <div class="card__head"><div><h2>2. Map columns</h2><p class="sub" data-file-info></p></div>
+      <div class="search-row"><div class="field"><label for="hdr">Header row</label><select id="hdr" data-header></select></div>
+        <div class="field"><label for="tpl">Apply template</label><select id="tpl" data-tpl><option value="">—</option></select></div></div></div>
+    <div class="map-grid" data-map></div>
+    <div class="btn-row"><button class="btn btn--primary" type="button" data-validate>Validate<span class="disc">{{ icon("arrow-right") }}</span></button>
+      <button class="btn btn--secondary btn--small" type="button" data-save-tpl>Save mapping as template</button></div>
+    <details><summary>Preview the first rows of the file</summary><div data-raw></div></details>
+  </div>
+  <div data-results hidden>
+    <div class="tiles" data-v-tiles></div>
+    <div class="grid-main">
+      <div class="card table-card"><div class="card__head"><h2>3. Problems by row</h2><span class="small muted">first 200 shown</span></div><div data-errors-table></div></div>
+      <div class="card"><div class="card__head"><h2>Problems by field</h2></div><div data-chart="fields"></div></div>
+    </div>
+    <div class="card table-card"><div class="card__head"><h2>Converted valid rows</h2><span class="small muted">first 20</span></div><div data-preview></div></div>
+    <div class="card"><div class="card__head"><h2>4. Commit</h2></div><p class="sub">Valid rows are written in one transaction. Invalid rows are left out and stay listed above. You can roll back from Import history.</p><div data-commit></div></div>
+  </div>
+</section>
+<section class="view" id="v-history" aria-labelledby="h-his" hidden>
+  <div class="view-head"><div><h1 id="h-his">Import history</h1><p>Every import in this browser session. Rolling back removes exactly the rows that import committed; you have six seconds to undo.</p></div></div>
+  <div class="tiles" data-h-tiles></div>
+  <div class="card table-card"><div data-history></div></div>
+</section>
+<section class="view" id="v-records" aria-labelledby="h-rec" hidden>
+  <div class="view-head"><div><h1 id="h-rec">Committed records</h1><p>What the target tables contain for this session after commits and rollbacks (first 100).</p></div>
+    <div class="liquid" role="group" aria-label="Target table" data-rec-target><button type="button" data-t="work_orders" aria-pressed="true">Work orders</button><button type="button" data-t="employees" aria-pressed="false">Employees</button></div></div>
+  <div class="card table-card"><div data-records></div></div>
+</section>
+{% endblock %}
+{% block footnote %}Public demo: files are parsed on the server, never executed; formulas are rejected. Imports and records are deleted after 24 hours.{% endblock %}
+{% block scripts %}<script src="/static/vendor/d3.min.js" defer></script><script src="/static/js/charts.js" defer></script><script src="/static/js/app.js" defer></script><script src="/static/js/demos/common.js" defer></script><script src="/static/js/demos/databridge.js" defer></script>{% endblock %}

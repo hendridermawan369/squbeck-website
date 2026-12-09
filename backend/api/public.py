@@ -49,3 +49,18 @@ def services():
 def projects(category: str | None = None):
     items = [p for p in c.PROJECTS if not category or category in p["categories"]]
     return {"categories": c.PORTFOLIO_CATEGORIES, "projects": items}
+
+
+@router.get("/search-index")
+def search_index():
+    """Entries for the command palette (⌘K). Public content only."""
+    items = [{"t": t, "u": u, "k": "Page"} for u, t in [("/", "Home"), ("/solutions", "Solutions"), ("/portfolio", "Portfolio"), ("/services", "Services"),
+             ("/about", "About"), ("/how-we-work", "How We Work"), ("/contact", "Contact"), ("/solution-builder", "Solution Builder"),
+             ("/privacy", "Privacy Policy"), ("/terms", "Terms of Use")]]
+    items += [{"t": b["name"], "u": f"/solutions/lines/{b['slug']}", "k": "Business line"} for b in c.BUSINESS_LINES]
+    items += [{"t": f"{s['name']} suite", "u": f"/solutions/suites/{s['slug']}", "k": "Suite"} for s in c.SUITES]
+    items += [{"t": x["name"], "u": f"/solutions/capabilities/{x['slug']}", "k": "Capability"} for x in c.CAPABILITIES]
+    items += [{"t": p["title"], "u": f"/portfolio/{p['slug']}", "k": "Case study"} for p in c.PROJECTS]
+    items += [{"t": "Open demo: " + p["title"], "u": f"/portfolio/{p['slug']}/demo", "k": "Demo"} for p in c.PROJECTS if p["demo"]]
+    items += [{"t": f"{m['name']} ({s['name']})", "u": f"/solutions/suites/{s['slug']}#mods", "k": m["status"]} for s in c.SUITES for m in c.suite_modules(s)]
+    return {"items": items}

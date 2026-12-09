@@ -519,7 +519,7 @@ PORTFOLIO_CATEGORIES = ["Human Capital Information System", "E-Commerce", "Event
 
 PROJECTS = [
     {
-        "slug": "work-order-to-cash-reconciliation",
+        "slug": "work-order-to-cash-reconciliation", "short": "Work order to cash",
         "title": "From completed field work to a matched payment",
         "subtitle": "Work order, evidence, invoice and bank matching in one traceable flow",
         "type": "Independent Demo", "year": 2026, "categories": ["Finance", "ERP", "Dashboard"],
@@ -539,7 +539,7 @@ PROJECTS = [
         "outcome": "Not a client project, so there are no business results to report. The demo shows the measurements a pilot would track: median days from completion to invoice, value of approved work not billed, and open payment exceptions.",
     },
     {
-        "slug": "workforce-headcount-and-leave",
+        "slug": "workforce-headcount-and-leave", "short": "Workforce & leave",
         "title": "Headcount on any reporting date, with leave liability",
         "subtitle": "Workforce dashboard that rebuilds history instead of overwriting it",
         "type": "Independent Demo", "year": 2026, "categories": ["Human Capital Information System", "Dashboard"],
@@ -567,6 +567,33 @@ FOUNDER = {
             "administration, and analytical reports and presentations prepared for executive management. He designs and builds "
             "SQUBECK's software himself."),
 }
+
+PROJECTS.append({
+    "slug": "databridge-excel-import", "short": "Excel import",
+    "title": "Messy spreadsheet in, validated records out, with rollback",
+    "subtitle": "Upload, header detection, column mapping, validation, commit and rollback for Excel and CSV files",
+    "type": "Independent Demo", "year": 2026, "categories": ["ERP", "SaaS"],
+    "suites": ["engineering", "hris"], "lines": [], "capabilities": ["databridge"], "demo": True,
+    "image": "/static/img/screens/databridge-import.png",
+    "problem": "Every system migration and monthly report starts with someone else's spreadsheet: a title row above the headers, local column names, dates in three formats, amounts with currency symbols, duplicate IDs and the odd formula. Teams fix these by hand, and nobody can undo a bad import.",
+    "built": [
+        "Upload of .csv and .xlsx (2 MB, 5,000 rows) with automatic header-row detection and a manual override.",
+        "Column mapping suggested from names and synonyms (including Indonesian HR headers such as NIK and Tanggal Masuk), editable in the browser and savable as a template.",
+        "Type conversion for dates (ISO, DD/MM/YYYY, Excel serials) and amounts (USD and Rupiah formats), allowed-value checks with aliases, duplicate and cross-import key checks, formula detection.",
+        "Validation report with a defined quality score (valid rows / total rows) and errors by field and row.",
+        "Commit of valid rows in one transaction, import history, and rollback that removes exactly the rows of that import.",
+    ],
+    "constraints": "Public demo: imports belong to an anonymous browser session and are deleted after 24 hours. Two target schemas (work orders, employee master). Two deliberately messy sample files are provided; do not upload real personal or client data.",
+    "role": "SQUBECK designed the import engine, validation rules, interface and tests.",
+    "tech": ["FastAPI", "PostgreSQL / SQLite", "openpyxl", "D3.js", "Vanilla JavaScript", "pytest"],
+    "outcome": "Not a client project, so there are no business results to report. On the bundled work-order sample the validator flags 6 of 60 rows (quality score 90%), each with a row number and reason.",
+})
+for _cap in CAPABILITIES:
+    if _cap["slug"] == "databridge":
+        _cap["status"] = "Functional Demo"
+        _cap["status_note"] = ("Upload, header detection, mapping templates, validation, commit and rollback run in the import demo for two target schemas. "
+                               "Scheduled synchronisation, SQL/API sources and transformation rules are Concept.")
+        _cap["demo"] = "/portfolio/databridge-excel-import/demo"
 
 # --------------------------------------------------------------------------- helpers
 def _load_samples() -> dict:

@@ -599,6 +599,52 @@
         }
       }
     },
+    "demo-databridge": {
+      "390": {
+        "status": 200,
+        "overflow_px": 0,
+        "console_errors": [],
+        "a11y": {
+          "multiple_or_missing_h1": 0,
+          "img_without_alt": 0,
+          "unlabeled_controls": 0,
+          "nameless_controls": 0
+        }
+      },
+      "768": {
+        "status": 200,
+        "overflow_px": 0,
+        "console_errors": [],
+        "a11y": {
+          "multiple_or_missing_h1": 0,
+          "img_without_alt": 0,
+          "unlabeled_controls": 0,
+          "nameless_controls": 0
+        }
+      },
+      "1024": {
+        "status": 200,
+        "overflow_px": 0,
+        "console_errors": [],
+        "a11y": {
+          "multiple_or_missing_h1": 0,
+          "img_without_alt": 0,
+          "unlabeled_controls": 0,
+          "nameless_controls": 0
+        }
+      },
+      "1440": {
+        "status": 200,
+        "overflow_px": 0,
+        "console_errors": [],
+        "a11y": {
+          "multiple_or_missing_h1": 0,
+          "img_without_alt": 0,
+          "unlabeled_controls": 0,
+          "nameless_controls": 0
+        }
+      }
+    },
     "how-we-work": {
       "390": {
         "status": 200,

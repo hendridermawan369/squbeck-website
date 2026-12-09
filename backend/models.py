@@ -79,3 +79,42 @@ class LoginAttempt(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
     __table_args__ = (Index("ix_login_attempts_ip_time", "ip_hash", "created_at"),)
+
+
+class ImportJob(Base):
+    """DataBridge import. Public demo jobs are scoped to an anonymous demo session and expire after 24h."""
+    __tablename__ = "import_jobs"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    session_key: Mapped[str] = mapped_column(String(64), index=True)
+    filename: Mapped[str] = mapped_column(String(200))
+    target: Mapped[str] = mapped_column(String(40))
+    status: Mapped[str] = mapped_column(String(20), default="Uploaded")  # Uploaded, Validated, Committed, Rolled back
+    header_row: Mapped[int] = mapped_column(Integer, default=0)
+    columns: Mapped[list] = mapped_column(JSON, default=list)
+    rows: Mapped[list] = mapped_column(JSON, default=list)
+    mapping: Mapped[dict] = mapped_column(JSON, default=dict)
+    summary: Mapped[dict] = mapped_column(JSON, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
+
+
+class MappingTemplate(Base):
+    __tablename__ = "mapping_templates"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    session_key: Mapped[str] = mapped_column(String(64), index=True)
+    name: Mapped[str] = mapped_column(String(80))
+    target: Mapped[str] = mapped_column(String(40))
+    mapping: Mapped[dict] = mapped_column(JSON, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class SandboxRecord(Base):
+    """Committed rows of a demo import. Deleted on rollback or expiry."""
+    __tablename__ = "sandbox_records"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    job_id: Mapped[int] = mapped_column(ForeignKey("import_jobs.id", ondelete="CASCADE"), index=True)
+    session_key: Mapped[str] = mapped_column(String(64), index=True)
+    target: Mapped[str] = mapped_column(String(40))
+    record_key: Mapped[str] = mapped_column(String(80))
+    data: Mapped[dict] = mapped_column(JSON, default=dict)
+    __table_args__ = (Index("ix_sandbox_session_target_key", "session_key", "target", "record_key"),)

@@ -48,6 +48,9 @@ Fragmented spreadsheets; repetitive monthly reporting; inconsistent data; manual
 | F16 | DataBridge user-facing import (upload, mapping, validation, rollback) | P1 | Not started | Phase 3 |
 | F17 | ReportPilot scheduled PDF/PPTX/XLSX reports with approval and snapshots | P1 | Not started | Phase 4 |
 | F18 | Email notification to SQUBECK on new inquiry | P1 | Not started | Needs a mail provider and owner decision; admin must check `/admin` for now |
+| F20 | Theme v2 from owner references: photo hero, app-shell dashboards, D3 charts, micro-interactions | P0 | Done | DESIGN.md §10; `capture.py` 0 console/CSP errors at 4 widths |
+| F21 | DataBridge v1 (Phase 3): upload .csv/.xlsx, header detection + override, suggested and editable mapping, mapping templates in DB, type conversion, validation report with quality score, one-transaction commit, history, rollback | P0 | Done | `tests/test_databridge.py` (5 tests); flow databridge-import-commit-rollback (dev + PostgreSQL) |
+| F22 | Command palette over pages, suites, modules and demos | P1 | Done | flow command-palette |
 | F19 | Production URL on Vercel with managed PostgreSQL | P0 | Blocked | Needs GitHub connection, Vercel account and database (see DEPLOYMENT.md) |
 
 ## 5. Non-functional requirements
@@ -58,7 +61,7 @@ Fragmented spreadsheets; repetitive monthly reporting; inconsistent data; manual
 | N2 | Privacy: demo data synthetic; identifiers, birth dates, bank, medical and family fields excluded from public previews and demos | P0 | Done | `build_demo_data.py` SENSITIVE filter; `test_workforce_endpoints` |
 | N3 | Accessibility: WCAG 2.2 AA target — semantic landmarks, one h1, labelled controls, visible focus, keyboard tabs (arrow keys), dialogs, chart data tables, reduced motion, contrast ≥4.5:1 for text | P0 | Partial | Structural checks in `capture.py` pass at 4 widths; manual screen-reader test not yet done |
 | N4 | Responsive at 390/768/1024/1440 with no horizontal overflow | P0 | Done | `docs/screenshots/report.json` |
-| N5 | Performance: self-hosted fonts and Chart.js (no third-party requests), static assets via CDN on Vercel, demo store read-only SQLite (3 MB), summaries < 200 ms locally | P1 | Partial | Lighthouse not run (no network to PageSpeed from workspace) |
+| N5 | Performance: self-hosted fonts and D3.js (no third-party requests), static assets via CDN on Vercel, demo store read-only SQLite (3 MB), summaries < 200 ms locally | P1 | Partial | Lighthouse not run (no network to PageSpeed from workspace) |
 | N6 | Durability: inquiries stored in PostgreSQL in Preview/Production; app refuses to accept inquiries without durable storage | P0 | Done (code) / Blocked (cloud) | Local PostgreSQL production simulation incl. restart; 503 path tested |
 | N7 | Honest content: no fabricated clients, testimonials, stats, contacts or capabilities | P0 | Done | `test_no_fabricated_social_proof`; editorial review in QUALITY_GATES.md |
 | N8 | Maintainability: modular monolith, one catalog source of truth, generated domain matrix, migrations via Alembic | P1 | Done | `scripts/gen_domain_matrix.py`, `migrations/` |

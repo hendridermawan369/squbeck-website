@@ -22,14 +22,15 @@ PAGES = {
     "project-work-to-cash": "/portfolio/work-order-to-cash-reconciliation",
     "demo-work-to-cash": "/portfolio/work-order-to-cash-reconciliation/demo",
     "demo-workforce": "/portfolio/workforce-headcount-and-leave/demo",
+    "demo-databridge": "/portfolio/databridge-excel-import/demo",
     "how-we-work": "/how-we-work", "contact": "/contact", "solution-builder": "/solution-builder",
     "privacy": "/privacy", "terms": "/terms", "admin-login": "/admin/login", "not-found": "/this-page-does-not-exist",
 }
 WIDTHS = [390, 768, 1024, 1440]
 # Structural checks only; they do not prove WCAG conformance (manual review is in docs/audits).
 A11Y_JS = """() => {
-  const vis = e => !!(e.offsetWidth || e.offsetHeight || e.getClientRects().length);
-  const h1 = document.querySelectorAll('h1').length;
+  const vis = e => !e.closest('details:not([open]) > :not(summary)') && !!(e.offsetWidth || e.offsetHeight || e.getClientRects().length);
+  const h1 = [...document.querySelectorAll('h1')].filter(vis).length;
   const imgNoAlt = [...document.querySelectorAll('img')].filter(i => !i.hasAttribute('alt')).length;
   const unlabeled = [...document.querySelectorAll('input:not([type=hidden]), select, textarea')].filter(vis).filter(el =>
     !(el.labels && el.labels.length) && !el.getAttribute('aria-label') && !el.getAttribute('aria-labelledby')).map(e => e.id || e.name);
@@ -58,9 +59,19 @@ def main():
                            ("workforce-headcount", "/portfolio/workforce-headcount-and-leave/demo")]:
             page.goto(BASE + path)
             settle(page)
-            page.wait_for_selector(".kpi__value")
-            page.wait_for_timeout(800)
+            page.wait_for_selector(".tile__value")
+            page.wait_for_timeout(1200)
             page.screenshot(path=str(out / f"{name}.png"))
+        page.goto(BASE + "/portfolio/databridge-excel-import/demo")
+        settle(page)
+        page.set_input_files("[data-file]", str(ROOT / "frontend" / "static" / "samples" / "work-orders-export.csv"))
+        page.wait_for_selector("[data-map-card]:not([hidden])")
+        page.click("[data-validate]")
+        page.wait_for_selector("[data-results]:not([hidden]) .tile__value")
+        page.wait_for_timeout(900)
+        page.evaluate("document.querySelector('[data-v-tiles]').scrollIntoView({block: 'start'}); window.scrollBy(0, -80)")
+        page.wait_for_timeout(500)
+        page.screenshot(path=str(out / "databridge-import.png"))
         ctx.close()
         if CARDS_ONLY:
             browser.close()

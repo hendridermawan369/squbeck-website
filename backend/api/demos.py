@@ -71,11 +71,11 @@ def unbilled_age(r: dict, today: date) -> int | None:
     return (today - _d(r["acceptance_date"])).days
 
 
-def work_to_cash_summary(rows: list[dict], today: date) -> dict:
+def work_to_cash_summary(rows: list[dict], today: date, window: int = 90) -> dict:
     """KPIs a work-to-cash pilot would be measured on."""
-    window = today - timedelta(days=90)
+    since = today - timedelta(days=window)
     lags = [(_d(r["invoice_date"]) - _d(r["completion_date"])).days for r in rows
-            if r["invoice_date"] and _d(r["invoice_date"]) > window]
+            if r["invoice_date"] and _d(r["invoice_date"]) > since]
     ready = [r for r in rows if r["stage"] == "Ready to bill"]
     exceptions = [r for r in rows if r["stage"] == "Payment exception"]
     unidentified = [r for r in rows if r["stage"] == "Receipt unidentified"]
@@ -106,7 +106,9 @@ def work_to_cash_summary(rows: list[dict], today: date) -> dict:
         "as_of": today.isoformat(), "currency": "USD", "work_orders": len(rows),
         "kpis": {
             "median_days_completion_to_invoice": statistics.median(lags) if lags else None,
-            "invoices_in_window": len(lags),
+            "invoices_in_window": len(lags), "window_days": window,
+            "invoiced_in_window": round(sum(r["invoice_amount"] for r in rows if r["invoice_date"] and _d(r["invoice_date"]) > since), 2),
+            "collected_in_window": round(sum(r["payment_amount"] or 0 for r in rows if r["payment_date"] and _d(r["payment_date"]) > since), 2),
             "approved_unbilled_value": round(sum(r["invoice_amount"] for r in ready), 2),
             "approved_unbilled_count": len(ready),
             "approved_unbilled_over_14d": sum(1 for r in ready if unbilled_age(r, today) > 14),
@@ -133,8 +135,8 @@ def wtc_filters():
 
 
 @router.get("/work-to-cash/summary")
-def wtc_summary(region: str | None = None, job_type: str | None = None):
-    return work_to_cash_summary(_filter_wo(region, job_type), as_of())
+def wtc_summary(region: str | None = None, job_type: str | None = None, window: int = Query(90, ge=7, le=365)):
+    return work_to_cash_summary(_filter_wo(region, job_type), as_of(), window)
 
 
 SORTS = {"completion_date": "completion_date", "invoice_amount": "invoice_amount", "customer_name": "customer_name",
