@@ -1,0 +1,35 @@
+{% extends "layouts/base.html" %}
+{% from "components/ui.html" import status, crumbs, cta_band %}
+{% from "components/icons.html" import icon %}
+{% block main %}
+<section class="page-head"><div class="wrap">
+  {{ crumbs([("Solutions", "/solutions"), (line.name, None)]) }}
+  <span class="eyebrow">Business line · {{ line.scope }}</span>
+  <h1>{{ line.name }}</h1>
+  <p class="lead">{{ line.handoff }}</p>
+  <div class="btn-row">{{ status(line.status) }}<span class="small muted">{{ line.status_note }}</span></div>
+</div></section>
+<section class="section section--tight"><div class="wrap grid-2">
+  <div>
+    <dl class="def">
+      <dt>Who buys it</dt><dd>{{ line.buyer }}</dd>
+      <dt>Smallest paid pilot</dt><dd>{{ line.pilot }}</dd>
+      <dt>What we measure</dt><dd><ul class="checklist">{% for x in line.measure %}<li>{{ x }}</li>{% endfor %}</ul></dd>
+      <dt>Integrations</dt><dd>{{ line.integrations | join("; ") }}</dd>
+    </dl>
+    <p class="note note--warn">{{ line.caveat }}</p>
+  </div>
+  <div>
+    <h2 class="h3-size">Suites involved</h2>
+    <ul class="rows">{% for slug in line.suites %}{% set s = catalog.SUITE_BY_SLUG[slug] %}{% set st = suite_status(s) %}
+      <li><span class="mono">{{ "%02d" | format(loop.index) }}</span><h3><a href="/solutions/suites/{{ s.slug }}">{{ s.name }}</a></h3><p>{{ status(st.label) }} {{ st.text }}</p></li>{% endfor %}</ul>
+    <h2 class="h3-size">Capabilities used</h2>
+    <ul class="pill-list">{% for c in line.capabilities %}<li><a href="/solutions/capabilities/{{ c }}">{{ catalog.CAP_BY_SLUG[c].name }}</a></li>{% endfor %}</ul>
+    <div class="btn-row">
+      {% if line.demo %}<a class="btn btn--primary" href="{{ line.demo }}">Open the working demo {{ icon("arrow-right") }}</a>{% endif %}
+      <a class="btn btn--secondary" href="/solution-builder?line={{ line.slug }}&kind=proposal">Request a proposal</a>
+    </div>
+  </div>
+</div></section>
+{{ cta_band() }}
+{% endblock %}

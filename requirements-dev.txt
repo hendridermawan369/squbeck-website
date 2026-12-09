@@ -1,0 +1,9 @@
+-r requirements.txt
+pytest==9.1.1
+httpx2==2.13.1
+playwright==1.63.0
+# Only for scripts/build_demo_data.py (not needed at runtime)
+pandas==3.0.5
+numpy
+python-calamine==0.8.2
+openpyxl==3.1.5

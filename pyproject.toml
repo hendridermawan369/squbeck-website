@@ -1,0 +1,32 @@
+[project]
+name = "squbeck"
+version = "1.0.0"
+description = "SQUBECK website, Solution Builder, inquiry admin and portfolio demos"
+requires-python = ">=3.12"
+dependencies = [
+  "fastapi==0.166.0",
+  "uvicorn==0.54.0",
+  "jinja2==3.1.6",
+  "sqlalchemy==2.1.10",
+  "alembic==1.20.1",
+  "psycopg[binary]==3.3.10",
+  "itsdangerous==2.2.0",
+  "reportlab==5.0.1",
+]
+
+[tool.vercel]
+# Vercel looks for a FastAPI instance named `app` here.
+entrypoint = "backend.main:app"
+
+[tool.vercel.scripts]
+# Runs after dependencies install, before deploy. Applies migrations to the database of
+# the environment being built (Preview and Production have separate DATABASE_URL values).
+build = "python scripts/vercel_build.py"
+
+[tool.vercel.fastapi.static]
+# Our security-header middleware would otherwise keep /static in the function. Static files
+# are public, so serve them from the CDN; headers for them are set in vercel.json.
+cdn = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

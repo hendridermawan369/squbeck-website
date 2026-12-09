@@ -1,0 +1,115 @@
+{% extends "layouts/base.html" %}
+{% from "components/ui.html" import status, section_head, project_card, cta_band %}
+{% from "components/icons.html" import icon %}
+{% block main %}
+<section class="hero">
+  <div class="wrap hero__grid">
+    <div>
+      <span class="eyebrow">Independent B2B software studio</span>
+      <h1>Business systems built around the way you work.</h1>
+      <p class="lead">We connect operations, finance, and reporting in modular software built around the way your team works. Start with one delayed workflow and add modules as your needs grow.</p>
+      <div class="btn-row">
+        <a class="btn btn--primary" href="/solutions">Explore solutions {{ icon("arrow-right") }}</a>
+        <a class="btn btn--secondary" href="/portfolio/work-order-to-cash-reconciliation/demo">View live demo</a>
+      </div>
+      <p class="hero__note"><span><strong>How engagements start:</strong> a paid pilot on one workflow, one branch and one cycle, measured against your current baseline. Prices are agreed after discovery.</span></p>
+    </div>
+    <figure class="shot">
+      <div class="shot__bar" aria-hidden="true"><i></i><i></i><i></i><span>squbeck · work-order-to-cash demo</span></div>
+      <a href="/portfolio/work-order-to-cash-reconciliation/demo"><img src="/static/img/screens/work-order-to-cash.png" width="1440" height="900"
+        alt="The work-order-to-cash demo: billing KPIs, a chart of invoiced versus collected amounts, and the approved-but-unbilled queue"></a>
+      <figcaption>Screenshot of the working demo. Synthetic data as of 30 Sep 2026. Click to open it.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="problems">
+  <div class="wrap">
+    {{ section_head("01", "The problem", "Where work, documents and money get stuck", "Most of the companies we talk to already own accounting or HR software. The delays happen in the handoffs between teams and files.", id="problems") }}
+    <ol class="rows">
+      {% for t, d in [
+        ("Fragmented spreadsheets", "The same customer, employee or item lives in several files with different values."),
+        ("Repetitive monthly reporting", "Analysts rebuild the same report every month by copying data between workbooks."),
+        ("Inconsistent data", "Totals change depending on who exported the file and when."),
+        ("Manual validation", "Someone checks each line by eye because nothing rejects bad input."),
+        ("Disconnected workflows", "Requests and approvals move by chat, so nobody can show who approved what."),
+        ("Completed work not ready to invoice", "Jobs are finished, but photos and customer sign-off arrive late, so billing waits."),
+        ("Payments that cannot be reconciled quickly", "Receipts arrive short, partial or without a reference, and finance matches them by hand.")] %}
+      <li><span class="mono">{{ "%02d" | format(loop.index) }}</span><h3>{{ t }}</h3><p>{{ d }}</p></li>
+      {% endfor %}
+    </ol>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="solutions-h">
+  <div class="wrap">
+    {{ section_head("02", "Solutions", "Four entry points, one shared core", "Each business line starts as a small paid pilot. Modules from 17 business suites and ten reusable capabilities are added as the pilot proves itself.", id="solutions-h") }}
+    <div class="lines">
+      {% for b in catalog.BUSINESS_LINES %}
+      <article class="line">
+        <div class="line__meta"><span class="tag">{{ b.scope }}</span>{{ status(b.status) }}</div>
+        <h3><a href="/solutions/lines/{{ b.slug }}">{{ b.name }}</a></h3>
+        <p>{{ b.handoff }}</p>
+        <span class="link-arrow">Pilot and status {{ icon("arrow-right") }}</span>
+      </article>
+      {% endfor %}
+    </div>
+    <div class="index-list" aria-label="All business suites">
+      {% for g in catalog.GROUPS %}
+      <div><h4>{{ g.name }}</h4><ul>{% for s in catalog.SUITES if s.group == g.key %}<li><a href="/solutions/suites/{{ s.slug }}">{{ s.name }}</a></li>{% endfor %}</ul></div>
+      {% endfor %}
+    </div>
+    <p class="small muted">Statuses are shown on every solution page. A catalog page does not mean the software is finished.</p>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="auto-h">
+  <div class="wrap">
+    {{ section_head("03", "Automation", "From scattered files to a report someone can trust", "This is the pipeline every SQUBECK module is built on. The status line shows what runs on this website today.", id="auto-h") }}
+    <ol class="pipeline">
+      {% for n, t, d, s in [
+        ("Input", "Spreadsheets & exports", "Excel, CSV, bank statements and system exports from each team.", "Concept"),
+        ("Validate", "Check and reject", "Required fields, types, duplicates and references are checked before anything is saved.", "Concept"),
+        ("Normalise", "One record per thing", "One customer, one employee, one invoice, linked across files.", "Functional Demo"),
+        ("Calculate", "KPIs in Python/SQL", "Days to invoice, unbilled value, headcount on a date. Never typed in by hand.", "Functional Demo"),
+        ("Review", "Human decisions", "Exceptions go to a named reviewer. Nothing is closed automatically.", "Functional Demo"),
+        ("Report", "Dashboard & monthly pack", "Interactive dashboard today; scheduled PDF, PowerPoint and Excel reports are planned.", "Concept")] %}
+      <li><span class="mono">{{ "%02d" | format(loop.index) }} · {{ n }}</span><strong>{{ t }}</strong><p>{{ d }}</p>{{ status(s) }}</li>
+      {% endfor %}
+    </ol>
+    <p class="small muted">"Functional Demo" steps run in the two portfolio demos on prepared synthetic data. The import and scheduled-report steps are not built yet.</p>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="services-h">
+  <div class="wrap">
+    {{ section_head("04", "Services", "What you can hire us to do", "Grouped by the problem you have, not by technology.", id="services-h") }}
+    <ol class="rows">
+      {% for t, d, href in [
+        ("Find the delay and prove a fix", "Workflow discovery and a paid pilot for one workflow, with a baseline and a go/no-go comparison.", "/services#workflow-discovery-paid-pilot"),
+        ("Replace spreadsheets with a system", "Custom web applications, Excel-to-web migration and approval automation on a shared core.", "/services#custom-web-applications-modular-erp"),
+        ("Connect what you already own", "File-based integration with your accounting, ERP or HRIS first, API integration once the mapping is stable.", "/services#system-integration"),
+        ("Report without copy and paste", "Dashboards and monthly reports built from validated data, with documented metric definitions.", "/services#monthly-report-automation"),
+        ("Keep it running", "Implementation, training, maintenance and support for systems we build.", "/services#maintenance-hosting-support")] %}
+      <li><span class="mono">{{ "%02d" | format(loop.index) }}</span><h3><a href="{{ href }}">{{ t }}</a></h3><p>{{ d }}</p></li>
+      {% endfor %}
+    </ol>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="work-h">
+  <div class="wrap">
+    {{ section_head("05", "Selected work", "Completed work you can open and use", "Both projects are independent demos built by SQUBECK with synthetic data. Click a screenshot to open the working application inside this site.", id="work-h") }}
+    <div class="projects">{% for p in catalog.PROJECTS %}{{ project_card(p) }}{% endfor %}</div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="process-h">
+  <div class="wrap">
+    {{ section_head("06", "How we work", "Seven steps, small working slices", "You see working software every week or two, not a big reveal at the end.", id="process-h") }}
+    <ol class="process">{% for t, d in catalog.PROCESS %}<li><span class="mono">{{ "%02d" | format(loop.index) }}</span><h3>{{ t }}</h3><p>{{ d }}</p></li>{% endfor %}</ol>
+    <p><a class="link-arrow" href="/how-we-work">Pilot, implementation and subscription explained {{ icon("arrow-right") }}</a></p>
+  </div>
+</section>
+{{ cta_band() }}
+{% endblock %}

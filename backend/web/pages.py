@@ -1,0 +1,128 @@
+"""Server-rendered public pages (Jinja2). Interactivity is progressive JavaScript on top."""
+from __future__ import annotations
+
+from datetime import date
+
+from fastapi import APIRouter, HTTPException, Request
+from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse, Response
+from fastapi.templating import Jinja2Templates
+
+from ..config import ROOT, settings
+from ..security import read_session
+from ..content import catalog as c
+from ..schemas import AI_HOSTS, BUDGETS, CHARTS, COMPANY_SIZES, DASHBOARD_TYPES, DATA_SOURCES, DEPLOYMENTS, FEATURES, REPORT_FORMATS, TIMELINES
+
+templates = Jinja2Templates(directory=str(ROOT / "frontend" / "templates"))
+templates.env.globals.update(
+    catalog=c, settings=settings, CAP_GROUP_NAME=c.CAP_GROUP_NAME, year=date.today().year, GROUP_NAME=c.GROUP_NAME, suite_status=c.suite_status,
+    status_class=lambda s: "status--" + s.lower().replace(" ", "-"),
+)
+templates.env.tests["contains"] = lambda seq, item: item in (seq or [])
+router = APIRouter(include_in_schema=False)
+
+PAGES = {  # path -> (template, title, description)
+    "/": ("pages/home.html", None, "SQUBECK builds modular B2B software that connects operations, finance and reporting. Start with one workflow and add modules as needs grow."),
+    "/about": ("pages/about.html", "About", "SQUBECK is an independent B2B software studio. How we work, what we build and what we will not claim."),
+    "/services": ("pages/services.html", "Services", "Discovery and paid pilots, custom applications, integration, dashboards, report automation and support."),
+    "/solutions": ("pages/solutions.html", "Solutions", "Four business lines, 17 business suites and ten reusable capabilities, each with its real implementation status."),
+    "/portfolio": ("pages/portfolio.html", "Portfolio", "Completed work only: independent demo projects with synthetic data, with working demos where they exist."),
+    "/how-we-work": ("pages/how_we_work.html", "How We Work", "From one delayed workflow to a paid pilot, implementation and optional subscription."),
+    "/contact": ("pages/contact.html", "Contact", "Describe the workflow you want to fix. You get a reference number and a copy of your message."),
+    "/solution-builder": ("pages/builder.html", "Solution Builder", "Choose modules across any business area, describe your data and reporting, and download a project brief."),
+    "/privacy": ("pages/privacy.html", "Privacy Policy", "How SQUBECK handles information submitted through this website."),
+    "/terms": ("pages/terms.html", "Terms of Use", "Terms for using the SQUBECK website and its demos."),
+}
+
+
+def render(request: Request, template: str, status_code: int = 200, **ctx) -> HTMLResponse:
+    return templates.TemplateResponse(request, template, {"path": request.url.path, **ctx}, status_code=status_code)
+
+
+def _page(path: str):
+    template, title, desc = PAGES[path]
+
+    def view(request: Request):
+        extra = {}
+        if path == "/solution-builder":
+            extra = {"opts": {"data_sources": DATA_SOURCES, "features": FEATURES, "dashboard_types": DASHBOARD_TYPES, "charts": CHARTS,
+                              "formats": REPORT_FORMATS, "sizes": COMPANY_SIZES, "budgets": BUDGETS, "timelines": TIMELINES,
+                              "deployments": DEPLOYMENTS, "ai_hosts": AI_HOSTS}}
+        if path == "/portfolio":
+            cat = request.query_params.get("category")
+            extra = {"active_category": cat if cat in c.PORTFOLIO_CATEGORIES else None}
+        return render(request, template, title=title, description=desc, **extra)
+    return view
+
+
+for _path in PAGES:
+    router.add_api_route(_path, _page(_path), methods=["GET"], response_class=HTMLResponse)
+
+
+@router.get("/solutions/lines/{slug}", response_class=HTMLResponse)
+def line_detail(request: Request, slug: str):
+    line = c.LINE_BY_SLUG.get(slug) or _404()
+    return render(request, "pages/line_detail.html", title=line["name"], description=line["handoff"], line=line)
+
+
+@router.get("/solutions/suites/{slug}", response_class=HTMLResponse)
+def suite_detail(request: Request, slug: str):
+    suite = c.SUITE_BY_SLUG.get(slug) or _404()
+    return render(request, "pages/suite_detail.html", title=f"{suite['name']} suite", description=suite["summary"], suite=suite,
+                  sample=c.SAMPLES.get(suite["sample"]), status=c.suite_status(suite))
+
+
+@router.get("/solutions/capabilities/{slug}", response_class=HTMLResponse)
+def capability_detail(request: Request, slug: str):
+    cap = c.CAP_BY_SLUG.get(slug) or _404()
+    return render(request, "pages/capability_detail.html", title=cap["name"], description=cap["does"], cap=cap)
+
+
+@router.get("/portfolio/{slug}", response_class=HTMLResponse)
+def project_detail(request: Request, slug: str):
+    project = c.PROJECT_BY_SLUG.get(slug) or _404()
+    return render(request, "pages/project_detail.html", title=project["title"], description=project["subtitle"], project=project)
+
+
+@router.get("/portfolio/{slug}/demo", response_class=HTMLResponse)
+def project_demo(request: Request, slug: str):
+    project = c.PROJECT_BY_SLUG.get(slug) or _404()
+    if not project["demo"]:
+        raise HTTPException(404)
+    return render(request, f"demos/{slug}.html", title=f"Demo: {project['title']}", description=project["subtitle"], project=project,
+                  noindex=False)
+
+
+@router.get("/admin/login", response_class=HTMLResponse)
+def admin_login(request: Request):
+    if read_session(request):
+        return RedirectResponse("/admin", status_code=303)
+    return render(request, "admin/login.html", title="Admin sign in", description="", noindex=True)
+
+
+@router.get("/admin", response_class=HTMLResponse)
+def admin_home(request: Request):
+    # Cheap signature check to keep anonymous visitors out of the shell. Data endpoints
+    # still authorise every call against the database.
+    if not read_session(request):
+        return RedirectResponse("/admin/login", status_code=303)
+    return render(request, "admin/inquiries.html", title="Inquiries", description="", noindex=True)
+
+
+@router.get("/robots.txt", response_class=PlainTextResponse)
+def robots():
+    return "User-agent: *\nDisallow: /admin\nDisallow: /api/\nSitemap: " + settings.site_url.rstrip("/") + "/sitemap.xml\n"
+
+
+@router.get("/sitemap.xml")
+def sitemap():
+    base = settings.site_url.rstrip("/")
+    paths = [p for p in PAGES] + [f"/solutions/lines/{b['slug']}" for b in c.BUSINESS_LINES] + \
+        [f"/solutions/suites/{s['slug']}" for s in c.SUITES] + [f"/solutions/capabilities/{x['slug']}" for x in c.CAPABILITIES] + \
+        [f"/portfolio/{p['slug']}" for p in c.PROJECTS] + [f"/portfolio/{p['slug']}/demo" for p in c.PROJECTS if p["demo"]]
+    body = "".join(f"<url><loc>{base}{p}</loc></url>" for p in paths)
+    return Response(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{body}</urlset>',
+                    media_type="application/xml")
+
+
+def _404():
+    raise HTTPException(404)

@@ -1,0 +1,611 @@
+"""Single source of truth for public catalog content.
+
+Every status here must match what is actually implemented. If you ship a module,
+change its status here, add the evidence (test or demo route) in `evidence`, and
+regenerate DOMAIN_MODULE_MATRIX.md with `python scripts/gen_domain_matrix.py`.
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+STATUSES = {
+    "Concept": "Scoped and documented. No working software yet.",
+    "In Development": "Code exists but is not ready to demonstrate.",
+    "Functional Demo": "Runs on this website with synthetic data. Not deployed for a client.",
+    "Tested": "Functional demo plus a recorded acceptance test with a client or reviewer.",
+    "Production Deployment": "Running for a client in production.",
+}
+STATUS_ORDER = list(STATUSES)
+
+DEMO_ENG = "/portfolio/work-order-to-cash-reconciliation/demo"
+DEMO_HR = "/portfolio/workforce-headcount-and-leave/demo"
+
+
+def m(name: str, desc: str, status: str = "Concept", evidence: str | None = None) -> dict:
+    key = name.lower().replace("&", "and").replace("/", " ").replace(",", "")
+    key = "-".join(key.split())
+    return {"key": key, "name": name, "desc": desc, "status": status, "evidence": evidence}
+
+
+# --------------------------------------------------------------------------- business lines
+BUSINESS_LINES = [
+    {
+        "slug": "accounting-tax-automation", "name": "Accounting & Tax Automation", "scope": "Cross-industry",
+        "status": "Functional Demo", "status_note": "Payment matching and withholding-evidence flags run in the work-order-to-cash demo. Tax treatment, filing and posting to a ledger are Concept.",
+        "buyer": "Finance managers and tax leads in companies that already run accounting software but reconcile in spreadsheets.",
+        "handoff": "Invoices, bank statements and withholding slips live in different files, so closing a month means matching them by hand.",
+        "pilot": "One entity, one bank account, one month: import invoices and the bank statement, review proposed matches, export the approved summary.",
+        "measure": ["Reconciliation hours per 100 invoices", "Unresolved value at month end", "Payments missing withholding evidence"],
+        "integrations": ["Existing accounting software (export/import file first, API later)", "Bank statement CSV/MT940"],
+        "suites": ["accounting", "tax", "finance"], "capabilities": ["databridge", "finsight", "reportpilot"],
+        "caveat": "Your finance or tax team approves every treatment. Country-specific tax rules and document formats need local validation before use.",
+        "demo": DEMO_ENG,
+    },
+    {
+        "slug": "engineering-support-services", "name": "Engineering Support Services", "scope": "Field service and maintenance firms",
+        "status": "Functional Demo", "status_note": "Work order to invoice to payment runs end to end in the demo with synthetic data. Technician mobile capture and accounting export are Concept.",
+        "buyer": "Operations and finance owners at maintenance, installation and inspection contractors.",
+        "handoff": "Technicians finish jobs, but completion evidence and customer approval arrive by chat, so invoices go out days or weeks late.",
+        "pilot": "One branch, one job type, one billing cycle: work order, completion evidence, approval, invoice draft, payment matching.",
+        "measure": ["Median days from completion to invoice", "Value of approved work not yet billed", "Payment exceptions open at cycle end"],
+        "integrations": ["Accounting software for invoice export", "Bank statement import", "Optional WhatsApp reminders"],
+        "suites": ["engineering", "operations", "accounting", "finance"], "capabilities": ["servicetrack", "docuflow", "databridge"],
+        "caveat": "Design consultancies can adapt the flow to drawing revisions and milestone billing; that variant is not built.",
+        "demo": DEMO_ENG,
+    },
+    {
+        "slug": "health-services-pharmacy", "name": "Health Services & Pharmacy", "scope": "Clinics and pharmacies (administrative scope)",
+        "status": "Concept", "status_note": "Synthetic sample data exists. No working module yet.",
+        "buyer": "Clinic administrators and pharmacy owners running scheduling, cashier close and stock in separate tools.",
+        "handoff": "Daily cash close and pharmacy stock by batch and expiry are reconciled after hours, and branch variances surface late.",
+        "pilot": "One clinic branch: scheduling, cashier daily close, and pharmacy stock by batch and expiry.",
+        "measure": ["Minutes to close the cashier each day", "Stock discrepancies per count", "Units within 90 days of expiry"],
+        "integrations": ["Existing billing or POS export", "Supplier price lists"],
+        "suites": ["clinic", "pharmacy"], "capabilities": ["stockiq", "reportpilot"],
+        "caveat": "Clinical records and regulated pharmacy transactions need a separately scoped project with the facility's responsible professionals.",
+        "demo": None,
+    },
+    {
+        "slug": "education", "name": "Education", "scope": "Schools and course centres",
+        "status": "Concept", "status_note": "Synthetic sample data exists. No working module yet.",
+        "buyer": "School bursars and course-centre owners who track fees, installments and attendance in spreadsheets.",
+        "handoff": "Fee invoices, installment plans and bank transfers are matched manually, so overdue balances per learner are unclear.",
+        "pilot": "One campus, one term: registration, fee invoices, installments, payment matching and overdue list.",
+        "measure": ["Hours to reconcile fee payments per term", "Outstanding fees per learner", "Payments without a learner reference"],
+        "integrations": ["Bank statement import", "Optional guardian notifications by WhatsApp"],
+        "suites": ["education", "finance"], "capabilities": ["databridge", "reportpilot"],
+        "caveat": "Learner data stays inside authenticated accounts. Notifications carry no grades or balances.",
+        "demo": None,
+    },
+]
+
+# --------------------------------------------------------------------------- suites
+GROUPS = [
+    {"key": "people", "name": "People"},
+    {"key": "operations", "name": "Business Operations"},
+    {"key": "revenue-finance", "name": "Revenue & Finance"},
+    {"key": "governance", "name": "Governance"},
+    {"key": "sector", "name": "Sector Solutions"},
+]
+
+FD = "Functional Demo"
+
+SUITES: list[dict] = [
+    {
+        "slug": "hris", "name": "HRIS", "full": "Human Resource Information System", "group": "people",
+        "summary": "Employee records, organization, time, leave, claims, payroll inputs, performance, training and recruitment in one system with effective-dated history.",
+        "roles": ["Employee", "Supervisor", "HR administrator", "Payroll officer", "HR director"],
+        "problem": "Employee data sits in several spreadsheets, so headcount, leave balances and payroll inputs disagree and historical reports cannot be rebuilt.",
+        "module_groups": [
+            ("Organization", [m("Organization Structure", "Groups, departments, sections, positions and reporting lines with effective dates.")]),
+            ("Employee", [
+                m("Employee Information", "Personal, employment and assignment records with history.", FD, DEMO_HR),
+                m("Employee Request", "Employee-initiated data changes routed for HR approval."),
+                m("Employee Report", "Headcount, composition and detail reports by any reporting date.", FD, DEMO_HR),
+                m("Turnover Report", "Hires, separations and turnover rate by period and unit.", FD, DEMO_HR),
+                m("Custom Fields & Criteria", "Company-specific attributes without code changes."),
+            ]),
+            ("Career", [m("Career Transition Request", "Promotion, transfer and demotion requests with approvals."),
+                        m("Awards", "Recognition records."), m("Disciplines", "Case records with restricted access."),
+                        m("Career Report", "Movement history by employee and unit.")]),
+            ("Time & Attendance", [
+                m("Leave Request", "Requests validated against policy and balance."),
+                m("Leave Balance Maintenance", "Entitlement, accrual, carry-forward, expiry and reserved days.", FD, DEMO_HR),
+                m("Overtime Request", "Pre-approved overtime with configurable rules."),
+                m("On Duty Request / Declaration / Cancellation", "Business travel and field duty."),
+                m("Shift Group & Schedule", "Shift patterns, cross-midnight shifts and calendars."),
+                m("Attendance Upload & Edit", "Device or spreadsheet import with correction requests."),
+                m("Attendance, Overtime & Status Reports", "Period reports for supervisors and payroll."),
+            ]),
+            ("Claims & Loans", [m("Claim Form", "Medical and other claims with receipts."),
+                                m("Reimbursement Balance & Request", "Limits per plan and position."),
+                                m("Doctor / Hospital List", "Provider reference list."),
+                                m("Loan Request, Verification, Upload & Report", "Installments that feed payroll deductions.")]),
+            ("Compensation & Benefits", [m("Compensation & Benefits", "Components, eligibility and payroll handoff (see PayFlow).")]),
+            ("Performance", [m("Performance Plan, Planning & Evaluation", "Goals, reviews and calibration."), m("Performance Report", "Rating distribution by unit.")]),
+            ("Training", [m("My Training, Training Request & E-Learning", "Requests, attendance and completion."), m("Training Report", "Hours and cost by unit.")]),
+            ("Recruitment", [m("Manpower Planning & Request", "Approved versus filled headcount."), m("Vacancy", "Open positions and priority."), m("Recruitment Report", "Applicants, offers and time to fill.")]),
+            ("Administration", [m("System Settings per Domain", "Policies, calendars, numbering."), m("Workflow Approval", "Configurable approval chains."),
+                                m("Access Management", "Roles and data scopes."), m("System Log", "Audit trail."), m("Template Management", "Letters and report templates."),
+                                m("Request Inbox & My Requests", "One place to act on and track requests.")]),
+        ],
+        "flows": ["Leave request → policy and balance check → supervisor → manager → balance update → attendance and payroll input",
+                  "Hire → position assignment → contract → onboarding checklist → first payroll"],
+        "reports": ["Workforce Management Report", "Leave liability and carry-forward expiry", "Turnover by unit"],
+        "controls": ["Effective-dated history; reports use the state at the reporting date", "Medical and discipline records restricted by role", "Maker-checker on payroll-affecting changes"],
+        "ai_agent": "Answers employee policy questions from approved handbook text and the employee's own balance, with the source shown.",
+        "agentic": "Prepares a leave or overtime request draft from a chat message; the employee submits and the supervisor approves in the app.",
+        "channels": {"web": "Primary system", "mobile": "PWA for requests and approvals when field staff need it", "whatsapp": "Request status and reminders only; no salary or medical data", "mcp": "Read-only headcount and policy tools for an approved AI host"},
+        "integrations": ["Attendance devices (CSV export)", "Payroll engine or PayFlow", "Accounting journal export"],
+        "capabilities": ["workforce360", "timeops", "payflow", "reportpilot"],
+        "pilot": "One legal entity: employee master, organization and annual-leave balances with a monthly workforce report.",
+        "sample": "hris",
+    },
+    {
+        "slug": "purchasing", "name": "Purchasing", "full": "Procure-to-pay", "group": "operations",
+        "summary": "Requisitions, sourcing, purchase orders, receipts and three-way match so that only received and approved goods reach accounts payable.",
+        "roles": ["Requester", "Budget owner", "Buyer", "Warehouse receiver", "AP accountant"],
+        "problem": "Purchase approvals happen in chat and invoices are paid without a check against what was received.",
+        "module_groups": [("Procure-to-pay", [
+            m("Purchase Requisition", "Requests checked against budget lines."), m("Sourcing & RFQ", "Quote comparison with approval."),
+            m("Purchase Order", "Approved POs with supplier terms."), m("Goods Receipt", "Received and rejected quantities by lot."),
+            m("Three-Way Match", "PO, receipt and invoice compared before AP posting."), m("Purchase Returns", "Returns with credit-note tracking."),
+            m("Vendor Master & Scorecards", "Qualification, on-time delivery and quality."), m("Supplier Contracts", "Rate cards and renewal notices."),
+            m("Purchasing Settings & Approval Matrix", "Thresholds by amount and category.")])],
+        "flows": ["Requisition → budget check → RFQ → PO approval → receipt → three-way match → AP bill → tax evidence → payment"],
+        "reports": ["Spend by category and supplier", "Match exceptions", "Supplier scorecard"],
+        "controls": ["Segregation between requester, approver and receiver", "Tolerance rules on price and quantity"],
+        "ai_agent": "Summarises quote comparisons and flags missing documents.",
+        "agentic": "Drafts a PO from an approved requisition and selected quote; a buyer releases it.",
+        "channels": {"web": "Primary system", "mobile": "Receipt capture at the warehouse", "whatsapp": "Approval reminders with a secure link", "mcp": "Read PO status for an approved AI host"},
+        "integrations": ["Accounting AP", "Finance budget lines", "Logistics receipts"],
+        "capabilities": ["docuflow", "stockiq", "finsight"], "pilot": "One branch: requisition to three-way match for one spend category.", "sample": "purchasing",
+    },
+    {
+        "slug": "logistics", "name": "Logistics", "full": "Warehouse and distribution", "group": "operations",
+        "summary": "Receipts, stock ledger by lot, transfers, shipments with proof of delivery, cycle counts and returns.",
+        "roles": ["Warehouse lead", "Dispatcher", "Inventory controller", "Driver"],
+        "problem": "Stock balances differ between warehouses and the system because transfers and returns are recorded late.",
+        "module_groups": [("Warehouse & distribution", [
+            m("Receiving & Put-away", "Receipts by lot with quality status."), m("Stock Ledger", "Every movement with running balance."),
+            m("Transfer Orders", "Between warehouses with dispatch and receiving status."), m("Shipments & Proof of Delivery", "Dispatch, carrier and POD reference."),
+            m("Cycle Counts", "Variance review before adjustment."), m("Customer Returns", "Return reason and quality disposition."),
+            m("SKU Master & Reorder Points", "Units, storage type and reorder levels.")])],
+        "flows": ["Receipt → put-away → stock ledger → pick → shipment → proof of delivery → invoice trigger"],
+        "reports": ["Stock balance by warehouse", "Count variance", "Delivery performance"],
+        "controls": ["Adjustments require reviewed count", "Lot traceability"],
+        "ai_agent": "Explains a stock variance from ledger history.", "agentic": "Proposes a transfer when one warehouse falls below reorder point; a controller approves.",
+        "channels": {"web": "Primary system", "mobile": "Scanning and POD capture", "whatsapp": "Delivery status to customers", "mcp": "Read stock availability"},
+        "integrations": ["Purchasing receipts", "Commercial orders", "Accounting inventory valuation"],
+        "capabilities": ["stockiq", "databridge"], "pilot": "One warehouse: ledger, cycle count and transfer review.", "sample": "logistics",
+    },
+    {
+        "slug": "accounting", "name": "Accounting", "full": "General ledger, AR and AP", "group": "revenue-finance",
+        "summary": "Chart of accounts, journals, AR and AP aging, bank reconciliation, fixed assets and month-end close.",
+        "roles": ["Accountant", "AR officer", "AP officer", "Finance controller"],
+        "problem": "Month-end close depends on spreadsheets that link invoices, bank lines and journals by hand.",
+        "module_groups": [("Ledger & close", [
+            m("Chart of Accounts", "Accounts, types and normal balance."), m("GL Journals", "Posting with source document links."),
+            m("AR Invoices & Aging", "Invoices from accepted work or orders, with aging.", FD, DEMO_ENG),
+            m("AP Bills & Aging", "Bills from three-way match."),
+            m("Bank Feed & Reconciliation", "Proposed matches with human review of differences.", FD, DEMO_ENG),
+            m("Fixed Assets & Depreciation", "Register, depreciation drafts, disposal."), m("Trial Balance", "Period balances by account."),
+            m("Close Checklist & Period Lock", "Tasks, evidence and lock.")])],
+        "flows": ["Accepted work → AR invoice → bank receipt → proposed match → reviewer decision → journal"],
+        "reports": ["AR/AP aging", "Reconciliation status", "Trial balance"],
+        "controls": ["Locked periods", "Reviewer approval on unmatched differences", "Journals keep source document links"],
+        "ai_agent": "Explains why a bank line did not match, citing the candidates it compared.",
+        "agentic": "Prepares a reconciliation pack for review; never posts to a closed period.",
+        "channels": {"web": "Primary system", "mobile": "Approvals only", "whatsapp": "Not used for financial data", "mcp": "Read aging summaries; write actions need approval"},
+        "integrations": ["Existing accounting software (export first)", "Bank statements"],
+        "capabilities": ["finsight", "databridge", "reportpilot"], "pilot": "One entity, one bank account, one month of reconciliation.", "sample": "accounting",
+    },
+    {
+        "slug": "tax", "name": "Tax", "full": "Tax evidence and workpapers", "group": "revenue-finance",
+        "summary": "Tax documents, withholding certificates, workpapers, reconciliation to the ledger and obligation tracking for professional review.",
+        "roles": ["Tax preparer", "Tax reviewer", "Finance controller"],
+        "problem": "Withholding slips and tax invoices are collected late, so differences against the ledger are found at filing time.",
+        "module_groups": [("Tax review", [
+            m("Tax Codes & Entities", "Rates by jurisdiction with effective dates and owner."),
+            m("Tax Documents & Evidence", "Source documents with evidence status."),
+            m("Withholding Certificates", "Track certificates owed by customers.", FD, DEMO_ENG),
+            m("Tax Workpapers", "Prepared amounts for professional review."), m("Tax Reconciliation", "Document versus ledger differences."),
+            m("Obligations & Return Drafts", "Calendar and draft amounts."), m("Tax Payment Tracker", "Payment evidence and sign-off.")])],
+        "flows": ["Invoice/bill → tax document → evidence → workpaper → reconciliation → reviewer sign-off → filing outside the system"],
+        "reports": ["Missing evidence", "Reconciliation differences", "Obligation calendar"],
+        "controls": ["No filing or tax treatment without a qualified reviewer", "Rules versioned by jurisdiction"],
+        "ai_agent": "Lists documents missing evidence for a period.", "agentic": "Drafts reminder emails to customers for missing withholding certificates; a person sends them.",
+        "channels": {"web": "Primary system", "mobile": "Not planned", "whatsapp": "Not used for tax data", "mcp": "Read evidence status only"},
+        "integrations": ["Accounting", "Purchasing", "Government e-filing systems only by separate project"],
+        "capabilities": ["docuflow", "reportpilot"], "pilot": "Withholding-evidence tracking for one entity and one month.", "sample": "tax",
+    },
+    {
+        "slug": "engineering", "name": "Engineering", "full": "Field engineering and maintenance", "group": "operations",
+        "summary": "Service contracts, client assets, work orders, technician assignment, inspection checklists, parts, completion evidence and SLA.",
+        "roles": ["Service coordinator", "Technician", "Customer approver", "Billing officer"],
+        "problem": "Completed jobs wait for photos and signatures sent by chat, so billing is late and approved work is forgotten.",
+        "module_groups": [("Work execution", [
+            m("Service Contracts & Rate Cards", "Scope, SLA hours and rates."), m("Client Assets & Maintenance Plans", "Assets by site with service frequency."),
+            m("Work Orders", "Requests through completion with full history.", FD, DEMO_ENG),
+            m("Technician Assignment", "Skill-based scheduling and hours."), m("Inspection Checklists", "Safety and functional checks with photos."),
+            m("Work Order Parts", "Parts and lots used per job."),
+            m("Completion Evidence & Customer Acceptance", "Evidence completeness and sign-off.", FD, DEMO_ENG),
+            m("Billable Work Queue", "Accepted work not yet invoiced, by age and value.", FD, DEMO_ENG),
+            m("Service SLA", "Target versus actual completion.")])],
+        "flows": ["Work order → assignment → checklist and parts → completion evidence → coordinator review → customer acceptance → billable queue → invoice → payment"],
+        "reports": ["Completion-to-invoice days", "Unbilled approved work", "SLA achievement"],
+        "controls": ["Invoice only after evidence and acceptance", "Parts cost traced to lots"],
+        "ai_agent": "Checks a completion pack for missing items before review.", "agentic": "Builds invoice drafts for accepted work and queues them for billing review.",
+        "channels": {"web": "Coordinator and billing", "mobile": "Technician evidence capture (PWA) after pilot validation", "whatsapp": "Customer acceptance link and reminders", "mcp": "Read work order status"},
+        "integrations": ["Accounting AR", "Customer portal (later)", "Purchasing for parts"],
+        "capabilities": ["servicetrack", "docuflow", "databridge"], "pilot": "One branch, one job type, one billing cycle.", "sample": "engineering",
+    },
+    {
+        "slug": "commercial", "name": "Commercial", "full": "Sales pipeline to order", "group": "revenue-finance",
+        "summary": "Customers, contacts, pipeline, quotations, sales orders and contract renewals linked to invoicing.",
+        "roles": ["Account manager", "Sales manager", "Sales admin"],
+        "problem": "Quotes and orders live in email, so finance invoices from partial information.",
+        "module_groups": [("Sales", [m("Customers & Contacts", "Accounts with consent status."), m("Sales Pipeline", "Leads and opportunities by stage."),
+                                     m("Sales Activities", "Calls, visits and next actions."), m("Quotations", "Discount approval and customer decision."),
+                                     m("Sales Orders", "Approved orders with fulfilment status."), m("Contract Renewals", "Renewal dates and owners.")])],
+        "flows": ["Lead → opportunity → quotation → approval → sales order → fulfilment → AR invoice"],
+        "reports": ["Pipeline by stage", "Quote win rate", "Renewals due"],
+        "controls": ["Discount thresholds need approval", "Contact consent respected"],
+        "ai_agent": "Summarises an account's open quotes and orders.", "agentic": "Drafts a renewal reminder and a follow-up task; the account owner sends.",
+        "channels": {"web": "Primary system", "mobile": "Activity logging", "whatsapp": "Customer follow-up from approved templates", "mcp": "Read pipeline for an approved AI host"},
+        "integrations": ["Accounting AR", "Logistics fulfilment"], "capabilities": ["salespulse", "reportpilot"],
+        "pilot": "Quotation-to-order approval for one product line.", "sample": "commercial",
+    },
+    {
+        "slug": "finance", "name": "Finance", "full": "Treasury, budget and collections", "group": "revenue-finance",
+        "summary": "Budgets versus actuals, cash position, cash forecast, payment proposals with dual control, collections and cash matching.",
+        "roles": ["Finance manager", "Treasury officer", "Budget owner", "Collections officer"],
+        "problem": "Cash position and collections are rebuilt weekly from bank downloads and aging reports.",
+        "module_groups": [("Treasury & control", [
+            m("Budget Lines & Budget vs Actual", "Approved, committed and actual by cost centre."), m("Cash Position", "Opening, events and closing by account."),
+            m("Cash Forecast", "Expected receipts and payments."), m("Payment Proposals & Batches", "Dual control before execution."),
+            m("Collections & Follow-ups", "Owners and next actions per overdue invoice.", FD, DEMO_ENG),
+            m("Cash Matching & Exceptions", "Receipts matched to invoices, differences queued.", FD, DEMO_ENG),
+            m("Treasury Accounts", "Accounts, signatories and purpose.")])],
+        "flows": ["AR invoice → expected receipt → bank line → match or exception → collection follow-up → cash position"],
+        "reports": ["Cash position", "Collections aging", "Budget variance"],
+        "controls": ["Dual control on payments", "No payment execution by automation"],
+        "ai_agent": "Explains budget variance from transaction detail.", "agentic": "Prepares a payment batch for two approvers; it never releases payment.",
+        "channels": {"web": "Primary system", "mobile": "Approvals", "whatsapp": "Not used for bank data", "mcp": "Read cash and aging summaries"},
+        "integrations": ["Bank statements", "Accounting", "Purchasing budgets"], "capabilities": ["finsight", "reportpilot", "databridge"],
+        "pilot": "Collections and cash matching for one bank account.", "sample": "finance",
+    },
+    {
+        "slug": "operations", "name": "Operations", "full": "Service operations and quality", "group": "operations",
+        "summary": "Service requests, schedules, shift handovers, quality audits, incidents and CAPA.",
+        "roles": ["Operations manager", "Shift lead", "Quality reviewer"],
+        "problem": "Open issues are lost between shifts and corrective actions are not followed to closure.",
+        "module_groups": [("Operations", [m("Service Requests", "Triage, priority and owner."), m("Service Schedules", "Planned versus actual."),
+                                          m("Shift Handovers", "Open issues acknowledged by the next shift."), m("Quality Audits", "Checklists and rework."),
+                                          m("Incidents", "Severity and containment."), m("CAPA Cases", "Root cause, action, verification.")])],
+        "flows": ["Request → triage → schedule → execution → quality audit → incident/CAPA if needed → closure"],
+        "reports": ["Backlog and ageing", "Incident trend", "CAPA overdue"], "controls": ["CAPA closure needs verification evidence"],
+        "ai_agent": "Summarises a shift's open issues for handover.", "agentic": "Opens a CAPA draft from a high-severity incident for a manager to assign.",
+        "channels": {"web": "Primary system", "mobile": "Shift handover and audits", "whatsapp": "Escalation alerts with links", "mcp": "Read backlog"},
+        "integrations": ["Engineering work orders"], "capabilities": ["servicetrack", "reportpilot"], "pilot": "Shift handover and CAPA for one site.", "sample": "operations",
+    },
+    {
+        "slug": "document-license", "name": "Document & License", "full": "Controlled documents and permits", "group": "governance",
+        "summary": "Document versions, signature requests, retention rules, access logs and licence renewals.",
+        "roles": ["Document controller", "Approver", "Compliance officer"],
+        "problem": "Permits expire unnoticed and nobody can show which version of a document was approved.",
+        "module_groups": [("Documents", [m("Document Register & Versions", "Versioned records with approval."), m("Signature Requests", "Signers and verification."),
+                                         m("Retention Rules", "Periods and disposal actions."), m("Access Log", "Who opened or changed what."),
+                                         m("Licence & Permit Renewals", "Expiry, notice and submission status.")])],
+        "flows": ["Draft → review → approval → signature → issue → retention → renewal or disposal"],
+        "reports": ["Expiring licences", "Overdue reviews"], "controls": ["Access by group", "Immutable access log"],
+        "ai_agent": "Finds the approved version of a document and its approver.", "agentic": "Opens renewal tasks 90 days before expiry.",
+        "channels": {"web": "Primary system", "mobile": "Approval and signature", "whatsapp": "Renewal reminders", "mcp": "Search approved documents"},
+        "integrations": ["E-signature providers (separate scope)"], "capabilities": ["docuflow"], "pilot": "Licence register with renewal reminders for one entity.", "sample": "document-license",
+    },
+    {
+        "slug": "legal", "name": "Legal", "full": "Contracts and matters", "group": "governance",
+        "summary": "Contract register, approvals, obligations, renewal tracker and legal matters with restricted access.",
+        "roles": ["Legal counsel", "Business owner", "Contract administrator"],
+        "problem": "Contract obligations and renewal notice dates are tracked in personal calendars.",
+        "module_groups": [("Legal", [m("Contract Register", "Counterparty, type, term and signed version."), m("Contract Approvals", "Review and signature status."),
+                                     m("Contract Obligations", "Due dates and completion evidence."), m("Renewal Tracker", "Notice dates and decisions."),
+                                     m("Legal Matters", "Restricted matter records.")])],
+        "flows": ["Request → draft → review → approval → signature → obligations → renewal decision"],
+        "reports": ["Obligations due", "Renewals by quarter"], "controls": ["Matter confidentiality groups", "Legal decisions stay with counsel"],
+        "ai_agent": "Lists obligations due for a contract with clause references.", "agentic": "Prepares a renewal brief for counsel; no legal decision is automated.",
+        "channels": {"web": "Primary system", "mobile": "Approvals", "whatsapp": "Not used for legal content", "mcp": "Read contract metadata only"},
+        "integrations": ["Document & License"], "capabilities": ["docuflow"], "pilot": "Contract register and renewal tracker.", "sample": "legal",
+    },
+    {
+        "slug": "clinic", "name": "Clinic", "full": "Clinic administration", "group": "sector",
+        "summary": "Patients (administrative data), appointments and queues, visit administration, billing, insurer claims and daily close.",
+        "roles": ["Front desk", "Cashier", "Clinic manager", "Claims officer"],
+        "problem": "Queues, cashier close and insurer claims are reconciled at the end of the day by hand.",
+        "module_groups": [("Clinic administration", [m("Patient Registration", "Administrative records with consent."), m("Appointments & Queue", "Scheduling and check-in."),
+                                                      m("Service Catalog", "Services and standard fees."), m("Billing & Cashier Close", "Daily close with variance."),
+                                                      m("Insurer Claims & Reconciliation", "Billed versus paid by insurer."), m("Providers", "Availability by branch.")])],
+        "flows": ["Appointment → check-in → visit administration → bill → payment or claim → daily close"],
+        "reports": ["Daily close variance", "Claims outstanding"], "controls": ["Clinical notes out of scope for the initial line", "Patient data access by role"],
+        "ai_agent": "Answers front-desk questions about schedules and fees.", "agentic": "Sends appointment reminders from approved templates.",
+        "channels": {"web": "Primary system", "mobile": "Patient booking (later)", "whatsapp": "Appointment reminders without clinical content", "mcp": "Not offered for patient data"},
+        "integrations": ["Pharmacy", "Insurer portals (separate scope)"], "capabilities": ["reportpilot"], "pilot": "One branch: scheduling and cashier close.", "sample": "clinic",
+    },
+    {
+        "slug": "pharmacy", "name": "Pharmacy", "full": "Pharmacy stock and sales administration", "group": "sector",
+        "summary": "Products, lots with expiry (FEFO), stock movements, counts, replenishment and sale review by a responsible professional.",
+        "roles": ["Pharmacist in charge", "Stock clerk", "Cashier"],
+        "problem": "Expired stock and count variances are found late because batches are not tracked per sale.",
+        "module_groups": [("Pharmacy stock", [m("Product Master", "Units, storage class and reorder point."), m("Stock Lots & FEFO", "Batches with expiry and priority."),
+                                               m("Stock Movements & Sales", "Issues linked to sales or visits."), m("Stock Counts", "Expected versus counted."),
+                                               m("Expiry Alerts", "Units near expiry and disposition."), m("Replenishment Orders", "Orders to approved vendors."),
+                                               m("Sale Review", "Professional verification where required.")])],
+        "flows": ["Receipt by lot → shelf → sale (professional review where required) → movement → count → replenishment"],
+        "reports": ["Near-expiry units", "Count variance by branch"], "controls": ["Dispensing decisions stay with the pharmacist", "Regulated transactions need separate scope"],
+        "ai_agent": "Lists lots expiring in the next 90 days.", "agentic": "Drafts a replenishment order below reorder point for approval.",
+        "channels": {"web": "Primary system", "mobile": "Stock counts", "whatsapp": "Not used for patient data", "mcp": "Read stock levels only"},
+        "integrations": ["Clinic", "Purchasing"], "capabilities": ["stockiq"], "pilot": "Stock by batch and expiry for one branch.", "sample": "pharmacy",
+    },
+    {
+        "slug": "education", "name": "Education", "full": "Student administration and fees", "group": "sector",
+        "summary": "Programs, classes, applications and enrolments, attendance, assessments, certificates, fees and guardian messages.",
+        "roles": ["Registrar", "Bursar", "Teacher", "Guardian"],
+        "problem": "Fee payments and installments are matched manually and overdue balances per learner are unclear.",
+        "module_groups": [("Student administration", [m("Programs & Classes", "Capacity and schedule."), m("Applications & Enrolments", "Admission to class placement."),
+                                                       m("Student Attendance", "Daily attendance with corrections."), m("Assessments & Certificates", "Scores and issued certificates."),
+                                                       m("Fee Invoices & Payments", "Installments and bank matching."), m("Guardian Messages", "Notices with delivery status."),
+                                                       m("Teacher Assignments", "Classes per instructor.")])],
+        "flows": ["Application → admission → enrolment → fee invoice → installment payment → bank match → overdue follow-up"],
+        "reports": ["Outstanding fees per learner", "Attendance rate by class"], "controls": ["Learner data stays in authenticated accounts"],
+        "ai_agent": "Answers guardian questions about schedules from published calendars.", "agentic": "Prepares overdue-fee reminders for the bursar to approve.",
+        "channels": {"web": "Primary system", "mobile": "Guardian app (later)", "whatsapp": "Schedules and reminders, no grades or balances", "mcp": "Not offered for learner data"},
+        "integrations": ["Bank statements", "Finance"], "capabilities": ["databridge", "reportpilot"], "pilot": "One campus, one term: fees to payment matching.", "sample": "education",
+    },
+    {
+        "slug": "project-management", "name": "Project Management", "full": "Projects, timesheets and milestones", "group": "operations",
+        "summary": "Projects, tasks, milestones and acceptance, resource allocation, timesheets, budgets, risks and change requests.",
+        "roles": ["Project manager", "Sponsor", "Team member", "Billing officer"],
+        "problem": "Milestones are accepted but not billed, and change requests alter scope without updating budgets.",
+        "module_groups": [("Delivery", [m("Projects & Charters", "Intake, sponsor and baseline."), m("Tasks & Dependencies", "Workstreams and status."),
+                                        m("Milestones & Acceptance", "Customer sign-off that triggers billing."), m("Resource Allocation", "Planned versus logged hours."),
+                                        m("Timesheets", "Billable hours with approval."), m("Project Budgets", "Baseline, changes and actuals."),
+                                        m("Risks", "Probability, impact and owner."), m("Change Requests", "Cost and schedule impact with sponsor decision.")])],
+        "flows": ["Intake → charter → plan → timesheets → milestone acceptance → invoice trigger → budget update"],
+        "reports": ["Budget burn", "Milestones accepted not billed", "Risk register"], "controls": ["Baseline changes need sponsor approval"],
+        "ai_agent": "Summarises project status from tasks, risks and budget.", "agentic": "Drafts a change request from a scope email for the PM to complete.",
+        "channels": {"web": "Primary system", "mobile": "Timesheets", "whatsapp": "Approval reminders", "mcp": "Read project status"},
+        "integrations": ["Engineering work orders", "Accounting AR"], "capabilities": ["reportpilot", "finsight"], "pilot": "Milestone-to-invoice for one project portfolio.", "sample": "project-management",
+    },
+    {
+        "slug": "fnb", "name": "F&B", "full": "Food and beverage outlets", "group": "sector",
+        "summary": "Menu and recipes, POS orders, kitchen tickets, ingredient stock and waste, food-safety checks, refunds and shift close.",
+        "roles": ["Outlet manager", "Cashier", "Kitchen lead", "Finance"],
+        "problem": "Ingredient usage and waste are not tied to sales, so margin per menu item is a guess.",
+        "module_groups": [("Outlet", [m("Menu Items & Recipes", "Standard cost per item."), m("POS Orders", "Sales by outlet and item."),
+                                      m("Kitchen Tickets", "Preparation times and handoff."), m("Ingredient Stock & Waste", "Lots, consumption and waste."),
+                                      m("Food Safety Checks", "Allergen labels and storage."), m("Refunds", "Approval and settlement."),
+                                      m("Shift Close & Outlet Daily Summary", "Cash, card and variance.")])],
+        "flows": ["POS order → kitchen ticket → ingredient consumption → stock → shift close → daily summary"],
+        "reports": ["Food cost by item", "Waste by outlet", "Cashier variance"], "controls": ["Refunds need approval"],
+        "ai_agent": "Explains a day's food-cost variance.", "agentic": "Drafts ingredient orders from par levels for approval.",
+        "channels": {"web": "Back office", "mobile": "Stock counts and checks", "whatsapp": "Daily summary to the owner", "mcp": "Read daily sales summary"},
+        "integrations": ["POS export", "Purchasing"], "capabilities": ["stockiq", "salespulse"], "pilot": "Recipe costing and waste for one outlet.", "sample": "fnb",
+    },
+    {
+        "slug": "fmcg", "name": "FMCG", "full": "Manufacturing and distribution", "group": "sector",
+        "summary": "Demand plan, bill of materials, production orders, QC release, finished goods, distributor orders, distribution and return claims.",
+        "roles": ["Planner", "Production supervisor", "QC reviewer", "Distributor manager"],
+        "problem": "Production, QC release and distributor allocation are planned in separate spreadsheets.",
+        "module_groups": [("Make & distribute", [m("Product Master & BOM", "Versions and standard cost."), m("Demand Plan", "Forecast by region and channel."),
+                                                 m("Material Receipts", "Lots with inspection."), m("Production Orders", "Planned versus actual yield and scrap."),
+                                                 m("QC Results & Release", "Release before distribution."), m("Finished Goods Balances", "Available and allocated units."),
+                                                 m("Distributor Orders & Distribution", "Allocation, delivery and proof."), m("Return Claims", "Disposition and credit notes.")])],
+        "flows": ["Demand plan → material PO → production → QC release → allocation → distributor delivery → invoice → returns"],
+        "reports": ["Yield and scrap", "Fill rate by distributor"], "controls": ["No distribution before QC release"],
+        "ai_agent": "Summarises yield loss by product.", "agentic": "Proposes allocation when supply is short for a planner to confirm.",
+        "channels": {"web": "Primary system", "mobile": "QC and warehouse", "whatsapp": "Distributor order status", "mcp": "Read availability"},
+        "integrations": ["Purchasing", "Logistics", "Accounting"], "capabilities": ["stockiq", "salespulse"], "pilot": "Production order to QC release for one line.", "sample": "fmcg",
+    },
+]
+
+# --------------------------------------------------------------------------- capabilities
+CAPABILITY_GROUPS = [("data-reporting", "Data & Reporting"), ("people-operations", "People & Operations"), ("business-workflows", "Business Workflows")]
+
+CAPABILITIES = [
+    {"slug": "databridge", "name": "DataBridge", "tagline": "Data integration & Excel automation", "group": "data-reporting", "status": "Concept",
+     "status_note": "The demo data on this site was prepared with an offline script, not with DataBridge. The user-facing import tool is not built.",
+     "does": "Upload Excel or CSV, map columns, validate, preview, commit with rollback, and keep mapping templates in the database.",
+     "inputs": "Excel, CSV, SQL views, API exports", "outputs": "Validated tables, import history, error lists, data quality report",
+     "suites": ["hris", "accounting", "finance", "education", "logistics"]},
+    {"slug": "reportpilot", "name": "ReportPilot", "tagline": "Automated business reporting", "group": "data-reporting", "status": "Concept",
+     "status_note": "Not built. The demos offer CSV export of tables only.",
+     "does": "Turn validated data into scheduled PDF, PowerPoint and Excel management reports with approval and archived snapshots.",
+     "inputs": "Validated tables, KPI definitions, templates", "outputs": "Monthly reports, execution logs, reproducible snapshots",
+     "suites": ["hris", "accounting", "finance", "operations", "commercial"]},
+    {"slug": "finsight", "name": "FinSight", "tagline": "Financial planning & cost intelligence", "group": "data-reporting", "status": "Concept",
+     "status_note": "Not built.", "does": "Budget versus actual by cost centre, versioned budgets, rolling forecast and what-if scenarios kept separate from actuals.",
+     "inputs": "GL journals, budget lines, cost centres", "outputs": "Variance analysis, forecast, executive financial report", "suites": ["finance", "accounting", "project-management"]},
+    {"slug": "workforce360", "name": "Workforce360", "tagline": "Human capital intelligence", "group": "people-operations", "status": "Functional Demo",
+     "status_note": "Headcount at any reporting date, movement, turnover and leave balances run in the workforce demo. Manpower planning and the monthly report are Concept.",
+     "does": "Headcount and composition at any reporting date, hires and separations, turnover, tenure, and approved versus actual manpower.",
+     "inputs": "Employee master, career history, org units", "outputs": "Executive dashboard, employee database, monthly workforce report", "suites": ["hris"], "demo": DEMO_HR},
+    {"slug": "payflow", "name": "PayFlow", "tagline": "Payroll & compensation automation", "group": "people-operations", "status": "Concept",
+     "status_note": "Not built. Payroll rules would come from a validated policy configuration, not hard-coded country rules.",
+     "does": "Configurable components, proration, loans, maker-checker approval, reconciliation and period locking.",
+     "inputs": "Compensation, attendance, loans", "outputs": "Payroll register, reconciliation, payroll report", "suites": ["hris", "finance"]},
+    {"slug": "timeops", "name": "TimeOps", "tagline": "Attendance & overtime automation", "group": "people-operations", "status": "Concept",
+     "status_note": "Not built.", "does": "Consolidate attendance files, map columns, apply shift, break and overtime rules including cross-midnight shifts.",
+     "inputs": "Device exports, schedules, holiday calendars", "outputs": "Timesheets, exceptions, overtime cost", "suites": ["hris", "operations"]},
+    {"slug": "docuflow", "name": "DocuFlow", "tagline": "Document & workflow automation", "group": "business-workflows", "status": "Concept",
+     "status_note": "Not built.", "does": "Bulk PDF intake, classification, completeness checklists, human verification, approvals and SLA tracking.",
+     "inputs": "PDFs, scans, metadata", "outputs": "Verified document sets, archive, SLA report", "suites": ["document-license", "legal", "engineering", "tax", "purchasing"]},
+    {"slug": "stockiq", "name": "StockIQ", "tagline": "Inventory & supply chain intelligence", "group": "business-workflows", "status": "Concept",
+     "status_note": "Not built.", "does": "Multi-warehouse stock history, valuation, ageing, ABC analysis, reorder planning and count reconciliation.",
+     "inputs": "Stock ledger, receipts, issues", "outputs": "Inventory report, reorder proposals", "suites": ["logistics", "pharmacy", "fmcg", "fnb"]},
+    {"slug": "salespulse", "name": "SalesPulse", "tagline": "Sales & revenue intelligence", "group": "business-workflows", "status": "Concept",
+     "status_note": "Not built.", "does": "Target versus actual, pipeline funnel, product and regional performance, retention.",
+     "inputs": "Orders, quotations, pipeline", "outputs": "Commercial performance report", "suites": ["commercial", "fmcg", "fnb"]},
+    {"slug": "servicetrack", "name": "ServiceTrack", "tagline": "SLA & operational performance", "group": "business-workflows", "status": "Concept",
+     "status_note": "Not built. The engineering demo tracks billing stages, not SLA clocks.",
+     "does": "Queues, SLA targets on business calendars with approved pauses, ageing, escalation and breach detection.",
+     "inputs": "Tickets, work orders, calendars", "outputs": "Service level report", "suites": ["operations", "engineering"]},
+]
+
+# --------------------------------------------------------------------------- cross-cutting layers
+LAYERS = [
+    {"name": "Workflow", "status": "Functional Demo", "note": "Fixed stages run in both demos. A configurable workflow builder is Concept.",
+     "desc": "Request, validation, role-based review, execution, exception handling, report and audit in one shared model."},
+    {"name": "Automation", "status": "Concept", "note": "Rule-based steps (matching proposals) run in the demo; scheduled jobs are not built.",
+     "desc": "Rule-based steps such as imports, matching, reminders and scheduled reports. Deterministic and auditable."},
+    {"name": "AI Agent", "status": "Concept", "note": "Not built. No AI is called anywhere on this website.",
+     "desc": "Answers questions and prepares drafts from approved sources, showing where each answer came from."},
+    {"name": "Agentic AI", "status": "Concept", "note": "Not built.",
+     "desc": "Orchestrates multi-step actions across tools within permissions, with preview, human approval for consequential actions, and a manual fallback."},
+    {"name": "Mobile", "status": "Concept", "note": "Public site and demos are responsive. A PWA or native app follows validated field needs.",
+     "desc": "Responsive web first; PWA or Android/iOS only where field work needs it."},
+    {"name": "WhatsApp", "status": "Concept", "note": "Not integrated.",
+     "desc": "Optional channel for simple requests, status, reminders and secure approval links. Sensitive data stays in the app."},
+    {"name": "MCP", "status": "Concept", "note": "Requirements can be captured in a project inquiry. No MCP server is running.",
+     "desc": "Model Context Protocol server that lets an approved external AI client use selected tools with tenant limits and audit."},
+]
+
+# --------------------------------------------------------------------------- services
+SERVICES = [
+    {"slug": "workflow-discovery-paid-pilot", "name": "Workflow Discovery and Paid Pilot", "problem": "You know a process is slow but not which step loses the time or money.",
+     "input": "Anonymised samples of one delayed transaction, current files, the people involved.", "solution": "Map the handoff, agree a baseline, run one workflow for one branch and one cycle.",
+     "deliverable": "Baseline measurements, a working pilot, and a go/no-go comparison.", "solutions": ["engineering-support-services", "accounting-tax-automation"]},
+    {"slug": "custom-web-applications-modular-erp", "name": "Custom Web Applications and Modular ERP", "problem": "Off-the-shelf software forces your process to change, or a spreadsheet has become a system.",
+     "input": "Process maps, current files, roles and approval rules.", "solution": "Build the modules you need on a shared core: users, roles, audit, imports, reports.",
+     "deliverable": "Deployed web application with documentation and tests.", "solutions": []},
+    {"slug": "process-approval-automation", "name": "Business Process and Approval Automation", "problem": "Approvals happen in chat and nobody can show who approved what.",
+     "input": "Approval matrix, thresholds, request forms.", "solution": "Configurable request and approval flows with notifications and audit trail.",
+     "deliverable": "Working approval flows and an audit report.", "solutions": []},
+    {"slug": "excel-to-web-migration", "name": "Excel-to-Web, Data Consolidation, and Migration", "problem": "Several spreadsheets hold the same data with different values.",
+     "input": "The spreadsheets, their owners, and the decisions they support.", "solution": "Consolidate, validate and migrate into a database with mapping templates.",
+     "deliverable": "Clean data model, import history, data-quality report.", "solutions": []},
+    {"slug": "system-integration", "name": "Integration with Existing Systems", "problem": "Your accounting, ERP or HRIS works, but data is retyped between systems.",
+     "input": "Export formats or API access, field mapping, owners.", "solution": "File-based integration first, API integration once the mapping is stable.",
+     "deliverable": "Scheduled or on-demand transfers with error handling and logs.", "solutions": ["accounting-tax-automation"]},
+    {"slug": "dashboards-business-intelligence", "name": "Custom Dashboards and Business Intelligence", "problem": "Management sees numbers that cannot be traced to source.",
+     "input": "KPI definitions, source data, reporting periods.", "solution": "Dashboards built for the decision they support: executive, operational or analytical.",
+     "deliverable": "Dashboard with documented metric definitions and drill-down.", "solutions": []},
+    {"slug": "monthly-report-automation", "name": "Monthly Report Automation", "problem": "The same monthly report takes days of copying and pasting.",
+     "input": "Last three reports, the source files, distribution list.", "solution": "Validated pipeline from source to PDF, PowerPoint or Excel, with review before sending.",
+     "deliverable": "Report templates, schedule, archived snapshots.", "solutions": []},
+    {"slug": "document-evidence-management", "name": "Document Processing and Evidence Management", "problem": "Supporting documents are missing when an invoice, claim or audit needs them.",
+     "input": "Document types, checklists, retention rules.", "solution": "Intake, completeness checks, human verification and archive linked to transactions.",
+     "deliverable": "Evidence register linked to each transaction.", "solutions": ["engineering-support-services"]},
+    {"slug": "implementation-training", "name": "System Implementation, Configuration, and Training", "problem": "A system was bought but the team still works around it.",
+     "input": "Current configuration, user roles, pain points.", "solution": "Configure, migrate opening data, train by role, and support go-live.",
+     "deliverable": "Configured system, training materials, go-live checklist.", "solutions": []},
+    {"slug": "maintenance-hosting-support", "name": "Maintenance, Managed Hosting, and Support", "problem": "Software needs updates, backups and someone to call.",
+     "input": "Deployed application and agreed service levels.", "solution": "Maintenance and support for applications SQUBECK builds. Managed hosting is offered only after backup, monitoring and tenant controls are in place for that client.",
+     "deliverable": "Support agreement, update log, backup checks.", "solutions": [], "availability": "Scoped per client"},
+]
+
+PROCESS = [
+    ("Discovery", "Trace one delayed transaction with anonymised samples. Agree who owns it and how to measure it."),
+    ("Requirements", "Write down roles, rules, inputs, outputs and acceptance tests in plain language."),
+    ("Design", "Screens and data model reviewed with the people who will use them."),
+    ("Development", "Small working slices on a shared core, demonstrated every week or two."),
+    ("Testing", "Automated tests for calculations and permissions, plus acceptance tests with your team."),
+    ("Deployment", "Staging first, then production with backups and a rollback plan."),
+    ("Support", "Fixes, small changes and monitoring under an agreed service level."),
+]
+
+# --------------------------------------------------------------------------- portfolio
+PORTFOLIO_CATEGORIES = ["Human Capital Information System", "E-Commerce", "Events", "Finance", "ERP", "SaaS", "Company Website", "Dashboard"]
+
+PROJECTS = [
+    {
+        "slug": "work-order-to-cash-reconciliation",
+        "title": "From completed field work to a matched payment",
+        "subtitle": "Work order, evidence, invoice and bank matching in one traceable flow",
+        "type": "Independent Demo", "year": 2026, "categories": ["Finance", "ERP", "Dashboard"],
+        "suites": ["engineering", "accounting", "finance", "tax"], "lines": ["engineering-support-services", "accounting-tax-automation"],
+        "capabilities": [], "demo": True, "image": "/static/img/screens/work-order-to-cash.png",
+        "problem": "A maintenance contractor finishes jobs on time but invoices days or weeks later, because completion photos and customer sign-off arrive by chat. When payments come in, customers deduct bank charges or withholding, and finance matches lines by hand.",
+        "built": [
+            "Work order register with stage, evidence and acceptance status for 5,000 synthetic jobs.",
+            "Billable work queue that ages accepted work not yet invoiced and totals its value.",
+            "Invoice-to-bank matching that proposes candidates for unreferenced receipts by customer, amount and date.",
+            "Exception queue for short payments, partial payments and missing withholding evidence, with a reviewer decision.",
+            "Trace view showing one job from request to cash on a single timeline.",
+        ],
+        "constraints": "Synthetic data only. Reviewer decisions are kept in your browser session and reset when you click Reset. No accounting system is connected; invoice export is shown as a file, not posted to a ledger. Withholding uses a 2% sample rate to illustrate evidence tracking, not a tax rule.",
+        "role": "SQUBECK designed the data model, the matching rules, the interface and the tests.",
+        "tech": ["FastAPI", "SQLite (read-only demo store)", "Chart.js", "Vanilla JavaScript", "pytest"],
+        "outcome": "Not a client project, so there are no business results to report. The demo shows the measurements a pilot would track: median days from completion to invoice, value of approved work not billed, and open payment exceptions.",
+    },
+    {
+        "slug": "workforce-headcount-and-leave",
+        "title": "Headcount on any reporting date, with leave liability",
+        "subtitle": "Workforce dashboard that rebuilds history instead of overwriting it",
+        "type": "Independent Demo", "year": 2026, "categories": ["Human Capital Information System", "Dashboard"],
+        "suites": ["hris"], "lines": [], "capabilities": ["workforce360"], "demo": True,
+        "image": "/static/img/screens/workforce-headcount.png",
+        "problem": "HR teams keep a current employee list, so last quarter's headcount changes every time someone is updated. Leave balances sit in another file, and carry-forward days expire without warning.",
+        "built": [
+            "Headcount, hires, separations and annualised turnover recalculated for any reporting date.",
+            "Breakdown by group, department, location and employment type.",
+            "Monthly movement chart for the 24 months before the reporting date.",
+            "Searchable employee directory with server-side pagination.",
+            "Annual leave balances with carry-forward days at risk of expiry.",
+        ],
+        "constraints": "5,000 synthetic employees. Personal identifiers, birth dates, bank and medical fields from the source workbook are excluded from the demo. Read-only.",
+        "role": "SQUBECK designed the effective-date logic, the dashboard and the tests.",
+        "tech": ["FastAPI", "SQLite (read-only demo store)", "Chart.js", "Vanilla JavaScript", "pytest"],
+        "outcome": "Not a client project, so there are no business results to report.",
+    },
+]
+
+
+FOUNDER = {
+    "name": "Hendri",
+    "bio": ("SQUBECK was founded by Hendri, whose background is in human capital data: HR data management, employee benefit "
+            "administration, and analytical reports and presentations prepared for executive management. He designs and builds "
+            "SQUBECK's software himself."),
+}
+
+# --------------------------------------------------------------------------- helpers
+def _load_samples() -> dict:
+    path = Path(__file__).with_name("suite_samples.json")
+    return json.loads(path.read_text()) if path.exists() else {}
+
+
+SAMPLES = _load_samples()
+SUITE_BY_SLUG = {s["slug"]: s for s in SUITES}
+CAP_BY_SLUG = {c["slug"]: c for c in CAPABILITIES}
+LINE_BY_SLUG = {b["slug"]: b for b in BUSINESS_LINES}
+PROJECT_BY_SLUG = {p["slug"]: p for p in PROJECTS}
+GROUP_NAME = {g["key"]: g["name"] for g in GROUPS}
+CAP_GROUP_NAME = dict(CAPABILITY_GROUPS)
+
+
+def suite_modules(suite: dict) -> list[dict]:
+    return [mod for _, mods in suite["module_groups"] for mod in mods]
+
+
+def suite_status(suite: dict) -> dict:
+    mods = suite_modules(suite)
+    demo = [x for x in mods if x["status"] == FD]
+    return {"label": FD if demo else "Concept", "demo_modules": len(demo), "total_modules": len(mods),
+            "text": f"{len(demo)} of {len(mods)} modules in a functional demo" if demo else f"Concept · {len(mods)} modules scoped"}
+
+
+def module_catalog() -> list[dict]:
+    """Every selectable module for the Solution Builder, across all suites."""
+    out = []
+    for s in SUITES:
+        for grp, mods in s["module_groups"]:
+            for mod in mods:
+                out.append({"id": f"{s['slug']}:{mod['key']}", "suite": s["slug"], "suite_name": s["name"], "group": grp,
+                            "suite_group": s["group"], "name": mod["name"], "status": mod["status"]})
+    for c in CAPABILITIES:
+        out.append({"id": f"capability:{c['slug']}", "suite": "capability", "suite_name": "Capabilities", "group": c["tagline"],
+                    "suite_group": "capability", "name": c["name"], "status": c["status"]})
+    return out
+
+
+MODULE_IDS = {x["id"] for x in module_catalog()}

@@ -1,0 +1,20 @@
+{% extends "layouts/base.html" %}
+{% from "components/ui.html" import status, crumbs, cta_band %}
+{% from "components/icons.html" import icon %}
+{% block main %}
+<section class="page-head"><div class="wrap">
+  {{ crumbs([("Solutions", "/solutions"), (cap.name, None)]) }}
+  <span class="eyebrow">Reusable capability · {{ CAP_GROUP_NAME[cap.group] }}</span>
+  <h1>{{ cap.name }}</h1><p class="lead">{{ cap.tagline }}. {{ cap.does }}</p>
+  <div class="btn-row">{{ status(cap.status) }}<span class="small muted">{{ cap.status_note }}</span></div>
+</div></section>
+<section class="section section--tight"><div class="wrap split"><div class="section-head__num">(01)</div><div>
+  <dl class="def"><dt>Inputs</dt><dd>{{ cap.inputs }}</dd><dt>Outputs</dt><dd>{{ cap.outputs }}</dd>
+    <dt>Used by suites</dt><dd>{% for s in cap.suites %}<a href="/solutions/suites/{{ s }}">{{ catalog.SUITE_BY_SLUG[s].name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</dd></dl>
+  <div class="btn-row">
+    {% if cap.demo %}<a class="btn btn--primary" href="{{ cap.demo }}">Open the working demo {{ icon("arrow-right") }}</a>{% endif %}
+    <a class="btn btn--secondary" href="/solution-builder?capability={{ cap.slug }}&kind=proposal">Request a proposal</a>
+  </div>
+</div></div></section>
+{{ cta_band() }}
+{% endblock %}

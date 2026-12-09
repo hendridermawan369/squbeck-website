@@ -1,0 +1,64 @@
+{% extends "layouts/base.html" %}
+{% from "components/ui.html" import status as badge, crumbs, cta_band %}
+{% from "components/icons.html" import icon %}
+{% block main %}
+<section class="page-head"><div class="wrap">
+  {{ crumbs([("Solutions", "/solutions"), (suite.name ~ " suite", None)]) }}
+  <span class="eyebrow">{{ GROUP_NAME[suite.group] }} · {{ suite.full }}</span>
+  <h1>{{ suite.name }}</h1>
+  <p class="lead">{{ suite.summary }}</p>
+  <div class="btn-row">{{ badge(status.label) }}<span class="small muted">{{ status.text }}.</span></div>
+</div></section>
+
+<section class="section section--tight"><div class="wrap split"><div class="section-head__num">(01)</div><div>
+  <h2>The problem it addresses</h2><p class="lead">{{ suite.problem }}</p>
+  <dl class="def"><dt>Typical users</dt><dd>{{ suite.roles | join(", ") }}</dd>
+    <dt>Smallest pilot</dt><dd>{{ suite.pilot }}</dd>
+    <dt>Integrations</dt><dd>{{ suite.integrations | join("; ") }}</dd>
+    <dt>Capabilities</dt><dd>{% for c in suite.capabilities %}<a href="/solutions/capabilities/{{ c }}">{{ catalog.CAP_BY_SLUG[c].name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</dd></dl>
+</div></div></section>
+
+<section class="section section--tight" aria-labelledby="mods"><div class="wrap split"><div class="section-head__num">(02)</div><div>
+  <h2 id="mods">Modules and their status</h2>
+  <div class="modules">{% for grp, mods in suite.module_groups %}
+    <section><h3>{{ grp }}</h3><ul>{% for mo in mods %}
+      <li><strong>{{ mo.name }}</strong>{{ badge(mo.status) }}<span class="desc">{{ mo.desc }}{% if mo.evidence %} <a href="{{ mo.evidence }}">See it running</a>.{% endif %}</span></li>{% endfor %}</ul></section>{% endfor %}
+  </div>
+  <div class="btn-row"><a class="btn btn--primary" href="/solution-builder?suite={{ suite.slug }}&kind=proposal">Request a proposal for these modules {{ icon("arrow-right") }}</a>
+    <a class="btn btn--ghost" href="/solution-builder?suite={{ suite.slug }}">Combine with other suites</a></div>
+</div></div></section>
+
+<section class="section section--tight"><div class="wrap split"><div class="section-head__num">(03)</div><div>
+  <h2>Workflow, reports and controls</h2>
+  <h3>Main flows</h3><ul class="checklist">{% for f in suite.flows %}<li>{{ f }}</li>{% endfor %}</ul>
+  <div class="grid-2">
+    <div><h3>Reports</h3><ul class="checklist">{% for r in suite.reports %}<li>{{ r }}</li>{% endfor %}</ul></div>
+    <div><h3>Controls</h3><ul class="checklist">{% for r in suite.controls %}<li>{{ r }}</li>{% endfor %}</ul></div>
+  </div>
+</div></div></section>
+
+<section class="section section--tight"><div class="wrap split"><div class="section-head__num">(04)</div><div>
+  <h2>AI and channels</h2>
+  <p class="muted">Planned design. None of these are running yet {{ badge("Concept") }}</p>
+  <dl class="def"><dt>AI Agent</dt><dd>{{ suite.ai_agent }}</dd><dt>Agentic AI</dt><dd>{{ suite.agentic }} Consequential actions always wait for a person with authority.</dd></dl>
+  <div class="channels">{% for k, label in [("web","Web"),("mobile","Mobile"),("whatsapp","WhatsApp"),("mcp","MCP")] %}<div><span class="mono">{{ label }}</span><p class="small">{{ suite.channels[k] }}</p></div>{% endfor %}</div>
+</div></div></section>
+
+{% if sample %}
+<section class="section section--tight" aria-labelledby="data"><div class="wrap split"><div class="section-head__num">(05)</div><div>
+  <h2 id="data">Data model preview</h2>
+  <p class="muted">Entities from the synthetic workbook <span class="mono small">{{ sample.workbook }}</span>. Columns that look like personal, health, bank or government identifiers are hidden even though the values are invented.</p>
+  <div class="field"><label for="entity">Entity</label>
+    <select id="entity" data-entity-select>{% for e in sample.entities %}<option value="{{ loop.index0 }}">{{ e.sheet }} ({{ "{:,}".format(e.rows) }} rows)</option>{% endfor %}</select></div>
+  {% for e in sample.entities %}
+  <div class="table-wrap" data-entity="{{ loop.index0 }}" {% if not loop.first %}hidden{% endif %}>
+    <table class="data"><caption class="sr-only">First rows of {{ e.sheet }}, synthetic</caption>
+      <thead><tr>{% for col in e.preview_columns %}<th scope="col">{{ col }}</th>{% endfor %}</tr></thead>
+      <tbody>{% for row in e.preview %}<tr>{% for v in row %}<td>{{ v }}</td>{% endfor %}</tr>{% endfor %}</tbody></table>
+  </div>{% endfor %}
+  <p class="small muted">Preview only. This table is not an application.</p>
+</div></div></section>
+{% endif %}
+{{ cta_band() }}
+{% endblock %}
+{% block scripts %}<script src="/static/js/suite.js" defer></script>{% endblock %}

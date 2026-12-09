@@ -1,0 +1,119 @@
+{% from "components/icons.html" import icon %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if title %}{{ title }} · SQUBECK{% else %}SQUBECK · Business systems built around the way you work{% endif %}</title>
+  {% if description %}<meta name="description" content="{{ description }}">{% endif %}
+  {% if noindex %}<meta name="robots" content="noindex">{% endif %}
+  <link rel="canonical" href="{{ settings.site_url.rstrip('/') }}{{ path }}">
+  <meta property="og:title" content="{{ title or 'SQUBECK' }}">
+  <meta property="og:description" content="{{ description }}">
+  <meta property="og:image" content="{{ settings.site_url.rstrip('/') }}/static/img/logo/og.png">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#F7F7F2">
+  <link rel="icon" href="/static/img/logo/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/static/img/logo/favicon-32.png" sizes="32x32">
+  <link rel="apple-touch-icon" href="/static/img/logo/apple-touch-icon.png">
+  <link rel="preload" href="/static/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/static/fonts/public-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/css/site.css">
+  {% block head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+<a class="skip" href="#main">Skip to content</a>
+{% block header %}
+<header class="site-header">
+  <div class="wrap nav" data-nav>
+    <a class="nav__logo" href="/" aria-label="SQUBECK home"><img src="/static/img/logo/squbeck-logo-horizontal-light.svg" alt="SQUBECK" width="132" height="30"></a>
+    <ul class="nav__list">
+      <li><button class="nav__link" type="button" aria-expanded="false" aria-controls="mega-solutions" data-menu>Solutions {{ icon("chevron-down") }}</button></li>
+      <li><button class="nav__link" type="button" aria-expanded="false" aria-controls="mega-portfolio" data-menu>Portfolio {{ icon("chevron-down") }}</button></li>
+      {% for href, label in [("/services","Services"),("/about","About"),("/how-we-work","How We Work"),("/contact","Contact")] %}
+      <li><a class="nav__link" href="{{ href }}" {% if path == href %}aria-current="page"{% endif %}>{{ label }}</a></li>
+      {% endfor %}
+    </ul>
+    <a class="btn btn--primary btn--small nav__cta" href="/solution-builder">Discuss your project</a>
+    <button class="btn btn--secondary btn--small nav__toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" data-mobile-toggle>
+      <span data-label>Menu</span></button>
+  </div>
+  <div class="mega" id="mega-solutions" hidden>
+    <div class="wrap mega__inner">
+      <div>
+        <h3>Business lines</h3>
+        <ul>{% for b in catalog.BUSINESS_LINES %}<li class="mega__line"><a href="/solutions/lines/{{ b.slug }}">{{ b.name }}<span class="tag">{{ b.status }}</span></a><span>{{ b.scope }}</span></li>{% endfor %}</ul>
+      </div>
+      <div>
+        <h3>17 business suites</h3>
+        {% for g in catalog.GROUPS %}<div class="mega__group"><p>{{ g.name }}</p><div class="mega__chips">
+          {% for s in catalog.SUITES if s.group == g.key %}<a href="/solutions/suites/{{ s.slug }}">{{ s.name }}</a>{% endfor %}</div></div>{% endfor %}
+      </div>
+      <div>
+        <h3>Reusable capabilities</h3>
+        {% for key, name in catalog.CAPABILITY_GROUPS %}<div class="mega__group"><p>{{ name }}</p><div class="mega__chips">
+          {% for x in catalog.CAPABILITIES if x.group == key %}<a href="/solutions/capabilities/{{ x.slug }}">{{ x.name }}</a>{% endfor %}</div></div>{% endfor %}
+      </div>
+      <div class="mega__foot">
+        <a class="link-arrow" href="/solutions">All solutions and statuses {{ icon("arrow-right") }}</a>
+        <a class="link-arrow" href="/solution-builder">Combine modules in the Solution Builder {{ icon("arrow-right") }}</a>
+      </div>
+    </div>
+  </div>
+  <div class="mega" id="mega-portfolio" hidden>
+    <div class="wrap mega__inner mega__inner--narrow">
+      <div>
+        <h3>Selected work by category</h3>
+        <ul>{% for cat in catalog.PORTFOLIO_CATEGORIES %}{% set n = catalog.PROJECTS | selectattr("categories", "contains", cat) | list | length %}
+          <li><a href="/portfolio?category={{ cat | urlencode }}">{{ cat }} <span class="tag">{{ n }} {{ "project" if n == 1 else "projects" }}</span></a></li>{% endfor %}</ul>
+      </div>
+      <div>
+        <h3>Working demos</h3>
+        <ul>{% for p in catalog.PROJECTS if p.demo %}<li class="mega__line"><a href="/portfolio/{{ p.slug }}/demo">{{ p.title }}</a><span>{{ p.type }} · synthetic data</span></li>{% endfor %}</ul>
+        <p class="small muted">Portfolio lists completed work only. Planned modules are under Solutions.</p>
+        <a class="link-arrow" href="/portfolio">View all work {{ icon("arrow-right") }}</a>
+      </div>
+    </div>
+  </div>
+  <nav class="wrap mobile-nav" id="mobile-nav" aria-label="Main" hidden>
+    <details><summary>Solutions {{ icon("chevron-down") }}</summary><ul>
+      <li><a href="/solutions">All solutions</a></li>
+      {% for b in catalog.BUSINESS_LINES %}<li><a href="/solutions/lines/{{ b.slug }}">{{ b.name }}</a></li>{% endfor %}
+      {% for s in catalog.SUITES %}<li><a href="/solutions/suites/{{ s.slug }}">{{ s.name }} suite</a></li>{% endfor %}
+      {% for x in catalog.CAPABILITIES %}<li><a href="/solutions/capabilities/{{ x.slug }}">{{ x.name }}</a></li>{% endfor %}
+    </ul></details>
+    <details><summary>Portfolio {{ icon("chevron-down") }}</summary><ul>
+      <li><a href="/portfolio">All work</a></li>
+      {% for cat in catalog.PORTFOLIO_CATEGORIES %}<li><a href="/portfolio?category={{ cat | urlencode }}">{{ cat }}</a></li>{% endfor %}
+    </ul></details>
+    <a href="/services">Services</a><a href="/about">About</a><a href="/how-we-work">How We Work</a><a href="/contact">Contact</a>
+    <a class="btn btn--primary" href="/solution-builder">Discuss your project</a>
+  </nav>
+</header>
+{% endblock %}
+<main id="main">{% block main %}{% endblock %}</main>
+{% block footer %}
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <img src="/static/img/logo/squbeck-logo-horizontal-dark.svg" alt="SQUBECK" width="140" height="32">
+        <p class="small">Independent B2B software studio. Modular systems for operations, finance and reporting.</p>
+        {% if settings.contact_email %}<p class="small"><a href="mailto:{{ settings.contact_email }}">{{ settings.contact_email }}</a></p>{% endif %}
+      </div>
+      <div><h2>Solutions</h2><ul>
+        {% for b in catalog.BUSINESS_LINES %}<li><a href="/solutions/lines/{{ b.slug }}">{{ b.name }}</a></li>{% endfor %}
+        <li><a href="/solutions">All suites</a></li></ul></div>
+      <div><h2>Studio</h2><ul>
+        <li><a href="/portfolio">Portfolio</a></li><li><a href="/services">Services</a></li><li><a href="/about">About</a></li><li><a href="/how-we-work">How We Work</a></li></ul></div>
+      <div><h2>Start</h2><ul>
+        <li><a href="/contact">Contact</a></li><li><a href="/solution-builder">Solution Builder</a></li><li><a href="/privacy">Privacy Policy</a></li><li><a href="/terms">Terms of Use</a></li></ul></div>
+    </div>
+    <div class="footer-base"><span>© {{ year }} SQUBECK. All demo data on this site is synthetic.</span><a href="#main">Back to top</a></div>
+  </div>
+</footer>
+{% endblock %}
+<script src="/static/js/site.js" defer></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

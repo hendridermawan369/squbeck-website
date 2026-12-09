@@ -1,0 +1,19 @@
+{% extends "layouts/base.html" %}
+{% from "components/icons.html" import icon %}
+{% block body_class %}demo{% endblock %}
+{% block head %}<meta name="robots" content="noindex">{% endblock %}
+{% block header %}
+<header class="demo-bar">
+  <div class="wrap demo-bar__inner">
+    <a href="/" aria-label="SQUBECK home"><img src="/static/img/logo/squbeck-logo-horizontal-dark.svg" alt="SQUBECK" width="96" height="22"></a>
+    <span class="sep" aria-hidden="true"></span>
+    <a class="btn btn--ghost btn--small" href="/portfolio">{{ icon("arrow-left") }} Back to Portfolio</a>
+    <span class="label">Independent Demo · synthetic data · <span data-asof>loading…</span></span>
+    <span class="spacer"></span>
+    <button class="btn btn--secondary btn--small" type="button" data-reset>{{ icon("rotate-ccw") }} Reset demo</button>
+    <a class="btn btn--secondary btn--small" href="/portfolio/{{ project.slug }}">View case study</a>
+    <a class="btn btn--primary btn--small" href="/contact?topic={{ 'Workflow Discovery and Paid Pilot' | urlencode }}">Discuss a pilot</a>
+  </div>
+</header>
+{% endblock %}
+{% block footer %}{% endblock %}

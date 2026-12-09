@@ -1,0 +1,16 @@
+{% extends "admin/_shell.html" %}
+{% block main %}
+<div class="app"><div class="wrap">
+  <div class="panel" data-login-panel>
+    <h1 class="h3-size">Sign in</h1>
+    <p class="small muted">Administrators only. Failed attempts are rate-limited.</p>
+    <div data-login-result aria-live="assertive"></div>
+    <form data-login novalidate>
+      <div class="field"><label for="l-email">Email</label><input id="l-email" name="email" type="email" autocomplete="username" required></div>
+      <div class="field"><label for="l-pass">Password</label><input id="l-pass" name="password" type="password" autocomplete="current-password" required></div>
+      <div class="btn-row"><button class="btn btn--primary" type="submit">Sign in</button></div>
+    </form>
+  </div>
+</div></div>
+{% endblock %}
+{% block scripts %}<script src="/static/js/admin/admin.js" defer></script>{% endblock %}

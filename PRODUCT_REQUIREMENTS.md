@@ -1,0 +1,76 @@
+# PRODUCT_REQUIREMENTS
+
+Scope of this document: Phase 0, Phase 1 and the minimum Phase 2 foundation of the SQUBECK website ("website in a website").
+Source: master specification V2.0 (`SQUBECK Website - Text.txt`) and the implementation prompt (`SQUBECK_Website.md`), both supplied 9 Dec 2026.
+Status column values: **Done** (implemented and tested), **Partial**, **Not started**, **Blocked** (needs access or a decision from the owner).
+
+## 1. Users and buyers
+
+| User | What they need from the site | Primary path |
+|---|---|---|
+| Operations or finance owner at an SME (buyer) | See whether SQUBECK understands their handoff problem and what a first step costs in effort | Home → Business line → Demo → Contact / Builder |
+| HR / human capital lead | Evidence that headcount history and leave are handled correctly | Solutions → HRIS → Workforce demo |
+| Technical evaluator (IT, CTO) | Status honesty, stack, security, MCP/AI boundaries | Solutions statuses → Case study → Privacy/Terms |
+| Procurement / proposal requester | A structured brief with modules, data sources, MCP scope | Solution Builder (Request a proposal) |
+| SQUBECK administrator | Triage inquiries, add notes, move leads through the pipeline | /admin |
+
+## 2. Problems the site must address (from the spec)
+
+Fragmented spreadsheets; repetitive monthly reporting; inconsistent data; manual validation; disconnected workflows; completed work not ready to invoice; payments that cannot be reconciled quickly. The first commercial hypothesis is an engineering service company that already has accounting software (spec §06).
+
+## 3. Main flows
+
+1. **Evaluate** — Home → Solutions (4 lines, 17 suites, 10 capabilities, filter/search) → suite detail (modules with individual status, flows, controls, AI/channels, synthetic data preview).
+2. **See proof** — Portfolio (category filter, honest empty state) → click screenshot → `/portfolio/{slug}/demo` inside the SQUBECK shell (back, case study, reset, consult CTA) → case study.
+3. **Contact** — `/contact`, validated, stored, reference number, downloadable copy.
+4. **Build a brief / request a proposal** — 8-step builder, cross-suite module picker, MCP options, review, download (.md/.pdf), save draft, submit → stored with reference.
+5. **Administer** — sign in → search/filter → detail with brief and MCP scope → note → status → CSV export.
+
+## 4. Functional requirements
+
+| ID | Requirement | Priority | Status | Acceptance test (how it is verified) |
+|---|---|---|---|---|
+| F1 | Public pages: Home, About, Services, Solutions, line/suite/capability details, Portfolio, project detail, How We Work, Contact, Solution Builder, Privacy, Terms, 404/500 | P0 | Done | `tests/test_pages.py::test_every_internal_link_resolves` crawls >45 pages with zero broken links |
+| F2 | Navigation separates Solutions (grouped submenu) / Services / Portfolio (category submenu); keyboard-operable, Esc closes; mobile accordion menu | P0 | Done | `tests/browser/flows.py` keyboard-navigation, mobile-menu |
+| F3 | Catalog of 4 business lines, 17 suites in 5 groups, 10 capabilities in 3 groups, each with status; search and group/status filters | P0 | Done | `test_counts_and_honest_statuses`; manual check on `/solutions` |
+| F4 | Each suite page lists its menu/modules with per-module status; Functional Demo only when a running demo route exists | P0 | Done | `test_counts_and_honest_statuses` asserts evidence route returns 200 |
+| F5 | Portfolio lists only completed work (Client Work with permission, or Independent Demo); category filter; honest empty state; card image is a real screenshot | P0 | Done | `test_portfolio_only_lists_projects_with_real_demos_and_images`; images from `tests/browser/capture.py` |
+| F6 | Clicking a card image with a working demo opens `/portfolio/{slug}/demo` in the SQUBECK shell with Back, Case study, Reset, CTA; no Live Demo link without a demo | P0 | Done | flows: portfolio-to-demo-and-matching; 404 for demo of unknown slug |
+| F7 | Work-to-cash demo: KPIs, charts with data tables, ready-to-bill queue, unidentified receipt matching (server rules), exceptions with decisions, trace dialog, CSV export, reset | P0 | Done | `tests/test_demos.py` (consistency, ordering, matching ≥80% top-1 vs ground truth: measured 96%) |
+| F8 | Workforce demo: headcount on any reporting date, hires/exits/turnover, movement chart, directory with paging, leave balances and carry-forward risk | P0 | Done | `test_headcount_on_a_date_uses_history`, `test_workforce_endpoints` |
+| F9 | Contact form: validation, honeypot, consent, stored with unique reference, confirmation, downloadable copy | P0 | Done | `tests/test_inquiries.py`; flows: contact-submit |
+| F10 | Solution Builder: 8 steps, cross-suite module selection, per-step validation, review, .md and PDF download, draft in browser, submit → reference | P0 | Done | flows: solution-builder-cross-area-mcp; `test_builder_*`, `test_preview_and_pdf_store_nothing` |
+| F11 | MCP options on proposal/brief: none / MCP-ready / client-hosted / SQUBECK-managed; AI hosts, data & tools, read/draft/write, human approval (required for write), hosting, support; stored in brief; admin sees it without implying a live server | P0 | Done | `test_mcp_write_requires_human_approval`, admin-review flow |
+| F12 | Admin: login, search, filter by status/type, detail, notes, status change with history, CSV export, logout | P0 | Done | `tests/test_admin_security.py`, admin-review flow |
+| F13 | Workflow / Automation / AI Agent / Agentic AI / mobile / WhatsApp / MCP shown with real status | P0 | Done | `/solutions` §04; `test_counts_and_honest_statuses` asserts AI/WhatsApp/MCP = Concept |
+| F14 | Pilot and commercial model explained (paid pilot → implementation → optional subscription); ERP vs SaaS distinguished; no prices | P1 | Done | `/services`, `/how-we-work` |
+| F15 | Client Portal | P2 | Not started | Phase 7 |
+| F16 | DataBridge user-facing import (upload, mapping, validation, rollback) | P1 | Not started | Phase 3 |
+| F17 | ReportPilot scheduled PDF/PPTX/XLSX reports with approval and snapshots | P1 | Not started | Phase 4 |
+| F18 | Email notification to SQUBECK on new inquiry | P1 | Not started | Needs a mail provider and owner decision; admin must check `/admin` for now |
+| F19 | Production URL on Vercel with managed PostgreSQL | P0 | Blocked | Needs GitHub connection, Vercel account and database (see DEPLOYMENT.md) |
+
+## 5. Non-functional requirements
+
+| ID | Requirement | Priority | Status | Verification |
+|---|---|---|---|---|
+| N1 | Security: server-side authorisation, scrypt hashing, signed HttpOnly SameSite=Strict session, CSRF token on admin mutations, origin check on public POSTs, DB-backed rate limits (inquiries, login), strict CSP (no inline script), HSTS outside dev, CSV formula-injection guard, no raw IPs stored | P0 | Done | `tests/test_admin_security.py`, `test_cross_origin_post_rejected`, `test_rate_limit_per_network` |
+| N2 | Privacy: demo data synthetic; identifiers, birth dates, bank, medical and family fields excluded from public previews and demos | P0 | Done | `build_demo_data.py` SENSITIVE filter; `test_workforce_endpoints` |
+| N3 | Accessibility: WCAG 2.2 AA target — semantic landmarks, one h1, labelled controls, visible focus, keyboard tabs (arrow keys), dialogs, chart data tables, reduced motion, contrast ≥4.5:1 for text | P0 | Partial | Structural checks in `capture.py` pass at 4 widths; manual screen-reader test not yet done |
+| N4 | Responsive at 390/768/1024/1440 with no horizontal overflow | P0 | Done | `docs/screenshots/report.json` |
+| N5 | Performance: self-hosted fonts and Chart.js (no third-party requests), static assets via CDN on Vercel, demo store read-only SQLite (3 MB), summaries < 200 ms locally | P1 | Partial | Lighthouse not run (no network to PageSpeed from workspace) |
+| N6 | Durability: inquiries stored in PostgreSQL in Preview/Production; app refuses to accept inquiries without durable storage | P0 | Done (code) / Blocked (cloud) | Local PostgreSQL production simulation incl. restart; 503 path tested |
+| N7 | Honest content: no fabricated clients, testimonials, stats, contacts or capabilities | P0 | Done | `test_no_fabricated_social_proof`; editorial review in QUALITY_GATES.md |
+| N8 | Maintainability: modular monolith, one catalog source of truth, generated domain matrix, migrations via Alembic | P1 | Done | `scripts/gen_domain_matrix.py`, `migrations/` |
+
+## 6. Assumptions and decisions (not fixed by the spec)
+
+1. **Section 11A/11B/11C are not in the supplied master spec** (it ends at §31 with no 11A). Suite submodules were derived from the HRIS list in the implementation prompt and from the entities in the 17 demo workbooks. Review DOMAIN_MODULE_MATRIX.md and correct names you want changed in `backend/content/catalog.py`.
+2. **"10 core bisnis"** was read as the ten reusable capabilities (Workforce360 … DataBridge). Each capability is mapped to the suites whose workbook data it would use.
+3. **Demo data realism.** The workbooks keep their IDs, names, links and dates, but values were re-derived with documented rules (BUSINESS_RULES.md §3) because uniform placeholders (e.g. every quote +$67, parts cost above invoice value) would not convince a finance buyer.
+4. **Two portfolio projects** are listed because two working demos exist. Ten remains a long-term target; no placeholder entries were added.
+5. **Founder section** uses the name Hendri and a background in HR data, benefits administration and executive reporting, without naming an employer. Change `FOUNDER` in the catalog if you prefer otherwise.
+6. **No public contact email, address or social links** are shown until `CONTACT_EMAIL` is configured.
+7. **Privacy policy retention period (24 months)** is a proposed policy for the owner to confirm; nothing deletes data automatically yet.
+8. **Logo palette vs. spec tokens.** The supplied logo uses forest green and lime; the UI uses the spec tokens (Ink/Petrol/Paper). The logo is used unchanged.
+9. **Server-rendered Jinja2 pages + vanilla JS** were chosen over a SPA: better first paint, no build step, CSP without inline scripts, and FastAPI serves everything as one Vercel function.

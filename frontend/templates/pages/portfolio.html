@@ -1,0 +1,31 @@
+{% extends "layouts/base.html" %}
+{% from "components/ui.html" import crumbs, project_card, cta_band %}
+{% block main %}
+<section class="page-head"><div class="wrap">
+  {{ crumbs([("Portfolio", None)]) }}
+  <span class="eyebrow">Selected work</span>
+  <h1>Completed work, and nothing else</h1>
+  <p class="lead">This page lists projects that exist and can be shown. Today that is {{ catalog.PROJECTS | length }} independent demo projects built by SQUBECK with synthetic data. Client work will appear here only with the client's permission.</p>
+</div></section>
+<section class="section section--tight"><div class="wrap">
+  <div class="toolbar">
+    <div class="field"><span class="label" id="cat-label">Category</span>
+      <div class="seg" role="group" aria-labelledby="cat-label" data-portfolio-filter>
+        <a class="btn btn--small {{ 'btn--primary' if not active_category else 'btn--ghost' }}" href="/portfolio" {% if not active_category %}aria-current="true"{% endif %}>All ({{ catalog.PROJECTS | length }})</a>
+        {% for cat in catalog.PORTFOLIO_CATEGORIES %}{% set n = catalog.PROJECTS | selectattr("categories", "contains", cat) | list | length %}
+        <a class="btn btn--small {{ 'btn--primary' if active_category == cat else 'btn--ghost' }}" href="/portfolio?category={{ cat | urlencode }}" {% if active_category == cat %}aria-current="true"{% endif %}>{{ cat }} ({{ n }})</a>
+        {% endfor %}
+      </div></div>
+  </div>
+  {% set shown = catalog.PROJECTS | selectattr("categories", "contains", active_category) | list if active_category else catalog.PROJECTS %}
+  {% if shown %}
+  <p class="small muted">{{ shown | length }} {{ "project" if shown | length == 1 else "projects" }}{% if active_category %} in {{ active_category }}{% endif %}.</p>
+  <div class="projects">{% for p in shown %}{{ project_card(p, "h2") }}{% endfor %}</div>
+  {% else %}
+  <div class="empty"><p><strong>No published projects in {{ active_category }} yet.</strong></p>
+    <p>We do not fill categories with mock-ups. If you need this kind of system, the <a href="/solutions">Solutions</a> page shows what is planned and its status.</p>
+    <a class="btn btn--secondary btn--small" href="/portfolio">Show all work</a></div>
+  {% endif %}
+</div></section>
+{{ cta_band() }}
+{% endblock %}

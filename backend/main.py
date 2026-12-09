@@ -1,0 +1,85 @@
+"""SQUBECK web application entrypoint (local: uvicorn backend.main:app; Vercel: tool.vercel.entrypoint)."""
+from __future__ import annotations
+
+import logging
+
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
+from starlette.exceptions import HTTPException as StarletteHTTPException
+
+from .api import admin, auth, demos, inquiries, public
+from .config import ROOT, settings
+from .web import pages
+
+log = logging.getLogger("squbeck")
+
+app = FastAPI(title="SQUBECK API", version="1.0.0",
+              docs_url="/api/docs" if settings.show_docs else None, redoc_url=None,
+              openapi_url="/api/openapi.json" if settings.show_docs else None)
+
+CSP = ("default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; "
+       "connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'")
+
+
+@app.middleware("http")
+async def security_headers(request: Request, call_next):
+    response = await call_next(request)
+    h = response.headers
+    h.setdefault("Content-Security-Policy", CSP)
+    h.setdefault("X-Content-Type-Options", "nosniff")
+    h.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    h.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+    h.setdefault("X-Frame-Options", "DENY")
+    if not settings.is_dev:
+        h.setdefault("Strict-Transport-Security", "max-age=63072000; includeSubDomains")
+    if request.url.path.startswith(("/api/v1/admin", "/api/v1/auth", "/admin")):
+        h["Cache-Control"] = "no-store"
+    if request.url.path.startswith("/api/v1/inquiries") or request.url.path.startswith("/api/v1/briefs"):
+        h["Cache-Control"] = "no-store"
+    return response
+
+
+def _wants_html(request: Request) -> bool:
+    return not request.url.path.startswith("/api/") and "text/html" in request.headers.get("accept", "text/html")
+
+
+@app.exception_handler(StarletteHTTPException)
+async def http_error(request: Request, exc: StarletteHTTPException):
+    if request.url.path.startswith("/admin") and exc.status_code == 401:
+        return RedirectResponse("/admin/login")
+    if _wants_html(request):
+        tpl = "pages/404.html" if exc.status_code == 404 else "pages/error.html"
+        return pages.render(request, tpl, status_code=exc.status_code, title="Page not found" if exc.status_code == 404 else "Error",
+                            description="", code=exc.status_code, noindex=True)
+    return JSONResponse({"detail": exc.detail}, status_code=exc.status_code, headers=getattr(exc, "headers", None))
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error(request: Request, exc: RequestValidationError):
+    errors = []
+    for e in exc.errors():
+        loc = ".".join(str(x) for x in e.get("loc", []) if x not in ("body",))
+        msg = str(e.get("msg", "Invalid value")).removeprefix("Value error, ")
+        errors.append({"field": loc, "message": msg})
+    return JSONResponse({"detail": "Please check the highlighted fields.", "errors": errors}, status_code=422)
+
+
+@app.exception_handler(Exception)
+async def unhandled(request: Request, exc: Exception):
+    log.exception("Unhandled error on %s", request.url.path)
+    if _wants_html(request):
+        return pages.render(request, "pages/error.html", status_code=500, title="Error", description="", code=500, noindex=True)
+    return JSONResponse({"detail": "Something went wrong on our side. Nothing was lost; please retry."}, status_code=500)
+
+
+for r in (public.router, inquiries.router, auth.router, admin.router, demos.router, pages.router):
+    app.include_router(r)
+
+app.mount("/static", StaticFiles(directory=str(ROOT / "frontend" / "static")), name="static")
+
+
+@app.get("/favicon.ico", include_in_schema=False)
+def favicon():
+    return RedirectResponse("/static/img/logo/favicon.ico", status_code=307)

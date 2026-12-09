@@ -1,0 +1,45 @@
+{% extends "layouts/base.html" %}
+{% from "components/ui.html" import crumbs, cta_band %}
+{% block main %}
+<section class="page-head"><div class="wrap">
+  {{ crumbs([("How We Work", None)]) }}
+  <span class="eyebrow">How we work</span>
+  <h1>Start small, measure, then grow</h1>
+  <p class="lead">We prefer one workflow that demonstrably improves over a large system that is late. Here is the sequence, with what you get at each step.</p>
+</div></section>
+<section class="section section--tight"><div class="wrap split"><div class="section-head__num">(01)</div><div>
+  <h2>Delivery steps</h2>
+  <ol class="rows">{% for t, d in catalog.PROCESS %}<li><span class="mono">{{ "%02d" | format(loop.index) }}</span><h3>{{ t }}</h3><p>{{ d }}</p></li>{% endfor %}</ol>
+</div></div></section>
+<section class="section section--tight"><div class="wrap split"><div class="section-head__num">(02)</div><div>
+  <h2>A first pilot, worked through</h2>
+  <p class="muted">Example for an engineering service company that already has accounting software. Figures are illustrative demo data, not a client result.</p>
+  <dl class="def">
+    <dt>Scope</dt><dd>One branch, one job type, one billing cycle.</dd>
+    <dt>Flow</dt><dd>Work order → technician assignment → completion evidence and customer approval → billable-work queue → invoice draft or export → bank-payment matching → exceptions for Finance.</dd>
+    <dt>Owners</dt><dd>An operations owner and a Finance owner, named before the pilot starts.</dd>
+    <dt>Example exception</dt><dd>Invoice Rp10,000,000; payment received Rp9,800,000; Rp200,000 difference queued for Finance to classify (withholding, bank charge or short payment).</dd>
+    <dt>Measured</dt><dd>Median days from completion to invoice; value of approved work not yet billed; reconciliation hours per 100 invoices; whether each closing balance can be traced to source.</dd>
+  </dl>
+  <p><a href="/portfolio/work-order-to-cash-reconciliation/demo">See the same flow running on synthetic data</a>.</p>
+</div></div></section>
+<section class="section section--tight"><div class="wrap split"><div class="section-head__num">(03)</div><div>
+  <h2>The first 90 days</h2>
+  <p class="muted">A planning outline, not a promised schedule.</p>
+  <ol class="rows">
+    <li><span class="mono">1-30</span><h3>Understand</h3><p>Interview the people involved, trace one delayed invoice or reconciliation with anonymised samples, and agree the pilot scope and baseline.</p></li>
+    <li><span class="mono">31-60</span><h3>Pilot</h3><p>Run one workflow with Operations and Finance at one branch. Weekly check-ins on exceptions and usability.</p></li>
+    <li><span class="mono">61-90</span><h3>Decide</h3><p>Compare pilot to baseline. Decide together whether to extend, change direction or stop. Subscription is discussed only if hosting, support and tenant controls are ready.</p></li>
+  </ol>
+</div></div></section>
+<section class="section section--tight"><div class="wrap split"><div class="section-head__num">(04)</div><div class="prose">
+  <h2>What you can expect from us</h2>
+  <ul class="checklist">
+    <li>Written requirements and acceptance tests before development.</li>
+    <li>Working software demonstrated every one to two weeks.</li>
+    <li>Your data stays in your environment or a tenant isolated for you; demos use synthetic data only.</li>
+    <li>Source code, documentation and a rollback plan for every deployment.</li>
+  </ul>
+</div></div></section>
+{{ cta_band() }}
+{% endblock %}

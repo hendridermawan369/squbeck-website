@@ -1,0 +1,41 @@
+{% extends "layouts/base.html" %}
+{% from "components/ui.html" import crumbs, cta_band %}
+{% from "components/icons.html" import icon %}
+{% block main %}
+<section class="page-head"><div class="wrap">
+  {{ crumbs([("Services", None)]) }}
+  <span class="eyebrow">Services</span>
+  <h1>Professional work you can hire us for</h1>
+  <p class="lead">Services are the work we do with you: discovery, building, integrating, training and support. The software those services produce is described under <a href="/solutions">Solutions</a>.</p>
+</div></section>
+<section class="section section--tight"><div class="wrap">
+  <div class="panel panel--quiet">
+    <h2 class="h3-size">How the commercial model fits together</h2>
+    <ol class="rows">
+      <li><span class="mono">01</span><h3>Paid pilot</h3><p>One defined workflow for one branch and one cycle, with a baseline measured before we start. Fixed scope, agreed after discovery.</p></li>
+      <li><span class="mono">02</span><h3>Implementation</h3><p>Configuration, integration and data migration for your organisation, scoped and billed per client.</p></li>
+      <li><span class="mono">03</span><h3>Subscription (optional)</h3><p>Recurring fee for active modules and support, offered only once hosting, backups, monitoring and tenant controls are ready for you.</p></li>
+    </ol>
+    <p class="small muted">ERP describes how much of your business the system covers. SaaS describes how it is delivered and paid for. A system can be both.</p>
+  </div>
+</div></section>
+{% for s in catalog.SERVICES %}
+<section class="section section--tight" id="{{ s.slug }}" aria-labelledby="{{ s.slug }}-h"><div class="wrap split">
+  <div class="section-head__num">({{ "%02d" | format(loop.index) }})</div>
+  <div>
+    <h2 id="{{ s.slug }}-h">{{ s.name }}</h2>
+    <dl class="def">
+      <dt>Business problem</dt><dd>{{ s.problem }}</dd>
+      <dt>Typical input</dt><dd>{{ s.input }}</dd>
+      <dt>Approach</dt><dd>{{ s.solution }}</dd>
+      <dt>Deliverable</dt><dd>{{ s.deliverable }}</dd>
+      {% if s.availability %}<dt>Availability</dt><dd>{{ s.availability }}</dd>{% endif %}
+      <dt>Related</dt><dd>{% if s.solutions %}{% for l in s.solutions %}<a href="/solutions/lines/{{ l }}">{{ catalog.LINE_BY_SLUG[l].name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}{% else %}<a href="/solutions">Any suite</a>{% endif %}
+        {% if s.slug in ("workflow-discovery-paid-pilot", "document-evidence-management") %} · Demo: <a href="/portfolio/work-order-to-cash-reconciliation">work order to cash</a>{% elif s.slug == "dashboards-business-intelligence" %} · Demo: <a href="/portfolio/workforce-headcount-and-leave">workforce dashboard</a>{% endif %}</dd>
+    </dl>
+    <a class="link-arrow" href="/contact?topic={{ s.name | urlencode }}">Ask about this service {{ icon("arrow-right") }}</a>
+  </div>
+</div></section>
+{% endfor %}
+{{ cta_band() }}
+{% endblock %}

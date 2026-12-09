@@ -1,0 +1,84 @@
+# DEPLOYMENT
+
+Target: public site on **Vercel** (Preview deployments for work branches, Production for `main`), inquiries and admin data in **managed PostgreSQL** (Neon via the Vercel Marketplace, or any Postgres with a pooled connection string).
+
+## Status on 9 Dec 2026
+
+| Item | State |
+|---|---|
+| Code, Vercel config (`pyproject.toml` `[tool.vercel]`, `vercel.json`, `.vercelignore`, `scripts/vercel_build.py`) | Ready |
+| Production-mode run on PostgreSQL 16 with migrations, browser flows and restart persistence | Tested locally (see QUALITY_GATES.md G6) |
+| GitHub repository | **Blocked** — no GitHub account is linked to this Claude session, so nothing was pushed |
+| Vercel project, Preview/Production URLs | **Blocked** — the build workspace cannot reach vercel.com; needs your Vercel account |
+| Managed PostgreSQL | **Blocked** — needs a Neon (or other) database under your account |
+
+The site is **not live**. Do not share a URL until §5 checks pass on the Production URL.
+
+## 1. GitHub (one time)
+
+1. Create an empty private repository, e.g. `squbeck-website` (no README, no licence).
+2. Either connect GitHub to Claude (claude.ai → Settings → Connectors → GitHub) and ask Claude to push, or push yourself:
+   ```bash
+   git remote add origin git@github.com:<you>/squbeck-website.git
+   git push -u origin main
+   ```
+3. Before every push: `git status` must not show `.env`, `storage/`, `*.db` or workbooks (`.gitignore` blocks them).
+
+## 2. Vercel project
+
+1. Plan: the site is commercial. Vercel positions **Pro** for professional and business use: USD 20/month per developer seat, including USD 20 of usage credit, then pay-as-you-go. Viewer seats are free. Check Vercel's fair-use terms before using Hobby for anything commercial.
+2. Vercel dashboard → Add New → Project → import the GitHub repo. Framework preset: **Other**/FastAPI is detected from `pyproject.toml` (`entrypoint = "backend.main:app"`). Leave build/output settings empty; the build command comes from `[tool.vercel.scripts]`.
+3. Git: Production Branch = `main`. Every other branch and every pull request gets a Preview Deployment automatically.
+
+## 3. Database (separate for Preview and Production)
+
+1. Vercel → Storage → Marketplace → **Neon** → create database `squbeck-prod`, connect to the project for the **Production** environment only.
+2. Create a second database `squbeck-preview`, connect it to **Preview** only. Preview builds then migrate and write only the preview database.
+3. The integration injects `DATABASE_URL` (or `POSTGRES_URL`); the app accepts either and adds the psycopg driver. Prefer the **pooled** connection string.
+4. Cost (checked 9 Dec 2026): Neon Free = USD 0 (per project 100 CU-hours/month and 1 GB storage); Launch is usage-based (USD 0.106 per CU-hour plus storage, no monthly minimum). An inquiry site fits comfortably in Free at first.
+
+## 4. Environment variables (Vercel → Settings → Environment Variables)
+
+| Name | Production | Preview | Notes |
+|---|---|---|---|
+| `SECRET_KEY` | unique 48+ chars | **different** 48+ chars | `python -c "import secrets;print(secrets.token_urlsafe(48))"`. Build fails without it. |
+| `DATABASE_URL` | from Neon prod | from Neon preview | set by the integration |
+| `ADMIN_EMAIL` | your admin email | test admin email | |
+| `ADMIN_PASSWORD_HASH` | hash of a strong password | hash of a different password | `python scripts/hash_password.py` (prompts, never echoes) |
+| `SITE_URL` | `https://<your-domain>` | leave empty (falls back to `VERCEL_URL`) | used for canonical links, sitemap, origin check |
+| `CONTACT_EMAIL` | optional | optional | shown on the site only when set |
+| `SHOW_API_DOCS` | `false` | `true` | OpenAPI at `/api/docs` |
+| `APP_ENV` | not needed | not needed | derived from `VERCEL_ENV` |
+
+Never put secrets in `vercel.json`, the repo, or build logs.
+
+## 5. Release checklist (run on the Preview URL, then on the Production URL)
+
+```bash
+python tests/browser/flows.py https://<url> <admin-email> <file-with-admin-password>
+python tests/browser/capture.py https://<url>
+curl -s https://<url>/api/v1/health      # expect "inquiry_storage":"ready"
+```
+Then trigger **Redeploy** in Vercel and confirm the inquiries from the first run are still listed in `/admin` (persistence check). Record results in QUALITY_GATES.md. Only then call the site live.
+
+## 6. Domain
+
+Vercel → Settings → Domains → add `squbeck.<tld>`; create the DNS records Vercel shows (A/ALIAS for apex, CNAME for `www`). HTTPS certificates are automatic. Set `SITE_URL` to the final domain and redeploy.
+
+## 7. Long-running work
+
+Current endpoints finish in well under a second (`maxDuration` is 30 s). Planned long jobs — scheduled ReportPilot reports, large DataBridge imports — should not run inside the web function. Options in order of preference: Vercel Cron calling a short route that enqueues to Vercel Queues; or a small worker on Render/Fly/Railway reading the same Postgres. The public site stays on Vercel either way.
+
+## 8. Migrations
+
+- Locally: `python -m alembic revision --autogenerate -m "<change>"`, review the file, `python -m alembic upgrade head`.
+- On Vercel: `scripts/vercel_build.py` runs `alembic upgrade head` during each build against that environment's database. Write migrations to be backward compatible (add columns nullable first) because the previous deployment keeps serving until the new one is promoted.
+
+## 9. Rollback
+
+- Code: Vercel → Deployments → pick the last good Production deployment → **Instant Rollback** (or `git revert` + push).
+- Database: Neon keeps point-in-time history (restore window depends on plan); create a branch at a timestamp before the bad migration and repoint `DATABASE_URL`. For destructive migrations, write a manual `downgrade()` and test it on the preview database first.
+
+## 10. Local development
+
+Windows: double-click `START_SERVER.bat` (creates `.venv`, installs, copies `.env.example` → `.env`, migrates SQLite, starts on http://localhost:8000). macOS/Linux: `./start_server.sh`. To sign in to `/admin` locally, put `ADMIN_EMAIL` and an `ADMIN_PASSWORD_HASH` in `.env`.

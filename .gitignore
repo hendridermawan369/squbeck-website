@@ -1,0 +1,19 @@
+.env
+.env.*
+!.env.example
+storage/
+*.db
+*.sqlite3
+!demo_data/demo.sqlite
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+.vercel/
+node_modules/
+docs/screenshots/tmp/
+*.log
+.DS_Store
+# Source workbooks are large and stay outside the repo; demo.sqlite is the derived, synthetic artefact.
+*_DEMO_SQUBECK.xlsx

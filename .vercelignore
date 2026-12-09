@@ -1,0 +1,10 @@
+tests/
+docs/
+scratch/
+storage/
+.env
+.env.*
+*.xlsx
+START_SERVER.bat
+start_server.sh
+requirements-dev.txt

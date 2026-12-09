@@ -1,0 +1,88 @@
+{% extends "layouts/base.html" %}
+{% from "components/ui.html" import status, crumbs, cta_band %}
+{% from "components/icons.html" import icon %}
+{% block main %}
+<section class="page-head"><div class="wrap">
+  {{ crumbs([("Solutions", None)]) }}
+  <span class="eyebrow">Solutions</span>
+  <h1>What we build, and how far each part has got</h1>
+  <p class="lead">Four business lines are the commercial entry points. They draw on 17 business suites and ten reusable capabilities. Pick across areas freely: a finance module and an engineering module can share one core.</p>
+</div></section>
+
+<section class="section section--tight"><div class="wrap">
+  <div class="split"><div class="section-head__num">(01)</div><div>
+    <h2>Business lines</h2>
+    <div class="lines">{% for b in catalog.BUSINESS_LINES %}
+      <article class="line"><div class="line__meta"><span class="tag">{{ b.scope }}</span>{{ status(b.status) }}</div>
+        <h3><a href="/solutions/lines/{{ b.slug }}">{{ b.name }}</a></h3><p>{{ b.status_note }}</p>
+        <span class="link-arrow">Pilot, measures and caveats {{ icon("arrow-right") }}</span></article>{% endfor %}
+    </div>
+  </div></div>
+</div></section>
+
+<section class="section section--tight" aria-labelledby="suites"><div class="wrap">
+  <div class="split"><div class="section-head__num">(02)</div><div>
+    <h2 id="suites">17 business suites</h2>
+    <p class="muted">Each suite lists its modules with an individual status. Sample entities come from the synthetic demo workbooks.</p>
+    <div class="toolbar" data-catalog-filter>
+      <div class="field"><label for="suite-q">Search suites and modules</label><input id="suite-q" type="search" placeholder="e.g. invoice, leave, expiry" autocomplete="off"></div>
+      <div class="field"><span class="label" id="grp-label">Group</span>
+        <div class="seg" role="group" aria-labelledby="grp-label">
+          <button type="button" aria-pressed="true" data-group="">All</button>
+          {% for g in catalog.GROUPS %}<button type="button" aria-pressed="false" data-group="{{ g.key }}">{{ g.name }}</button>{% endfor %}
+        </div></div>
+      <div class="field"><span class="label" id="st-label">Status</span>
+        <div class="seg" role="group" aria-labelledby="st-label">
+          <button type="button" aria-pressed="true" data-status="">Any</button>
+          <button type="button" aria-pressed="false" data-status="Functional Demo">Has a working demo</button>
+        </div></div>
+    </div>
+    <p class="small muted" aria-live="polite" data-count></p>
+    <table class="suite-table">
+      <thead><tr><th scope="col">Suite</th><th scope="col">What it covers</th><th scope="col">Group</th><th scope="col">Status</th></tr></thead>
+      <tbody>
+      {% for s in catalog.SUITES %}{% set st = suite_status(s) %}
+        <tr data-suite data-group="{{ s.group }}" data-status="{{ st.label }}"
+            data-text="{{ (s.name ~ ' ' ~ s.full ~ ' ' ~ s.summary ~ ' ' ~ (catalog.suite_modules(s) | map(attribute='name') | join(' '))) | lower }}">
+          <td><a href="/solutions/suites/{{ s.slug }}">{{ s.name }}</a><span class="full">{{ s.full }}</span></td>
+          <td>{{ s.summary }}</td>
+          <td class="small">{{ GROUP_NAME[s.group] }}</td>
+          <td>{{ status(st.label) }}<div class="small muted">{{ st.text }}</div></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <div class="empty" data-empty hidden>No suite matches. <a href="/solution-builder">Describe a custom application</a> instead.</div>
+  </div></div>
+</div></section>
+
+<section class="section section--tight" aria-labelledby="caps"><div class="wrap">
+  <div class="split"><div class="section-head__num">(03)</div><div>
+    <h2 id="caps">Ten reusable capabilities</h2>
+    <p class="muted">Building blocks that serve several suites. Each is a product line, not a portfolio project.</p>
+    {% for key, name in catalog.CAPABILITY_GROUPS %}
+    <div class="catalog-group"><h3>{{ name }}</h3>
+      <ol class="rows">{% for x in catalog.CAPABILITIES if x.group == key %}
+        <li><span class="mono">{{ "%02d" | format(loop.index) }}</span>
+          <h3><a href="/solutions/capabilities/{{ x.slug }}">{{ x.name }}</a><span class="full small muted"> · {{ x.tagline }}</span></h3>
+          <p>{{ status(x.status) }} {{ x.status_note }}</p></li>{% endfor %}</ol>
+    </div>{% endfor %}
+  </div></div>
+</div></section>
+
+<section class="section section--tight" aria-labelledby="layers"><div class="wrap">
+  <div class="split"><div class="section-head__num">(04)</div><div>
+    <h2 id="layers">Workflow, automation, AI and channels</h2>
+    <p class="muted">These layers apply across suites. Automation is rule-based and deterministic. AI agents prepare answers and drafts from approved sources; agentic AI acts across tools only within permissions and with human approval for anything consequential.</p>
+    <table class="suite-table"><thead><tr><th scope="col">Layer</th><th scope="col">What it means at SQUBECK</th><th scope="col">Status today</th></tr></thead><tbody>
+      {% for l in catalog.LAYERS %}<tr><td><strong>{{ l.name }}</strong></td><td>{{ l.desc }}</td><td>{{ status(l.status) }}<div class="small muted">{{ l.note }}</div></td></tr>{% endfor %}
+    </tbody></table>
+  </div></div>
+</div></section>
+
+<section class="section section--tight"><div class="wrap"><div class="split"><div class="section-head__num">(05)</div><div>
+  <h2>Status definitions</h2>
+  <dl class="def">{% for k, v in catalog.STATUSES.items() %}<dt>{{ k }}</dt><dd>{{ v }}</dd>{% endfor %}</dl>
+</div></div></div></section>
+{{ cta_band("Need modules from different areas?", "The Solution Builder lets you pick, for example, cash matching from Finance and work orders from Engineering, then produces a brief you can download.") }}
+{% endblock %}

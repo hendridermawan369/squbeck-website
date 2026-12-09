@@ -1,0 +1,42 @@
+{% extends "layouts/base.html" %}
+{% from "components/ui.html" import crumbs, cta_band %}
+{% block main %}
+<section class="page-head"><div class="wrap">
+  {{ crumbs([("About", None)]) }}
+  <span class="eyebrow">About SQUBECK</span>
+  <h1>An independent studio, stated plainly</h1>
+  <p class="lead">SQUBECK is a one-founder software studio that builds business systems for operations, finance and reporting. We work with international SMEs, startups, professional services firms and departments of larger companies.</p>
+</div></section>
+<section class="section section--tight"><div class="wrap split"><div class="section-head__num">(01)</div><div class="prose">
+  <h2>Founder</h2>
+  <p>{{ catalog.FOUNDER.bio }}</p>
+  <p>That background shapes how SQUBECK works: start from the report someone has to defend in a meeting, trace each number back to its source, and remove the manual steps in between.</p>
+  <h2>What we are, and are not</h2>
+  <ul class="checklist">
+    <li>Independent: no offices abroad, no large team, no reseller agreements.</li>
+    <li>Specialists may be brought in for a specific project (for example security review); you will know who they are before they start.</li>
+    <li>No client logos, testimonials or results appear on this site until a client has agreed to publish them.</li>
+  </ul>
+</div></div></section>
+<section class="section section--tight"><div class="wrap split"><div class="section-head__num">(02)</div><div>
+  <h2>Expertise</h2>
+  <div class="grid-2">
+    <div><h3>Business processes</h3><ul class="checklist"><li>HR data, leave, attendance and benefits administration</li><li>Work-to-invoice and payment reconciliation</li><li>Management reporting and KPI definitions</li><li>Approval flows and audit trails</li></ul></div>
+    <div><h3>Technical</h3><ul class="checklist"><li>Python, FastAPI, SQLAlchemy, PostgreSQL</li><li>HTML, CSS and JavaScript without heavy frameworks</li><li>Excel and data pipelines (pandas, openpyxl)</li><li>PDF, PowerPoint and Excel report generation</li></ul></div>
+  </div>
+</div></div></section>
+<section class="section section--tight"><div class="wrap split"><div class="section-head__num">(03)</div><div>
+  <h2>Working principles</h2>
+  <ol class="rows">
+    <li><span class="mono">01</span><h3>Measure before and after</h3><p>Every pilot has a baseline agreed in advance, so the result is a comparison, not an opinion.</p></li>
+    <li><span class="mono">02</span><h3>People approve, software prepares</h3><p>Payments, tax treatment, payroll release, clinical and legal decisions stay with the people accountable for them.</p></li>
+    <li><span class="mono">03</span><h3>Numbers come from code</h3><p>KPIs are calculated in Python or SQL from validated data and documented. AI may explain a number; it never produces one.</p></li>
+    <li><span class="mono">04</span><h3>Honest status</h3><p>Every module shows whether it is a concept, a demo or deployed.</p></li>
+  </ol>
+</div></div></section>
+<section class="section section--tight"><div class="wrap split"><div class="section-head__num">(04)</div><div class="grid-2">
+  <div><h2 class="h3-size">Mission</h2><p>Help growing companies replace fragile spreadsheet handoffs with small, well-tested systems they understand and own.</p></div>
+  <div><h2 class="h3-size">Vision</h2><p>A library of configurable modules where each client project improves the product for the next, while configuration and data stay private to each client.</p></div>
+</div></div></section>
+{{ cta_band() }}
+{% endblock %}

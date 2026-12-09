@@ -1,0 +1,220 @@
+"""End-to-end browser flows against a running deployment.
+
+    python tests/browser/flows.py <base-url> <admin-email> <admin-password-file>
+
+Covers: keyboard navigation, mobile menu, contact submission, the 8-step Solution Builder with
+cross-area modules and MCP, admin search/note/status, demo-from-portfolio click-through, matching,
+reset, and the 404 page. Prints PASS/FAIL per flow; exit code 1 on any failure.
+"""
+import sys
+import time
+import traceback
+from pathlib import Path
+
+from playwright.sync_api import expect, sync_playwright
+
+BASE = sys.argv[1].rstrip("/")
+ADMIN_EMAIL = sys.argv[2]
+ADMIN_PW = Path(sys.argv[3]).read_text().strip()
+SHOTS = Path(__file__).resolve().parents[2] / "docs" / "screenshots" / "flows"
+SHOTS.mkdir(parents=True, exist_ok=True)
+results, refs = [], {}
+
+
+def flow(name):
+    def wrap(fn):
+        def run(browser):
+            ctx = browser.new_context(viewport={"width": 1366, "height": 900})
+            page = ctx.new_page()
+            errors = []
+            page.on("pageerror", lambda e: errors.append(str(e)))
+            try:
+                fn(page)
+                assert not errors, errors
+                results.append((name, "PASS", ""))
+            except Exception as e:  # noqa: BLE001
+                page.screenshot(path=str(SHOTS / f"FAIL-{name}.png"))
+                results.append((name, "FAIL", f"{e}\n{traceback.format_exc(limit=2)}"))
+            finally:
+                ctx.close()
+        run.__name__ = name
+        return run
+    return wrap
+
+
+@flow("keyboard-navigation")
+def keyboard(page):
+    page.goto(BASE + "/")
+    page.keyboard.press("Tab")
+    expect(page.locator(".skip")).to_be_focused()
+    page.keyboard.press("Enter")
+    for _ in range(3):
+        page.keyboard.press("Tab")
+    page.goto(BASE + "/")
+    btn = page.get_by_role("button", name="Solutions")
+    btn.focus()
+    page.keyboard.press("Enter")
+    expect(page.locator("#mega-solutions")).to_be_visible()
+    page.keyboard.press("Escape")
+    expect(page.locator("#mega-solutions")).to_be_hidden()
+    expect(btn).to_be_focused()
+
+
+@flow("mobile-menu")
+def mobile(page):
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.goto(BASE + "/")
+    page.get_by_role("button", name="Menu").click()
+    page.locator("#mobile-nav summary", has_text="Portfolio").click()
+    page.locator("#mobile-nav a", has_text="All work").click()
+    expect(page).to_have_url(BASE + "/portfolio")
+
+
+@flow("contact-submit")
+def contact(page):
+    page.goto(BASE + "/contact")
+    page.get_by_role("button", name="Send message").click()
+    expect(page.locator(".alert--error")).to_be_visible()
+    page.fill("#c-name", "Browser Test")
+    page.fill("#c-email", "browser.test@example.com")
+    page.fill("#c-company", "Flow Test Ltd")
+    page.select_option("#c-topic", label="Engineering Support Services")
+    page.fill("#c-message", "Completed jobs wait about two weeks before invoicing. We want to test a pilot.")
+    page.check("input[name=consent]")
+    page.get_by_role("button", name="Send message").click()
+    ref = page.locator(".confirm .ref")
+    expect(ref).to_have_text(__import__("re").compile(r"SQB-\d{4}-[A-Z2-9]{6}"))
+    refs["contact"] = ref.inner_text()
+    page.screenshot(path=str(SHOTS / "contact-confirmation.png"))
+
+
+@flow("solution-builder-cross-area-mcp")
+def builder(page):
+    page.goto(BASE + "/solution-builder?kind=proposal&line=engineering-support-services")
+    expect(page.locator("[data-kind-label]")).to_contain_text("request a proposal")
+    page.fill("[data-mod-filter]", "cash matching")
+    page.locator("label.choice:visible", has_text="Cash Matching & Exceptions").click()
+    page.fill("[data-mod-filter]", "work orders")
+    page.locator("label.choice:visible", has_text="Work Orders").first.click()
+    page.fill("[data-mod-filter]", "")
+    expect(page.locator("[data-basket]")).to_contain_text("2 modules from 2 areas")
+    page.get_by_role("button", name="Continue").click()
+    page.get_by_role("button", name="Continue").click()  # empty step 2 -> error
+    expect(page.locator("[data-errors] .alert--error")).to_be_visible()
+    page.fill("#company", "Flow Test Engineering")
+    page.fill("#country", "Indonesia")
+    page.fill("#industry", "Electrical maintenance")
+    page.select_option("#company_size", "51-200")
+    page.fill("#system_users", "30")
+    page.fill("#current_process", "Technicians send photos by WhatsApp, finance invoices from Excel weekly.")
+    page.get_by_role("button", name="Continue").click()
+    page.locator('[data-step="3"] label.choice', has_text="Excel").first.click()
+    page.get_by_role("button", name="Continue").click()
+    page.locator('[data-step="4"] label.choice', has_text="Invoice export and payment reconciliation").click()
+    for _ in range(2):
+        page.get_by_role("button", name="Continue").click()
+    page.get_by_role("button", name="Continue").click()  # step 7
+    page.select_option("#budget", "Not sure yet")
+    page.select_option("#timeline", "Within 3 months")
+    page.select_option("#deployment", "Our own cloud account")
+    page.locator('[data-step="7"] label.choice', has_text="Server in our environment").click()
+    page.locator('[data-step="7"] label.choice', has_text="Claude").click()
+    page.locator('[data-step="7"] label.choice', has_text="Write").click()
+    page.get_by_role("button", name="Continue").click()
+    expect(page.locator("[data-errors]")).to_contain_text("human approval")
+    page.fill("#mcp_approval", "Any invoice line change needs Finance approval.")
+    page.fill("#b-name", "Builder Flow")
+    page.fill("#b-email", "builder.flow@example.com")
+    page.check("[data-builder] input[name=consent]")
+    page.get_by_role("button", name="Continue").click()
+    brief = page.locator("[data-brief]")
+    expect(brief).to_contain_text("Cross-area combination")
+    expect(brief).to_contain_text("MCP server hosted in the client's environment")
+    with page.expect_download() as dl:
+        page.get_by_role("button", name="Download PDF").click()
+    assert dl.value.suggested_filename.endswith(".pdf")
+    page.screenshot(path=str(SHOTS / "builder-review.png"), full_page=True)
+    page.get_by_role("button", name="Submit proposal request").click()
+    ref = page.locator(".confirm .ref")
+    expect(ref).to_be_visible()
+    refs["builder"] = ref.inner_text()
+    page.screenshot(path=str(SHOTS / "builder-confirmation.png"))
+
+
+@flow("admin-review")
+def admin(page):
+    page.goto(BASE + "/admin")
+    expect(page).to_have_url(BASE + "/admin/login")
+    page.fill("#l-email", ADMIN_EMAIL)
+    page.fill("#l-pass", "wrong-password")
+    page.get_by_role("button", name="Sign in").click()
+    expect(page.locator(".alert--error")).to_contain_text("incorrect")
+    page.fill("#l-pass", ADMIN_PW)
+    page.get_by_role("button", name="Sign in").click()
+    expect(page).to_have_url(BASE + "/admin")
+    ref = refs.get("builder")
+    assert ref, "builder flow did not produce a reference"
+    page.fill("[data-q]", ref)
+    page.locator(f'[data-ref="{ref}"]').click()
+    expect(page.locator("[data-detail]")).to_contain_text("MCP requirement recorded")
+    page.select_option("#ns", "Discovery")
+    page.get_by_role("button", name="Update status").click()
+    expect(page.locator(f'[data-ref="{ref}"]')).to_contain_text("Discovery")
+    page.locator(f'[data-ref="{ref}"]').click()
+    page.fill("#note", "Browser test note")
+    page.get_by_role("button", name="Save note").click()
+    expect(page.locator("[data-detail]")).to_contain_text("Browser test note")
+    page.screenshot(path=str(SHOTS / "admin-detail.png"), full_page=True)
+    page.get_by_role("button", name="Sign out").click()
+    expect(page).to_have_url(BASE + "/admin/login")
+    assert page.request.get(BASE + "/api/v1/admin/inquiries").status == 401
+
+
+@flow("portfolio-to-demo-and-matching")
+def demo(page):
+    page.goto(BASE + "/portfolio")
+    page.locator('a.project-card__media[href$="work-order-to-cash-reconciliation/demo"]').click()
+    expect(page).to_have_url(BASE + "/portfolio/work-order-to-cash-reconciliation/demo")
+    expect(page.locator(".kpi__value").first).not_to_have_text("")
+    page.get_by_role("tab", name="Unidentified receipts").click()
+    page.locator("[data-line]").first.click()
+    page.locator("[data-confirm]").first.click()
+    expect(page.locator("[data-session]")).to_contain_text("1 receipt match")
+    page.get_by_role("tab", name="Ready to bill").click()
+    page.locator("[data-draft]").first.click()
+    expect(page.locator("[data-session]")).to_contain_text("1 invoice draft")
+    page.locator("[data-billing] [data-wo]").first.click()
+    expect(page.locator("[data-dialog]")).to_contain_text("Timeline")
+    page.keyboard.press("Escape")
+    page.get_by_role("button", name="Reset demo").click()
+    expect(page.locator("[data-session]")).to_be_hidden()
+    page.get_by_role("link", name="View case study").click()
+    expect(page).to_have_url(BASE + "/portfolio/work-order-to-cash-reconciliation")
+    page.goto(BASE + "/portfolio/workforce-headcount-and-leave/demo")
+    first = page.locator(".kpi__value").first
+    expect(first).not_to_have_text("")
+    now = first.inner_text()
+    page.get_by_role("button", name="31 Dec 2022").click()
+    expect(first).not_to_have_text(now)
+    page.get_by_role("tab", name="Annual leave").click()
+    expect(page.locator("[data-leave-kpis] .kpi")).to_have_count(4)
+
+
+@flow("not-found")
+def notfound(page):
+    r = page.goto(BASE + "/definitely-missing")
+    assert r.status == 404
+    expect(page.locator("h1")).to_have_text("This page does not exist")
+
+
+if __name__ == "__main__":
+    t0 = time.time()
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        for f in (keyboard, mobile, contact, builder, admin, demo, notfound):
+            f(browser)
+        browser.close()
+    for name, status, detail in results:
+        print(f"{status}  {name}" + (f"\n      {detail}" if detail else ""))
+    print(f"references: {refs}  ({time.time() - t0:.0f}s)")
+    sys.exit(0 if all(s == "PASS" for _, s, _ in results) else 1)

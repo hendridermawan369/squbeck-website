@@ -1,0 +1,57 @@
+{% extends "demos/_shell.html" %}
+{% block main %}
+<div class="app" data-wf>
+  <div class="wrap">
+    <noscript><div class="alert alert--error">This demo needs JavaScript. The <a href="/portfolio/{{ project.slug }}">case study</a> describes it without.</div></noscript>
+    <div class="app__head">
+      <div><h1>Workforce on a reporting date</h1><p>Headcount, movement and leave for a fictional company of about 4,000 employees.</p></div>
+      <div class="app-filters">
+        <div class="field"><label for="w-date">Reporting date</label><input id="w-date" type="date" data-wf-date></div>
+        <div class="field"><label for="w-group">Group</label><select id="w-group" data-wf-filter="group"><option value="">All groups</option></select></div>
+        <div class="field"><label for="w-loc">Location</label><select id="w-loc" data-wf-filter="location"><option value="">All locations</option></select></div>
+      </div>
+    </div>
+    <div class="btn-row small" data-quick-dates aria-label="Quick reporting dates"></div>
+    <div class="tabs" role="tablist" aria-label="Demo views">
+      <button role="tab" id="t-overview" aria-controls="p-overview" aria-selected="true">Overview</button>
+      <button role="tab" id="t-people" aria-controls="p-people" aria-selected="false" tabindex="-1">Employees</button>
+      <button role="tab" id="t-leave" aria-controls="p-leave" aria-selected="false" tabindex="-1">Annual leave</button>
+    </div>
+    <section role="tabpanel" id="p-overview" aria-labelledby="t-overview">
+      <div class="kpis" data-kpis><div class="loading">Loading…</div></div>
+      <div class="cards">
+        <div class="card"><h2>Monthly movement, 24 months to the reporting date</h2><p class="sub">Bars: hires and exits. Line: headcount at month end.</p>
+          <div class="chart-box"><canvas id="c-move" role="img" aria-label="Monthly hires, exits and headcount"></canvas></div>
+          <details><summary>Show data table</summary><div class="table-wrap" data-table="move"></div></details></div>
+        <div class="card"><h2>Headcount by department</h2><p class="sub">Employees active on the reporting date.</p><ul class="bars" data-dept></ul></div>
+      </div>
+      <div class="cards cards--even">
+        <div class="card"><h2>By location</h2><ul class="bars" data-loc></ul></div>
+        <div class="card"><h2>Exit reasons, last 12 months</h2><ul class="bars" data-exits></ul>
+          <p class="sub">Employment type: <span data-emptype></span></p></div>
+      </div>
+      <div class="card"><h2>Why history matters</h2><p class="small">Each figure is recalculated from join and separation dates for the date you choose, so last year's headcount stays the same when today's records change. Turnover = exits in the 12 months to the reporting date ÷ average of opening and closing headcount.</p></div>
+    </section>
+    <section role="tabpanel" id="p-people" aria-labelledby="t-people" hidden>
+      <div class="app-filters">
+        <div class="field"><label for="e-q">Search</label><input id="e-q" type="search" placeholder="Name, ID or job title" data-e-q></div>
+        <div class="field"><label for="e-dept">Department</label><select id="e-dept" data-e-dept><option value="">All departments</option></select></div>
+        <div class="field"><label for="e-status">Status on date</label><select id="e-status" data-e-status><option value="active">Active</option><option value="separated">Separated</option><option value="all">All</option></select></div>
+      </div>
+      <div data-people></div>
+    </section>
+    <section role="tabpanel" id="p-leave" aria-labelledby="t-leave" hidden>
+      <p class="small muted">Annual leave balances for active employees as of the data date (<span data-asof-2></span>), independent of the reporting date above. Carried-forward days expire on 31 December.</p>
+      <div class="kpis" data-leave-kpis></div>
+      <div class="cards">
+        <div class="card"><h2>Employees by available days</h2><div class="chart-box chart-box--short"><canvas id="c-leave" role="img" aria-label="Distribution of available leave days"></canvas></div>
+          <details><summary>Show data table</summary><div class="table-wrap" data-table="leave"></div></details></div>
+        <div class="card"><h2>Balance formula</h2><p class="small">Available = accrued + carried forward − used − expired − pending requests. Carry-forward at risk = carried-forward days not yet used and still available.</p></div>
+      </div>
+      <div data-leave-table></div>
+    </section>
+    <p class="demo-foot">Synthetic employees. Identity numbers, birth dates, bank, medical and family data from the source workbook are excluded. <a href="/portfolio/{{ project.slug }}">Read how it was built</a>.</p>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="/static/vendor/chart.umd.min.js" defer></script><script src="/static/js/demos/common.js" defer></script><script src="/static/js/demos/workforce.js" defer></script>{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "admin/_shell.html" %}
+{% from "components/icons.html" import icon %}
+{% block admin_actions %}<span class="label" data-me></span><a class="btn btn--secondary btn--small" href="#" data-export>{{ icon("download") }} Export CSV</a><button class="btn btn--secondary btn--small" type="button" data-logout>Sign out</button>{% endblock %}
+{% block main %}
+<div class="app" data-admin><div class="wrap">
+  <div class="app__head"><div><h1>Project inquiries</h1><p>Contact messages, Solution Builder briefs and proposal requests.</p></div>
+    <div class="app-filters">
+      <div class="field"><label for="q">Search</label><input id="q" type="search" placeholder="Reference, name, company…" data-q></div>
+      <div class="field"><label for="st">Status</label><select id="st" data-status><option value="">All statuses</option></select></div>
+      <div class="field"><label for="kd">Type</label><select id="kd" data-kind><option value="">All types</option><option value="contact">Contact</option><option value="builder">Brief</option><option value="proposal">Proposal</option></select></div>
+    </div></div>
+  <div class="kpis" data-counts></div>
+  <div class="split-pane">
+    <div class="card"><h2>Inquiries</h2><div data-list><p class="loading">Loading…</p></div></div>
+    <div class="card" aria-live="polite"><h2>Detail</h2><div data-detail><p class="sub">Select an inquiry.</p></div></div>
+  </div>
+</div></div>
+{% endblock %}
+{% block scripts %}<script src="/static/js/demos/common.js" defer></script><script src="/static/js/admin/admin.js" defer></script>{% endblock %}

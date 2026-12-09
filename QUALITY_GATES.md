@@ -1,0 +1,41 @@
+# QUALITY_GATES
+
+Results recorded on 9 Dec 2026 in the build workspace (Linux, Python 3.13, Chromium 158 via Playwright). Values: PASS / FAIL / NOT TESTED / N/A.
+
+| Gate | Result | Evidence |
+|---|---|---|
+| G1 Product review | PASS | Every page maps to a flow in PRODUCT_REQUIREMENTS §3; KPIs state period and basis |
+| G2 Art direction | PASS (structure-only reference) | DESIGN.md §2; screenshots in `docs/screenshots/` |
+| G3 Anti-slop | PASS | No gradients/glass/counters/carousels; rows instead of card grids; `test_no_fabricated_social_proof` |
+| G4 UX & accessibility | PARTIAL | Structural a11y checks (one h1, alt text, labelled controls, named buttons) pass on 20 pages × 4 widths; keyboard flows pass; contrast table below. **NOT TESTED:** screen readers, Lighthouse |
+| G5 Editorial | PASS | Plain English, no banned phrases, statuses on every claim; two editing passes |
+| G6 Functional | PASS (local) | `pytest`: 29 passed. `tests/browser/flows.py`: 7/7 PASS on dev (SQLite) and on production mode with PostgreSQL 16; restart persistence verified (2 inquiries survived restart with statuses) |
+| G7 Browser | PASS (local) / NOT TESTED (Preview, Production) | `capture.py`: 0 console errors, 0 CSP violations, 0 px horizontal overflow at 390/768/1024/1440 |
+| G8 Engineering | PARTIAL | pyflakes clean; security tests pass; deployment blocked (DEPLOYMENT.md) |
+
+## Commands
+
+```bash
+python -m pytest -q
+python tests/browser/capture.py http://127.0.0.1:8000
+python tests/browser/flows.py http://127.0.0.1:8000 <admin-email> <password-file>
+```
+
+## Contrast (WCAG 2.x formula)
+
+ink/paper 15.24 · text-2/paper 6.77 · petrol/paper 6.95 · white/ink 16.38 · warning/white 5.02 · danger/white 6.47 · footer/ink 10.69 · spec Slate/paper **4.43 (not used for text)**.
+
+## Findings
+
+| ID | Priority | Finding | State |
+|---|---|---|---|
+| Q1 | P0 | Site not deployed; no production URL | Blocked on GitHub/Vercel/DB access |
+| Q2 | P1 | No email alert on new inquiry; admin must check `/admin` | Open |
+| Q3 | P1 | Rate limiting depends on the platform's client-IP header on Vercel; locally it uses the socket address | Accepted, documented |
+| Q4 | P2 | Screen reader and Lighthouse not run | Open |
+| Q5 | P2 | Eight design references not reviewed (network) | Open |
+| Q6 | P3 | Demo reviewer actions are per-tab (sessionStorage); closing the tab resets them | By design, disclosed in UI |
+
+## Performance (not a benchmark)
+
+Local dev server, warm: demo summary endpoints and page renders respond in tens of milliseconds; first demo request loads 5,000 work orders / 5,000 employees into memory once per process. Formal benchmarks per spec §25 are NOT TESTED.

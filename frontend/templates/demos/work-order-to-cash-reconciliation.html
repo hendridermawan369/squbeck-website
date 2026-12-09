@@ -1,0 +1,80 @@
+{% extends "demos/_shell.html" %}
+{% from "components/icons.html" import icon %}
+{% block main %}
+<div class="app" data-wtc>
+  <div class="wrap">
+    <noscript><div class="alert alert--error">This demo needs JavaScript. The <a href="/portfolio/{{ project.slug }}">case study</a> describes it without.</div></noscript>
+    <div class="app__head">
+      <div><h1>Work order to cash</h1><p>Field jobs, customer acceptance, invoices and bank receipts for a fictional maintenance contractor.</p></div>
+      <div class="app-filters">
+        <div class="field"><label for="f-region">Region</label><select id="f-region" data-filter="region"><option value="">All regions</option></select></div>
+        <div class="field"><label for="f-job">Job type</label><select id="f-job" data-filter="job_type"><option value="">All job types</option></select></div>
+      </div>
+    </div>
+    <div class="session-note" data-session hidden></div>
+    <div class="tabs" role="tablist" aria-label="Demo views">
+      <button role="tab" id="t-overview" aria-controls="p-overview" aria-selected="true">Overview</button>
+      <button role="tab" id="t-billing" aria-controls="p-billing" aria-selected="false" tabindex="-1">Ready to bill <span class="badge" data-count="billing"></span></button>
+      <button role="tab" id="t-matching" aria-controls="p-matching" aria-selected="false" tabindex="-1">Unidentified receipts <span class="badge" data-count="matching"></span></button>
+      <button role="tab" id="t-exceptions" aria-controls="p-exceptions" aria-selected="false" tabindex="-1">Payment exceptions <span class="badge" data-count="exceptions"></span></button>
+      <button role="tab" id="t-all" aria-controls="p-all" aria-selected="false" tabindex="-1">All work orders</button>
+    </div>
+
+    <section role="tabpanel" id="p-overview" aria-labelledby="t-overview">
+      <div class="kpis" data-kpis><div class="loading">Loading KPIs…</div></div>
+      <div class="cards">
+        <div class="card"><h2>Invoiced and collected by month</h2><p class="sub">Bars: USD invoiced and collected. Line: median days from completion to invoice.</p>
+          <div class="chart-box"><canvas id="c-monthly" role="img" aria-label="Monthly invoiced and collected amounts with median days to invoice"></canvas></div>
+          <details><summary>Show data table</summary><div class="table-wrap" data-table="monthly"></div></details></div>
+        <div class="card"><h2>Approved work not yet invoiced</h2><p class="sub">Value by days since customer acceptance.</p>
+          <div class="chart-box chart-box--short"><canvas id="c-aging" role="img" aria-label="Unbilled value by age bucket"></canvas></div>
+          <details><summary>Show data table</summary><div class="table-wrap" data-table="aging"></div></details></div>
+      </div>
+      <div class="cards cards--even">
+        <div class="card"><h2>Where jobs are now</h2><p class="sub">Count of work orders by stage.</p><ul class="bars" data-stages></ul></div>
+        <div class="card"><h2>How these numbers are calculated</h2>
+          <ul class="checklist small">
+            <li>Days to invoice: invoice date minus completion date, median over invoices issued in the last 90 days.</li>
+            <li>Approved, not invoiced: customer accepted, no invoice yet. Value = labour hours × skill rate + parts × 1.15.</li>
+            <li>Exceptions: receipts that differ from the invoice (bank charge, partial payment, or withholding without a certificate).</li>
+            <li>Unidentified receipts: bank lines without a usable invoice reference.</li>
+          </ul></div>
+      </div>
+    </section>
+
+    <section role="tabpanel" id="p-billing" aria-labelledby="t-billing" hidden>
+      <div class="app__head"><p>Accepted work waiting for an invoice, oldest first. Creating a draft here only marks it in your browser session.</p>
+        <a class="btn btn--secondary btn--small" data-export="unbilled" href="#">{{ icon("download") }} Export CSV</a></div>
+      <div data-billing></div>
+    </section>
+
+    <section role="tabpanel" id="p-matching" aria-labelledby="t-matching" hidden>
+      <div class="app__head"><p>Receipts that arrived without an invoice reference. Pick one to see ranked candidates. The matching rules run on the server.</p></div>
+      <div class="split-pane">
+        <div class="card"><h2>Bank lines</h2><p class="sub" data-lines-sub></p><ul class="list-select" data-lines></ul></div>
+        <div class="card" aria-live="polite"><h2>Candidates</h2><div data-candidates><p class="sub">Select a bank line.</p></div></div>
+      </div>
+    </section>
+
+    <section role="tabpanel" id="p-exceptions" aria-labelledby="t-exceptions" hidden>
+      <div class="app__head"><p>Receipts that do not equal the invoice. Each needs a decision by Finance. Decisions are stored in this browser tab only.</p>
+        <a class="btn btn--secondary btn--small" data-export="exceptions" href="#">{{ icon("download") }} Export CSV</a></div>
+      <div data-exceptions></div>
+    </section>
+
+    <section role="tabpanel" id="p-all" aria-labelledby="t-all" hidden>
+      <div class="app-filters">
+        <div class="field"><label for="a-q">Search</label><input id="a-q" type="search" placeholder="WO, invoice or customer" data-all-q></div>
+        <div class="field"><label for="a-stage">Stage</label><select id="a-stage" data-all-stage><option value="">All stages</option></select></div>
+      </div>
+      <div data-all></div>
+    </section>
+
+    <p class="demo-foot">Synthetic data generated for this demo; customers and amounts are invented. Withholding uses a 2% sample rate to show evidence tracking and is not a tax rule.
+      <a href="/portfolio/{{ project.slug }}">Read how it was built</a>.</p>
+  </div>
+</div>
+<dialog data-dialog aria-labelledby="dlg-title"><div class="dialog__head"><h2 id="dlg-title">Work order</h2>
+  <button class="icon-btn" type="button" data-close aria-label="Close">{{ icon("x") }}</button></div><div class="dialog__body" data-dialog-body></div></dialog>
+{% endblock %}
+{% block scripts %}<script src="/static/vendor/chart.umd.min.js" defer></script><script src="/static/js/demos/common.js" defer></script><script src="/static/js/demos/work-to-cash.js" defer></script>{% endblock %}

@@ -1,0 +1,57 @@
+{% from "components/icons.html" import icon %}
+{% macro status(label) -%}<span class="status {{ status_class(label) }}">{{ label }}</span>{%- endmacro %}
+
+{% macro section_head(num, eyebrow, title, lead=None, id=None) -%}
+<div class="section-head">
+  <div class="section-head__num">({{ num }})</div>
+  <div>
+    <span class="eyebrow">{{ eyebrow }}</span>
+    <h2{% if id %} id="{{ id }}"{% endif %}>{{ title }}</h2>
+    {% if lead %}<p class="lead">{{ lead }}</p>{% endif %}
+  </div>
+</div>
+{%- endmacro %}
+
+{% macro crumbs(items) -%}
+<nav class="crumbs" aria-label="Breadcrumb"><ol>
+  <li><a href="/">Home</a></li>
+  {% for label, href in items %}<li>{% if href %}<a href="{{ href }}">{{ label }}</a>{% else %}<span aria-current="page">{{ label }}</span>{% endif %}</li>{% endfor %}
+</ol></nav>
+{%- endmacro %}
+
+{% macro project_card(p, heading="h3") -%}
+<article class="project-card">
+  {% if p.demo %}
+  <a class="project-card__media" href="/portfolio/{{ p.slug }}/demo" aria-label="Open the working demo: {{ p.title }}">
+    <img src="{{ p.image }}" alt="Screenshot of the {{ p.title | lower }} demo running with synthetic data" width="1440" height="900" loading="lazy">
+    <span class="open-hint">{{ icon("play") }} Open demo</span>
+  </a>
+  {% else %}
+  <a class="project-card__media" href="/portfolio/{{ p.slug }}"><img src="{{ p.image }}" alt="Screenshot from {{ p.title }}" loading="lazy"></a>
+  {% endif %}
+  <div class="project-card__meta">
+    <span class="tag">{{ p.type }} · {{ p.year }}</span>
+    {% for c in p.categories %}<span class="tag">{{ c }}</span>{% endfor %}
+  </div>
+  <{{ heading }}><a href="/portfolio/{{ p.slug }}">{{ p.title }}</a></{{ heading }}>
+  <p>{{ p.subtitle }}.</p>
+  <div class="btn-row">
+    <a class="link-arrow" href="/portfolio/{{ p.slug }}">Read the case study {{ icon("arrow-right") }}</a>
+  </div>
+</article>
+{%- endmacro %}
+
+{% macro cta_band(title="Start with one delayed workflow.", text="Tell us where work, documents or payments get stuck. You get a reference number and a written brief you can share internally.") -%}
+<section class="section section--ink" aria-labelledby="cta-title">
+  <div class="wrap cta-band">
+    <div><span class="eyebrow">Next step</span><h2 id="cta-title">{{ title }}</h2></div>
+    <div>
+      <p class="lead">{{ text }}</p>
+      <div class="btn-row">
+        <a class="btn btn--primary" href="/contact">Discuss your project {{ icon("arrow-right") }}</a>
+        <a class="btn btn--secondary" href="/solution-builder">Build a project brief</a>
+      </div>
+    </div>
+  </div>
+</section>
+{%- endmacro %}

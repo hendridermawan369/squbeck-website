@@ -1,0 +1,9 @@
+# Runtime dependencies (also what Vercel installs). Keep small: this list becomes the function bundle.
+fastapi==0.166.0
+uvicorn==0.54.0
+jinja2==3.1.6
+sqlalchemy==2.1.10
+alembic==1.20.1
+psycopg[binary]==3.3.10
+itsdangerous==2.2.0
+reportlab==5.0.1

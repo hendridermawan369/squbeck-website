@@ -1,0 +1,97 @@
+"""Browser QA: real screenshots, console/CSP errors and horizontal overflow at four widths.
+
+    python tests/browser/capture.py http://127.0.0.1:8000 [--cards-only]
+
+Writes docs/screenshots/<width>/<page>.png and frontend/static/img/screens/*.png (portfolio card images),
+plus docs/screenshots/report.json. Exit code 1 if any page has console errors or overflow.
+"""
+import json
+import sys
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[2]
+BASE = sys.argv[1].rstrip("/") if len(sys.argv) > 1 else "http://127.0.0.1:8000"
+CARDS_ONLY = "--cards-only" in sys.argv
+PAGES = {
+    "home": "/", "about": "/about", "services": "/services", "solutions": "/solutions",
+    "line-engineering": "/solutions/lines/engineering-support-services", "suite-hris": "/solutions/suites/hris",
+    "suite-finance": "/solutions/suites/finance", "capability-workforce360": "/solutions/capabilities/workforce360",
+    "portfolio": "/portfolio", "portfolio-empty-category": "/portfolio?category=Events",
+    "project-work-to-cash": "/portfolio/work-order-to-cash-reconciliation",
+    "demo-work-to-cash": "/portfolio/work-order-to-cash-reconciliation/demo",
+    "demo-workforce": "/portfolio/workforce-headcount-and-leave/demo",
+    "how-we-work": "/how-we-work", "contact": "/contact", "solution-builder": "/solution-builder",
+    "privacy": "/privacy", "terms": "/terms", "admin-login": "/admin/login", "not-found": "/this-page-does-not-exist",
+}
+WIDTHS = [390, 768, 1024, 1440]
+# Structural checks only; they do not prove WCAG conformance (manual review is in docs/audits).
+A11Y_JS = """() => {
+  const vis = e => !!(e.offsetWidth || e.offsetHeight || e.getClientRects().length);
+  const h1 = document.querySelectorAll('h1').length;
+  const imgNoAlt = [...document.querySelectorAll('img')].filter(i => !i.hasAttribute('alt')).length;
+  const unlabeled = [...document.querySelectorAll('input:not([type=hidden]), select, textarea')].filter(vis).filter(el =>
+    !(el.labels && el.labels.length) && !el.getAttribute('aria-label') && !el.getAttribute('aria-labelledby')).map(e => e.id || e.name);
+  const nameless = [...document.querySelectorAll('button, a[href]')].filter(vis).filter(el => !(el.innerText.trim() || el.getAttribute('aria-label') || el.querySelector('img[alt]:not([alt=""])'))).length;
+  return { multiple_or_missing_h1: h1 === 1 ? 0 : h1, img_without_alt: imgNoAlt, unlabeled_controls: unlabeled.length ? unlabeled : 0, nameless_controls: nameless };
+}"""
+
+
+def settle(page):
+    page.wait_for_load_state("networkidle")
+    page.evaluate("document.querySelectorAll('.reveal').forEach(e => e.classList.add('is-in'))")
+    page.wait_for_timeout(500)
+
+
+def main():
+    report = {"base": BASE, "pages": {}}
+    failed = False
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        # Portfolio card images come from the running demos (1440x900 viewport, top of page).
+        ctx = browser.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=1)
+        page = ctx.new_page()
+        out = ROOT / "frontend" / "static" / "img" / "screens"
+        out.mkdir(parents=True, exist_ok=True)
+        for name, path in [("work-order-to-cash", "/portfolio/work-order-to-cash-reconciliation/demo"),
+                           ("workforce-headcount", "/portfolio/workforce-headcount-and-leave/demo")]:
+            page.goto(BASE + path)
+            settle(page)
+            page.wait_for_selector(".kpi__value")
+            page.wait_for_timeout(800)
+            page.screenshot(path=str(out / f"{name}.png"))
+        ctx.close()
+        if CARDS_ONLY:
+            browser.close()
+            return 0
+        for width in WIDTHS:
+            ctx = browser.new_context(viewport={"width": width, "height": 900})
+            page = ctx.new_page()
+            errors = []
+            page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+            page.on("pageerror", lambda e: errors.append(str(e)))
+            folder = ROOT / "docs" / "screenshots" / str(width)
+            folder.mkdir(parents=True, exist_ok=True)
+            for name, path in PAGES.items():
+                errors.clear()
+                resp = page.goto(BASE + path)
+                settle(page)
+                overflow = page.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
+                a11y = page.evaluate(A11Y_JS)
+                page.screenshot(path=str(folder / f"{name}.png"), full_page=width in (390, 1440))
+                errs = [e for e in errors if "404" not in e or name != "not-found"]
+                entry = report["pages"].setdefault(name, {})
+                entry[str(width)] = {"status": resp.status, "overflow_px": overflow, "console_errors": errs, "a11y": a11y}
+                if errs or overflow > 1 or any(a11y.values()):
+                    failed = True
+                    print(f"[{width}] {name}: overflow={overflow}px errors={errs[:3]} a11y={a11y}")
+            ctx.close()
+        browser.close()
+    (ROOT / "docs" / "screenshots" / "report.json").write_text(json.dumps(report, indent=2))
+    print("FAILED" if failed else "OK: no console errors, no horizontal overflow")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

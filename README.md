@@ -1,0 +1,51 @@
+# SQUBECK website
+
+Corporate website, solution catalog, Solution Builder, inquiry admin and two working portfolio demos ("website in a website") for SQUBECK, an independent B2B software studio.
+
+- Stack: Python 3.12+, FastAPI, SQLAlchemy, Alembic, Jinja2, vanilla JS, Chart.js. SQLite locally, PostgreSQL in Preview/Production.
+- Status: runs locally and in production mode on PostgreSQL; **not deployed yet** (see DEPLOYMENT.md).
+
+## Run locally
+
+Windows: double-click `START_SERVER.bat`. macOS/Linux: `./start_server.sh`. Then open http://localhost:8000.
+
+Manual:
+```bash
+python -m venv .venv && . .venv/bin/activate      # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+cp .env.example .env                                # optional for local; add ADMIN_EMAIL and ADMIN_PASSWORD_HASH to use /admin
+python -m alembic upgrade head
+python -m uvicorn backend.main:app --host 0.0.0.0 --port 8000 --reload
+```
+Admin password hash: `python scripts/hash_password.py`.
+
+## What is where
+
+| URL | What |
+|---|---|
+| `/` `/about` `/services` `/how-we-work` | Marketing pages |
+| `/solutions` | 4 business lines, 17 suites, 10 capabilities, AI/channel layers, statuses |
+| `/portfolio` | Completed work (2 independent demos), category filter |
+| `/portfolio/work-order-to-cash-reconciliation/demo` | Working demo: work order → invoice → payment matching |
+| `/portfolio/workforce-headcount-and-leave/demo` | Working demo: headcount on any reporting date, leave risk |
+| `/contact`, `/solution-builder` | Inquiry forms (stored with reference numbers) |
+| `/admin` | Private inquiry pipeline |
+| `/api/docs` | OpenAPI (disabled in production unless `SHOW_API_DOCS=true`) |
+
+## Tests
+
+```bash
+pip install -r requirements-dev.txt && python -m playwright install chromium
+python -m pytest -q
+python tests/browser/capture.py http://127.0.0.1:8000
+python tests/browser/flows.py http://127.0.0.1:8000 <admin-email> <password-file>
+```
+
+## Demo data
+
+`demo_data/demo.sqlite` and `backend/content/suite_samples.json` are generated from the owner's synthetic workbooks:
+`python scripts/build_demo_data.py <folder-with-*_DEMO_SQUBECK.xlsx>` (needs `requirements-dev.txt`). Rules: BUSINESS_RULES.md §3.
+
+## Documentation
+
+PRODUCT_REQUIREMENTS · DESIGN · DOMAIN_MODULE_MATRIX · ARCHITECTURE · BUSINESS_RULES · DEPLOYMENT · QUALITY_GATES · TASKS · DEVELOPMENT_ROADMAP · THIRD_PARTY_NOTICES · AGENTS
