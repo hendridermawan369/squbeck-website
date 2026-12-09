@@ -1,0 +1,15 @@
+{% from "components/icons.html" import icon %}
+{% macro report_view(view, source, title, desc, how) -%}
+<section class="view" id="v-{{ view }}" aria-labelledby="h-{{ view }}" hidden data-reportpilot="{{ source }}">
+  <div class="view-head"><div><h1 id="h-{{ view }}">{{ title }}</h1><p>{{ desc }}</p></div></div>
+  <div class="grid-main">
+    <div class="card"><div class="card__head"><h2>Generate</h2></div>
+      <div class="search-row"><div class="field"><label for="rp-period-{{ view }}">Reporting month</label><select id="rp-period-{{ view }}" data-rp-period></select></div>
+        <button class="btn btn--lime" type="button" data-rp-generate>Generate snapshot<span class="disc">{{ icon("arrow-right") }}</span></button></div>
+      <div data-rp-current></div></div>
+    <div class="card"><div class="card__head"><h2>How this report works</h2></div>
+      <ul class="checklist small">{% for h in how %}<li>{{ h }}</li>{% endfor %}</ul></div>
+  </div>
+  <div class="card table-card"><div class="card__head"><h2>Report history (this browser session)</h2></div><div data-rp-history></div></div>
+</section>
+{%- endmacro %}

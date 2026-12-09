@@ -1,0 +1,133 @@
+{% extends "layouts/app.html" %}
+{% from "components/icons.html" import icon, ic %}
+{% from "components/report_view.html" import report_view %}
+{% set app_title = "Human Resources Information System" %}{% set app_role = "HR administrator" %}{% set app_initials = "HR" %}
+{% block sidenav %}
+<div class="nav-group"><button type="button" aria-expanded="true">{{ ic("grid") }}<span>Dashboard</span>{{ ic("chev", "chev") }}</button>
+  <ul><li><button class="nav-item" type="button" data-view="overview" data-title="Workforce summary">Workforce summary</button></li></ul></div>
+<div class="nav-group"><button type="button" aria-expanded="true">{{ ic("users") }}<span>Core HR</span>{{ ic("chev", "chev") }}</button>
+  <ul><li><button class="nav-item" type="button" data-view="people" data-title="Employees">Employees</button></li><li><button class="nav-item" type="button" data-view="organization" data-title="Organization">Organization</button></li><li><button class="nav-item" type="button" data-view="career" data-title="Career movements">Career movements</button></li></ul></div>
+<div class="nav-group"><button type="button" aria-expanded="true">{{ ic("calendar") }}<span>Time Management</span>{{ ic("chev", "chev") }}</button>
+  <ul><li><button class="nav-item" type="button" data-view="attendance" data-title="Attendance">Attendance</button></li><li><button class="nav-item" type="button" data-view="overtime" data-title="Overtime">Overtime</button></li><li><button class="nav-item" type="button" data-view="leave-requests" data-title="Leave requests">Leave requests</button></li><li><button class="nav-item" type="button" data-view="leave" data-title="Leave balances">Leave balances<span class="count" data-count="risk"></span></button></li></ul></div>
+<div class="nav-group"><button type="button" aria-expanded="true">{{ ic("wallet") }}<span>Payroll</span>{{ ic("chev", "chev") }}</button>
+  <ul><li><button class="nav-item" type="button" data-view="payroll" data-title="Payroll register">Payroll register</button></li></ul></div>
+<div class="nav-group"><button type="button" aria-expanded="true">{{ ic("receipt") }}<span>Claims & Loans</span>{{ ic("chev", "chev") }}</button>
+  <ul><li><button class="nav-item" type="button" data-view="claims" data-title="Claims">Claims</button></li><li><button class="nav-item" type="button" data-view="loans" data-title="Loans">Loans</button></li></ul></div>
+<div class="nav-group"><button type="button" aria-expanded="true">{{ ic("leaf") }}<span>Talent</span>{{ ic("chev", "chev") }}</button>
+  <ul><li><button class="nav-item" type="button" data-view="performance" data-title="Performance">Performance</button></li><li><button class="nav-item" type="button" data-view="training" data-title="Training">Training</button></li></ul></div>
+<div class="nav-group"><button type="button" aria-expanded="true">{{ ic("upload") }}<span>Recruitment</span>{{ ic("chev", "chev") }}</button>
+  <ul><li><button class="nav-item" type="button" data-view="recruitment" data-title="Vacancies & pipeline">Vacancies & pipeline</button></li></ul></div>
+<div class="nav-group"><button type="button" aria-expanded="true">{{ ic("history") }}<span>Reports</span>{{ ic("chev", "chev") }}</button>
+  <ul><li><button class="nav-item" type="button" data-view="reports" data-title="Monthly HR report">Monthly HR report</button></li><li><button class="nav-item" type="button" data-view="leave-audit" data-title="Leave audit report">Leave audit report</button></li></ul></div>
+{% endblock %}
+{% block views %}
+<div class="view-head" data-wf-toolbar><div class="search-row">
+  <div class="liquid" role="group" aria-label="Reporting date" data-quick-dates></div>
+  <div class="field"><label for="w-date">Reporting date</label><input id="w-date" type="date" data-wf-date></div>
+  <div class="field"><label for="w-group">Group</label><select id="w-group" data-wf-filter="group"><option value="">All groups</option></select></div>
+  <div class="field"><label for="w-loc">Location</label><select id="w-loc" data-wf-filter="location"><option value="">All locations</option></select></div>
+</div></div>
+<section class="view" id="v-overview" aria-labelledby="h-ov">
+  <div class="view-head"><div><h1 id="h-ov">Workforce on <span data-on></span></h1><p>Every figure is rebuilt from join and separation dates for the date you choose, so last year's headcount does not change when today's records do.</p></div></div>
+  <div class="tiles" data-tiles><div class="tile"><span class="tile__label">Loading…</span></div></div>
+  <div class="grid-main">
+    <div class="card"><div class="card__head"><div><h2>Monthly movement</h2><div class="legend"><span><i class="lg-lime"></i>Hires</span><span><i class="lg-bad"></i>Exits</span><span><i class="lg-ink"></i>Headcount (month end)</span></div></div><span class="range-chip">24 months to the reporting date</span></div>
+      <div data-chart="move"></div><details><summary>Show data table</summary><div data-table="move"></div></details></div>
+    <div class="card"><div class="card__head"><h2>Headcount by department</h2></div><div data-chart="dept"></div></div>
+  </div>
+  <div class="grid-even">
+    <div class="card"><div class="card__head"><h2>By location</h2></div><div data-chart="loc"></div></div>
+    <div class="card"><div class="card__head"><h2>Exit reasons, last 12 months</h2></div><div data-chart="exits"></div><p class="sub">Employment type: <span data-emptype></span></p></div>
+  </div>
+</section>
+<section class="view" id="v-people" aria-labelledby="h-pp" hidden>
+  <div class="view-head"><div><h1 id="h-pp">Employees</h1><p>Status is shown as of the reporting date.</p></div></div>
+  <div class="card table-card"><div class="search-row">
+    <div class="field"><label for="e-q">Search</label><input id="e-q" type="search" placeholder="Name, ID or job title" data-e-q></div>
+    <div class="field"><label for="e-dept">Department</label><select id="e-dept" data-e-dept><option value="">All departments</option></select></div>
+    <div class="field"><label for="e-status">Status on date</label><select id="e-status" data-e-status><option value="active">Active</option><option value="separated">Separated</option><option value="all">All</option></select></div></div>
+  <div data-people></div></div>
+</section>
+<section class="view" id="v-leave" aria-labelledby="h-lv" hidden>
+  <div class="view-head"><div><h1 id="h-lv">Annual leave</h1><p>Balances for active employees as of <span data-asof-2></span>, independent of the reporting date. Carried-forward days expire on 31 December.</p></div></div>
+  <div class="tiles" data-leave-tiles></div>
+  <div class="grid-main">
+    <div class="card"><div class="card__head"><h2>Employees by available days</h2></div><div data-chart="leave"></div><details><summary>Show data table</summary><div data-table="leave"></div></details></div>
+    <div class="card"><div class="card__head"><h2>Balance formula</h2></div><p class="small">Available = accrued + carried forward − used − expired − pending requests. Carry-forward at risk = carried-forward days not yet used and still available.</p></div>
+  </div>
+  <div class="card table-card"><div class="card__head"><h2>Highest risk first</h2></div><div data-leave-table></div></div>
+</section>
+<section class="view" id="v-organization" aria-labelledby="h-organization" hidden data-dataset="organization">
+  <div class="view-head"><div><h1 id="h-organization">Organization</h1><p>Groups and departments with headcount, tenure, permanent share and open vacancies. Click an employee ID to open the profile.</p></div></div>
+  <div class="search-row" data-ds-filters></div><div class="tiles" data-ds-tiles></div>
+  <div class="grid-even"><div class="card"><div class="card__head"><h2 data-ds-c0></h2></div><div data-ds-chart0></div></div><div class="card"><div class="card__head"><h2 data-ds-c1></h2></div><div data-ds-chart1></div></div></div>
+  <div class="card table-card"><div data-ds-table></div></div>
+</section>
+<section class="view" id="v-career" aria-labelledby="h-career" hidden data-dataset="career">
+  <div class="view-head"><div><h1 id="h-career">Career movements</h1><p>Promotions, transfers, role changes and acting assignments in the last 12 months. Click an employee ID to open the profile.</p></div></div>
+  <div class="search-row" data-ds-filters></div><div class="tiles" data-ds-tiles></div>
+  <div class="grid-even"><div class="card"><div class="card__head"><h2 data-ds-c0></h2></div><div data-ds-chart0></div></div><div class="card"><div class="card__head"><h2 data-ds-c1></h2></div><div data-ds-chart1></div></div></div>
+  <div class="card table-card"><div data-ds-table></div></div>
+</section>
+<section class="view" id="v-attendance" aria-labelledby="h-attendance" hidden data-dataset="attendance">
+  <div class="view-head"><div><h1 id="h-attendance">Attendance</h1><p>Monthly attendance per employee: scheduled, present, leave, absent, late arrivals, overtime and missing punches. Click an employee ID to open the profile.</p></div></div>
+  <div class="search-row" data-ds-filters></div><div class="tiles" data-ds-tiles></div>
+  <div class="grid-even"><div class="card"><div class="card__head"><h2 data-ds-c0></h2></div><div data-ds-chart0></div></div><div class="card"><div class="card__head"><h2 data-ds-c1></h2></div><div data-ds-chart1></div></div></div>
+  <div class="card table-card"><div data-ds-table></div></div>
+</section>
+<section class="view" id="v-overtime" aria-labelledby="h-overtime" hidden data-dataset="overtime">
+  <div class="view-head"><div><h1 id="h-overtime">Overtime</h1><p>Overtime claims with day type and approval status. Click an employee ID to open the profile.</p></div></div>
+  <div class="search-row" data-ds-filters></div><div class="tiles" data-ds-tiles></div>
+  <div class="grid-even"><div class="card"><div class="card__head"><h2 data-ds-c0></h2></div><div data-ds-chart0></div></div><div class="card"><div class="card__head"><h2 data-ds-c1></h2></div><div data-ds-chart1></div></div></div>
+  <div class="card table-card"><div data-ds-table></div></div>
+</section>
+<section class="view" id="v-leave-requests" aria-labelledby="h-leave-requests" hidden data-dataset="leave-requests">
+  <div class="view-head"><div><h1 id="h-leave-requests">Leave requests</h1><p>Leave requests by type with the two-step approval status (supervisor, then manager). Click an employee ID to open the profile.</p></div></div>
+  <div class="search-row" data-ds-filters></div><div class="tiles" data-ds-tiles></div>
+  <div class="grid-even"><div class="card"><div class="card__head"><h2 data-ds-c0></h2></div><div data-ds-chart0></div></div><div class="card"><div class="card__head"><h2 data-ds-c1></h2></div><div data-ds-chart1></div></div></div>
+  <div class="card table-card"><div data-ds-table></div></div>
+</section>
+<section class="view" id="v-payroll" aria-labelledby="h-payroll" hidden data-dataset="payroll">
+  <div class="view-head"><div><h1 id="h-payroll">Payroll register</h1><p>Payroll by period: base pay, allowances, overtime, gross, deductions and net pay. Illustrative amounts in USD. Click an employee ID to open the profile.</p></div></div>
+  <div class="search-row" data-ds-filters></div><div class="tiles" data-ds-tiles></div>
+  <div class="grid-even"><div class="card"><div class="card__head"><h2 data-ds-c0></h2></div><div data-ds-chart0></div></div><div class="card"><div class="card__head"><h2 data-ds-c1></h2></div><div data-ds-chart1></div></div></div>
+  <div class="card table-card"><div data-ds-table></div></div>
+</section>
+<section class="view" id="v-claims" aria-labelledby="h-claims" hidden data-dataset="claims">
+  <div class="view-head"><div><h1 id="h-claims">Claims</h1><p>Medical and other reimbursement claims with verification status. Click an employee ID to open the profile.</p></div></div>
+  <div class="search-row" data-ds-filters></div><div class="tiles" data-ds-tiles></div>
+  <div class="grid-even"><div class="card"><div class="card__head"><h2 data-ds-c0></h2></div><div data-ds-chart0></div></div><div class="card"><div class="card__head"><h2 data-ds-c1></h2></div><div data-ds-chart1></div></div></div>
+  <div class="card table-card"><div data-ds-table></div></div>
+</section>
+<section class="view" id="v-loans" aria-labelledby="h-loans" hidden data-dataset="loans">
+  <div class="view-head"><div><h1 id="h-loans">Loans</h1><p>Employee loans with monthly payroll deductions and outstanding balance. Click an employee ID to open the profile.</p></div></div>
+  <div class="search-row" data-ds-filters></div><div class="tiles" data-ds-tiles></div>
+  <div class="grid-even"><div class="card"><div class="card__head"><h2 data-ds-c0></h2></div><div data-ds-chart0></div></div><div class="card"><div class="card__head"><h2 data-ds-c1></h2></div><div data-ds-chart1></div></div></div>
+  <div class="card table-card"><div data-ds-table></div></div>
+</section>
+<section class="view" id="v-performance" aria-labelledby="h-performance" hidden data-dataset="performance">
+  <div class="view-head"><div><h1 id="h-performance">Performance</h1><p>2026 review cycle: self and manager ratings and calibration status. Click an employee ID to open the profile.</p></div></div>
+  <div class="search-row" data-ds-filters></div><div class="tiles" data-ds-tiles></div>
+  <div class="grid-even"><div class="card"><div class="card__head"><h2 data-ds-c0></h2></div><div data-ds-chart0></div></div><div class="card"><div class="card__head"><h2 data-ds-c1></h2></div><div data-ds-chart1></div></div></div>
+  <div class="card table-card"><div data-ds-table></div></div>
+</section>
+<section class="view" id="v-training" aria-labelledby="h-training" hidden data-dataset="training">
+  <div class="view-head"><div><h1 id="h-training">Training</h1><p>Courses, formats, hours, cost and completion. Click an employee ID to open the profile.</p></div></div>
+  <div class="search-row" data-ds-filters></div><div class="tiles" data-ds-tiles></div>
+  <div class="grid-even"><div class="card"><div class="card__head"><h2 data-ds-c0></h2></div><div data-ds-chart0></div></div><div class="card"><div class="card__head"><h2 data-ds-c1></h2></div><div data-ds-chart1></div></div></div>
+  <div class="card table-card"><div data-ds-table></div></div>
+</section>
+<section class="view" id="v-recruitment" aria-labelledby="h-recruitment" hidden data-dataset="recruitment">
+  <div class="view-head"><div><h1 id="h-recruitment">Vacancies & pipeline</h1><p>Open positions and the candidate funnel from application to hire. Click an employee ID to open the profile.</p></div></div>
+  <div class="search-row" data-ds-filters></div><div class="tiles" data-ds-tiles></div>
+  <div class="grid-even"><div class="card"><div class="card__head"><h2 data-ds-c0></h2></div><div data-ds-chart0></div></div><div class="card"><div class="card__head"><h2 data-ds-c1></h2></div><div data-ds-chart1></div></div></div>
+  <div class="card table-card"><div data-ds-table></div></div>
+</section>
+{{ report_view("reports", "workforce", "Monthly HR report", "Portrait management report: headcount, movement, turnover and tenure for the month, with a six-month trend and breakdowns.",
+   ["Snapshot of the month, frozen at generation.", "Summary sentences are filled from computed values only.", "Slide to approve locks the version; drafts carry a DRAFT watermark."]) }}
+{{ report_view("leave-audit", "leave_audit", "Annual leave audit report", "Landscape audit register over five years: balances by year and region, finding codes per employee-year, and an Excel workbook with every finding.",
+   ["E1 negative closing balance · E2 carried-in days above the 6-day cap · E3 entitlement before 12 months of service · E4 closing balance above one year's entitlement.", "Findings are listed with employee, region and position (jabatan).", "Approval records the HR owner; corrections happen in the source system, not in the report."]) }}
+<dialog class="profile" data-profile aria-labelledby="pf-title"><div class="dialog__head"><h2 id="pf-title">Employee</h2><button class="icon-btn" type="button" data-pf-close aria-label="Close">{{ icon("x") }}</button></div><div class="dialog__body" data-pf-body></div></dialog>
+{% endblock %}
+{% block footnote %}Synthetic employees. Identity numbers, birth dates, bank, medical and family data from the source workbook are excluded.{% endblock %}
+{% block scripts %}<script src="/static/vendor/d3.min.js" defer></script><script src="/static/js/charts.js" defer></script><script src="/static/js/app.js" defer></script><script src="/static/js/demos/common.js" defer></script><script src="/static/js/demos/reportpilot.js" defer></script><script src="/static/js/demos/workforce.js" defer></script><script src="/static/js/demos/hris.js" defer></script>{% endblock %}

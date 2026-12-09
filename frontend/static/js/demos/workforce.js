@@ -40,7 +40,7 @@
     const el = $("[data-people]"); el.innerHTML = '<p class="loading">Loading…</p>';
     try {
       const d = await api(`${API}/employees?${qs({ q: $("[data-e-q]").value.trim(), department: $("[data-e-dept]").value, status: $("[data-e-status]").value, page: state.page, size: 20 })}`);
-      el.innerHTML = D.table([{ key: "employee_id", label: "ID" }, { label: "Name", render: (r) => `<span class="avatar avatar--sm" aria-hidden="true">${esc(r.full_name.split(" ").map((x) => x[0]).slice(0, 2).join(""))}</span> ${esc(r.full_name)}` },
+      el.innerHTML = D.table([{ label: "ID", render: (r) => `<button class="rowlink" type="button" data-emp="${esc(r.employee_id)}">${esc(r.employee_id)}</button>` }, { label: "Name", render: (r) => `<span class="avatar avatar--sm" aria-hidden="true">${esc(r.full_name.split(" ").map((x) => x[0]).slice(0, 2).join(""))}</span> ${esc(r.full_name)}` },
         { key: "job_title", label: "Job title" }, { key: "department", label: "Department" }, { key: "location", label: "Location" }, { key: "employment_type", label: "Type" },
         { label: "Joined", render: (r) => date(r.join_date) }, { label: "Tenure", num: true, render: (r) => r.tenure_years.toFixed(1) + " y" }, { label: "Status", render: (r) => D.chip(r.status_on_date) }], d.items, { caption: "Employees" });
       el.append(D.pager(d.total, d.page, d.size, (p) => { state.page = p; people(); }));

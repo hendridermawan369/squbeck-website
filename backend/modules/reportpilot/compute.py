@@ -8,7 +8,8 @@ from datetime import date, timedelta
 
 from ...api import demos
 
-SOURCES = {"work_to_cash": "Work order to cash — monthly management report", "workforce": "Workforce — monthly management report"}
+SOURCES = {"work_to_cash": "Work order to cash — monthly management report", "workforce": "Human resources — monthly management report",
+           "leave_audit": "Annual leave audit — 5-year register"}
 
 
 def month_bounds(period: str) -> tuple[date, date]:
@@ -132,7 +133,7 @@ def workforce(period: str) -> dict:
 
 
 def build(source: str, period: str) -> dict:
-    return work_to_cash(period) if source == "work_to_cash" else workforce(period)
+    return {"work_to_cash": work_to_cash, "workforce": workforce, "leave_audit": leave_audit}[source](period)
 
 
 def fmt(v, unit):
@@ -151,6 +152,8 @@ def fmt(v, unit):
 
 def narrative(snap: dict) -> str:
     """Deterministic summary. Each sentence states computed values only; no causes are inferred."""
+    if snap.get("format") == "audit":
+        return audit_narrative(snap)
     from datetime import datetime
     label = datetime.strptime(snap["period"], "%Y-%m").strftime("%B %Y")
     out = []
@@ -165,4 +168,83 @@ def narrative(snap: dict) -> str:
     if snap["detail"]["rows"]:
         out.append(f"The detail section lists {len(snap['detail']['rows'])} items under “{snap['detail']['label'].lower()}”.")
     out.append("Figures are calculated from the frozen data snapshot attached to this report; reasons for changes need review by the report owner.")
+    return " ".join(out)
+
+
+# --------------------------------------------------------------------------- leave audit (5 years, audit-register format)
+CARRY_CAP = 6.0
+FINDINGS = {
+    "E1": "Negative closing balance: leave used exceeds entitlement plus carried-in days",
+    "E2": f"Carried-in days above the {CARRY_CAP:g}-day cap",
+    "E3": "Entitlement granted before 12 months of service",
+    "E4": "Closing balance above one year's entitlement (unused-leave liability)",
+}
+
+
+def leave_audit(period: str) -> dict:
+    hist = demos._rows("SELECT * FROM hr_leave_history")
+    emps = {e["employee_id"]: e for e in demos._rows("SELECT employee_id, full_name, region, job_title, department, join_date FROM hr_employees")}
+    years = sorted({h["year"] for h in hist})
+    register, by_year, by_region, by_job = [], {}, {}, {}
+    for h in hist:
+        e = emps.get(h["employee_id"])
+        if not e:
+            continue
+        y = by_year.setdefault(h["year"], {"year": h["year"], "employees": 0, "entitlement": 0.0, "carried_in": 0.0, "used": 0.0, "expired": 0.0, "closing": 0.0, "findings": 0})
+        y["employees"] += 1
+        for k in ("entitlement", "carried_in", "used", "expired", "closing"):
+            y[k] = round(y[k] + h[k], 1)
+        codes = []
+        if h["closing"] < 0:
+            codes.append("E1")
+        if h["carried_in"] > CARRY_CAP:
+            codes.append("E2")
+        service_days = (date(h["year"], 12, 31) - date.fromisoformat(e["join_date"])).days
+        if h["entitlement"] > 0 and service_days < 365:
+            codes.append("E3")
+        if h["entitlement"] and h["closing"] > max(12.0, h["entitlement"]):
+            codes.append("E4")
+        for c in codes:
+            y["findings"] += 1
+            by_region[e["region"]] = by_region.get(e["region"], 0) + 1
+            by_job[e["job_title"]] = by_job.get(e["job_title"], 0) + 1
+            register.append([h["employee_id"], e["full_name"], e["region"], e["job_title"], h["year"], h["entitlement"], h["carried_in"], h["used"], h["expired"], h["closing"], c])
+    register.sort(key=lambda r: (r[10], -r[4], r[0]))
+    staff = {r[0] for r in register}
+    kpis = [
+        {"key": "employees", "label": "Employees audited", "note": "5-year leave register", "unit": "count", "value": len({h["employee_id"] for h in hist}), "previous": None, "change_pct": None, "higher_is_better": None},
+        {"key": "rows", "label": "Employee-years checked", "note": "one row per employee per year", "unit": "count", "value": len(hist), "previous": None, "change_pct": None, "higher_is_better": None},
+        {"key": "findings", "label": "Findings", "note": "rules E1 to E4", "unit": "count", "value": len(register), "previous": None, "change_pct": None, "higher_is_better": False},
+        {"key": "staff", "label": "Employees with findings", "note": "need HR owner review", "unit": "count", "value": len(staff), "previous": None, "change_pct": None, "higher_is_better": False},
+        {"key": "expired", "label": "Days expired (5 years)", "unit": "count", "value": round(sum(h["expired"] for h in hist)), "previous": None, "change_pct": None, "higher_is_better": None},
+    ]
+    return {
+        "format": "audit", "title": "Annual leave audit — 5-year register", "period": period, "as_of": demos.as_of().isoformat(), "currency": None,
+        "scope": f"Annual leave {years[0]}–{years[-1]} for all employees employed in any of those years. Rules: {', '.join(f'{k} {v.split(':')[0]}' for k, v in FINDINGS.items())}.",
+        "kpis": kpis, "trend": [{"period": str(y["year"]), "entitlement": y["entitlement"], "used": y["used"], "expired": y["expired"], "findings": y["findings"]} for y in sorted(by_year.values(), key=lambda x: x["year"])],
+        "by_year": sorted(by_year.values(), key=lambda x: x["year"]),
+        "breakdown": {"label": "Findings by region", "rows": [{"label": k, "value": v} for k, v in sorted(by_region.items(), key=lambda kv: -kv[1])]},
+        "by_job": [{"label": k, "value": v} for k, v in sorted(by_job.items(), key=lambda kv: -kv[1])[:12]],
+        "findings_legend": FINDINGS,
+        "detail": {"label": "Audit register (findings)", "columns": ["Employee ID", "Name", "Region", "Position (jabatan)", "Year", "Entitlement", "Carried in", "Used", "Expired", "Closing", "Code"],
+                   "rows": register},
+        "definitions": [("Entitlement", "12 days a year after 12 months of service; 15 days after 8 years; current year pro-rated to the data date."),
+                        ("Carry-forward", f"Unused days carry into the next year up to {CARRY_CAP:g} days and expire if not used in that year."),
+                        ("Data", "Synthetic 5-year leave history generated by scripts/build_demo_data_ext.py, including deliberate errors for the audit to find.")],
+    }
+
+
+def audit_narrative(s: dict) -> str:
+    k = {x["key"]: x["value"] for x in s["kpis"]}
+    worst = max(s["by_year"], key=lambda y: y["findings"]) if s["by_year"] else None
+    top_region = s["breakdown"]["rows"][0] if s["breakdown"]["rows"] else None
+    out = [f"The audit checked {k['rows']:,} employee-years for {k['employees']:,} employees and recorded {k['findings']:,} findings affecting {k['staff']:,} employees."]
+    if worst:
+        out.append(f"{worst['year']} has the most findings ({worst['findings']:,}).")
+    if top_region:
+        out.append(f"{top_region['label']} has the most findings by region ({top_region['value']:,}).")
+    counts = {}
+    for r in s["detail"]["rows"]:
+        counts[r[10]] = counts.get(r[10], 0) + 1
+    out.append("By rule: " + "; ".join(f"{c} {counts.get(c, 0):,}" for c in FINDINGS) + ". Each finding needs review by the HR owner before any balance is corrected.")
     return " ".join(out)

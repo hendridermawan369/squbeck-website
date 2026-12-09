@@ -55,6 +55,9 @@ Fragmented spreadsheets; repetitive monthly reporting; inconsistent data; manual
 | F24 | Phase 4 ReportPilot v1: monthly snapshot (work-to-cash, workforce), template summary, versioning, slide-to-approve, PDF (DRAFT watermark until approved) and Excel from the frozen snapshot | P0 | Done | `tests/test_reportpilot.py` (4 tests); flow reportpilot-and-invoice-export (dev + PostgreSQL) |
 | F25 | Theme v3 polish: no monospace, rounded controls, motion, page visuals, icons, screenshot galleries | P0 | Done | DESIGN.md §11; capture.py clean |
 | F26 | ReportPilot scheduling, email distribution, PowerPoint output; DataBridge scheduled sync | P1 | Not started | Needs worker/cron (DEPLOYMENT §7) and a mail provider |
+| F27 | HRIS demo (renamed from "Workforce"): Core HR, Time Management, Payroll, Claims & Loans, Talent, Recruitment and Reports modules; employee profile with 5-year leave history | P0 | Done | `tests/test_showcase.py`; flow hris-modules-profile-and-leave-audit |
+| F28 | Second report format: annual leave audit register (landscape PDF, findings workbook, codes E1–E4) next to the portrait monthly report | P0 | Done | `test_leave_audit_report`; flow hris-modules-profile-and-leave-audit |
+| F29 | Portfolio categories filled with real work: Distributor ordering portal (E-Commerce), Training & events hub (Events), SQUBECK company website (Company Website) | P0 | Done | `test_portfolio_only_lists_projects_with_real_demos_and_images`; flows distributor-order-rules, events-register-and-check-in |
 | F19 | Production URL on Vercel with managed PostgreSQL | P0 | Blocked | Needs GitHub connection, Vercel account and database (see DEPLOYMENT.md) |
 
 ## 5. Non-functional requirements

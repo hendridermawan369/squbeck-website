@@ -1,5 +1,7 @@
 # QUALITY_GATES
 
+Pass 4 (HRIS modules, leave audit report, ordering and events demos, 10 Dec 2026): `pytest` 58 passed; `flows.py` 13/13 PASS on dev SQLite and production mode on PostgreSQL 16; `capture.py` 0 console errors, 0 CSP violations, 0 px overflow on 26 pages × 4 widths after fixing a 400 px overflow of the payroll register (app content grid now `minmax(0, 1fr)`).
+
 Pass 3 (polish + Phase 3 export + Phase 4 ReportPilot): `pytest` 38 passed; `flows.py` 10/10 PASS on dev SQLite and production mode on PostgreSQL 16 (migration `reportpilot runs` applied incrementally); `capture.py` 0 console errors, 0 CSP violations, 0 px overflow on 21 pages × 4 widths after fixing an 80 px overflow of the suites table at 768 px.
 
 Pass 2 (theme v2 + DataBridge): `pytest` 34 passed; `flows.py` 9/9 PASS on dev SQLite and on production mode with PostgreSQL 16 (incremental migration applied); `capture.py` 0 console errors, 0 CSP violations, 0 px overflow, structural a11y checks clean on 21 pages × 4 widths. Note: rerunning flows within an hour on the same database trips the 5-per-hour inquiry limit by design.

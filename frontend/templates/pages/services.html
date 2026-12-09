@@ -34,7 +34,7 @@
       <dt>Deliverable</dt><dd>{{ s.deliverable }}</dd>
       {% if s.availability %}<dt>Availability</dt><dd>{{ s.availability }}</dd>{% endif %}
       <dt>Related</dt><dd>{% if s.solutions %}{% for l in s.solutions %}<a href="/solutions/lines/{{ l }}">{{ catalog.LINE_BY_SLUG[l].name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}{% else %}<a href="/solutions">Any suite</a>{% endif %}
-        {% if s.slug in ("workflow-discovery-paid-pilot", "document-evidence-management") %} · Demo: <a href="/portfolio/work-order-to-cash-reconciliation">work order to cash</a>{% elif s.slug == "dashboards-business-intelligence" %} · Demo: <a href="/portfolio/workforce-headcount-and-leave">workforce dashboard</a>{% endif %}</dd>
+        {% if s.slug in ("workflow-discovery-paid-pilot", "document-evidence-management") %} · Demo: <a href="/portfolio/work-order-to-cash-reconciliation">work order to cash</a>{% elif s.slug == "dashboards-business-intelligence" %} · Demo: <a href="/portfolio/human-resources-information-system">HRIS dashboards and reports</a>{% endif %}</dd>
     </dl>
     <a class="link-arrow" href="/contact?topic={{ s.name | urlencode }}">Ask about this service {{ icon("arrow-right") }}</a>
   </div>

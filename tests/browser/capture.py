@@ -18,10 +18,15 @@ PAGES = {
     "home": "/", "about": "/about", "services": "/services", "solutions": "/solutions",
     "line-engineering": "/solutions/lines/engineering-support-services", "suite-hris": "/solutions/suites/hris",
     "suite-finance": "/solutions/suites/finance", "capability-workforce360": "/solutions/capabilities/workforce360",
-    "portfolio": "/portfolio", "portfolio-empty-category": "/portfolio?category=Events",
+    "portfolio": "/portfolio", "portfolio-events": "/portfolio?category=Events",
     "project-work-to-cash": "/portfolio/work-order-to-cash-reconciliation",
     "demo-work-to-cash": "/portfolio/work-order-to-cash-reconciliation/demo",
-    "demo-workforce": "/portfolio/workforce-headcount-and-leave/demo",
+    "demo-hris": "/portfolio/human-resources-information-system/demo",
+    "demo-hris-payroll": "/portfolio/human-resources-information-system/demo#payroll",
+    "demo-hris-leave-audit": "/portfolio/human-resources-information-system/demo#leave-audit",
+    "demo-ordering": "/portfolio/distributor-ordering-portal/demo",
+    "demo-events": "/portfolio/training-and-events-hub/demo",
+    "project-company-website": "/portfolio/squbeck-company-website",
     "demo-databridge": "/portfolio/databridge-excel-import/demo",
     "how-we-work": "/how-we-work", "contact": "/contact", "solution-builder": "/solution-builder",
     "privacy": "/privacy", "terms": "/terms", "admin-login": "/admin/login", "not-found": "/this-page-does-not-exist",
@@ -63,10 +68,27 @@ def gallery(page, out):
     view(s, "exceptions"); page.wait_for_selector("[data-exceptions] table"); shot(s, "exceptions")
     view(s, "reports"); page.wait_for_selector("[data-rp-period] option", state="attached"); page.select_option("[data-rp-period]", index=1)
     page.click("[data-rp-generate]"); page.wait_for_selector("[data-rp-current] .tile"); shot(s, "reports")
-    w = "workforce-headcount-and-leave"
-    for v in ("overview", "people", "leave"):
-        view(w, v); page.wait_for_selector(f"#v-{v} table, #v-{v} .tile__value"); shot(w, v)
-    view(w, "reports"); page.wait_for_selector("[data-rp-period] option", state="attached"); page.click("[data-rp-generate]"); page.wait_for_selector("[data-rp-current] .tile"); shot(w, "reports")
+    w = "human-resources-information-system"
+    view(w, "overview"); page.wait_for_selector("#v-overview .tile__value"); shot(w, "overview")
+    for v in ("organization", "attendance", "payroll", "recruitment"):
+        view(w, v); page.wait_for_selector(f"#v-{v} [data-ds-table] table"); shot(w, v)
+    view(w, "leave-audit"); page.wait_for_selector("#v-leave-audit [data-rp-period] option", state="attached")
+    page.click("#v-leave-audit [data-rp-generate]"); page.wait_for_selector("#v-leave-audit [data-rp-current] .tile"); shot(w, "leave-audit")
+    o = "distributor-ordering-portal"
+    view(o, "catalog"); page.wait_for_selector(".prod"); shot(o, "catalog")
+    page.locator("[data-add]").nth(0).click(); page.locator("[data-add]").nth(1).click()
+    view(o, "cart"); page.wait_for_selector("[data-quote] .quote-total"); shot(o, "cart")
+    view(o, "orders"); page.wait_for_selector("[data-orders] table"); shot(o, "orders")
+    e = "training-and-events-hub"
+    view(e, "upcoming"); page.wait_for_selector(".ev"); shot(e, "upcoming")
+    view(e, "past"); page.wait_for_selector("[data-ev-chart] svg"); shot(e, "past")
+    view(e, "upcoming"); page.wait_for_selector("[data-reg]"); page.locator("[data-reg]", has_text="Register").first.click(); page.fill("#ev-name", "Sample Attendee"); page.fill("#ev-dept", "Finance")
+    page.locator("[data-ev-form] button[type=submit]").click(); page.wait_for_timeout(400)
+    code = page.evaluate("JSON.parse(sessionStorage.getItem('sqb-events')).regs[0].code")
+    view(e, "checkin"); page.fill("[data-ci-code]", code); page.locator("[data-ci-form] button[type=submit]").click(); page.wait_for_selector("[data-ci-result] .alert--ok"); shot(e, "checkin")
+    c = "squbeck-company-website"
+    for key, path in (("home", "/"), ("solutions", "/solutions"), ("builder", "/solution-builder"), ("admin", "/admin/login")):
+        page.goto(BASE + path); settle(page); shot(c, key)
     d = "databridge-excel-import"
     view(d, "import"); shot(d, "upload")
     page.click("[data-target] button[data-t=employees]")
@@ -88,11 +110,14 @@ def main():
         page = ctx.new_page()
         out = ROOT / "frontend" / "static" / "img" / "screens"
         out.mkdir(parents=True, exist_ok=True)
-        for name, path in [("work-order-to-cash", "/portfolio/work-order-to-cash-reconciliation/demo"),
-                           ("workforce-headcount", "/portfolio/workforce-headcount-and-leave/demo")]:
+        for name, path, sel in [("work-order-to-cash", "/portfolio/work-order-to-cash-reconciliation/demo", ".tile__value"),
+                                ("hris", "/portfolio/human-resources-information-system/demo", ".tile__value"),
+                                ("distributor-ordering-portal", "/portfolio/distributor-ordering-portal/demo", ".prod"),
+                                ("training-and-events-hub", "/portfolio/training-and-events-hub/demo", ".ev"),
+                                ("squbeck-company-website", "/", "h1")]:
             page.goto(BASE + path)
             settle(page)
-            page.wait_for_selector(".tile__value")
+            page.wait_for_selector(sel)
             page.wait_for_timeout(1200)
             page.screenshot(path=str(out / f"{name}.png"))
         page.goto(BASE + "/portfolio/databridge-excel-import/demo")
@@ -120,6 +145,8 @@ def main():
             folder.mkdir(parents=True, exist_ok=True)
             for name, path in PAGES.items():
                 errors.clear()
+                if "#" in path:
+                    page.goto("about:blank")
                 resp = page.goto(BASE + path)
                 settle(page)
                 overflow = page.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")

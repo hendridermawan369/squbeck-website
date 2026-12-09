@@ -27,7 +27,7 @@ Admin password hash: `python scripts/hash_password.py`.
 | `/solutions` | 4 business lines, 17 suites, 10 capabilities, AI/channel layers, statuses |
 | `/portfolio` | Completed work (2 independent demos), category filter |
 | `/portfolio/work-order-to-cash-reconciliation/demo` | Working demo: work order → invoice → payment matching |
-| `/portfolio/workforce-headcount-and-leave/demo` | Working demo: headcount on any reporting date, leave risk |
+| `/portfolio/human-resources-information-system/demo` | Working demo: headcount on any reporting date, leave risk |
 | `/portfolio/databridge-excel-import/demo` | Working demo: Excel/CSV import with mapping, validation, commit, rollback |
 | `/contact`, `/solution-builder` | Inquiry forms (stored with reference numbers) |
 | `/admin` | Private inquiry pipeline |
@@ -45,7 +45,7 @@ python tests/browser/flows.py http://127.0.0.1:8000 <admin-email> <password-file
 ## Demo data
 
 `demo_data/demo.sqlite` and `backend/content/suite_samples.json` are generated from the owner's synthetic workbooks:
-`python scripts/build_demo_data.py <folder-with-*_DEMO_SQUBECK.xlsx>` (needs `requirements-dev.txt`). Rules: BUSINESS_RULES.md §3.
+`python scripts/build_demo_data.py <folder-with-*_DEMO_SQUBECK.xlsx>` then `python scripts/build_demo_data_ext.py <same folder>` (needs `requirements-dev.txt`). Rules: BUSINESS_RULES.md §3.
 
 ## Documentation
 

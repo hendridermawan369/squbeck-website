@@ -1,0 +1,22 @@
+{% extends "layouts/app.html" %}
+{% from "components/icons.html" import icon, ic %}
+{% set app_title = "Distributor ordering" %}{% set app_role = "Distributor buyer" %}{% set app_initials = "DB" %}
+{% block sidenav %}
+<div class="nav-group"><button type="button" aria-expanded="true">{{ ic("grid") }}<span>Shop</span>{{ ic("chev", "chev") }}</button>
+  <ul><li><button class="nav-item" type="button" data-view="catalog" data-title="Catalogue">Catalogue<span class="count" data-count="catalog"></span></button></li><li><button class="nav-item" type="button" data-view="cart" data-title="Cart">Cart<span class="count" data-count="cart"></span></button></li></ul></div>
+<div class="nav-group"><button type="button" aria-expanded="true">{{ ic("history") }}<span>Orders</span>{{ ic("chev", "chev") }}</button>
+  <ul><li><button class="nav-item" type="button" data-view="orders" data-title="Order history">Order history<span class="count" data-count="orders"></span></button></li></ul></div>
+{% endblock %}
+{% block topbar_tools %}<div class="field hide-sm"><label class="sr-only" for="od-dist">Distributor account</label><select id="od-dist" data-dist></select></div>{% endblock %}
+{% block views %}
+<section class="view" id="v-catalog" aria-labelledby="h-cat"><div class="view-head"><div><h1 id="h-cat">Catalogue</h1><p>Wholesale prices for your account. Order in multiples of the minimum quantity; stock is live from the warehouse balance.</p></div>
+  <div class="search-row"><div class="liquid" role="group" aria-label="Category" data-cats></div><div class="field"><label for="od-q">Search</label><input id="od-q" type="search" placeholder="Product, brand or SKU" data-od-q></div>
+  <div class="field"><label for="od-sort">Sort</label><select id="od-sort" data-od-sort><option value="name">Name</option><option value="price">Price</option><option value="stock">Stock</option></select></div></div></div>
+  <div class="tiles" data-od-tiles></div><div class="product-grid" data-products></div><div data-od-pager></div></section>
+<section class="view" id="v-cart" aria-labelledby="h-cart" hidden><div class="view-head"><div><h1 id="h-cart">Cart</h1><p>The server checks quantities, stock, volume discount and your credit limit before the order can be placed.</p></div></div>
+  <div class="grid-main"><div class="card table-card"><div data-cart></div></div><div class="card"><div class="card__head"><h2>Order summary</h2></div><div data-quote><p class="sub">Add products, then check the order.</p></div></div></div></section>
+<section class="view" id="v-orders" aria-labelledby="h-ord" hidden><div class="view-head"><div><h1 id="h-ord">Order history</h1><p>Orders placed in this tab appear first; earlier orders come from the distributor's synthetic history.</p></div></div>
+  <div class="card table-card"><div data-orders></div></div></section>
+{% endblock %}
+{% block footnote %}Synthetic catalogue and prices. Orders placed here stay in this browser tab; nothing is shipped or invoiced.{% endblock %}
+{% block scripts %}<script src="/static/vendor/d3.min.js" defer></script><script src="/static/js/charts.js" defer></script><script src="/static/js/app.js" defer></script><script src="/static/js/demos/common.js" defer></script><script src="/static/js/demos/ordering.js" defer></script>{% endblock %}

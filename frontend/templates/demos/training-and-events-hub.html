@@ -1,0 +1,25 @@
+{% extends "layouts/app.html" %}
+{% from "components/icons.html" import icon, ic %}
+{% set app_title = "Training & Events" %}{% set app_role = "Event coordinator" %}{% set app_initials = "EC" %}
+{% block sidenav %}
+<div class="nav-group"><button type="button" aria-expanded="true">{{ ic("calendar") }}<span>Calendar</span>{{ ic("chev", "chev") }}</button>
+  <ul><li><button class="nav-item" type="button" data-view="upcoming" data-title="Upcoming sessions">Upcoming sessions<span class="count" data-count="upcoming"></span></button></li><li><button class="nav-item" type="button" data-view="past" data-title="Past sessions">Past sessions<span class="count" data-count="past"></span></button></li></ul></div>
+<div class="nav-group"><button type="button" aria-expanded="true">{{ ic("users") }}<span>Attendees</span>{{ ic("chev", "chev") }}</button>
+  <ul><li><button class="nav-item" type="button" data-view="mine" data-title="Registrations">Registrations<span class="count" data-count="mine"></span></button></li><li><button class="nav-item" type="button" data-view="checkin" data-title="Check-in desk">Check-in desk<span class="count" data-count="checkin"></span></button></li></ul></div>
+{% endblock %}
+{% block views %}
+<section class="view" id="v-upcoming" aria-labelledby="h-up"><div class="view-head"><div><h1 id="h-up">Upcoming sessions</h1><p>Training, town halls and company events with live seat counts. Registrations you make are kept in this browser tab.</p></div>
+  <div class="search-row"><div class="liquid" role="group" aria-label="Session type" data-kinds></div><div class="field"><label for="ev-q">Search</label><input id="ev-q" type="search" placeholder="Title or venue" data-ev-q></div></div></div>
+  <div class="tiles" data-ev-tiles></div><div class="event-grid" data-ev-list></div></section>
+<section class="view" id="v-past" aria-labelledby="h-past" hidden><div class="view-head"><div><h1 id="h-past">Past sessions</h1><p>Registered versus checked in, last 45 days.</p></div></div>
+  <div class="grid-main"><div class="card table-card"><div data-ev-past></div></div><div class="card"><div class="card__head"><h2>Attendance rate by type (%)</h2></div><div data-ev-chart></div></div></div></section>
+<section class="view" id="v-mine" aria-labelledby="h-mine" hidden><div class="view-head"><div><h1 id="h-mine">Registrations</h1><p>Tickets created in this browser tab. Cancel within six seconds to undo.</p></div></div><div class="bill-cards" data-ev-mine></div></section>
+<section class="view" id="v-checkin" aria-labelledby="h-ci" hidden><div class="view-head"><div><h1 id="h-ci">Check-in desk</h1><p>Type or scan a ticket code. The desk checks it against registrations and marks the attendee present.</p></div></div>
+  <div class="grid-main"><div class="card"><form class="search-row" data-ci-form><div class="field"><label for="ci-code">Ticket code</label><input id="ci-code" type="text" placeholder="e.g. EV-012-7K3Q" autocomplete="off" data-ci-code></div><button class="btn btn--lime" type="submit">Check in<span class="disc">{{ icon("check") }}</span></button></form><div data-ci-result aria-live="polite"></div></div>
+  <div class="card"><div class="card__head"><h2>Checked in this session</h2></div><div data-ci-list></div></div></div></section>
+<dialog data-ev-dialog aria-labelledby="ev-dlg-t"><div class="dialog__head"><h2 id="ev-dlg-t">Register</h2><button class="icon-btn" type="button" data-ev-close aria-label="Close">{{ icon("x") }}</button></div>
+  <form class="dialog__body" data-ev-form><p data-ev-what class="sub"></p><div class="field"><label for="ev-name">Attendee name</label><input id="ev-name" type="text" required minlength="2" maxlength="80"></div>
+  <div class="field"><label for="ev-dept">Department</label><input id="ev-dept" type="text" maxlength="80"></div><div class="btn-row"><button class="btn btn--primary" type="submit">Confirm registration<span class="disc">{{ icon("arrow-right") }}</span></button></div></form></dialog>
+{% endblock %}
+{% block footnote %}Synthetic sessions. Registrations and check-ins stay in this browser tab; nothing is sent or stored.{% endblock %}
+{% block scripts %}<script src="/static/vendor/d3.min.js" defer></script><script src="/static/js/charts.js" defer></script><script src="/static/js/app.js" defer></script><script src="/static/js/demos/common.js" defer></script><script src="/static/js/demos/events.js" defer></script>{% endblock %}

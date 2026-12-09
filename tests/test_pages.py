@@ -45,12 +45,16 @@ def test_counts_and_honest_statuses(client):
 def test_portfolio_only_lists_projects_with_real_demos_and_images(client):
     html = client.get("/portfolio").text
     for p in c.PROJECTS:
-        assert p["type"] in ("Independent Demo", "Client Work")
+        assert p["type"] in ("Independent Demo", "Client Work", "Own Product")
         assert client.get(p["image"]).status_code == 200
         if p["demo"]:
             assert f'/portfolio/{p["slug"]}/demo' in html
-    empty = client.get("/portfolio?category=Events").text
-    assert "No published projects in Events yet" in empty
+        if p["type"] != "Client Work":
+            assert "client" not in p["outcome"].lower() or "not a client project" in p["outcome"].lower() or p["type"] == "Own Product"
+    for cat in c.PORTFOLIO_CATEGORIES:
+        listed = client.get(f"/portfolio?category={cat}").text
+        assert "No published projects in" not in listed, cat
+    assert client.get("/portfolio/squbeck-company-website/demo").status_code == 404
     assert client.get("/portfolio/does-not-exist/demo").status_code == 404
 
 

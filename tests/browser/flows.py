@@ -195,13 +195,13 @@ def demo(page):
     expect(page.locator("[data-session]")).to_be_hidden()
     page.get_by_role("link", name="Case study").click()
     expect(page).to_have_url(BASE + "/portfolio/work-order-to-cash-reconciliation")
-    page.goto(BASE + "/portfolio/workforce-headcount-and-leave/demo")
+    page.goto(BASE + "/portfolio/human-resources-information-system/demo")
     first = page.locator(".tile__value").first
     expect(first).not_to_have_text("")
     now = first.inner_text()
     page.locator("[data-quick-dates] button", has_text="Dec 2022").click()
     expect(first).not_to_have_text(now)
-    page.locator(".nav-item", has_text="Annual leave").click()
+    page.locator(".nav-item", has_text="Leave balances").click()
     expect(page.locator("[data-leave-tiles] .tile")).to_have_count(4)
 
 
@@ -243,6 +243,72 @@ def reports(page):
     assert dl.value.suggested_filename.endswith(".pdf") and "DRAFT" not in dl.value.suggested_filename
 
 
+@flow("hris-modules-profile-and-leave-audit")
+def hris(page):
+    page.goto(BASE + "/portfolio/human-resources-information-system/demo")
+    expect(page.locator(".sidebar")).to_contain_text("Human Resources Information System")
+    page.locator(".nav-item", has_text="Payroll register").click()
+    expect(page.locator("#v-payroll [data-ds-table] table")).to_be_visible()
+    page.select_option("#payroll-dep", index=2)
+    expect(page.locator("#v-payroll .pager")).not_to_contain_text("4,048 records")
+    page.locator("#v-payroll [data-emp]").first.click()
+    expect(page.locator("[data-profile]")).to_contain_text("Leave history (5 years)")
+    page.keyboard.press("Escape")
+    for name in ("Attendance", "Overtime", "Leave requests", "Claims", "Loans", "Performance", "Training", "Career movements", "Vacancies & pipeline", "Organization"):
+        page.locator(".nav-item", has_text=name).first.click()
+        expect(page.locator(".view:not([hidden]) [data-ds-table] table")).to_be_visible()
+    page.locator(".nav-item", has_text="Leave audit report").click()
+    page.locator("#v-leave-audit [data-rp-generate]").click()
+    expect(page.locator("#v-leave-audit [data-rp-current]")).to_contain_text("Findings")
+    page.fill("#v-leave-audit [data-rp-rev]", "HR Manager")
+    page.locator("#v-leave-audit [data-rp-approve] .thumb").focus()
+    page.keyboard.press("Enter")
+    expect(page.locator("#v-leave-audit [data-rp-current]")).to_contain_text("Approved by HR Manager")
+    with page.expect_download() as dl:
+        page.locator("#v-leave-audit [data-rp-current] a", has_text="Excel").click()
+    assert dl.value.suggested_filename.endswith(".xlsx")
+
+
+@flow("distributor-order-rules")
+def ordering(page):
+    page.goto(BASE + "/portfolio/distributor-ordering-portal/demo")
+    first = page.locator(".prod").first
+    first.locator("[data-step='1']").click()
+    first.locator("[data-add]").click()
+    page.locator(".nav-item", has_text="Cart").click()
+    expect(page.locator("[data-quote]")).to_contain_text("Total")
+    # break the case multiple: the server must refuse
+    sku = page.locator("[data-remove]").first.get_attribute("data-remove")
+    page.evaluate("(s) => { const st = JSON.parse(sessionStorage.getItem('sqb-ordering')); st.cart[s] += 1; sessionStorage.setItem('sqb-ordering', JSON.stringify(st)); }", sku)
+    page.reload()
+    expect(page.locator("[data-quote] .alert--error")).to_contain_text("multiples")
+    page.evaluate("(s) => { const st = JSON.parse(sessionStorage.getItem('sqb-ordering')); st.cart[s] -= 1; sessionStorage.setItem('sqb-ordering', JSON.stringify(st)); }", sku)
+    page.reload()
+    page.locator("[data-place] .thumb").focus()
+    page.keyboard.press("Enter")
+    expect(page.locator("[data-orders]")).to_contain_text("placed in this tab")
+
+
+@flow("events-register-and-check-in")
+def events(page):
+    page.goto(BASE + "/portfolio/training-and-events-hub/demo")
+    page.locator("[data-reg]", has_text="Register").first.click()
+    page.fill("#ev-name", "Browser Test")
+    page.locator("[data-ev-form] button[type=submit]").click()
+    page.locator(".nav-item", has_text="Registrations").click()
+    code = page.locator(".ticket").first.inner_text()
+    page.locator(".nav-item", has_text="Check-in desk").click()
+    page.fill("[data-ci-code]", code)
+    page.keyboard.press("Enter")
+    expect(page.locator("[data-ci-result]")).to_contain_text("checked in")
+    page.fill("[data-ci-code]", code)
+    page.keyboard.press("Enter")
+    expect(page.locator("[data-ci-result]")).to_contain_text("already checked in")
+    page.fill("[data-ci-code]", "EV-000-NOPE")
+    page.keyboard.press("Enter")
+    expect(page.locator("[data-ci-result]")).to_contain_text("not found")
+
+
 @flow("command-palette")
 def cmdk(page):
     page.goto(BASE + "/")
@@ -264,7 +330,7 @@ if __name__ == "__main__":
     t0 = time.time()
     with sync_playwright() as p:
         browser = p.chromium.launch()
-        for f in (keyboard, mobile, contact, builder, admin, demo, databridge, reports, cmdk, notfound):
+        for f in (keyboard, mobile, contact, builder, admin, demo, databridge, reports, hris, ordering, events, cmdk, notfound):
             f(browser)
         browser.close()
     for name, status, detail in results:

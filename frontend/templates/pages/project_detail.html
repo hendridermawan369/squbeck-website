@@ -11,15 +11,15 @@
 </div></section>
 <section class="section section--tight"><div class="wrap">
   <figure class="shot">
-    <div class="shot__bar" aria-hidden="true"><i></i><i></i><i></i><span>{{ settings.site_url | replace("https://","") | replace("http://","") }}/portfolio/{{ project.slug }}/demo</span></div>
-    {% if project.demo %}<a href="/portfolio/{{ project.slug }}/demo">{% endif %}<img src="{{ project.image }}" width="1440" height="900" alt="Screenshot of the {{ project.title | lower }} demo with synthetic data">{% if project.demo %}</a>{% endif %}
-    <figcaption>Actual screenshot of the running demo, captured by the automated browser test.</figcaption>
+    <div class="shot__bar" aria-hidden="true"><i></i><i></i><i></i><span>{{ settings.site_url | replace("https://","") | replace("http://","") }}{% if project.demo %}/portfolio/{{ project.slug }}/demo{% endif %}</span></div>
+    {% if project.demo %}<a href="/portfolio/{{ project.slug }}/demo">{% endif %}<img src="{{ project.image }}" width="1440" height="900" alt="Screenshot of {{ project.title | lower }}">{% if project.demo %}</a>{% endif %}
+    <figcaption>{% if project.demo %}Actual screenshot of the running demo, captured by the automated browser test.{% else %}Actual screenshot of this website, captured by the automated browser test.{% endif %}</figcaption>
   </figure>
-  {% if project.demo %}<div class="btn-row"><a class="btn btn--primary" href="/portfolio/{{ project.slug }}/demo">{{ icon("play") }} Open the working demo</a><span class="small muted">Runs inside this site. Synthetic data, resettable.</span></div>{% endif %}
+  {% if project.demo %}<div class="btn-row"><a class="btn btn--primary" href="/portfolio/{{ project.slug }}/demo">{{ icon("play") }} Open the working demo</a><span class="small muted">Runs inside this site. Synthetic data, resettable.</span></div>{% else %}<div class="btn-row"><a class="btn btn--primary" href="/solutions">{{ icon("arrow-right") }} Browse the site you are on</a><a class="btn btn--secondary" href="/solution-builder">Try the Solution Builder</a></div>{% endif %}
 </div></section>
 {% if project.gallery %}
 <section class="section section--tight" aria-labelledby="gal-h"><div class="wrap">
-  <span class="eyebrow">Inside the app</span><h2 id="gal-h">Screens from the working demo</h2>
+  <span class="eyebrow">{% if project.demo %}Inside the app{% else %}Inside the site{% endif %}</span><h2 id="gal-h">{% if project.demo %}Screens from the working demo{% else %}Screens from this website{% endif %}</h2>
   <div class="gallery">{% for g in project.gallery %}<figure><button type="button" data-zoom="{{ g.src }}" data-caption="{{ g.caption }}" aria-label="Enlarge: {{ g.caption }}"><img src="{{ g.src }}" alt="{{ g.caption }}" width="1440" height="900" loading="lazy"></button><figcaption>{{ g.caption }}</figcaption></figure>{% endfor %}</div>
 </div></section>
 {% endif %}

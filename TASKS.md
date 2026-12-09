@@ -34,6 +34,13 @@ Updated 9 Dec 2026, second pass: theme v2 from owner references + Phase 3 DataBr
 - [x] Phase 4: ReportPilot v1 in both demos (snapshot, versions, approval, PDF/Excel)
 - [x] 38 pytest tests; 10 browser flows on dev and PostgreSQL; capture clean on 21 pages × 4 widths
 
+## Done in pass 4
+- [x] "Workforce" renamed to Human Resources Information System (slug `human-resources-information-system`)
+- [x] HRIS modules grouped like established HRIS products; 11 module views + employee profile; data for every module
+- [x] Leave audit report (landscape, finding codes) as a second report format
+- [x] New portfolio projects: distributor ordering (E-Commerce), training & events (Events), company website
+- [x] 58 pytest tests; 13 browser flows on dev and PostgreSQL; capture clean on 26 pages × 4 widths
+
 ## Blocked (needs the owner)
 - [ ] Connect GitHub to Claude or push the repo yourself (DEPLOYMENT §1)
 - [ ] Create Vercel Pro project and Neon databases, set env vars (DEPLOYMENT §2–4)

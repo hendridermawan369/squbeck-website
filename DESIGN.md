@@ -94,3 +94,9 @@ Only interaction feedback: hover transitions (200ms), chevron rotation, 300ms ch
 | Square shapes (inputs, tables, candidates) | Inputs 14px radius with a lime focus ring and custom chevron; tables, definition lists, module groups, rows, pipeline steps and candidate cards are rounded cards. |
 | No transitions | Hero entrance (image settles, text staggers), page-head entrance, scroll reveal (IntersectionObserver, only for content below the fold so nothing above it flickers), header shadow on scroll, mega menu / popover / dialog drop-in, accordion height animation, app view fade, staggered tiles and cards, table row fade, button press. All disabled under `prefers-reduced-motion`. Cross-document View Transitions were tried and dropped: they abort on fast redirects and log errors. |
 | Empty areas, need assets | Page heads now pair the text with a photo panel and glass card (About, Services, Solutions, How We Work, Contact, Portfolio, Builder) using four original landscape renders; 37 Lucide icons for suites, capabilities and business lines; flow chips on business-line cards; case studies gained galleries of 4–5 real screenshots per demo with a lightbox. |
+
+## 12. Pass 4 (owner feedback, 10 Dec 2026)
+- Fonts unchanged (Manrope headings, Public Sans text).
+- HRIS sidebar groups follow the module structure of established HRIS products (Core HR, Time Management, Payroll, Claims & Loans, Talent, Recruitment, Reports). Every module view uses one pattern: filters → four KPI tiles → two D3 charts → paged table; employee IDs open a profile dialog.
+- Reports have two formats: portrait monthly management report, landscape audit register with coloured finding codes.
+- Ordering: product cards with category-tinted icon tiles, quantity stepper, slide-to-place. Events: date badge cards with seat fill bars, ticket cards, check-in desk.

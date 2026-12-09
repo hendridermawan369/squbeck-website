@@ -52,17 +52,17 @@ Employee records, organization, time, leave, claims, payroll inputs, performance
 | Menu group | Module | Status | Evidence | Notes |
 |---|---|---|---|---|
 | Organization | Organization Structure | Concept | – | Groups, departments, sections, positions and reporting lines with effective dates. |
-| Employee | Employee Information | Functional Demo | /portfolio/workforce-headcount-and-leave/demo | Personal, employment and assignment records with history. |
+| Employee | Employee Information | Functional Demo | /portfolio/human-resources-information-system/demo | Personal, employment and assignment records with history. |
 | Employee | Employee Request | Concept | – | Employee-initiated data changes routed for HR approval. |
-| Employee | Employee Report | Functional Demo | /portfolio/workforce-headcount-and-leave/demo | Headcount, composition and detail reports by any reporting date. |
-| Employee | Turnover Report | Functional Demo | /portfolio/workforce-headcount-and-leave/demo | Hires, separations and turnover rate by period and unit. |
+| Employee | Employee Report | Functional Demo | /portfolio/human-resources-information-system/demo | Headcount, composition and detail reports by any reporting date. |
+| Employee | Turnover Report | Functional Demo | /portfolio/human-resources-information-system/demo | Hires, separations and turnover rate by period and unit. |
 | Employee | Custom Fields & Criteria | Concept | – | Company-specific attributes without code changes. |
 | Career | Career Transition Request | Concept | – | Promotion, transfer and demotion requests with approvals. |
 | Career | Awards | Concept | – | Recognition records. |
 | Career | Disciplines | Concept | – | Case records with restricted access. |
 | Career | Career Report | Concept | – | Movement history by employee and unit. |
 | Time & Attendance | Leave Request | Concept | – | Requests validated against policy and balance. |
-| Time & Attendance | Leave Balance Maintenance | Functional Demo | /portfolio/workforce-headcount-and-leave/demo | Entitlement, accrual, carry-forward, expiry and reserved days. |
+| Time & Attendance | Leave Balance Maintenance | Functional Demo | /portfolio/human-resources-information-system/demo | Entitlement, accrual, carry-forward, expiry and reserved days. |
 | Time & Attendance | Overtime Request | Concept | – | Pre-approved overtime with configurable rules. |
 | Time & Attendance | On Duty Request / Declaration / Cancellation | Concept | – | Business travel and field duty. |
 | Time & Attendance | Shift Group & Schedule | Concept | – | Shift patterns, cross-midnight shifts and calendars. |
@@ -718,11 +718,11 @@ Demand plan, bill of materials, production orders, QC release, finished goods, d
 | Capability | Group | Status | Note | Used by |
 |---|---|---|---|---|
 | DataBridge | Data & Reporting | Functional Demo | Upload, header detection, mapping templates, validation, commit and rollback run in the import demo for two target schemas. Scheduled synchronisation, SQL/API sources and transformation rules are Concept. | HRIS, Accounting, Finance, Education, Logistics |
-| ReportPilot | Data & Reporting | Functional Demo | Monthly snapshots, a template-based summary, approval that locks the version, and PDF/Excel downloads run in the work-to-cash and workforce demos. Scheduling, email distribution and PowerPoint output are Concept. | HRIS, Accounting, Finance, Operations, Commercial |
+| ReportPilot | Data & Reporting | Functional Demo | Monthly snapshots, a template-based summary, approval that locks the version, and PDF/Excel downloads run in the work-to-cash and HRIS demos, in two formats: a portrait monthly report and a landscape annual leave audit register. Scheduling, email distribution and PowerPoint output are Concept. | HRIS, Accounting, Finance, Operations, Commercial |
 | FinSight | Data & Reporting | Concept | Not built. | Finance, Accounting, Project Management |
-| Workforce360 | People & Operations | Functional Demo | Headcount at any reporting date, movement, turnover and leave balances run in the workforce demo. Manpower planning and the monthly report are Concept. | HRIS |
-| PayFlow | People & Operations | Concept | Not built. Payroll rules would come from a validated policy configuration, not hard-coded country rules. | HRIS, Finance |
-| TimeOps | People & Operations | Concept | Not built. | HRIS, Operations |
+| Workforce360 | People & Operations | Functional Demo | Headcount at any reporting date, movement, turnover, leave balances, organization, recruitment funnel and the monthly HR report run in the HRIS demo. Approved-versus-actual manpower planning is Concept. | HRIS |
+| PayFlow | People & Operations | Concept | Not built. The HRIS demo shows a read-only payroll register with illustrative amounts; the calculation engine, period locking and reconciliation are not built. Payroll rules would come from a validated policy configuration, not hard-coded country rules. | HRIS, Finance |
+| TimeOps | People & Operations | Concept | Not built. The HRIS demo shows read-only attendance and overtime registers; device-file consolidation and shift rules are not built. | HRIS, Operations |
 | DocuFlow | Business Workflows | Concept | Not built. | Document & License, Legal, Engineering, Tax, Purchasing |
 | StockIQ | Business Workflows | Concept | Not built. | Logistics, Pharmacy, FMCG, F&B |
 | SalesPulse | Business Workflows | Concept | Not built. | Commercial, FMCG, F&B |

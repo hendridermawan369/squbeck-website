@@ -19,7 +19,7 @@ STATUSES = {
 STATUS_ORDER = list(STATUSES)
 
 DEMO_ENG = "/portfolio/work-order-to-cash-reconciliation/demo"
-DEMO_HR = "/portfolio/workforce-headcount-and-leave/demo"
+DEMO_HR = "/portfolio/human-resources-information-system/demo"
 
 
 def m(name: str, desc: str, status: str = "Concept", evidence: str | None = None) -> dict:
@@ -427,15 +427,15 @@ CAPABILITIES = [
      "status_note": "Not built.", "does": "Budget versus actual by cost centre, versioned budgets, rolling forecast and what-if scenarios kept separate from actuals.",
      "inputs": "GL journals, budget lines, cost centres", "outputs": "Variance analysis, forecast, executive financial report", "suites": ["finance", "accounting", "project-management"]},
     {"slug": "workforce360", "name": "Workforce360", "tagline": "Human capital intelligence", "group": "people-operations", "status": "Functional Demo",
-     "status_note": "Headcount at any reporting date, movement, turnover and leave balances run in the workforce demo. Manpower planning and the monthly report are Concept.",
+     "status_note": "Headcount at any reporting date, movement, turnover, leave balances, organization, recruitment funnel and the monthly HR report run in the HRIS demo. Approved-versus-actual manpower planning is Concept.",
      "does": "Headcount and composition at any reporting date, hires and separations, turnover, tenure, and approved versus actual manpower.",
      "inputs": "Employee master, career history, org units", "outputs": "Executive dashboard, employee database, monthly workforce report", "suites": ["hris"], "demo": DEMO_HR},
     {"slug": "payflow", "name": "PayFlow", "tagline": "Payroll & compensation automation", "group": "people-operations", "status": "Concept",
-     "status_note": "Not built. Payroll rules would come from a validated policy configuration, not hard-coded country rules.",
+     "status_note": "Not built. The HRIS demo shows a read-only payroll register with illustrative amounts; the calculation engine, period locking and reconciliation are not built. Payroll rules would come from a validated policy configuration, not hard-coded country rules.",
      "does": "Configurable components, proration, loans, maker-checker approval, reconciliation and period locking.",
      "inputs": "Compensation, attendance, loans", "outputs": "Payroll register, reconciliation, payroll report", "suites": ["hris", "finance"]},
     {"slug": "timeops", "name": "TimeOps", "tagline": "Attendance & overtime automation", "group": "people-operations", "status": "Concept",
-     "status_note": "Not built.", "does": "Consolidate attendance files, map columns, apply shift, break and overtime rules including cross-midnight shifts.",
+     "status_note": "Not built. The HRIS demo shows read-only attendance and overtime registers; device-file consolidation and shift rules are not built.", "does": "Consolidate attendance files, map columns, apply shift, break and overtime rules including cross-midnight shifts.",
      "inputs": "Device exports, schedules, holiday calendars", "outputs": "Timesheets, exceptions, overtime cost", "suites": ["hris", "operations"]},
     {"slug": "docuflow", "name": "DocuFlow", "tagline": "Document & workflow automation", "group": "business-workflows", "status": "Concept",
      "status_note": "Not built.", "does": "Bulk PDF intake, classification, completeness checklists, human verification, approvals and SLA tracking.",
@@ -541,22 +541,27 @@ PROJECTS = [
         "outcome": "Not a client project, so there are no business results to report. The demo shows the measurements a pilot would track: median days from completion to invoice, value of approved work not billed, and open payment exceptions.",
     },
     {
-        "slug": "workforce-headcount-and-leave", "short": "Workforce & leave",
-        "title": "Headcount on any reporting date, with leave liability",
-        "subtitle": "Workforce dashboard that rebuilds history instead of overwriting it",
-        "type": "Independent Demo", "year": 2026, "categories": ["Human Capital Information System", "Dashboard"],
-        "suites": ["hris"], "lines": [], "capabilities": ["workforce360"], "demo": True,
-        "image": "/static/img/screens/workforce-headcount.png",
-        "problem": "HR teams keep a current employee list, so last quarter's headcount changes every time someone is updated. Leave balances sit in another file, and carry-forward days expire without warning.",
+        "slug": "human-resources-information-system", "short": "HRIS",
+        "title": "Human Resources Information System",
+        "subtitle": "Core HR, time, payroll, claims, talent, recruitment and HR reports in one system with effective-dated history",
+        "type": "Independent Demo", "year": 2026, "categories": ["Human Capital Information System", "Dashboard", "SaaS"],
+        "suites": ["hris"], "lines": [], "capabilities": ["workforce360", "reportpilot"], "demo": True,
+        "image": "/static/img/screens/hris.png",
+        "problem": "HR teams keep a current employee list, so last quarter's headcount changes every time someone is updated. Attendance, leave, overtime, payroll inputs, claims and training sit in separate files, and leave balances are audited by hand once a year.",
         "built": [
+            "Module structure modelled on established HRIS products: Core HR, Time Management, Payroll, Claims & Loans, Talent, Recruitment and Reports.",
+            "Employee profile combining employment, 5-year leave history, attendance, payroll, training, claims, loans, performance and career movements.",
+            "Organization view by group and department with tenure, permanent share and open vacancies.",
+            "Attendance and payroll by period, overtime and leave requests with approval status, claims and loans, performance ratings, training and a recruitment funnel.",
+            "Annual leave audit (5 years) as a landscape audit register with finding codes, plus a monthly HR report; both with approval and PDF/Excel.",
             "Headcount, hires, separations and annualised turnover recalculated for any reporting date.",
             "Breakdown by group, department, location and employment type.",
             "Monthly movement chart for the 24 months before the reporting date.",
             "Searchable employee directory with server-side pagination.",
             "Annual leave balances with carry-forward days at risk of expiry.",
-            "Monthly workforce report with approval and PDF/Excel downloads.",
+            "Monthly HR report with approval and PDF/Excel downloads.",
         ],
-        "constraints": "5,000 synthetic employees. Personal identifiers, birth dates, bank and medical fields from the source workbook are excluded from the demo. Read-only.",
+        "constraints": "5,000 synthetic employees. Personal identifiers, birth dates, bank and medical fields from the source workbook are excluded from the demo. Payroll uses illustrative grade-based amounts in USD, not any country's statutory rules. Read-only except report approval.",
         "role": "SQUBECK designed the effective-date logic, the dashboard and the tests.",
         "tech": ["FastAPI", "SQLite (read-only demo store)", "Chart.js", "Vanilla JavaScript", "pytest"],
         "outcome": "Not a client project, so there are no business results to report.",
@@ -591,11 +596,74 @@ PROJECTS.append({
     "tech": ["FastAPI", "PostgreSQL / SQLite", "openpyxl", "D3.js", "Vanilla JavaScript", "pytest"],
     "outcome": "Not a client project, so there are no business results to report. On the bundled work-order sample the validator flags 6 of 60 rows (quality score 90%), each with a row number and reason.",
 })
+PROJECTS.extend([
+    {
+        "slug": "distributor-ordering-portal", "short": "Distributor ordering",
+        "title": "Distributor ordering portal with server-checked order rules",
+        "subtitle": "B2B catalogue, cart and order placement for an FMCG distributor network",
+        "type": "Independent Demo", "year": 2026, "categories": ["E-Commerce", "ERP"],
+        "suites": ["fmcg", "commercial"], "lines": [], "capabilities": [], "demo": True,
+        "image": "/static/img/screens/distributor-ordering-portal.png",
+        "problem": "FMCG distributors send orders by chat or spreadsheet. Sales admins re-key them, then find out later that quantities break case sizes, stock is short or the distributor is over its credit limit.",
+        "built": [
+            "Catalogue of 320 synthetic products in three categories with search, category tabs, sorting and paging.",
+            "Account switcher for distributors with their own credit limit, region and delivery lead time.",
+            "Cart with quantity steppers in multiples of the minimum order quantity.",
+            "Server-side order check: case multiples, available stock, volume discount (1.5% from USD 2,000, 3% from USD 5,000) and credit limit including open orders.",
+            "Slide-to-confirm order placement and an order history that combines placed orders with the distributor's past orders.",
+        ],
+        "constraints": "Synthetic catalogue, prices and distributors. The cart and placed orders stay in your browser tab; nothing is shipped, invoiced or stored on the server. Discount thresholds are illustrative.",
+        "role": "SQUBECK designed the order rules, the interface and the tests.",
+        "tech": ["FastAPI", "SQLite (read-only demo store)", "Vanilla JavaScript", "pytest"],
+        "outcome": "Not a client project, so there are no business results to report. A pilot would measure orders rejected before entry, re-keying time and credit-limit breaches caught before dispatch.",
+    },
+    {
+        "slug": "training-and-events-hub", "short": "Training & events",
+        "title": "Training and company events with seats, tickets and check-in",
+        "subtitle": "Session calendar, registration, waitlist, ticket check-in and attendance rates",
+        "type": "Independent Demo", "year": 2026, "categories": ["Events", "Human Capital Information System"],
+        "suites": ["hris", "education"], "lines": [], "capabilities": [], "demo": True,
+        "image": "/static/img/screens/training-and-events-hub.png",
+        "problem": "HR and learning teams announce trainings and town halls by email, collect names in a spreadsheet, and count attendance on paper. Nobody knows how many seats are left or who actually came.",
+        "built": [
+            "Calendar of 48 synthetic sessions (classroom, webinar, workshop, town hall, offsite) with live seat counts and fill bars.",
+            "Registration with ticket codes, waitlist when a session is full, and cancellation with undo.",
+            "Check-in desk that validates a ticket code, refuses waitlisted or already-used tickets, and lists attendees.",
+            "Past sessions with registered versus checked-in counts and attendance rate by session type.",
+        ],
+        "constraints": "Synthetic sessions. Registrations and check-ins stay in your browser tab; no emails are sent and no personal data is stored. QR scanning is represented by typing the ticket code.",
+        "role": "SQUBECK designed the flow, the interface and the tests.",
+        "tech": ["FastAPI", "SQLite (read-only demo store)", "D3.js", "Vanilla JavaScript", "pytest"],
+        "outcome": "Not a client project, so there are no business results to report. A pilot would measure no-show rate, seats filled per session and time spent compiling attendance.",
+    },
+    {
+        "slug": "squbeck-company-website", "short": "Company website",
+        "title": "SQUBECK company website with built-in demos and lead intake",
+        "subtitle": "Server-rendered business website with solution catalogue, portfolio, solution builder and admin inbox",
+        "type": "Own Product", "year": 2026, "categories": ["Company Website", "SaaS"],
+        "suites": [], "lines": [], "capabilities": ["databridge", "reportpilot"], "demo": False,
+        "image": "/static/img/screens/squbeck-company-website.png",
+        "problem": "A new software studio needs a website that proves its work instead of describing it: buyers should be able to open real demos, see what is built and what is only planned, and send a structured brief.",
+        "built": [
+            "Solutions catalogue of 17 suites and 10 capabilities with honest delivery statuses, generated from one content source.",
+            "Portfolio limited to real, runnable work; every demo opens inside the site.",
+            "Contact form and an 8-step Solution Builder that produces a PDF brief, including AI-access (MCP) options with human approval for write actions.",
+            "Admin inbox with search, status changes, notes, audit log and CSV export.",
+            "Security: signed sessions, scrypt passwords, CSRF and origin checks, rate limits, strict Content Security Policy with no inline scripts.",
+            "Search across pages, suites and modules; responsive layout tested at four widths.",
+        ],
+        "constraints": "This website is SQUBECK's own product, not client work. Photos are original renders. The production deployment is described in the repository; it is not claimed as live until the production URL has been tested.",
+        "role": "SQUBECK designed, wrote and tested the whole site.",
+        "tech": ["FastAPI", "Jinja2", "PostgreSQL / SQLite", "SQLAlchemy + Alembic", "D3.js", "ReportLab", "Playwright", "pytest"],
+        "outcome": "You are using it. Results such as enquiries received will be reported only once there are real numbers.",
+    },
+])
+
 for _cap in CAPABILITIES:
     if _cap["slug"] == "reportpilot":
         _cap["status"] = "Functional Demo"
         _cap["status_note"] = ("Monthly snapshots, a template-based summary, approval that locks the version, and PDF/Excel downloads run in the "
-                               "work-to-cash and workforce demos. Scheduling, email distribution and PowerPoint output are Concept.")
+                               "work-to-cash and HRIS demos, in two formats: a portrait monthly report and a landscape annual leave audit register. Scheduling, email distribution and PowerPoint output are Concept.")
         _cap["demo"] = DEMO_ENG + "#reports"
     if _cap["slug"] == "databridge":
         _cap["status"] = "Functional Demo"
@@ -609,10 +677,15 @@ GALLERIES = {
         ("receipts", "Unidentified receipts: candidates ranked by the matching rules, slide to confirm"),
         ("exceptions", "Payment exceptions: type breakdown and a decision per receipt"),
         ("reports", "Monthly report: snapshot, approval and PDF/Excel downloads")],
-    "workforce-headcount-and-leave": [("overview", "Workforce summary on a chosen reporting date"), ("people", "Employee directory with status on the date"),
-        ("leave", "Annual leave balances and carry-forward at risk"), ("reports", "Monthly workforce report with approval")],
+    "human-resources-information-system": [("overview", "Workforce summary on a chosen reporting date"), ("organization", "Organization by group and department"),
+        ("attendance", "Attendance by period and department"), ("payroll", "Payroll register with six-month trend"), ("recruitment", "Recruitment funnel and vacancies"),
+        ("leave-audit", "Annual leave audit: 5-year register with finding codes")],
     "databridge-excel-import": [("upload", "Upload with sample files and target choice"), ("mapping", "Suggested column mapping with sample values"),
         ("validation", "Validation report: quality score, problems by row and field"), ("history", "Import history with rollback")],
+    "distributor-ordering-portal": [("catalog", "Catalogue with category tabs, stock and case quantities"), ("cart", "Cart with server-checked order rules"),
+        ("orders", "Order history per distributor")],
+    "training-and-events-hub": [("upcoming", "Upcoming sessions with seats left"), ("past", "Attendance rate by session type"), ("checkin", "Check-in desk")],
+    "squbeck-company-website": [("home", "Home page"), ("solutions", "Solutions catalogue"), ("builder", "Solution Builder"), ("admin", "Admin inbox")],
 }
 for _p in PROJECTS:
     _p["gallery"] = [{"src": f"/static/img/screens/{_p['slug']}/{k}.png", "caption": c} for k, c in GALLERIES.get(_p["slug"], [])]

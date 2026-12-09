@@ -34,8 +34,8 @@
 
   D.chip = (text) => {
     const t = String(text || "");
-    const cls = /paid|matched$|accepted|complete|verified|active/i.test(t) ? "ok" : /exception|partial|short|missing|rework|overdue|separated/i.test(t) ? "bad"
-      : /ready|awaiting|pending|unidentified|withholding/i.test(t) ? "warn" : /invoiced|draft/i.test(t) ? "info" : "";
+    const cls = /paid|matched$|accepted|complete|verified|active|approved|delivered|hired|checked in|settled|exceeds|registered/i.test(t) ? "ok" : /exception|partial|short|missing|rework|overdue|separated|rejected|cancel|no show|below|^E\d|full/i.test(t) ? "bad"
+      : /ready|awaiting|pending|unidentified|withholding|submitted|in progress|review|open|interview|shipped|processing|scheduled|waitlist/i.test(t) ? "warn" : /invoiced|draft/i.test(t) ? "info" : "";
     return `<span class="chip ${cls ? "chip--" + cls : ""}">${esc(t || "–")}</span>`;
   };
 })();

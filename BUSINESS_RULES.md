@@ -78,3 +78,23 @@ Only work orders in "Ready to bill" can be exported (others are rejected with th
 | Work-to-cash KPIs | Invoiced, collected, invoices issued, median days completion→invoice, approved-not-invoiced at month end (value and >14 days), exceptions received and their value; previous month and % change; 6-month trend; invoiced by job type; 10 oldest unbilled jobs |
 | Workforce KPIs | Headcount at month end, hires, exits, trailing-12-month turnover, average tenure; 6-month trend; by department and location |
 | Isolation | Same anonymous demo session as DataBridge; 30 reports per session per hour |
+
+## 8. Extended demo data (pass 4, `scripts/build_demo_data_ext.py`)
+Run after `build_demo_data.py` with the same workbook folder. Everything is synthetic; identifiers, birth dates, bank, tax and medical fields from the source workbooks never enter the demo store.
+
+**HRIS** (module groups follow established HRIS products: Core HR, Time Management, Payroll, Claims & Loans, Talent, Recruitment, Reports)
+- Attendance: 12 months per active employee; working days from the calendar, present = scheduled − leave − absent; late arrivals and missing punches are counted, not timed.
+- Overtime: weekday 1.5×, rest day 2×, public holiday 3× (illustrative multipliers, not a statutory rule); status Submitted → Approved/Rejected.
+- Leave requests: two-step approval (supervisor, then manager); balance checked before approval.
+- Payroll: 6 periods; base pay by grade band in USD, allowances, overtime, deductions (tax and loan installments) → gross and net. Records with a missing component are held as exceptions. Amounts are illustrative and follow no country's payroll law.
+- Claims (medical/optical/travel/other) with verification; loans with monthly installment and outstanding balance.
+- Performance (2026 cycle, self and manager rating 1–5, calibration), training (format, hours, cost, completion), career movements (12 months), vacancies with a funnel applicants ≥ screened ≥ interviewed ≥ offered ≥ hired.
+- Region is derived from the work location (DKI Jakarta, West Java, East Java, North Sumatra, Remote).
+
+**Annual leave audit (5 years)** — ReportPilot source `leave_audit`, landscape PDF and a findings workbook:
+- E1 closing balance below zero · E2 carried-in days above the 6-day carry-forward cap · E3 entitlement granted before 12 months of service · E4 closing balance above one year's entitlement.
+- The register lists employee, region, position (jabatan), year, entitlement, carried in, used, expired, closing and code. A small number of each error type is seeded deliberately so the audit has something to find.
+
+**Training & events**: 59 sessions; capacity comes from the room (auditorium 250, meeting rooms 24–40, hall 120, webinars 100–300). Classroom 4 or 8 h, workshop 3–4 h, webinar 1–2 h. Check-ins exist only for past sessions and never exceed registrations. Registrations made in the demo stay in the browser tab.
+
+**Distributor ordering**: 320 products named by category, variant and size; brand from the FMCG workbook; stock from finished-goods balances. Order rules checked on the server: quantity in multiples of the minimum order, quantity ≤ available stock, volume discount 1.5% from USD 2,000 and 3% from USD 5,000 (illustrative), open orders + new order ≤ credit limit, delivery date = data date + distributor lead time.
