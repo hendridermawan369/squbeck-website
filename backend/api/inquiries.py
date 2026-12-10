@@ -3,7 +3,7 @@ from __future__ import annotations
 import secrets
 from datetime import datetime, timedelta, timezone
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request
 from fastapi.responses import Response
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
@@ -11,7 +11,9 @@ from sqlalchemy.orm import Session
 
 from ..config import settings
 from ..database import get_db
-from ..models import AuditLog, Inquiry
+from .. import mailer
+from ..models import AuditLog, Inquiry, Organization
+from ..tenancy import INTERNAL_ORG
 from ..schemas import BuilderIn, ContactIn, InquiryCreated
 from ..security import client_fingerprint, same_origin
 from ..services.brief import builder_markdown, contact_markdown, markdown_to_pdf
@@ -37,7 +39,28 @@ def _rate_limit(db: Session, ip_hash: str) -> None:
         raise HTTPException(429, "Too many submissions from this network in the last hour. Please try again later.")
 
 
-def _store(db: Session, request: Request, *, kind, contact, company, country, industry, solution, message, payload, mcp, render) -> InquiryCreated:
+KIND_LABEL = {"contact": "Contact message", "builder": "Solution brief", "proposal": "Proposal request"}
+
+
+def staff_recipients(db: Session) -> list[str]:
+    org = db.scalar(select(Organization).where(Organization.slug == INTERNAL_ORG))
+    found = {*(org.notify_emails if org else []), *settings.notify_to, *([settings.contact_email] if settings.contact_email else [])}
+    if not found and settings.admin_email:
+        found = {settings.admin_email}  # nobody configured: tell the operator rather than nobody
+    return sorted(found)
+
+
+def _notify(db: Session, inq: Inquiry) -> None:
+    """Queue a short internal notification. The visitor is never emailed, so the form cannot be used to send mail to others."""
+    text = (inq.message or "").strip()
+    body = (f"{KIND_LABEL.get(inq.kind, inq.kind)} {inq.reference}\n\n"
+            f"From: {inq.name} <{inq.email}>\nCompany: {inq.company or '-'} ({inq.country or '-'})\nTopic: {inq.solution or '-'}\n\n"
+            f"{text[:1200]}{'…' if len(text) > 1200 else ''}\n\nOpen it in the admin inbox: {settings.site_url.rstrip('/')}/admin\n")
+    mailer.enqueue(db, to=staff_recipients(db), subject=f"New {KIND_LABEL.get(inq.kind, inq.kind).lower()} {inq.reference}"
+                   f" from {inq.company or inq.name}", body=body, kind="inquiry.notify")
+
+
+def _store(db: Session, request: Request, *, kind, contact, company, country, industry, solution, message, payload, mcp, render, tasks: BackgroundTasks | None = None) -> InquiryCreated:
     ip_hash = client_fingerprint(request)
     _rate_limit(db, ip_hash)
     for _ in range(5):
@@ -52,23 +75,26 @@ def _store(db: Session, request: Request, *, kind, contact, company, country, in
             db.rollback()
             continue
         db.add(AuditLog(action="inquiry.created", entity="inquiry", entity_id=ref, detail={"kind": kind}))
+        _notify(db, inq)
         db.commit()
+        if tasks is not None:
+            tasks.add_task(mailer.deliver_in_background)
         return InquiryCreated(reference=ref, brief_markdown=md, received_at=inq.created_at.isoformat())
     raise HTTPException(500, "Could not allocate a reference number. Please retry.")
 
 
 @router.post("/inquiries/contact", response_model=InquiryCreated, status_code=201)
-def create_contact(body: ContactIn, request: Request, db: Session = Depends(get_db), _=Depends(same_origin)):
+def create_contact(body: ContactIn, request: Request, tasks: BackgroundTasks, db: Session = Depends(get_db), _=Depends(same_origin)):
     _check_storage()
     if body.website:
         raise HTTPException(400, "Submission rejected.")
     return _store(db, request, kind="contact", contact=body.contact, company=body.company, country=body.country, industry=None,
                   solution=body.topic, message=body.message, payload=body.model_dump(exclude={"website"}), mcp=None,
-                  render=lambda ref: contact_markdown(body, ref))
+                  render=lambda ref: contact_markdown(body, ref), tasks=tasks)
 
 
 @router.post("/inquiries/project", response_model=InquiryCreated, status_code=201)
-def create_project(body: BuilderIn, request: Request, db: Session = Depends(get_db), _=Depends(same_origin)):
+def create_project(body: BuilderIn, request: Request, tasks: BackgroundTasks, db: Session = Depends(get_db), _=Depends(same_origin)):
     _check_storage()
     if body.website:
         raise HTTPException(400, "Submission rejected.")
@@ -77,7 +103,7 @@ def create_project(body: BuilderIn, request: Request, db: Session = Depends(get_
     return _store(db, request, kind=body.kind, contact=body.contact, company=body.profile.company, country=body.profile.country,
                   industry=body.profile.industry, solution=solution, message=body.profile.current_process,
                   payload=body.model_dump(exclude={"website"}), mcp=body.mcp.model_dump(),
-                  render=lambda ref: builder_markdown(body, ref))
+                  render=lambda ref: builder_markdown(body, ref), tasks=tasks)
 
 
 @router.post("/briefs/preview")

@@ -41,6 +41,14 @@ Updated 9 Dec 2026, second pass: theme v2 from owner references + Phase 3 DataBr
 - [x] New portfolio projects: distributor ordering (E-Commerce), training & events (Events), company website
 - [x] 58 pytest tests; 13 browser flows on dev and PostgreSQL; capture clean on 26 pages × 4 widths
 
+## Done in pass 5 (Phase 2 and Phase 4 remainder)
+- [x] Organizations, branches, `organization_id` on client-data tables, tenant guard (`backend/tenancy.py`) with tests
+- [x] Email outbox with console/SMTP/Resend, retries, admin view, test email; internal notification on new inquiries
+- [x] ReportPilot schedules per organization, protected cron tick (Vercel Cron), drafts emailed with attachments, approval in admin
+- [x] PowerPoint output with native charts for monthly and audit reports
+- [x] DataBridge bank-statement target feeding work-to-cash receipt matching
+- [x] 73 pytest tests; 15 browser flows on dev and PostgreSQL
+
 ## Blocked (needs the owner)
 - [ ] Connect GitHub to Claude or push the repo yourself (DEPLOYMENT §1)
 - [ ] Create Vercel Pro project and Neon databases, set env vars (DEPLOYMENT §2–4)
@@ -48,10 +56,10 @@ Updated 9 Dec 2026, second pass: theme v2 from owner references + Phase 3 DataBr
 - [ ] Confirm founder text, privacy retention period (24 months) and whether to publish a contact email
 
 ## Next (Phase 2 completion → Phase 3)
-- [ ] Email notification to the admin on new inquiry (provider decision: Resend/Postmark/SMTP)
+- [ ] Choose the email provider (Resend or SMTP), verify the sending domain, set the env vars (DEPLOYMENT §4)
 - [ ] Manual screen-reader pass (NVDA + VoiceOver) and Lighthouse run on the Preview URL
 - [ ] Review the eight blocked design references; update DESIGN.md
-- [ ] Organization/tenant model (`organizations`, `organization_id` on domain tables) before the first client pilot
+- [ ] Client-user logins and roles bound to their organization (before a client uses the system directly)
 - [ ] Replace the rendered landscapes with licensed photographs if wanted (same file names)
 - [ ] DataBridge v2: transformation rules, scheduled sync, SQL/API sources, per-organization targets
 - [ ] Engineering pilot slice on real (anonymised) samples: work order → evidence → billable queue → invoice export file

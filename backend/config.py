@@ -56,6 +56,17 @@ class Settings:
         else "https://" + os.environ["VERCEL_URL"] if os.getenv("VERCEL_URL") else "http://localhost:8000"))
     inquiry_limit_per_hour: int = field(default_factory=lambda: int(os.getenv("INQUIRY_LIMIT_PER_HOUR", "5")))
     login_limit_per_15min: int = field(default_factory=lambda: int(os.getenv("LOGIN_LIMIT_PER_15MIN", "8")))
+    # Email (Phase 2). EMAIL_PROVIDER: "console" (log only; default in development), "smtp", "resend" or "none".
+    email_provider: str = field(default_factory=lambda: (os.getenv("EMAIL_PROVIDER") or ("console" if (os.getenv("APP_ENV") or os.getenv("VERCEL_ENV") or "development") == "development" else "none")).lower())
+    email_from: str = field(default_factory=lambda: os.getenv("EMAIL_FROM", "SQUBECK <no-reply@localhost>"))
+    notify_to: tuple = field(default_factory=lambda: tuple(x.strip() for x in os.getenv("NOTIFY_EMAILS", "").split(",") if x.strip()))
+    smtp_host: str | None = field(default_factory=lambda: os.getenv("SMTP_HOST"))
+    smtp_port: int = field(default_factory=lambda: int(os.getenv("SMTP_PORT", "587")))
+    smtp_user: str | None = field(default_factory=lambda: os.getenv("SMTP_USER"))
+    smtp_password: str | None = field(default_factory=lambda: os.getenv("SMTP_PASSWORD"))
+    resend_api_key: str | None = field(default_factory=lambda: os.getenv("RESEND_API_KEY"))
+    # Scheduled jobs: Vercel Cron sends "Authorization: Bearer $CRON_SECRET".
+    cron_secret: str | None = field(default_factory=lambda: os.getenv("CRON_SECRET") or None)
     show_docs: bool = field(default_factory=lambda: _bool("SHOW_API_DOCS", (os.getenv("APP_ENV") or os.getenv("VERCEL_ENV")) != "production"))
 
     @property

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 
-from sqlalchemy import JSON, Boolean, DateTime, ForeignKey, Index, Integer, String, Text
+from sqlalchemy import JSON, Boolean, DateTime, ForeignKey, Index, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .database import Base
@@ -13,6 +13,36 @@ INQUIRY_KINDS = ["contact", "builder", "proposal"]
 
 def utcnow() -> datetime:
     return datetime.now(timezone.utc)
+
+
+class Organization(Base):
+    """A customer (tenant). Every table that holds a customer's data carries organization_id (see backend/tenancy.py)."""
+    __tablename__ = "organizations"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    slug: Mapped[str] = mapped_column(String(48), unique=True, index=True)
+    name: Mapped[str] = mapped_column(String(160))
+    kind: Mapped[str] = mapped_column(String(16), default="client")  # internal, demo, client
+    timezone: Mapped[str] = mapped_column(String(48), default="Asia/Jakarta")
+    currency: Mapped[str] = mapped_column(String(3), default="USD")
+    notify_emails: Mapped[list] = mapped_column(JSON, default=list)
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class TenantMixin:
+    """Marker for tenant-owned rows. The session guard filters and stamps these automatically."""
+    organization_id: Mapped[int] = mapped_column(ForeignKey("organizations.id"), index=True)
+
+
+class Branch(TenantMixin, Base):
+    __tablename__ = "branches"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    code: Mapped[str] = mapped_column(String(16))
+    name: Mapped[str] = mapped_column(String(120))
+    region: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    __table_args__ = (UniqueConstraint("organization_id", "code", name="uq_branch_org_code"),)
 
 
 class AdminUser(Base):
@@ -81,7 +111,7 @@ class LoginAttempt(Base):
     __table_args__ = (Index("ix_login_attempts_ip_time", "ip_hash", "created_at"),)
 
 
-class ImportJob(Base):
+class ImportJob(TenantMixin, Base):
     """DataBridge import. Public demo jobs are scoped to an anonymous demo session and expire after 24h."""
     __tablename__ = "import_jobs"
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
@@ -98,7 +128,7 @@ class ImportJob(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
 
 
-class MappingTemplate(Base):
+class MappingTemplate(TenantMixin, Base):
     __tablename__ = "mapping_templates"
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     session_key: Mapped[str] = mapped_column(String(64), index=True)
@@ -108,7 +138,7 @@ class MappingTemplate(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
-class SandboxRecord(Base):
+class SandboxRecord(TenantMixin, Base):
     """Committed rows of a demo import. Deleted on rollback or expiry."""
     __tablename__ = "sandbox_records"
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
@@ -120,7 +150,7 @@ class SandboxRecord(Base):
     __table_args__ = (Index("ix_sandbox_session_target_key", "session_key", "target", "record_key"),)
 
 
-class ReportRun(Base):
+class ReportRun(TenantMixin, Base):
     """ReportPilot monthly report. The snapshot is frozen at generation; downloads always render from it."""
     __tablename__ = "report_runs"
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
@@ -133,4 +163,38 @@ class ReportRun(Base):
     narrative: Mapped[str] = mapped_column(Text, default="")
     reviewer: Mapped[str | None] = mapped_column(String(80), nullable=True)
     approved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+
+
+class ReportSchedule(TenantMixin, Base):
+    """Monthly ReportPilot run for an organization, executed by the cron tick and mailed as a draft for approval."""
+    __tablename__ = "report_schedules"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    source: Mapped[str] = mapped_column(String(32))
+    day_of_month: Mapped[int] = mapped_column(Integer, default=3)
+    recipients: Mapped[list] = mapped_column(JSON, default=list)
+    formats: Mapped[list] = mapped_column(JSON, default=list)
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True)
+    last_period: Mapped[str | None] = mapped_column(String(7), nullable=True)
+    last_run_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class EmailOutbox(Base):
+    """Outgoing email. Written in the same transaction as the event that caused it; delivered after the response and
+    retried by the cron tick. Platform-level (not tenant data): it holds addresses and short texts only."""
+    __tablename__ = "email_outbox"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    organization_id: Mapped[int | None] = mapped_column(ForeignKey("organizations.id"), nullable=True, index=True)
+    to: Mapped[list] = mapped_column(JSON, default=list)
+    subject: Mapped[str] = mapped_column(String(200))
+    body: Mapped[str] = mapped_column(Text)
+    attachments: Mapped[list] = mapped_column(JSON, default=list)  # [{filename, content_type, b64}]
+    kind: Mapped[str] = mapped_column(String(32))
+    status: Mapped[str] = mapped_column(String(12), default="Queued", index=True)  # Queued, Sent, Failed
+    attempts: Mapped[int] = mapped_column(Integer, default=0)
+    last_error: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    provider: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    next_attempt_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+    sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)

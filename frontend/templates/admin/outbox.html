@@ -1,0 +1,13 @@
+{% extends "admin/_shell.html" %}
+{% from "components/icons.html" import icon %}
+{% block admin_actions %}<span class="label" data-me></span><button class="btn btn--secondary btn--small" type="button" data-logout>Sign out</button>{% endblock %}
+{% block main %}
+<div class="app" data-ops="outbox"><div class="wrap">
+  <div class="app__head"><div><h1>Email outbox</h1><p>Every email is written to the outbox first, then sent. Failed sends retry with increasing delay, up to five attempts.</p></div>
+    <div class="app-filters"><div class="field"><label for="ob-st">Status</label><select id="ob-st" data-ob-status><option value="">All</option><option>Queued</option><option>Sent</option><option>Failed</option></select></div>
+    <button class="btn btn--secondary btn--small" type="button" data-test-mail>Send a test email to me</button></div></div>
+  <div class="kpis" data-ob-counts></div><div data-ob-msg aria-live="polite"></div>
+  <div class="card table-card"><div data-outbox><p class="loading">Loading…</p></div></div>
+</div></div>
+{% endblock %}
+{% block scripts %}<script src="/static/js/demos/common.js" defer></script><script src="/static/js/admin/ops.js" defer></script>{% endblock %}

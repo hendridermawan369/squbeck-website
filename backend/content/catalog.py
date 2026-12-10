@@ -533,7 +533,7 @@ PROJECTS = [
             "Exception queue for short payments, partial payments and missing withholding evidence, with a reviewer decision.",
             "Trace view showing one job from request to cash on a single timeline.",
             "Export of invoice drafts as an accounting-import CSV (labour and parts lines), limited to work that is ready to bill.",
-            "Monthly management report (ReportPilot): frozen snapshot, factual summary, approval, PDF and Excel.",
+            "Monthly management report (ReportPilot): frozen snapshot, factual summary, approval, PDF, Excel and PowerPoint.",
         ],
         "constraints": "Synthetic data only. Reviewer decisions are kept in your browser session and reset when you click Reset. No accounting system is connected; invoice export is shown as a file, not posted to a ledger. Withholding uses a 2% sample rate to illustrate evidence tracking, not a tax rule.",
         "role": "SQUBECK designed the data model, the matching rules, the interface and the tests.",
@@ -553,13 +553,13 @@ PROJECTS = [
             "Employee profile combining employment, 5-year leave history, attendance, payroll, training, claims, loans, performance and career movements.",
             "Organization view by group and department with tenure, permanent share and open vacancies.",
             "Attendance and payroll by period, overtime and leave requests with approval status, claims and loans, performance ratings, training and a recruitment funnel.",
-            "Annual leave audit (5 years) as a landscape audit register with finding codes, plus a monthly HR report; both with approval and PDF/Excel.",
+            "Annual leave audit (5 years) as a landscape audit register with finding codes, plus a monthly HR report; both with approval and PDF, Excel and PowerPoint.",
             "Headcount, hires, separations and annualised turnover recalculated for any reporting date.",
             "Breakdown by group, department, location and employment type.",
             "Monthly movement chart for the 24 months before the reporting date.",
             "Searchable employee directory with server-side pagination.",
             "Annual leave balances with carry-forward days at risk of expiry.",
-            "Monthly HR report with approval and PDF/Excel downloads.",
+            "Monthly HR report with approval and PDF, Excel and PowerPoint downloads.",
         ],
         "constraints": "5,000 synthetic employees. Personal identifiers, birth dates, bank and medical fields from the source workbook are excluded from the demo. Payroll uses illustrative grade-based amounts in USD, not any country's statutory rules. Read-only except report approval.",
         "role": "SQUBECK designed the effective-date logic, the dashboard and the tests.",
@@ -590,8 +590,9 @@ PROJECTS.append({
         "Type conversion for dates (ISO, DD/MM/YYYY, Excel serials) and amounts (USD and Rupiah formats), allowed-value checks with aliases, duplicate and cross-import key checks, formula detection.",
         "Validation report with a defined quality score (valid rows / total rows) and errors by field and row.",
         "Commit of valid rows in one transaction, import history, and rollback that removes exactly the rows of that import.",
+        "Bank statement target: an internet-banking export (Indonesian headers, title rows, debit lines) becomes receipts that the work-to-cash demo ranks against open invoices.",
     ],
-    "constraints": "Public demo: imports belong to an anonymous browser session and are deleted after 24 hours. Two target schemas (work orders, employee master). Two deliberately messy sample files are provided; do not upload real personal or client data.",
+    "constraints": "Public demo: imports belong to an anonymous browser session and are deleted after 24 hours. Three target schemas (work orders, employee master, bank statement). Three deliberately messy sample files are provided; do not upload real personal or client data.",
     "role": "SQUBECK designed the import engine, validation rules, interface and tests.",
     "tech": ["FastAPI", "PostgreSQL / SQLite", "openpyxl", "D3.js", "Vanilla JavaScript", "pytest"],
     "outcome": "Not a client project, so there are no business results to report. On the bundled work-order sample the validator flags 6 of 60 rows (quality score 90%), each with a row number and reason.",
@@ -662,12 +663,15 @@ PROJECTS.extend([
 for _cap in CAPABILITIES:
     if _cap["slug"] == "reportpilot":
         _cap["status"] = "Functional Demo"
-        _cap["status_note"] = ("Monthly snapshots, a template-based summary, approval that locks the version, and PDF/Excel downloads run in the "
-                               "work-to-cash and HRIS demos, in two formats: a portrait monthly report and a landscape annual leave audit register. Scheduling, email distribution and PowerPoint output are Concept.")
+        _cap["status_note"] = ("Monthly snapshots, a template-based summary, approval that locks the version, and downloads run in the "
+                               "work-to-cash and HRIS demos, in two formats: a portrait monthly report and a landscape annual leave audit register, with PDF, "
+                               "Excel and PowerPoint (native, editable charts) downloads. Monthly schedules per organization and email distribution of "
+                               "drafts run in the private admin area and need an email provider and a cron trigger on the deployment.")
         _cap["demo"] = DEMO_ENG + "#reports"
     if _cap["slug"] == "databridge":
         _cap["status"] = "Functional Demo"
-        _cap["status_note"] = ("Upload, header detection, mapping templates, validation, commit and rollback run in the import demo for two target schemas. "
+        _cap["status_note"] = ("Upload, header detection, mapping templates, validation, commit and rollback run in the import demo for three target schemas: "
+                               "work orders, employees and bank statements. Imported bank lines feed receipt matching in the work-to-cash demo. "
                                "Scheduled synchronisation, SQL/API sources and transformation rules are Concept.")
         _cap["demo"] = "/portfolio/databridge-excel-import/demo"
 
@@ -676,7 +680,7 @@ GALLERIES = {
         ("billing", "Ready to bill: accepted jobs as cards, oldest first, with invoice-draft action and undo"),
         ("receipts", "Unidentified receipts: candidates ranked by the matching rules, slide to confirm"),
         ("exceptions", "Payment exceptions: type breakdown and a decision per receipt"),
-        ("reports", "Monthly report: snapshot, approval and PDF/Excel downloads")],
+        ("reports", "Monthly report: snapshot, approval and PDF, Excel and PowerPoint downloads")],
     "human-resources-information-system": [("overview", "Workforce summary on a chosen reporting date"), ("organization", "Organization by group and department"),
         ("attendance", "Attendance by period and department"), ("payroll", "Payroll register with six-month trend"), ("recruitment", "Recruitment funnel and vacancies"),
         ("leave-audit", "Annual leave audit: 5-year register with finding codes")],

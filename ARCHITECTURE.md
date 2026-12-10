@@ -42,9 +42,17 @@ browser ──► FastAPI (backend/main.py)
 - Demo APIs are read-only and open a fresh `mode=ro&immutable=1` SQLite connection; reviewer actions are kept in the browser's `sessionStorage` and never reach the server.
 - Errors: JSON `{detail, errors:[{field,message}]}` for API; HTML 404/500 pages for browsers. Unhandled exceptions are logged, never echoed.
 
+## Tenancy, email and scheduled jobs (Phase 2 and 4)
+
+- `organizations` and `branches`. Every table that holds customer data (`import_jobs`, `mapping_templates`, `sandbox_records`, `report_runs`, `report_schedules`, `branches`) carries `organization_id` via `TenantMixin`.
+- `backend/tenancy.py`: a session bound with `bind_tenant(db, org_id)` gets every ORM SELECT/UPDATE/DELETE on tenant tables filtered by `with_loader_criteria`, and every insert/update stamped and checked before flush (`TenantViolation` on a mismatch). Unbound sessions must name the organization explicitly. The public demo APIs use the `public-demo` organization through the `demo_db` dependency. Tests: `tests/test_tenancy.py`.
+- `backend/mailer.py`: `email_outbox` written in the same transaction as the event; delivered after the response and by the cron tick; providers console/SMTP/Resend; at most 5 attempts with backoff. Visitors are never emailed by the site.
+- `backend/jobs.py` + `/api/v1/cron/tick` (Bearer `CRON_SECRET`): scheduled ReportPilot drafts, email delivery, demo-data expiry. See DEPLOYMENT.md §7.
+- ReportPilot renders PDF (ReportLab), Excel (openpyxl) and PowerPoint (python-pptx, native charts) from the same frozen snapshot.
+
 ## Data model (live tables)
 
-See `migrations/versions/*_initial_schema.py`. Lead statuses: New → Contacted → Discovery → Proposal → Negotiation → Won/Lost. Every status change, note and export writes an `audit_logs` row.
+See `migrations/versions/` (latest: `c4d1e7a9f203_tenants_outbox_schedules`). Lead statuses: New → Contacted → Discovery → Proposal → Negotiation → Won/Lost. Every status change, note and export writes an `audit_logs` row.
 
 ## Why not microservices or a SPA
 
@@ -53,5 +61,5 @@ One team, one deployable, low traffic, SEO-relevant marketing pages. A second se
 ## Extension points for Phase 3+
 
 - New suite module: add tables in a new Alembic revision under `backend/modules/<suite>/`, routes under `/api/v1/<suite>`, flip the module status in the catalog with an `evidence` link, regenerate the matrix.
-- Tenant isolation: add `organization_id` to domain tables and enforce in a query helper before the first real client pilot.
+- Tenant isolation is in place (see above). New domain tables inherit `TenantMixin`; client-facing logins (not built yet) must bind their session to their organization.
 - MCP server: separate package exposing only scoped tools over the same service layer, with per-tenant tokens and audit; never direct DB access.

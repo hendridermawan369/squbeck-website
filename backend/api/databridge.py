@@ -10,7 +10,7 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from ..config import settings
-from ..database import get_db
+from ..tenancy import demo_db
 from ..models import ImportJob, MappingTemplate, SandboxRecord
 from ..modules.databridge import engine as E
 from ..security import same_origin
@@ -63,7 +63,7 @@ def targets():
 
 
 @router.post("/imports", status_code=201)
-async def upload(request: Request, response: Response, target: str, file: UploadFile = File(...), db: Session = Depends(get_db), _=Depends(same_origin)):
+async def upload(request: Request, response: Response, target: str, file: UploadFile = File(...), db: Session = Depends(demo_db), _=Depends(same_origin)):
     _ready()
     key = demo_session(request, response)
     if target not in E.TARGETS:
@@ -95,7 +95,7 @@ class HeaderIn(BaseModel):
 
 
 @router.post("/imports/{job_id}/header")
-def set_header(job_id: int, body: HeaderIn, request: Request, response: Response, db: Session = Depends(get_db), _=Depends(same_origin)):
+def set_header(job_id: int, body: HeaderIn, request: Request, response: Response, db: Session = Depends(demo_db), _=Depends(same_origin)):
     _ready()
     job = _job(db, demo_session(request, response), job_id)
     if job.status == "Committed":
@@ -116,7 +116,7 @@ class MappingIn(BaseModel):
 
 
 @router.post("/imports/{job_id}/validate")
-def validate(job_id: int, body: MappingIn, request: Request, response: Response, db: Session = Depends(get_db), _=Depends(same_origin)):
+def validate(job_id: int, body: MappingIn, request: Request, response: Response, db: Session = Depends(demo_db), _=Depends(same_origin)):
     _ready()
     key = demo_session(request, response)
     job = _job(db, key, job_id)
@@ -136,7 +136,7 @@ def validate(job_id: int, body: MappingIn, request: Request, response: Response,
 
 
 @router.post("/imports/{job_id}/commit")
-def commit(job_id: int, request: Request, response: Response, db: Session = Depends(get_db), _=Depends(same_origin)):
+def commit(job_id: int, request: Request, response: Response, db: Session = Depends(demo_db), _=Depends(same_origin)):
     _ready()
     key = demo_session(request, response)
     job = _job(db, key, job_id)
@@ -154,7 +154,7 @@ def commit(job_id: int, request: Request, response: Response, db: Session = Depe
 
 
 @router.post("/imports/{job_id}/rollback")
-def rollback(job_id: int, request: Request, response: Response, db: Session = Depends(get_db), _=Depends(same_origin)):
+def rollback(job_id: int, request: Request, response: Response, db: Session = Depends(demo_db), _=Depends(same_origin)):
     _ready()
     job = _job(db, demo_session(request, response), job_id)
     if job.status != "Committed":
@@ -167,7 +167,7 @@ def rollback(job_id: int, request: Request, response: Response, db: Session = De
 
 
 @router.get("/imports")
-def history(request: Request, response: Response, db: Session = Depends(get_db)):
+def history(request: Request, response: Response, db: Session = Depends(demo_db)):
     _ready()
     key = demo_session(request, response)
     jobs = db.scalars(select(ImportJob).where(ImportJob.session_key == key).order_by(ImportJob.created_at.desc()).limit(20)).all()
@@ -176,7 +176,7 @@ def history(request: Request, response: Response, db: Session = Depends(get_db))
 
 
 @router.get("/records")
-def records(target: str, request: Request, response: Response, db: Session = Depends(get_db)):
+def records(target: str, request: Request, response: Response, db: Session = Depends(demo_db)):
     _ready()
     key = demo_session(request, response)
     rows = db.scalars(select(SandboxRecord).where(SandboxRecord.session_key == key, SandboxRecord.target == target).order_by(SandboxRecord.id).limit(100)).all()
@@ -191,7 +191,7 @@ class TemplateIn(BaseModel):
 
 
 @router.get("/templates")
-def list_templates(request: Request, response: Response, db: Session = Depends(get_db)):
+def list_templates(request: Request, response: Response, db: Session = Depends(demo_db)):
     _ready()
     key = demo_session(request, response)
     return {"templates": [{"id": t.id, "name": t.name, "target": t.target, "mapping": t.mapping}
@@ -199,7 +199,7 @@ def list_templates(request: Request, response: Response, db: Session = Depends(g
 
 
 @router.post("/templates", status_code=201)
-def save_template(body: TemplateIn, request: Request, response: Response, db: Session = Depends(get_db), _=Depends(same_origin)):
+def save_template(body: TemplateIn, request: Request, response: Response, db: Session = Depends(demo_db), _=Depends(same_origin)):
     _ready()
     if body.target not in E.TARGETS:
         raise HTTPException(422, "Unknown target.")

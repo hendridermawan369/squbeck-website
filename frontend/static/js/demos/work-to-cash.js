@@ -117,10 +117,10 @@
     try {
       const d = await api(`${API}/unidentified`);
       const matches = S.get().matches || {};
-      $("[data-lines-sub]").textContent = `${d.total} receipts · ${Object.keys(matches).length} matched in this session`;
+      $("[data-lines-sub]").textContent = `${d.total} receipts${d.imported ? ` (${d.imported} imported from your bank file)` : ""} · ${Object.keys(matches).length} matched in this session`;
       list.innerHTML = d.items.map((l) => `<li><button type="button" aria-pressed="${state.line === l.bank_line_id}" data-line="${esc(l.bank_line_id)}">
-        <strong>${esc(l.payer)}</strong><span class="num">${money(l.amount, 2)}</span>
-        <span class="meta">${esc(l.bank_line_id)} · ${date(l.statement_date)} · “${esc(l.reference)}” ${matches[l.bank_line_id] ? "· ✓ matched to " + esc(matches[l.bank_line_id]) : ""}</span></button></li>`).join("");
+        <strong>${esc(l.payer)}${l.source ? ' <span class="chip chip--info">Imported</span>' : ""}</strong><span class="num">${money(l.amount, 2)}</span>
+        <span class="meta">${esc(l.bank_line_id)} · ${date(l.statement_date)} · “${esc(l.reference || "no reference")}” ${matches[l.bank_line_id] ? "· ✓ matched to " + esc(matches[l.bank_line_id]) : ""}</span></button></li>`).join("");
       $$("[data-line]", list).forEach((b) => b.addEventListener("click", () => { state.line = b.dataset.line; $$("[data-line]", list).forEach((x) => x.setAttribute("aria-pressed", String(x === b))); candidates(); }));
     } catch (err) { fail(list, err); }
   };

@@ -1,15 +1,29 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "functions": {
-    "backend/main.py": { "maxDuration": 30 }
+    "backend/main.py": {
+      "maxDuration": 30
+    }
   },
   "headers": [
     {
       "source": "/static/(.*)",
       "headers": [
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
       ]
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/v1/cron/tick",
+      "schedule": "15 1 * * *"
     }
   ]
 }

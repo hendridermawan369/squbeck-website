@@ -170,6 +170,70 @@ def admin(page):
     assert page.request.get(BASE + "/api/v1/admin/inquiries").status == 401
 
 
+@flow("admin-organizations-schedules-outbox")
+def admin_ops(page):
+    page.goto(BASE + "/admin/login")
+    page.fill("#l-email", ADMIN_EMAIL)
+    page.fill("#l-pass", ADMIN_PW)
+    page.get_by_role("button", name="Sign in").click()
+    expect(page).to_have_url(BASE + "/admin")
+    page.locator(".admin-tabs a", has_text="Organizations").click()
+    expect(page).to_have_url(BASE + "/admin/organizations")
+    name = f"Browser Test Client {int(time.time())}"
+    page.locator(".add-box summary").click()
+    page.fill("#on-name", name)
+    page.select_option("#on-cur", "IDR")
+    page.fill("#on-mail", "finance@client.test")
+    page.get_by_role("button", name="Add organization").click()
+    expect(page.locator("[data-org-detail] #oe-name")).to_have_value(name)
+    page.fill("#bn-code", "JKT-01"); page.fill("#bn-name", "Jakarta branch"); page.fill("#bn-reg", "DKI Jakarta")
+    page.get_by_role("button", name="Add branch").click()
+    expect(page.locator("[data-org-detail] table")).to_contain_text("Jakarta branch")
+    page.locator(".admin-tabs a", has_text="Reports").click()
+    page.locator(".add-box summary").click()
+    page.select_option("#sn-org", label=name)
+    page.select_option("#sn-src", "leave_audit")
+    page.fill("#sn-rec", "hr.manager@client.test")
+    page.locator("[data-fmt-opts] input[value=pptx]").check()
+    page.get_by_role("button", name="Add schedule").click()
+    row = page.locator("[data-schedules] tr", has_text=name)
+    expect(row).to_contain_text("PDF, XLSX, PPTX")
+    row.get_by_role("button", name="Run now").click()
+    expect(page.locator("[data-runs] table")).to_contain_text("Annual leave audit")
+    page.locator("[data-approve]").first.click()
+    page.fill("#ap-name", "HR Manager")
+    page.locator("[data-ap-slide] .thumb").focus()
+    page.keyboard.press("Enter")
+    expect(page.locator("[data-runs] table")).to_contain_text("Approved · HR Manager")
+    with page.expect_download() as dl:
+        page.locator("[data-runs] a", has_text="PowerPoint").first.click()
+    assert dl.value.suggested_filename.endswith(".pptx") and "DRAFT" not in dl.value.suggested_filename
+    page.screenshot(path=str(SHOTS / "admin-reports.png"), full_page=True)
+    page.locator(".admin-tabs a", has_text="Email").click()
+    expect(page.locator("[data-outbox] table")).to_contain_text("hr.manager@client.test")
+    page.get_by_role("button", name="Send a test email to me").click()
+    expect(page.locator("[data-ob-msg]")).to_contain_text("Test email")
+    page.screenshot(path=str(SHOTS / "admin-outbox.png"), full_page=True)
+
+
+@flow("bank-import-to-receipt-matching")
+def bank_import(page):
+    page.goto(BASE + "/portfolio/databridge-excel-import/demo")
+    page.locator("[data-target] [data-t=bank_lines]").click()
+    page.set_input_files("[data-file]", str(Path(__file__).resolve().parents[2] / "frontend" / "static" / "samples" / "bank-statement-export.csv"))
+    expect(page.locator("[data-map-card]")).to_be_visible()
+    expect(page.locator("#m-amount")).to_have_value("Kredit")
+    page.get_by_role("button", name="Validate").click()
+    expect(page.locator("[data-v-tiles] .tile__value").first).to_have_text("75.0%")
+    page.locator("[data-commit] .thumb").focus()
+    page.keyboard.press("Enter")
+    expect(page.locator(".toast", has_text="Import committed")).to_be_visible()
+    page.goto(BASE + "/portfolio/work-order-to-cash-reconciliation/demo#receipts")
+    expect(page.locator("[data-lines-sub]")).to_contain_text("imported from your bank file")
+    page.locator("[data-lines] button", has_text="Imported").first.click()
+    expect(page.locator("[data-candidates] .cand").first).to_be_visible()
+
+
 @flow("portfolio-to-demo-and-matching")
 def demo(page):
     page.goto(BASE + "/portfolio")
@@ -330,7 +394,7 @@ if __name__ == "__main__":
     t0 = time.time()
     with sync_playwright() as p:
         browser = p.chromium.launch()
-        for f in (keyboard, mobile, contact, builder, admin, demo, databridge, reports, hris, ordering, events, cmdk, notfound):
+        for f in (keyboard, mobile, contact, builder, admin, admin_ops, bank_import, demo, databridge, reports, hris, ordering, events, cmdk, notfound):
             f(browser)
         browser.close()
     for name, status, detail in results:

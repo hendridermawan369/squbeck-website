@@ -2,7 +2,7 @@
 
 Target: public site on **Vercel** (Preview deployments for work branches, Production for `main`), inquiries and admin data in **managed PostgreSQL** (Neon via the Vercel Marketplace, or any Postgres with a pooled connection string).
 
-## Status on 9 Dec 2026
+## Status on 10 Dec 2026
 
 | Item | State |
 |---|---|
@@ -49,6 +49,11 @@ The site is **not live**. Do not share a URL until §5 checks pass on the Produc
 | `CONTACT_EMAIL` | optional | optional | shown on the site only when set |
 | `SHOW_API_DOCS` | `false` | `true` | OpenAPI at `/api/docs` |
 | `APP_ENV` | not needed | not needed | derived from `VERCEL_ENV` |
+| `EMAIL_PROVIDER` | `resend` or `smtp` | `console` or `none` | `none` keeps messages queued in the outbox; `console` only logs them |
+| `EMAIL_FROM` | `SQUBECK <no-reply@your-domain>` | same | the domain must be verified with the provider (SPF/DKIM) |
+| `RESEND_API_KEY` or `SMTP_HOST`/`SMTP_PORT`/`SMTP_USER`/`SMTP_PASSWORD` | provider credentials | test credentials or none | port 465 uses TLS, other ports STARTTLS |
+| `NOTIFY_EMAILS` | who receives new-inquiry emails | optional | can also be set on the SQUBECK organization in `/admin/organizations`; if nobody is set, `ADMIN_EMAIL` receives them |
+| `CRON_SECRET` | 32+ random chars | different, or empty to disable | Vercel sends it as `Authorization: Bearer …` to `/api/v1/cron/tick` |
 
 Never put secrets in `vercel.json`, the repo, or build logs.
 
@@ -65,9 +70,16 @@ Then trigger **Redeploy** in Vercel and confirm the inquiries from the first run
 
 Vercel → Settings → Domains → add `squbeck.<tld>`; create the DNS records Vercel shows (A/ALIAS for apex, CNAME for `www`). HTTPS certificates are automatic. Set `SITE_URL` to the final domain and redeploy.
 
-## 7. Long-running work
+## 7. Scheduled jobs and long-running work
 
-Current endpoints finish in well under a second (`maxDuration` is 30 s). Planned long jobs — scheduled ReportPilot reports, large DataBridge imports — should not run inside the web function. Options in order of preference: Vercel Cron calling a short route that enqueues to Vercel Queues; or a small worker on Render/Fly/Railway reading the same Postgres. The public site stays on Vercel either way.
+`vercel.json` declares one cron: `GET /api/v1/cron/tick` daily at 01:15 UTC (08:15 WIB). Vercel sends `Authorization: Bearer $CRON_SECRET`; without `CRON_SECRET` the route answers 503 and does nothing. Cron jobs run on Production deployments only. Hobby accounts allow daily crons; Pro allows more frequent schedules if ever needed.
+
+One tick (idempotent; a second run in the same period does nothing):
+1. generates due ReportPilot schedules (day of month reached and the latest complete month not yet generated) and queues the draft emails with PDF/Excel/PowerPoint attachments (4 MB cap; larger files are left for download);
+2. sends queued email (up to 50), retrying failures after 5, 10, 20, 40 minutes, then marking them Failed;
+3. deletes public-demo imports, templates and reports older than 24 hours.
+
+Admins can run the same work from `/admin/reports` → **Run due jobs now**. Each tick takes a few seconds for a handful of schedules, well inside `maxDuration` (30 s). If schedules grow to dozens of organizations, move report generation to a worker (Vercel Queues, or a small worker on Render/Fly/Railway reading the same Postgres) and keep the tick as the trigger.
 
 ## 8. Migrations
 

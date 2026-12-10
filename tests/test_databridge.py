@@ -67,3 +67,24 @@ def test_converters():
     assert E.to_date("45658") .isoformat() == "2025-01-01" and E.to_date("05/03/2026").isoformat() == "2026-03-05"
     assert str(E.to_decimal("Rp 1.234.567,89")) == "1234567.89" and str(E.to_decimal("$1,234.50")) == "1234.50"
     assert str(E.to_decimal("7,5")) == "7.5"
+
+
+def test_bank_statement_import_feeds_receipt_matching(client):
+    before = client.get("/api/v1/demos/work-to-cash/unidentified").json()
+    job = upload(client, "bank-statement-export.csv", "bank_lines").json()
+    m = job["mapping"]
+    assert job["header_row"] == 3 and m["amount"] == "Kredit" and m["payer"] == "Nama Pengirim" and m["statement_date"] == "Tanggal"
+    v = client.post(f"/api/v1/databridge/imports/{job['id']}/validate", json={"mapping": m}).json()
+    assert v["valid_rows"] == 9 and v["invalid_rows"] == 3
+    client.post(f"/api/v1/databridge/imports/{job['id']}/commit")
+    after = client.get("/api/v1/demos/work-to-cash/unidentified").json()
+    assert after["imported"] == 9 and after["total"] == before["total"] + 9
+    reasons = set()
+    for line in [x for x in after["items"] if x.get("source") == "Imported"]:
+        c = client.get(f"/api/v1/demos/work-to-cash/unidentified/{line['bank_line_id']}/candidates").json()
+        if c["candidates"]:
+            reasons.add(c["candidates"][0]["reason"].split(" (")[0].split(" by ")[0])
+    assert {"Exact amount", "Invoice less 2% withholding on labour", "Short"} <= reasons
+    # another browser session does not see these lines
+    client.cookies.clear()
+    assert client.get("/api/v1/demos/work-to-cash/unidentified").json()["imported"] == 0

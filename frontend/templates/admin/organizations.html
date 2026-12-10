@@ -1,0 +1,22 @@
+{% extends "admin/_shell.html" %}
+{% from "components/icons.html" import icon %}
+{% block admin_actions %}<span class="label" data-me></span><button class="btn btn--secondary btn--small" type="button" data-logout>Sign out</button>{% endblock %}
+{% block main %}
+<div class="app" data-ops="organizations"><div class="wrap">
+  <div class="app__head"><div><h1>Organizations</h1><p>Each customer is an organization. Their data is isolated by organization in every table that holds client data; branches belong to one organization.</p></div></div>
+  <div class="kpis" data-env></div>
+  <div class="split-pane">
+    <div class="card"><h2>Organizations</h2><div data-orgs><p class="loading">Loading…</p></div>
+      <details class="add-box"><summary>Add an organization</summary>
+      <form data-org-new class="stack-form">
+        <div class="field"><label for="on-name">Name</label><input id="on-name" type="text" name="name" required minlength="2" maxlength="160"></div>
+        <div class="form-row"><div class="field"><label for="on-tz">Time zone</label><select id="on-tz" name="timezone" data-tz></select></div>
+        <div class="field"><label for="on-cur">Currency</label><select id="on-cur" name="currency" data-cur></select></div></div>
+        <div class="field"><label for="on-mail">Notification emails <span class="muted">(comma-separated)</span></label><input id="on-mail" type="text" name="notify_emails" placeholder="finance@client.com"></div>
+        <div class="btn-row"><button class="btn btn--primary btn--small" type="submit">Add organization</button></div><div data-msg aria-live="polite"></div>
+      </form></details></div>
+    <div class="card" aria-live="polite"><h2>Detail</h2><div data-org-detail><p class="sub">Select an organization.</p></div></div>
+  </div>
+</div></div>
+{% endblock %}
+{% block scripts %}<script src="/static/js/demos/common.js" defer></script><script src="/static/js/admin/ops.js" defer></script>{% endblock %}

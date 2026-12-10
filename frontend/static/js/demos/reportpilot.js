@@ -17,7 +17,7 @@
     box.innerHTML = `<div class="card__head"><div><h2>${esc(monthLabel(r.period))} · version ${r.version}</h2><p class="sub">${esc(r.title)}</p></div>${D.chip(r.status === "Approved" ? `Approved by ${r.reviewer}` : "Draft")}</div>
       <div class="tiles">${r.kpis.slice(0, 4).map((k, i) => `<div class="tile ${i ? "" : "tile--lime"}"><span class="tile__label">${esc(k.label)}</span><span class="tile__value">${fmt(k.value, k.unit)}</span><span class="tile__sub">${k.previous == null ? esc(k.note || "this register") : `${change(k)}vs ${fmt(k.previous, k.unit)}`}</span></div>`).join("")}</div>
       <p class="small">${esc(r.narrative)}</p>
-      <div class="btn-row"><a class="btn btn--secondary btn--small" href="${API}/reports/${r.id}/download?format=pdf">PDF</a><a class="btn btn--secondary btn--small" href="${API}/reports/${r.id}/download?format=xlsx">Excel</a></div>
+      <div class="btn-row"><a class="btn btn--secondary btn--small" href="${API}/reports/${r.id}/download?format=pdf">PDF</a><a class="btn btn--secondary btn--small" href="${API}/reports/${r.id}/download?format=xlsx">Excel</a><a class="btn btn--secondary btn--small" href="${API}/reports/${r.id}/download?format=pptx">PowerPoint</a></div>
       ${r.status === "Draft" ? `<div class="search-row"><div class="field"><label for="rp-rev-${source}">Reviewer name</label><input id="rp-rev-${source}" type="text" maxlength="80" placeholder="${source === "work_to_cash" ? "e.g. Finance Manager" : "e.g. HR Manager"}" data-rp-rev></div></div><div data-rp-approve></div>` : ""}`;
     const host = $("[data-rp-approve]", box);
     if (host) SQB.slideConfirm(host, "Slide to approve this version", async () => {
@@ -32,7 +32,7 @@
       const d = await api(`${API}/reports?source=${source}`);
       $("[data-rp-history]", root).innerHTML = D.table([{ label: "Month", render: (r) => esc(monthLabel(r.period)) }, { key: "version", label: "Version", num: true }, { label: "Status", render: (r) => D.chip(r.status) },
         { label: "Approved by", render: (r) => esc(r.reviewer || "–") }, { label: "Created", render: (r) => new Date(r.created_at).toLocaleTimeString("en-GB") },
-        { label: "Downloads", render: (r) => `<a href="${API}/reports/${r.id}/download?format=pdf">PDF</a> · <a href="${API}/reports/${r.id}/download?format=xlsx">Excel</a>` },
+        { label: "Downloads", render: (r) => `<a href="${API}/reports/${r.id}/download?format=pdf">PDF</a> · <a href="${API}/reports/${r.id}/download?format=xlsx">Excel</a> · <a href="${API}/reports/${r.id}/download?format=pptx">PowerPoint</a>` },
         { label: "", render: (r) => `<button class="rowlink" type="button" data-rp-open="${r.id}">Open</button>` }], d.reports, { empty: "No reports yet. Generate one above." });
       $$("[data-rp-open]", root).forEach((b) => b.addEventListener("click", () => renderCurrent(d.reports.find((x) => String(x.id) === b.dataset.rpOpen))));
     } catch (err) { $("[data-rp-history]", root).innerHTML = errorBox(err); }

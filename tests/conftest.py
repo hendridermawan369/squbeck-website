@@ -27,6 +27,11 @@ from backend.main import app  # noqa: E402
 def client():
     Base.metadata.drop_all(engine)
     Base.metadata.create_all(engine)
+    from backend.database import SessionLocal
+    from backend.tenancy import ensure_organizations, reset_cache
+    reset_cache()
+    with SessionLocal() as db:
+        ensure_organizations(db)
     with TestClient(app, base_url="http://testserver") as c:
         yield c
 

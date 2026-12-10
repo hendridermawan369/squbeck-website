@@ -13,11 +13,11 @@ from collections import Counter, defaultdict
 from datetime import date, timedelta
 from functools import lru_cache
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, HTTPException, Query, Request
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field
 
-from ..config import ROOT
+from ..config import ROOT, settings
 
 router = APIRouter(prefix="/api/v1/demos", tags=["demos"])
 DEMO_DB = ROOT / "demo_data" / "demo.sqlite"
@@ -188,11 +188,30 @@ def wtc_work_order(wo_id: str):
     return {**r, "timeline": timeline(r), "bank_line": bank[0] if bank else None, "unbilled_age_days": unbilled_age(r, as_of())}
 
 
+def imported_bank_lines(request: Request) -> list[dict]:
+    """Bank lines this browser session imported through DataBridge (target bank_lines). Empty without a database."""
+    key = request.cookies.get("sqb_demo")
+    if not key or not settings.storage_ready:
+        return []
+    from sqlalchemy import select
+
+    from ..database import SessionLocal
+    from ..models import SandboxRecord
+    from ..tenancy import DEMO_ORG, bind_tenant, org_id_for
+    with SessionLocal() as db:
+        bind_tenant(db, org_id_for(db, DEMO_ORG))
+        recs = db.scalars(select(SandboxRecord).where(SandboxRecord.session_key == key, SandboxRecord.target == "bank_lines")
+                          .order_by(SandboxRecord.id)).all()
+        return [{"bank_line_id": r.data["bank_line_id"], "statement_date": r.data["statement_date"], "amount": float(r.data["amount"]),
+                 "payer": r.data["payer"], "reference": r.data.get("reference"), "source": "Imported"} for r in recs]
+
+
 @router.get("/work-to-cash/unidentified")
-def wtc_unidentified():
+def wtc_unidentified(request: Request):
     lines = _rows("SELECT bank_line_id, statement_date, amount, payer, reference FROM eng_bank_lines WHERE work_order_id IS NULL "
                   "ORDER BY statement_date DESC")
-    return {"total": len(lines), "items": lines}
+    imported = imported_bank_lines(request)
+    return {"total": len(lines) + len(imported), "imported": len(imported), "items": imported + lines}
 
 
 def match_candidates(line: dict, invoices: list[dict]) -> list[dict]:
@@ -230,9 +249,9 @@ def match_candidates(line: dict, invoices: list[dict]) -> list[dict]:
 
 
 @router.get("/work-to-cash/unidentified/{line_id}/candidates")
-def wtc_candidates(line_id: str):
+def wtc_candidates(line_id: str, request: Request):
     lines = _rows("SELECT bank_line_id, statement_date, amount, payer, reference FROM eng_bank_lines WHERE bank_line_id = ? "
-                  "AND work_order_id IS NULL", (line_id,))
+                  "AND work_order_id IS NULL", (line_id,)) or [x for x in imported_bank_lines(request) if x["bank_line_id"] == line_id]
     if not lines:
         raise HTTPException(404, "Unidentified bank line not found.")
     open_invoices = [r for r in _work_orders() if r["ar_invoice_id"] and r["stage"] in ("Invoiced", "Receipt unidentified")]

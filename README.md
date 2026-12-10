@@ -25,12 +25,15 @@ Admin password hash: `python scripts/hash_password.py`.
 |---|---|
 | `/` `/about` `/services` `/how-we-work` | Marketing pages |
 | `/solutions` | 4 business lines, 17 suites, 10 capabilities, AI/channel layers, statuses |
-| `/portfolio` | Completed work (2 independent demos), category filter |
+| `/portfolio` | Completed work (5 independent demos + this website), category filter |
 | `/portfolio/work-order-to-cash-reconciliation/demo` | Working demo: work order → invoice → payment matching |
-| `/portfolio/human-resources-information-system/demo` | Working demo: headcount on any reporting date, leave risk |
-| `/portfolio/databridge-excel-import/demo` | Working demo: Excel/CSV import with mapping, validation, commit, rollback |
+| `/portfolio/human-resources-information-system/demo` | Working demo: HRIS modules, employee profile, monthly HR report and leave audit |
+| `/portfolio/databridge-excel-import/demo` | Working demo: Excel/CSV import (work orders, employees, bank statements) with mapping, validation, commit, rollback |
+| `/portfolio/distributor-ordering-portal/demo`, `/portfolio/training-and-events-hub/demo` | Working demos: B2B ordering with server-checked rules; sessions, tickets and check-in |
 | `/contact`, `/solution-builder` | Inquiry forms (stored with reference numbers) |
 | `/admin` | Private inquiry pipeline |
+| `/admin/organizations`, `/admin/reports`, `/admin/outbox` | Organizations and branches, scheduled reports with approval, email outbox |
+| `/api/v1/cron/tick` | Daily jobs (needs `CRON_SECRET`; Vercel Cron calls it) |
 | `/api/docs` | OpenAPI (disabled in production unless `SHOW_API_DOCS=true`) |
 
 ## Tests

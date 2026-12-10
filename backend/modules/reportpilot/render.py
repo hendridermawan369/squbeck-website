@@ -281,3 +281,22 @@ def audit_xlsx(run) -> bytes:
     buf = io.BytesIO()
     wb.save(buf)
     return buf.getvalue()
+
+
+MEDIA = {"pdf": "application/pdf", "xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+         "pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation"}
+
+
+def render(run, fmt_: str) -> bytes:
+    if fmt_ == "pdf":
+        return to_pdf(run)
+    if fmt_ == "xlsx":
+        return to_xlsx(run)
+    if fmt_ == "pptx":
+        from .slides import to_pptx
+        return to_pptx(run)
+    raise ValueError(fmt_)
+
+
+def filename(run, fmt_: str) -> str:
+    return f"SQUBECK-{run.source.replace('_', '-')}-{run.period}-v{run.version}{'' if run.status == 'Approved' else '-DRAFT'}.{fmt_}"

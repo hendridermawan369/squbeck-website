@@ -3,7 +3,9 @@
 {% block header %}
 <header class="demo-bar"><div class="wrap demo-bar__inner">
   <a href="/" aria-label="SQUBECK home"><img src="/static/img/logo/squbeck-logo-horizontal-dark.svg" alt="SQUBECK" width="96" height="22"></a>
-  <span class="sep" aria-hidden="true"></span><span class="label">Private admin</span><span class="spacer"></span>
+  <span class="sep" aria-hidden="true"></span><span class="label">Private admin</span>
+  {% if admin_tab %}<nav class="admin-tabs" aria-label="Admin sections">{% for key, label in [("inquiries", "Inquiries"), ("organizations", "Organizations"), ("reports", "Reports"), ("outbox", "Email")] %}<a href="/admin{{ "" if key == "inquiries" else "/" ~ key }}"{% if admin_tab == key %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav>{% endif %}
+  <span class="spacer"></span>
   {% block admin_actions %}{% endblock %}
 </div></header>
 {% endblock %}

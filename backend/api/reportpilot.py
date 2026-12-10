@@ -9,7 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from ..database import get_db
+from ..tenancy import demo_db
 from ..models import ReportRun
 from ..modules.reportpilot import compute, render
 from ..security import same_origin
@@ -49,7 +49,7 @@ def periods():
 
 
 @router.post("/reports", status_code=201)
-def create(body: CreateIn, request: Request, response: Response, db: Session = Depends(get_db), _=Depends(same_origin)):
+def create(body: CreateIn, request: Request, response: Response, db: Session = Depends(demo_db), _=Depends(same_origin)):
     _ready()
     key = demo_session(request, response)
     if body.source not in compute.SOURCES or body.period not in compute.available_periods():
@@ -67,7 +67,7 @@ def create(body: CreateIn, request: Request, response: Response, db: Session = D
 
 
 @router.get("/reports")
-def list_reports(request: Request, response: Response, source: str | None = None, db: Session = Depends(get_db)):
+def list_reports(request: Request, response: Response, source: str | None = None, db: Session = Depends(demo_db)):
     _ready()
     key = demo_session(request, response)
     q = select(ReportRun).where(ReportRun.session_key == key)
@@ -77,7 +77,7 @@ def list_reports(request: Request, response: Response, source: str | None = None
 
 
 @router.post("/reports/{rid}/approve")
-def approve(rid: int, body: ApproveIn, request: Request, response: Response, db: Session = Depends(get_db), _=Depends(same_origin)):
+def approve(rid: int, body: ApproveIn, request: Request, response: Response, db: Session = Depends(demo_db), _=Depends(same_origin)):
     _ready()
     r = _get(db, demo_session(request, response), rid)
     if r.status == "Approved":
@@ -88,11 +88,8 @@ def approve(rid: int, body: ApproveIn, request: Request, response: Response, db:
 
 
 @router.get("/reports/{rid}/download")
-def download(rid: int, request: Request, response: Response, format: str = Query(pattern="^(pdf|xlsx)$"), db: Session = Depends(get_db)):
+def download(rid: int, request: Request, response: Response, format: str = Query(pattern="^(pdf|xlsx|pptx)$"), db: Session = Depends(demo_db)):
     _ready()
     r = _get(db, demo_session(request, response), rid)
-    name = f"SQUBECK-{r.source.replace('_', '-')}-{r.period}-v{r.version}{'' if r.status == 'Approved' else '-DRAFT'}"
-    if format == "pdf":
-        return Response(render.to_pdf(r), media_type="application/pdf", headers={"Content-Disposition": f'attachment; filename="{name}.pdf"'})
-    return Response(render.to_xlsx(r), media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                    headers={"Content-Disposition": f'attachment; filename="{name}.xlsx"'})
+    return Response(render.render(r, format), media_type=render.MEDIA[format],
+                    headers={"Content-Disposition": f'attachment; filename="{render.filename(r, format)}"'})

@@ -105,7 +105,19 @@ def admin_home(request: Request):
     # still authorise every call against the database.
     if not read_session(request):
         return RedirectResponse("/admin/login", status_code=303)
-    return render(request, "admin/inquiries.html", title="Inquiries", description="", noindex=True)
+    return render(request, "admin/inquiries.html", title="Inquiries", description="", noindex=True, admin_tab="inquiries")
+
+
+ADMIN_PAGES = {"organizations": "Organizations", "reports": "Scheduled reports", "outbox": "Email outbox"}
+
+
+@router.get("/admin/{tab}", response_class=HTMLResponse)
+def admin_tab(request: Request, tab: str):
+    if tab not in ADMIN_PAGES:
+        raise HTTPException(404)
+    if not read_session(request):
+        return RedirectResponse("/admin/login", status_code=303)
+    return render(request, f"admin/{tab}.html", title=ADMIN_PAGES[tab], description="", noindex=True, admin_tab=tab)
 
 
 @router.get("/robots.txt", response_class=PlainTextResponse)

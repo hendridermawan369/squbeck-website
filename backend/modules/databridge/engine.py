@@ -37,6 +37,16 @@ TARGETS: dict[str, dict] = {
             {"name": "terminate_date", "label": "Termination date", "type": "date", "required": False, "synonyms": ["exit date", "end date", "tanggal keluar", "resign date"]},
         ],
     },
+    "bank_lines": {
+        "label": "Bank statement (receipts)", "key": "bank_line_id",
+        "fields": [
+            {"name": "bank_line_id", "label": "Transaction ID", "type": "text", "required": True, "synonyms": ["transaction id", "trx id", "no transaksi", "id transaksi", "bank ref", "transaction no"]},
+            {"name": "statement_date", "label": "Value date", "type": "date", "required": True, "synonyms": ["date", "tanggal", "tgl", "value date", "posting date", "tanggal transaksi"]},
+            {"name": "amount", "label": "Amount received (USD)", "type": "decimal", "required": True, "min": 0.01, "max": 1_000_000, "synonyms": ["credit", "kredit", "amount", "jumlah", "mutasi kredit", "nominal", "cr"]},
+            {"name": "payer", "label": "Payer", "type": "text", "required": True, "synonyms": ["payer", "pengirim", "nama pengirim", "remitter", "from", "counterparty", "description name"]},
+            {"name": "reference", "label": "Payment reference", "type": "text", "required": False, "synonyms": ["reference", "no ref", "keterangan", "berita", "remark", "memo", "narrative"]},
+        ],
+    },
 }
 ENUM_ALIASES = {"pkwtt": "Permanent", "tetap": "Permanent", "pkwt": "Fixed Term", "kontrak": "Contract", "fixed-term": "Fixed Term",
                 "inspection": "Scheduled inspection", "repair": "Corrective repair", "electrical": "Electrical maintenance", "it": "Controls & IT field service"}

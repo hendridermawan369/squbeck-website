@@ -1,0 +1,22 @@
+{% extends "admin/_shell.html" %}
+{% from "components/icons.html" import icon %}
+{% block admin_actions %}<span class="label" data-me></span><button class="btn btn--secondary btn--small" type="button" data-logout>Sign out</button>{% endblock %}
+{% block main %}
+<div class="app" data-ops="reports"><div class="wrap">
+  <div class="app__head"><div><h1>Scheduled reports</h1><p>ReportPilot generates each schedule's report on its day of the month, for the latest complete month the data covers, and emails it as a draft. Approve here to lock the version.</p></div>
+    <div class="btn-row"><button class="btn btn--secondary btn--small" type="button" data-tick>{{ icon("rotate-ccw") }} Run due jobs now</button></div></div>
+  <div data-tick-msg aria-live="polite"></div>
+  <div class="card table-card"><div class="card__head"><h2>Schedules</h2></div><div data-schedules><p class="loading">Loading…</p></div>
+    <details class="add-box"><summary>Add a schedule</summary>
+    <form data-sched-new class="stack-form">
+      <div class="form-row"><div class="field"><label for="sn-org">Organization</label><select id="sn-org" name="organization_id" data-org-opts required></select></div>
+      <div class="field"><label for="sn-src">Report</label><select id="sn-src" name="source" data-src-opts></select></div>
+      <div class="field"><label for="sn-day">Day of month</label><input id="sn-day" name="day_of_month" type="number" min="1" max="28" value="3" required></div></div>
+      <div class="field"><label for="sn-rec">Recipients <span class="muted">(comma-separated)</span></label><input id="sn-rec" type="text" name="recipients" required placeholder="hr.manager@client.com, finance@client.com"></div>
+      <fieldset class="field"><legend>Attach</legend><div class="check-row" data-fmt-opts></div></fieldset>
+      <div class="btn-row"><button class="btn btn--primary btn--small" type="submit">Add schedule</button></div><div data-msg aria-live="polite"></div>
+    </form></details></div>
+  <div class="card table-card"><div class="card__head"><h2>Reports by organization</h2><div class="field"><label class="sr-only" for="rp-org">Organization</label><select id="rp-org" data-run-org></select></div></div><div data-runs><p class="sub">Choose an organization.</p></div></div>
+</div></div>
+{% endblock %}
+{% block scripts %}<script src="/static/js/demos/common.js" defer></script><script src="/static/js/admin/ops.js" defer></script>{% endblock %}

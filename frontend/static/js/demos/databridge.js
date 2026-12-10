@@ -101,7 +101,7 @@
       const d = await api(`${API}/imports`);
       $('[data-count="history"]').textContent = d.imports.length || "";
       $("[data-h-tiles]").innerHTML = tile("Imports this session", num(d.imports.length), "kept for 24 hours", "tile--lime") +
-        tile("Work-order records", num(d.records.work_orders || 0), "committed") + tile("Employee records", num(d.records.employees || 0), "committed");
+        tile("Work-order records", num(d.records.work_orders || 0), "committed") + tile("Employee records", num(d.records.employees || 0), "committed") + tile("Bank lines", num(d.records.bank_lines || 0), "committed · used in receipt matching");
       const el = $("[data-history]");
       el.innerHTML = D.table([{ label: "When", render: (j) => new Date(j.created_at).toLocaleTimeString("en-GB") }, { key: "filename", label: "File" }, { label: "Target", render: (j) => esc(st.targets[j.target].label) },
         { label: "Status", render: (j) => D.chip(j.status) }, { label: "Rows", num: true, render: (j) => num(j.row_count) }, { label: "Quality", num: true, render: (j) => j.summary.quality_score != null ? j.summary.quality_score + "%" : "–" },

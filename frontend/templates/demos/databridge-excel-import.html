@@ -17,7 +17,7 @@
     <div class="card">
       <div class="card__head"><h2>1. Choose a target and a file</h2></div>
       <div class="liquid" role="group" aria-label="Target table" data-target>
-        <button type="button" data-t="work_orders" aria-pressed="true">Engineering work orders</button><button type="button" data-t="employees" aria-pressed="false">Employee master</button></div>
+        <button type="button" data-t="work_orders" aria-pressed="true">Engineering work orders</button><button type="button" data-t="employees" aria-pressed="false">Employee master</button><button type="button" data-t="bank_lines" aria-pressed="false">Bank statement</button></div>
       <label class="dropzone" data-drop>
         <input type="file" accept=".csv,.xlsx" data-file>
         <strong>Drop a .csv or .xlsx file here</strong><br><span class="small muted">or click to browse · up to 2 MB and 5,000 rows</span>
@@ -28,6 +28,7 @@
       <ul class="checklist small">
         <li><a href="/static/samples/work-orders-export.csv" download>work-orders-export.csv</a>: title rows above the header, mixed date formats, "$" amounts, a duplicate ID, an invalid date, a formula, an unknown job type.</li>
         <li><a href="/static/samples/employees-hr-export.xlsx" download>employees-hr-export.xlsx</a>: Indonesian headers (NIK, Tanggal Masuk), "Tetap/PKWT" statuses, an exit date before the join date.</li>
+        <li><a href="/static/samples/bank-statement-export.csv" download>bank-statement-export.csv</a>: internet-banking export with title rows, Indonesian headers (Tanggal, Kredit, Nama Pengirim), a debit line, a duplicate and an impossible date. Committed lines appear in the <a href="/portfolio/work-order-to-cash-reconciliation/demo#receipts">work-to-cash receipts</a> for matching.</li>
       </ul><p class="sub">Synthetic data only. Do not upload real personal or client data.</p></div>
   </div>
   <div class="card" data-map-card hidden>
@@ -56,7 +57,7 @@
 </section>
 <section class="view" id="v-records" aria-labelledby="h-rec" hidden>
   <div class="view-head"><div><h1 id="h-rec">Committed records</h1><p>What the target tables contain for this session after commits and rollbacks (first 100).</p></div>
-    <div class="liquid" role="group" aria-label="Target table" data-rec-target><button type="button" data-t="work_orders" aria-pressed="true">Work orders</button><button type="button" data-t="employees" aria-pressed="false">Employees</button></div></div>
+    <div class="liquid" role="group" aria-label="Target table" data-rec-target><button type="button" data-t="work_orders" aria-pressed="true">Work orders</button><button type="button" data-t="employees" aria-pressed="false">Employees</button><button type="button" data-t="bank_lines" aria-pressed="false">Bank lines</button></div></div>
   <div class="card table-card"><div data-records></div></div>
 </section>
 {% endblock %}

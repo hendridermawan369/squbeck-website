@@ -1,5 +1,7 @@
 # QUALITY_GATES
 
+Pass 5 (tenancy, outbox, schedules, cron, PowerPoint, bank import, 10 Dec 2026): `pytest` 73 passed; `flows.py` 15/15 PASS on dev SQLite and production mode on PostgreSQL 16 (migration `c4d1e7a9f203` applied incrementally to an existing database with data, and its downgrade tested on SQLite); `capture.py` clean; admin pages checked at 1366 and 390 px with no overflow or console errors. Real email delivery and Vercel Cron are NOT TESTED (no provider account or deployment).
+
 Pass 4 (HRIS modules, leave audit report, ordering and events demos, 10 Dec 2026): `pytest` 58 passed; `flows.py` 13/13 PASS on dev SQLite and production mode on PostgreSQL 16; `capture.py` 0 console errors, 0 CSP violations, 0 px overflow on 26 pages × 4 widths after fixing a 400 px overflow of the payroll register (app content grid now `minmax(0, 1fr)`).
 
 Pass 3 (polish + Phase 3 export + Phase 4 ReportPilot): `pytest` 38 passed; `flows.py` 10/10 PASS on dev SQLite and production mode on PostgreSQL 16 (migration `reportpilot runs` applied incrementally); `capture.py` 0 console errors, 0 CSP violations, 0 px overflow on 21 pages × 4 widths after fixing an 80 px overflow of the suites table at 768 px.

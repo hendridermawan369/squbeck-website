@@ -98,3 +98,12 @@ Run after `build_demo_data.py` with the same workbook folder. Everything is synt
 **Training & events**: 59 sessions; capacity comes from the room (auditorium 250, meeting rooms 24–40, hall 120, webinars 100–300). Classroom 4 or 8 h, workshop 3–4 h, webinar 1–2 h. Check-ins exist only for past sessions and never exceed registrations. Registrations made in the demo stay in the browser tab.
 
 **Distributor ordering**: 320 products named by category, variant and size; brand from the FMCG workbook; stock from finished-goods balances. Order rules checked on the server: quantity in multiples of the minimum order, quantity ≤ available stock, volume discount 1.5% from USD 2,000 and 3% from USD 5,000 (illustrative), open orders + new order ≤ credit limit, delivery date = data date + distributor lead time.
+
+## 9. Operations (pass 5)
+**Bank statement import** (DataBridge target `bank_lines`): transaction ID (key), value date, amount received > 0, payer, optional reference. Debit lines have no credit amount and are rejected as "required"; duplicates and impossible dates are rejected per row. Committed lines appear in the work-to-cash receipts list (marked Imported) for the same browser session and are ranked with the rules in §2.
+
+**Report schedules**: one schedule = organization + report + day of month (1–28) + recipients (≤ 10) + files (PDF, Excel, PowerPoint). It runs when the day is reached and the latest complete month covered by the data has not been generated for it yet. Each run creates a new Draft version; approval happens in the admin area and locks that version. Emails say "Draft" in the subject and file names. The public demo organization cannot have schedules.
+
+**Email**: written to the outbox in the same transaction as its cause; delivered after the response and by the daily tick; 5 attempts (retry after 5, 10, 20, 40 minutes) then Failed, with the last error kept. Attachments are capped at 4 MB per message. The site never emails visitors, so forms cannot be used to send mail to third parties.
+
+**Demo data expiry**: public-demo imports, mapping templates and reports are deleted 24 hours after creation by the tick (and opportunistically by the import API).
