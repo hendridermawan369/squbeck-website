@@ -1,5 +1,7 @@
 # QUALITY_GATES
 
+Pass 8 (Phase 7, 13 Dec 2026): `pytest` 144 passed; `flows.py` 27/27 PASS on dev SQLite and production mode on PostgreSQL 16 (migration `d9a3f1c2b7e4` applied incrementally to a database with data); `capture.py --admin` 0 console errors, 0 CSP violations, 0 px overflow on 62 pages × 4 widths, including the Client Portal and the admin subscriptions, support and health pages. NOT TESTED: the MCP endpoint with a real AI host (protocol-level tests only), the AI narrative rewrite against a live model (off; tested with a fake provider), real email delivery, Vercel Cron, provider backups and alerting. No client workspace exists.
+
 Pass 7 (Phase 6 demos, 12 Dec 2026): `pytest` 120 passed; `flows.py` 23/23 PASS on dev SQLite and production mode on PostgreSQL 16; `capture.py` 0 console errors, 0 CSP violations, 0 px overflow on all pages × 4 widths. Phase 6 demos are NOT validated with any buyer.
 
 Pass 6 (Phase 5 demos, 12 Dec 2026): `pytest` 98 passed; `flows.py` 19/19 PASS on dev SQLite and production mode on PostgreSQL 16; `capture.py` 0 console errors, 0 CSP violations, 0 px overflow on all pages × 4 widths (35 pages incl. the new demo views). Phase 5 demos are NOT validated with any buyer.

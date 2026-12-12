@@ -2,7 +2,9 @@
 
 - run_due_schedules: generate monthly ReportPilot drafts for organizations and mail them for approval;
 - deliver email from the outbox (retries with backoff);
-- purge expired public-demo data (imports, templates, sandbox records, reports older than 24 hours).
+- purge expired public-demo data (imports, templates, sandbox records, reports older than 24 hours);
+- subscription lifecycle: renewal reminders, past due at the renewal date, suspension after the grace period (Phase 7);
+- drop monitoring events older than 30 days.
 Every step is idempotent: running the tick twice in a row does nothing the second time.
 """
 from __future__ import annotations
@@ -14,7 +16,7 @@ from sqlalchemy.orm import Session
 
 from . import mailer
 from .config import settings
-from .models import AuditLog, ImportJob, MappingTemplate, Organization, ReportRun, ReportSchedule, SandboxRecord
+from .models import AppEvent, AuditLog, ImportJob, MappingTemplate, Organization, ReportRun, ReportSchedule, SandboxRecord
 from .modules.reportpilot import compute, render
 from .tenancy import DEMO_ORG, bind_tenant, org_id_for
 
@@ -94,10 +96,14 @@ def purge_demo(db: Session, now: datetime) -> dict:
 
 
 def tick(db: Session, now: datetime | None = None) -> dict:
+    from .modules.saas import core as saas
     now = now or datetime.now(timezone.utc)
     out = {"at": now.isoformat(timespec="seconds"), "reports": run_due_schedules(db, now)}
+    out["subscriptions"] = saas.lifecycle(db, now.date())
+    db.commit()
     out["email"] = mailer.deliver_due(db, limit=50, now=now)
     out["purged"] = purge_demo(db, now)
+    out["events_purged"] = db.execute(delete(AppEvent).where(AppEvent.created_at < now - timedelta(days=30))).rowcount or 0
     db.add(AuditLog(action="cron.tick", entity="cron", entity_id="tick", detail={k: v for k, v in out.items() if k != "at"}))
     db.commit()
     return out

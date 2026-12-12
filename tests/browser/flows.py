@@ -527,6 +527,166 @@ def docuflow_flow(page):
     expect(page.locator("[data-ap-table] table")).to_contain_text("Returned to vendor")
 
 
+@flow("erp-match-decisions-and-close")
+def erp_flow(page):
+    page.goto(BASE + "/portfolio/procure-to-pay-and-general-ledger/demo#match")
+    page.wait_for_selector("[data-dec]")
+    assert page.locator('[data-count="match"]').inner_text() == "8"
+    for _ in range(20):
+        if page.locator('[data-count="match"]').inner_text() == "":
+            break
+        approve = page.locator('[data-dec="approve"]')
+        (approve.first if approve.count() else page.locator('[data-dec="reject"]').first).click()
+        page.wait_for_timeout(400)
+    expect(page.locator('[data-count="match"]')).to_have_text("")
+    page.locator(".nav-item", has_text="Close September").click()
+    expect(page.locator("[data-cl-checks] table")).not_to_contain_text("Blocked")
+    page.locator("[data-cl-slot] .thumb").focus()
+    page.keyboard.press("Enter")
+    expect(page.locator("[data-cl-msg]")).to_contain_text("Closed by")
+    expect(page.locator("[data-erp-state]")).to_have_text("September 2026 · closed")
+    page.locator("[data-cl-payroll]").uncheck()
+    expect(page.locator("[data-cl-msg]")).to_contain_text("Not ready")
+    page.locator(".nav-item", has_text="Journal").click()
+    page.select_option("#jn-src", "Vendor invoice")
+    expect(page.locator("[data-jn-table] table")).to_contain_text("Vendor invoice")
+
+
+@flow("studio-widget-report-workflow-to-erp")
+def studio_flow(page):
+    page.goto(BASE + "/portfolio/dashboard-report-and-workflow-builder/demo")
+    page.wait_for_selector("[data-dash] .widget")
+    n = page.locator("[data-dash] .widget").count()
+    page.get_by_role("button", name="Add widget").click()
+    page.fill("#wf-title", "Tickets by skill")
+    page.select_option("#wf-src", "service_tickets")
+    page.select_option("#wf-agg", "count")
+    page.select_option("#wf-g1", "skill")
+    page.select_option("#wf-type", "hbar")
+    page.locator("[data-wform] button[type=submit]").click()
+    expect(page.locator("[data-dash] .widget")).to_have_count(n + 1)
+    page.locator('[data-save="dashboard"]').click()
+    page.get_by_role("button", name="Summarise").click()
+    expect(page.locator("[data-summary-body]")).to_contain_text("Tickets by skill")
+    page.locator(".nav-item", has_text="Report builder").click()
+    page.wait_for_selector("[data-rb-table] table")
+    with page.expect_download() as dl:
+        page.locator("[data-rb-xlsx]").click()
+    assert dl.value.suggested_filename.endswith(".xlsx")
+    page.locator(".nav-item", has_text="Workflow builder").click()
+    page.wait_for_selector("[data-wf-stepstats] table")
+    page.locator(".wf-step").nth(2).locator("[data-c=value]").fill("5000")
+    page.fill("#wf-name", "Director above 5k")
+    page.locator("[data-wf-form] button[type=submit]").click()
+    expect(page.locator("[data-wf-stepstats] table")).to_contain_text("5,000")
+    page.locator('[data-save="workflow"]').click()
+    page.goto(BASE + "/portfolio/procure-to-pay-and-general-ledger/demo")
+    page.wait_for_selector("[data-rq-table] table")
+    page.select_option("#rq-route", label="Director above 5k (saved in Studio)")
+    expect(page.locator("[data-rq-table] table")).to_contain_text("Finance mgr → Director")
+    page.fill("#rq-q", "PR-0001")
+    expect(page.locator("[data-rq-table] table")).to_contain_text("Director")
+
+
+def admin_login(page):
+    page.goto(BASE + "/admin/login")
+    page.fill("#l-email", ADMIN_EMAIL)
+    page.fill("#l-pass", ADMIN_PW)
+    page.get_by_role("button", name="Sign in").click()
+    page.wait_for_url(BASE + "/admin")
+
+
+@flow("saas-provision-support-backup")
+def saas_flow(page):
+    admin_login(page)
+    page.goto(BASE + "/admin/subscriptions")
+    page.locator("[data-prov-box] summary").click()
+    slug = f"flow-{int(time.time())}"
+    page.fill("#pv-name", "Flow Test Trading")
+    page.fill("#pv-slug", slug)
+    page.fill("#pv-owner", "Fiona Flow")
+    page.fill("#pv-email", f"fiona@{slug}.example")
+    page.locator("[data-prov] button[type=submit]").click()
+    expect(page.locator("[data-prov-msg]")).to_contain_text("provisioned")
+    link = re.search(r"https?://\S+/portal/invite/\S+", page.locator("[data-prov-msg]").inner_text()).group(0)
+    expect(page.locator("[data-tenant]")).to_contain_text("Trial")
+    page.get_by_role("button", name="Activate").click()
+    expect(page.locator("[data-tenant] dl")).to_contain_text("Active")
+    page.fill("#sa-reason", "Flow test")
+    page.get_by_role("button", name="Suspend").click()
+    expect(page.locator("[data-tenant] dl")).to_contain_text("Suspended")
+    page.get_by_role("button", name="Reinstate").click()
+    expect(page.locator("[data-tenant] dl")).to_contain_text("Active")
+    # owner accepts the invitation and raises a ticket in the portal
+    portal = page.context.new_page()
+    portal.goto(BASE + "/portal/invite/" + link.rsplit("/", 1)[-1])
+    portal.fill("#iv-pass", "flow-password-2026")
+    portal.locator("[data-invite-form] button").click()
+    portal.get_by_role("link", name="Sign in").click()
+    portal.fill("#pl-email", f"fiona@{slug}.example")
+    portal.fill("#pl-pass", "flow-password-2026")
+    portal.locator("[data-portal-login] button").click()
+    portal.wait_for_selector("[data-portal]")
+    portal.goto(BASE + "/portal#support")
+    portal.fill("#tk-subject", f"Flow ticket {slug}")
+    portal.fill("#tk-body", "Created by the browser flow test.")
+    portal.locator("[data-tk-form] button[type=submit]").click()
+    expect(portal.locator("[data-tk-msg]")).to_contain_text("sent")
+    page.goto(BASE + "/admin/support")
+    page.locator("[data-tid]", has_text=f"Flow ticket {slug}").click()
+    page.fill("#sp-body", "Answered by the flow test.")
+    page.locator("[data-sp-reply] button[type=submit]").click()
+    expect(page.locator("[data-sp-detail] .thread")).to_contain_text("Answered by the flow test.")
+    portal.reload()
+    portal.wait_for_selector("[data-tk]")
+    portal.locator("[data-tk]", has_text="SUP-00001").click()
+    expect(portal.locator("[data-tk-msgs]")).to_contain_text("Answered by the flow test.")
+    portal.goto(BASE + "/portal#dashboard")
+    portal.wait_for_selector("[data-dash] .widget")
+    portal.locator('[data-save="dashboard"]').click()
+    expect(portal.locator('[data-saved="dashboard"]')).to_contain_text("Operations overview")
+    # export and restore
+    page.goto(BASE + "/admin/health")
+    page.wait_for_selector("[data-hc-checks] .health-card")
+    row = page.locator("[data-bk-orgs] li", has_text=slug)
+    with page.expect_download() as dl:
+        row.locator("[data-export]").click()
+    path = dl.value.path()
+    page.set_input_files("#bk-file", path)
+    page.locator("[data-bk-restore] button").click()
+    expect(page.locator("[data-bk-msg]")).to_contain_text(f"{slug}-restored")
+
+
+@flow("portal-roles-and-mcp-key")
+def portal_flow(page):
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import portal_setup
+    info = portal_setup.setup(BASE, ADMIN_EMAIL, ADMIN_PW)
+    page.goto(BASE + "/portal/login")
+    page.fill("#pl-ws", info["workspace"])
+    page.fill("#pl-email", info["email"])
+    page.fill("#pl-pass", info["password"])
+    page.locator("[data-portal-login] button").click()
+    page.wait_for_selector("[data-portal]")
+    expect(page.locator("[data-ov-tiles]")).to_contain_text("Seats")
+    page.locator(".nav-item", has_text="API & MCP").click()
+    kname = f"Flow key {int(time.time())}"
+    page.fill("#ky-name", kname)
+    page.locator("[data-ky-form] button[type=submit]").click()
+    key = page.locator("[data-ky-msg] .secret-box").inner_text().strip()
+    r = page.request.post(BASE + "/mcp", data={"jsonrpc": "2.0", "id": 1, "method": "tools/list"}, headers={"Authorization": f"Bearer {key}"})
+    assert r.status == 200 and "query_data" in r.text()
+    page.locator("[data-ky-table] tr", has_text=kname).get_by_role("button", name="Revoke").click()
+    expect(page.locator("[data-ky-table] tr", has_text=kname)).to_contain_text("Revoked")
+    r = page.request.post(BASE + "/mcp", data={"jsonrpc": "2.0", "id": 2, "method": "ping"}, headers={"Authorization": f"Bearer {key}"})
+    assert r.status == 401
+    page.locator(".nav-item", has_text="Monthly reports").click()
+    expect(page.locator("[data-rm-table]")).to_contain_text("Human resources")
+    page.locator("[data-signout]").click()
+    page.wait_for_url(BASE + "/portal/login")
+    assert page.goto(BASE + "/portal").url.endswith("/portal/login")
+
+
 @flow("command-palette")
 def cmdk(page):
     page.goto(BASE + "/")
@@ -548,7 +708,7 @@ if __name__ == "__main__":
     t0 = time.time()
     with sync_playwright() as p:
         browser = p.chromium.launch()
-        for f in (keyboard, mobile, contact, builder, admin, admin_ops, bank_import, demo, databridge, reports, hris, ordering, events, timeops_flow, school_flow, pharmacy_flow, finsight_flow, payflow_flow, servicetrack_flow, stock_sales_flow, docuflow_flow, cmdk, notfound):
+        for f in (keyboard, mobile, contact, builder, admin, admin_ops, bank_import, demo, databridge, reports, hris, ordering, events, timeops_flow, school_flow, pharmacy_flow, finsight_flow, payflow_flow, servicetrack_flow, stock_sales_flow, docuflow_flow, erp_flow, studio_flow, saas_flow, portal_flow, cmdk, notfound):
             f(browser)
         browser.close()
     for name, status, detail in results:

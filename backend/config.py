@@ -67,6 +67,11 @@ class Settings:
     resend_api_key: str | None = field(default_factory=lambda: os.getenv("RESEND_API_KEY"))
     # Scheduled jobs: Vercel Cron sends "Authorization: Bearer $CRON_SECRET".
     cron_secret: str | None = field(default_factory=lambda: os.getenv("CRON_SECRET") or None)
+    # Management narratives (Phase 7). Rules-based by default; an AI rewrite runs only when both are set, and every number
+    # in the AI text must appear in the rules-based draft or the draft is used instead.
+    narrative_ai: bool = field(default_factory=lambda: _bool("NARRATIVE_AI", False))
+    anthropic_api_key: str | None = field(default_factory=lambda: os.getenv("ANTHROPIC_API_KEY") or None)
+    narrative_model: str = field(default_factory=lambda: os.getenv("NARRATIVE_MODEL", "claude-sonnet-5-5"))
     show_docs: bool = field(default_factory=lambda: _bool("SHOW_API_DOCS", (os.getenv("APP_ENV") or os.getenv("VERCEL_ENV")) != "production"))
 
     @property

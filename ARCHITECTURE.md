@@ -64,9 +64,19 @@ browser ──► FastAPI (backend/main.py)
 - `backend/api/stockiq.py` (ABC/XYZ, safety stock, transfers before purchases), `backend/api/salespulse.py` (weighted pipeline, forecast, customer status), `backend/api/docuflow.py` (name-based classification, completeness, approvals with SLA).
 - Same pattern as Phase 5: immutable demo store, decisions in `sessionStorage`, no client data.
 
+## Phase 7: builders, ERP core, SaaS platform
+
+- `backend/modules/builder/query.py` (whitelisted sources, aggregation and report rows in Python; never SQL from users) and `workflow.py` (validate, route, simulate). `backend/api/studio.py` serves the public demo; `backend/api/portal.py` serves the same engine to signed-in workspaces and stores definitions in `saved_views`.
+- `backend/modules/erp/ledger.py`: pure posting engine (three-way match, journals, trial balance, statements, subledgers, reconciliations, close checks); `backend/api/erp.py` signs the close like PayFlow's approval.
+- `backend/modules/saas/core.py` (plans, lifecycle, provisioning, support targets on a business calendar, API keys) and `backup.py` (signed tenant export, restore into a new organization with key remapping). `backend/api/saas_admin.py` (admin) and `backend/api/portal.py` (clients).
+- `backend/portal_auth.py`: separate signed cookie and CSRF for client users; binds the DB session to the user's organization, so the tenant guard filters every query; roles viewer < manager < owner.
+- `backend/api/mcp.py`: `/mcp` JSON-RPC (Streamable HTTP, JSON responses); key lookup → organization → tenant-bound session; tools reuse the Studio engine and saved views.
+- `backend/modules/narrative.py`: rules-based narratives; optional model rewrite behind `NARRATIVE_AI` with a number check.
+- Monitoring: unhandled errors are written to `app_events`; `/api/v1/admin/health` checks database, outbox, cron, errors, subscriptions, support targets, tenant exports and the demo store; `/healthz` is a public liveness probe without details. The cron tick also runs the subscription lifecycle and drops events older than 30 days.
+
 ## Data model (live tables)
 
-See `migrations/versions/` (latest: `c4d1e7a9f203_tenants_outbox_schedules`). Lead statuses: New → Contacted → Discovery → Proposal → Negotiation → Won/Lost. Every status change, note and export writes an `audit_logs` row.
+See `migrations/versions/` (latest: `d9a3f1c2b7e4_saas_operations_portal_mcp`). Lead statuses: New → Contacted → Discovery → Proposal → Negotiation → Won/Lost. Every status change, note and export writes an `audit_logs` row.
 
 ## Why not microservices or a SPA
 

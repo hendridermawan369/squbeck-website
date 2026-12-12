@@ -1,0 +1,18 @@
+{% extends "layouts/base.html" %}
+{% block header %}{% endblock %}{% block footer %}{% endblock %}
+{% block main_wrap %}
+<main id="main" class="portal-auth"><div class="portal-auth__card">
+  <a href="/" aria-label="SQUBECK home"><img src="/static/img/logo/squbeck-logo-horizontal-light.svg" alt="SQUBECK" width="132" height="30"></a>
+  <h1>Client Portal</h1>
+  <p class="small muted">For invited client workspaces. Your workspace ID is in your invitation email.</p>
+  <div data-pl-result aria-live="assertive"></div>
+  <form class="stack-form" data-portal-login novalidate>
+    <div class="field"><label for="pl-ws">Workspace ID</label><input id="pl-ws" name="workspace" type="text" autocomplete="organization" autocapitalize="none" required maxlength="48"></div>
+    <div class="field"><label for="pl-email">Email</label><input id="pl-email" name="email" type="email" autocomplete="username" required></div>
+    <div class="field"><label for="pl-pass">Password</label><input id="pl-pass" name="password" type="password" autocomplete="current-password" required></div>
+    <div class="btn-row"><button class="btn btn--primary" type="submit">Sign in</button></div>
+  </form>
+  <p class="small muted">No workspace yet? <a href="/contact">Ask about a pilot</a>. Failed attempts are rate-limited.</p>
+</div></main>
+{% endblock %}
+{% block scripts %}<script src="/static/js/portal.js" defer></script>{% endblock %}

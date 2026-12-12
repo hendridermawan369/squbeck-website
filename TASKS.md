@@ -49,6 +49,19 @@ Updated 9 Dec 2026, second pass: theme v2 from owner references + Phase 3 DataBr
 - [x] DataBridge bank-statement target feeding work-to-cash receipt matching
 - [x] 73 pytest tests; 15 browser flows on dev and PostgreSQL
 
+## Done in pass 8 (Phase 7, owner request 12 Dec 2026)
+- [x] ERP demo: procure-to-pay with three-way match, receivables, automatic journals, statements, reconciliations and signed close (`scripts/build_demo_data_phase7.py`)
+- [x] Studio demo: dashboard, report and workflow builders; same engine in the Client Portal
+- [x] Platform: provisioning, subscriptions and lifecycle cron, Client Portal with roles, support desk, tenant export/restore, health page and `/healthz`
+- [x] Narratives (rules; optional checked AI rewrite, off) and the MCP endpoint with owner-issued keys
+- [x] Migration `d9a3f1c2b7e4` (subscriptions, client users, tickets, saved views, API keys, backups, app events)
+
+## Still open after pass 8 (needs the owner or a buyer)
+- [ ] Deploy (GitHub + Vercel + managed Postgres), set `CRON_SECRET` and an email provider, enable the provider's backups and alerts
+- [ ] Test the MCP endpoint with a real AI host and the AI narrative rewrite with a real API key
+- [ ] Written support process (hours, escalation contacts) before the first paid workspace
+- [ ] Validate any Phase 5–7 module with a paying buyer before calling it more than a demo
+
 ## Done in pass 7 (Phase 6 as demos, owner request 12 Dec 2026)
 - [x] Synthetic data for payroll, sales, inventory, vendor documents and field service (`scripts/build_demo_data_phase6.py`)
 - [x] PayFlow engine with maker-checker release, ServiceTrack SLA calendar, StockIQ planning, SalesPulse pipeline, DocuFlow intake

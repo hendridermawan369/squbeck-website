@@ -25,7 +25,7 @@ Admin password hash: `python scripts/hash_password.py`.
 |---|---|
 | `/` `/about` `/services` `/how-we-work` | Marketing pages |
 | `/solutions` | 4 business lines, 17 suites, 10 capabilities, AI/channel layers, statuses |
-| `/portfolio` | Completed work (14 independent demos + this website), category filter |
+| `/portfolio` | Completed work (16 independent demos, the Client Portal case study and this website), category filter |
 | `/portfolio/work-order-to-cash-reconciliation/demo` | Working demo: work order → invoice → payment matching |
 | `/portfolio/human-resources-information-system/demo` | Working demo: HRIS modules, employee profile, monthly HR report and leave audit |
 | `/portfolio/databridge-excel-import/demo` | Working demo: Excel/CSV import (work orders, employees, bank statements) with mapping, validation, commit, rollback |
@@ -39,9 +39,16 @@ Admin password hash: `python scripts/hash_password.py`.
 | `/portfolio/multi-warehouse-inventory-planning/demo` | StockIQ: ABC/XYZ, safety stock, transfers before purchases, ageing, cycle counts |
 | `/portfolio/sales-performance-and-pipeline/demo` | SalesPulse: revenue vs target, weighted pipeline and forecast, customers at risk |
 | `/portfolio/vendor-document-intake-and-approval/demo` | DocuFlow: classify incoming files, verify, completeness, approvals, expiry |
+| `/portfolio/procure-to-pay-and-general-ledger/demo` | ERP core: requisitions → PO → receipt → invoice match, journals, statements, signed close |
+| `/portfolio/dashboard-report-and-workflow-builder/demo` | Studio: dashboard, report and workflow builders on the demo data |
+| `/portfolio/client-portal-and-saas-operations` | Case study of the Client Portal and SaaS operations (no public demo; invited workspaces only) |
+| `/portal` | Client Portal for invited workspaces (`/portal/login`) |
+| `/mcp` | MCP endpoint for workspace API keys (POST, JSON-RPC) |
 | `/contact`, `/solution-builder` | Inquiry forms (stored with reference numbers) |
 | `/admin` | Private inquiry pipeline |
 | `/admin/organizations`, `/admin/reports`, `/admin/outbox` | Organizations and branches, scheduled reports with approval, email outbox |
+| `/admin/subscriptions`, `/admin/support`, `/admin/health` | Provisioning and subscriptions, support desk, health checks and tenant backups |
+| `/healthz` | Liveness probe for an uptime monitor |
 | `/api/v1/cron/tick` | Daily jobs (needs `CRON_SECRET`; Vercel Cron calls it) |
 | `/api/docs` | OpenAPI (disabled in production unless `SHOW_API_DOCS=true`) |
 
@@ -50,14 +57,15 @@ Admin password hash: `python scripts/hash_password.py`.
 ```bash
 pip install -r requirements-dev.txt && python -m playwright install chromium
 python -m pytest -q
-python tests/browser/capture.py http://127.0.0.1:8000
+python tests/browser/capture.py http://127.0.0.1:8000 --admin <admin-email> <password-file>
+python tests/browser/portal_setup.py http://127.0.0.1:8000 <admin-email> <password-file>   # test workspace "northwind"
 python tests/browser/flows.py http://127.0.0.1:8000 <admin-email> <password-file>
 ```
 
 ## Demo data
 
 `demo_data/demo.sqlite` and `backend/content/suite_samples.json` are generated from the owner's synthetic workbooks:
-`python scripts/build_demo_data.py <folder-with-*_DEMO_SQUBECK.xlsx>`, then `python scripts/build_demo_data_ext.py <same folder>`, then `python scripts/build_demo_data_phase5.py`, then `python scripts/build_demo_data_phase6.py` (needs `requirements-dev.txt`). Rules: BUSINESS_RULES.md §3.
+`python scripts/build_demo_data.py <folder-with-*_DEMO_SQUBECK.xlsx>`, then `python scripts/build_demo_data_ext.py <same folder>`, then `python scripts/build_demo_data_phase5.py`, then `python scripts/build_demo_data_phase6.py`, then `python scripts/build_demo_data_phase7.py` (needs `requirements-dev.txt`). Rules: BUSINESS_RULES.md §3.
 
 ## Documentation
 

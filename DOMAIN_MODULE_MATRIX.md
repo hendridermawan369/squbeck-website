@@ -8,14 +8,14 @@ Status values: **Concept** (Scoped and documented. No working software yet.), **
 
 | Suite | Group | Modules | In Functional Demo | Capabilities | Sample entities |
 |---|---|---|---|---|---|
-| HRIS | People | 35 | 12 | Workforce360, TimeOps, PayFlow, ReportPilot | 41 |
-| Purchasing | Business Operations | 9 | 0 | DocuFlow, StockIQ, FinSight | 9 |
+| HRIS | People | 35 | 13 | Workforce360, TimeOps, PayFlow, ReportPilot | 41 |
+| Purchasing | Business Operations | 9 | 5 | DocuFlow, StockIQ, FinSight | 9 |
 | Logistics | Business Operations | 7 | 3 | StockIQ, DataBridge | 8 |
-| Accounting | Revenue & Finance | 8 | 3 | FinSight, DataBridge, ReportPilot | 13 |
+| Accounting | Revenue & Finance | 8 | 7 | FinSight, DataBridge, ReportPilot | 13 |
 | Tax | Revenue & Finance | 7 | 1 | DocuFlow, ReportPilot | 10 |
 | Engineering | Business Operations | 9 | 5 | ServiceTrack, DocuFlow, DataBridge | 9 |
 | Commercial | Revenue & Finance | 6 | 1 | SalesPulse, ReportPilot | 7 |
-| Finance | Revenue & Finance | 7 | 5 | FinSight, ReportPilot, DataBridge | 10 |
+| Finance | Revenue & Finance | 7 | 6 | FinSight, ReportPilot, DataBridge | 10 |
 | Operations | Business Operations | 6 | 1 | ServiceTrack, ReportPilot | 6 |
 | Document & License | Governance | 5 | 2 | DocuFlow | 6 |
 | Legal | Governance | 5 | 0 | DocuFlow | 6 |
@@ -41,7 +41,7 @@ request → validation → role-based review/approval → execution → exceptio
 
 ## HRIS — Human Resource Information System
 
-*Group:* People · *Status:* 12 of 35 modules in a functional demo
+*Group:* People · *Status:* 13 of 35 modules in a functional demo
 
 Employee records, organization, time, leave, claims, payroll inputs, performance, training and recruitment in one system with effective-dated history.
 
@@ -81,7 +81,7 @@ Employee records, organization, time, leave, claims, payroll inputs, performance
 | Recruitment | Vacancy | Concept | – | Open positions and priority. |
 | Recruitment | Recruitment Report | Functional Demo | /portfolio/human-resources-information-system/demo#recruitment | Applicants, offers and time to fill. |
 | Administration | System Settings per Domain | Concept | – | Policies, calendars, numbering. |
-| Administration | Workflow Approval | Concept | – | Configurable approval chains. |
+| Administration | Workflow Approval | Functional Demo | /portfolio/dashboard-report-and-workflow-builder/demo#workflow | Configurable approval chains. |
 | Administration | Access Management | Concept | – | Roles and data scopes. |
 | Administration | System Log | Concept | – | Audit trail. |
 | Administration | Template Management | Concept | – | Letters and report templates. |
@@ -107,7 +107,7 @@ Employee records, organization, time, leave, claims, payroll inputs, performance
 
 ## Purchasing — Procure-to-pay
 
-*Group:* Business Operations · *Status:* Concept · 9 modules scoped
+*Group:* Business Operations · *Status:* 5 of 9 modules in a functional demo
 
 Requisitions, sourcing, purchase orders, receipts and three-way match so that only received and approved goods reach accounts payable.
 
@@ -117,15 +117,15 @@ Requisitions, sourcing, purchase orders, receipts and three-way match so that on
 
 | Menu group | Module | Status | Evidence | Notes |
 |---|---|---|---|---|
-| Procure-to-pay | Purchase Requisition | Concept | – | Requests checked against budget lines. |
+| Procure-to-pay | Purchase Requisition | Functional Demo | /portfolio/procure-to-pay-and-general-ledger/demo#requisitions | Requests checked against budget lines. |
 | Procure-to-pay | Sourcing & RFQ | Concept | – | Quote comparison with approval. |
-| Procure-to-pay | Purchase Order | Concept | – | Approved POs with supplier terms. |
-| Procure-to-pay | Goods Receipt | Concept | – | Received and rejected quantities by lot. |
-| Procure-to-pay | Three-Way Match | Concept | – | PO, receipt and invoice compared before AP posting. |
+| Procure-to-pay | Purchase Order | Functional Demo | /portfolio/procure-to-pay-and-general-ledger/demo#requisitions | Approved POs with supplier terms. |
+| Procure-to-pay | Goods Receipt | Functional Demo | /portfolio/procure-to-pay-and-general-ledger/demo#requisitions | Received and rejected quantities by lot. |
+| Procure-to-pay | Three-Way Match | Functional Demo | /portfolio/procure-to-pay-and-general-ledger/demo#match | PO, receipt and invoice compared before AP posting. |
 | Procure-to-pay | Purchase Returns | Concept | – | Returns with credit-note tracking. |
 | Procure-to-pay | Vendor Master & Scorecards | Concept | – | Qualification, on-time delivery and quality. |
 | Procure-to-pay | Supplier Contracts | Concept | – | Rate cards and renewal notices. |
-| Procure-to-pay | Purchasing Settings & Approval Matrix | Concept | – | Thresholds by amount and category. |
+| Procure-to-pay | Purchasing Settings & Approval Matrix | Functional Demo | /portfolio/dashboard-report-and-workflow-builder/demo#workflow | Thresholds by amount and category. |
 
 **Entities (synthetic workbook sheets):** PURCHASE_RETURNS (161), VENDOR_SCORECARDS (125), THREE_WAY_MATCH (5,000), PO_LINES (5,000), PURCHASE_REQUISITIONS (5,000), SUPPLIER_CONTRACTS (125), SOURCING_RFQS (5,000), VENDORS (125), PURCHASE_ORDERS (5,000)
 
@@ -185,7 +185,7 @@ Receipts, stock ledger by lot, transfers, shipments with proof of delivery, cycl
 
 ## Accounting — General ledger, AR and AP
 
-*Group:* Revenue & Finance · *Status:* 3 of 8 modules in a functional demo
+*Group:* Revenue & Finance · *Status:* 7 of 8 modules in a functional demo
 
 Chart of accounts, journals, AR and AP aging, bank reconciliation, fixed assets and month-end close.
 
@@ -195,14 +195,14 @@ Chart of accounts, journals, AR and AP aging, bank reconciliation, fixed assets 
 
 | Menu group | Module | Status | Evidence | Notes |
 |---|---|---|---|---|
-| Ledger & close | Chart of Accounts | Concept | – | Accounts, types and normal balance. |
-| Ledger & close | GL Journals | Concept | – | Posting with source document links. |
+| Ledger & close | Chart of Accounts | Functional Demo | /portfolio/procure-to-pay-and-general-ledger/demo#trial | Accounts, types and normal balance. |
+| Ledger & close | GL Journals | Functional Demo | /portfolio/procure-to-pay-and-general-ledger/demo#journal | Posting with source document links. |
 | Ledger & close | AR Invoices & Aging | Functional Demo | /portfolio/work-order-to-cash-reconciliation/demo | Invoices from accepted work or orders, with aging. |
 | Ledger & close | AP Bills & Aging | Functional Demo | /portfolio/finance-cash-and-budget-insight/demo#payables | Bills from three-way match. |
 | Ledger & close | Bank Feed & Reconciliation | Functional Demo | /portfolio/work-order-to-cash-reconciliation/demo | Proposed matches with human review of differences. |
 | Ledger & close | Fixed Assets & Depreciation | Concept | – | Register, depreciation drafts, disposal. |
-| Ledger & close | Trial Balance | Concept | – | Period balances by account. |
-| Ledger & close | Close Checklist & Period Lock | Concept | – | Tasks, evidence and lock. |
+| Ledger & close | Trial Balance | Functional Demo | /portfolio/procure-to-pay-and-general-ledger/demo#trial | Period balances by account. |
+| Ledger & close | Close Checklist & Period Lock | Functional Demo | /portfolio/procure-to-pay-and-general-ledger/demo#close | Tasks, evidence and lock. |
 
 **Entities (synthetic workbook sheets):** ASSET_DEPRECIATION (1,000), BANK_RECONCILIATION (5,000), AR_AGING (5,000), AP_AGING (5,000), TRIAL_BALANCE (88), JOURNAL_LINES (10,000), CLOSE_CHECKLIST (360), FIXED_ASSETS (1,000), CHART_OF_ACCOUNTS (80), BANK_FEED (5,000), GL_JOURNALS (5,000), AR_INVOICES (5,000), AP_BILLS (5,000)
 
@@ -339,7 +339,7 @@ Customers, contacts, pipeline, quotations, sales orders and contract renewals li
 
 ## Finance — Treasury, budget and collections
 
-*Group:* Revenue & Finance · *Status:* 5 of 7 modules in a functional demo
+*Group:* Revenue & Finance · *Status:* 6 of 7 modules in a functional demo
 
 Budgets versus actuals, cash position, cash forecast, payment proposals with dual control, collections and cash matching.
 
@@ -352,7 +352,7 @@ Budgets versus actuals, cash position, cash forecast, payment proposals with dua
 | Treasury & control | Budget Lines & Budget vs Actual | Functional Demo | /portfolio/finance-cash-and-budget-insight/demo#budget | Approved, committed and actual by cost centre. |
 | Treasury & control | Cash Position | Functional Demo | /portfolio/finance-cash-and-budget-insight/demo#overview | Opening, events and closing by account. |
 | Treasury & control | Cash Forecast | Functional Demo | /portfolio/finance-cash-and-budget-insight/demo#forecast | Expected receipts and payments. |
-| Treasury & control | Payment Proposals & Batches | Concept | – | Dual control before execution. |
+| Treasury & control | Payment Proposals & Batches | Functional Demo | /portfolio/procure-to-pay-and-general-ledger/demo#payments | Dual control before execution. |
 | Treasury & control | Collections & Follow-ups | Functional Demo | /portfolio/work-order-to-cash-reconciliation/demo | Owners and next actions per overdue invoice. |
 | Treasury & control | Cash Matching & Exceptions | Functional Demo | /portfolio/work-order-to-cash-reconciliation/demo | Receipts matched to invoices, differences queued. |
 | Treasury & control | Treasury Accounts | Concept | – | Accounts, signatories and purpose. |
@@ -732,10 +732,10 @@ Demand plan, bill of materials, production orders, QC release, finished goods, d
 
 | Layer | Status | Note |
 |---|---|---|
-| Workflow | Functional Demo | Fixed stages run in both demos. A configurable workflow builder is Concept. |
-| Automation | Functional Demo | Rule-based matching, import validation and monthly report generation run in the demos. Scheduled jobs are not built. |
-| AI Agent | Concept | Not built. No AI is called anywhere on this website. |
+| Workflow | Functional Demo | Fixed stages run in every demo. A configurable workflow builder (conditions, response times, escalation, simulation on sample records) runs in the Studio demo, and its requisition route drives the ERP demo. |
+| Automation | Functional Demo | Rule-based matching, posting, import validation, scheduled reports, subscription renewals and email retries run; scheduled jobs need a cron trigger on the deployment. |
+| AI Agent | Concept | Management summaries are written by rules from the figures. An optional AI rewrite is built with a check that rejects any number not in the figures; it is switched off on this site, so no AI model is called here. |
 | Agentic AI | Concept | Not built. |
 | Mobile | Concept | Public site and demos are responsive. A PWA or native app follows validated field needs. |
 | WhatsApp | Concept | Not integrated. |
-| MCP | Concept | Requirements can be captured in a project inquiry. No MCP server is running. |
+| MCP | In Development | A read-only MCP endpoint for Client Portal workspaces (owner-issued keys, audit log, rate limit; one tool can draft a support ticket for a person to submit) is tested at protocol level. It has not been used with a client's AI host yet. |

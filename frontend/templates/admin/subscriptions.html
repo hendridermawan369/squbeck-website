@@ -1,0 +1,25 @@
+{% extends "admin/_shell.html" %}
+{% block admin_actions %}<button class="btn btn--secondary btn--small" type="button" data-logout>Sign out</button>{% endblock %}
+{% block main %}
+<div class="app" data-saas="subscriptions"><div class="wrap">
+  <div class="app__head"><div><h1>Subscriptions</h1><p>Client workspaces, their plan and lifecycle. Provisioning creates the organization, a first branch, a 30-day trial and the owner's invitation in one step. Plans set limits only; prices are per contract.</p></div></div>
+  <div class="kpis" data-sb-kpis></div>
+  <div class="split-pane">
+    <div class="card"><h2>Workspaces</h2><div data-tenants><p class="loading">Loading…</p></div>
+      <details class="add-box" data-prov-box><summary>Provision a workspace</summary>
+      <form data-prov class="stack-form">
+        <div class="field"><label for="pv-name">Organization name</label><input id="pv-name" name="name" type="text" required minlength="2" maxlength="160"></div>
+        <div class="form-row"><div class="field"><label for="pv-slug">Workspace ID</label><input id="pv-slug" name="slug" type="text" required maxlength="48" pattern="[a-z0-9][a-z0-9-]*" placeholder="northwind"></div>
+          <div class="field"><label for="pv-plan">Plan</label><select id="pv-plan" name="plan"></select></div></div>
+        <div class="form-row"><div class="field"><label for="pv-owner">Owner name</label><input id="pv-owner" name="owner_name" type="text" required minlength="2" maxlength="120"></div>
+          <div class="field"><label for="pv-email">Owner email</label><input id="pv-email" name="owner_email" type="email" required></div></div>
+        <div class="form-row"><div class="field"><label for="pv-tz">Time zone</label><select id="pv-tz" name="timezone"></select></div><div class="field"><label for="pv-cur">Currency</label><select id="pv-cur" name="currency"></select></div>
+          <div class="field"><label for="pv-branch">First branch</label><input id="pv-branch" name="branch_name" type="text" value="Head office" maxlength="120"></div></div>
+        <div class="field"><label for="pv-bill">Billing email <span class="muted">(optional; defaults to the owner)</span></label><input id="pv-bill" name="billing_email" type="email"></div>
+        <div class="btn-row"><button class="btn btn--primary btn--small" type="submit">Provision</button></div><div data-prov-msg aria-live="polite"></div>
+      </form></details></div>
+    <div class="card" aria-live="polite"><h2>Detail</h2><div data-tenant><p class="sub">Select a workspace.</p></div></div>
+  </div>
+</div></div>
+{% endblock %}
+{% block scripts %}<script src="/static/js/demos/common.js" defer></script><script src="/static/js/admin/saas.js" defer></script>{% endblock %}

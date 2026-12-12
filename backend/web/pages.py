@@ -3,11 +3,17 @@ from __future__ import annotations
 
 from datetime import date
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse, Response
 from fastapi.templating import Jinja2Templates
 
 from ..config import ROOT, settings
+from sqlalchemy.orm import Session
+
+from ..database import get_db
+from ..models import ClientUser, Organization
+from ..portal_auth import RANK
+from ..portal_auth import read as portal_read
 from ..security import read_session
 from ..content import catalog as c
 from ..schemas import AI_HOSTS, BUDGETS, CHARTS, COMPANY_SIZES, DASHBOARD_TYPES, DATA_SOURCES, DEPLOYMENTS, FEATURES, REPORT_FORMATS, TIMELINES
@@ -108,7 +114,8 @@ def admin_home(request: Request):
     return render(request, "admin/inquiries.html", title="Inquiries", description="", noindex=True, admin_tab="inquiries")
 
 
-ADMIN_PAGES = {"organizations": "Organizations", "reports": "Scheduled reports", "outbox": "Email outbox"}
+ADMIN_PAGES = {"organizations": "Organizations", "reports": "Scheduled reports", "outbox": "Email outbox", "subscriptions": "Subscriptions",
+               "support": "Support desk", "health": "Health and backups"}
 
 
 @router.get("/admin/{tab}", response_class=HTMLResponse)
@@ -120,9 +127,30 @@ def admin_tab(request: Request, tab: str):
     return render(request, f"admin/{tab}.html", title=ADMIN_PAGES[tab], description="", noindex=True, admin_tab=tab)
 
 
+@router.get("/portal/login", response_class=HTMLResponse)
+def portal_login(request: Request):
+    return render(request, "portal/login.html", title="Client Portal sign in", description="", noindex=True)
+
+
+@router.get("/portal/invite/{token}", response_class=HTMLResponse)
+def portal_invite(request: Request, token: str):
+    return render(request, "portal/invite.html", title="Set your password", description="", noindex=True, token=token)
+
+
+@router.get("/portal", response_class=HTMLResponse)
+def portal_home(request: Request, db: Session = Depends(get_db)):
+    data = portal_read(request)
+    user = db.get(ClientUser, data.get("uid")) if data else None
+    if not user or not user.is_active or user.organization_id != data.get("org"):
+        return RedirectResponse("/portal/login", status_code=303)
+    org = db.get(Organization, user.organization_id)
+    return render(request, "portal/app.html", title=f"{org.name} · Client Portal", description="", noindex=True, user=user, org=org,
+                  csrf=data.get("csrf", ""), can_edit=RANK[user.role] >= RANK["manager"], is_owner=user.role == "owner")
+
+
 @router.get("/robots.txt", response_class=PlainTextResponse)
 def robots():
-    return "User-agent: *\nDisallow: /admin\nDisallow: /api/\nSitemap: " + settings.site_url.rstrip("/") + "/sitemap.xml\n"
+    return "User-agent: *\nDisallow: /admin\nDisallow: /portal\nDisallow: /api/\nDisallow: /mcp\nSitemap: " + settings.site_url.rstrip("/") + "/sitemap.xml\n"
 
 
 @router.get("/sitemap.xml")

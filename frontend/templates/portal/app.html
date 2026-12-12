@@ -1,0 +1,89 @@
+{% extends "layouts/base.html" %}
+{% from "components/icons.html" import icon, ic %}
+{% from "components/ds_view.html" import nav %}
+{% from "components/studio_views.html" import studio_views %}
+{% block body_class %}app-body{% endblock %}
+{% block head %}<meta name="robots" content="noindex"><meta name="sqb-csrf" content="{{ csrf }}">{% endblock %}
+{% block header %}<a class="skip" href="#app-content">Skip to content</a>{% endblock %}
+{% block footer %}{% endblock %}
+{% block main_wrap %}
+{% set groups = [("grid", "Workspace", [("overview", "Overview"), ("reports-monthly", "Monthly reports"), ("support", "Support")]),
+  ("chart", "Build", [("dashboard", "Dashboards"), ("report", "Reports"), ("workflow", "Workflows")])] %}
+{% if is_owner %}{% set groups = groups + [("users", "Administration", [("team", "Team"), ("keys", "API & MCP"), ("subscription", "Subscription")])] %}
+{% else %}{% set groups = groups + [("card", "Account", [("subscription", "Subscription")])] %}{% endif %}
+<div class="app-frame" data-app data-portal>
+  <aside class="sidebar" id="sidebar" aria-label="Client Portal navigation">
+    <div class="sidebar__brand"><img src="/static/img/logo/squbeck-symbol-light.svg" alt="" width="26" height="26">
+      <div><span>{{ org.name }}</span><small>Client Portal · {{ org.slug }}</small></div></div>
+    <nav>{{ nav(groups) }}</nav>
+    <div class="sidebar__user">{% set parts = user.name.split() %}<span class="avatar" aria-hidden="true">{{ (parts[0][:1] ~ (parts[-1][:1] if parts|length > 1 else ""))|upper }}</span><div title="{{ user.email }}"><strong>{{ user.name }}</strong><small>{{ user.role | capitalize }}</small></div></div>
+  </aside>
+  <div class="app-main">
+    <header class="topbar">
+      <button class="icon-round app-toggle" type="button" aria-controls="sidebar" aria-expanded="false" data-app-toggle aria-label="Open navigation">{{ ic("menu") }}</button>
+      <nav class="crumb" aria-label="Breadcrumb"><span data-crumb-group></span><span aria-hidden="true">›</span><strong data-crumb-page></strong></nav>
+      <span class="spacer"></span>
+      <span class="chip hide-sm" data-sub-chip>Subscription</span>
+      <a class="btn btn--secondary btn--small hide-sm" href="#support">New ticket</a>
+      <button class="btn btn--primary btn--small" type="button" data-signout>Sign out</button>
+    </header>
+    <main class="app-content" id="app-content" tabindex="-1">
+      <noscript><div class="alert alert--error">The Client Portal needs JavaScript.</div></noscript>
+      <div class="banner" data-banner></div>
+
+      <section class="view" id="v-overview" aria-labelledby="h-ov"><div class="view-head"><div><h1 id="h-ov">Overview</h1><p>Your subscription, open support tickets and what is saved in this workspace.</p></div></div>
+        <div class="tiles" data-ov-tiles></div>
+        <div class="grid-even"><div class="card table-card"><div class="card__head"><h2>Recent tickets</h2><a class="link-arrow" href="#support">All tickets</a></div><div data-ov-tickets></div></div>
+          <div class="card"><div class="card__head"><h2>Your plan</h2></div><div data-ov-plan></div></div></div></section>
+
+      <section class="view" id="v-reports-monthly" aria-labelledby="h-rm" hidden><div class="view-head"><div><h1 id="h-rm">Monthly reports</h1><p>ReportPilot reports prepared for your organization. Approved versions are locked and can be downloaded; drafts appear once SQUBECK has reviewed them.</p></div></div>
+        <div class="card table-card"><div data-rm-table></div></div></section>
+
+      <section class="view" id="v-support" aria-labelledby="h-sp" hidden><div class="view-head"><div><h1 id="h-sp">Support</h1><p>Response targets are business hours (Monday–Friday, 08:00–17:00 in your time zone) and depend on your plan. Drafts created by an AI client through MCP wait here until a manager submits them.</p></div></div>
+        <div class="grid-main studio-split">
+          <form class="card stack-form" data-tk-form><div class="card__head"><h2>New ticket</h2></div>
+            <div class="field"><label for="tk-subject">Subject</label><input id="tk-subject" name="subject" type="text" required minlength="4" maxlength="160"></div>
+            <div class="form-row"><div class="field"><label for="tk-cat">Category</label><select id="tk-cat" name="category"></select></div>
+              <div class="field"><label for="tk-pri">Priority</label><select id="tk-pri" name="priority"></select></div></div>
+            <div class="field"><label for="tk-body">What happened</label><textarea id="tk-body" name="body" rows="5" required minlength="10" maxlength="5000"></textarea></div>
+            <div class="btn-row"><button class="btn btn--primary btn--small" type="submit">Send to SQUBECK</button></div><div data-tk-msg aria-live="polite"></div></form>
+          <div><div class="card table-card"><div class="card__head"><h2>Tickets</h2></div><div data-tk-table></div></div>
+            <div class="card" data-tk-thread hidden><div class="card__head"><h2 data-tk-title>Ticket</h2><span class="btn-row" data-tk-actions></span></div><div class="thread" data-tk-msgs></div>
+              <form class="stack-form" data-tk-reply><div class="field"><label for="tk-reply">Reply</label><textarea id="tk-reply" name="body" rows="3" maxlength="5000"></textarea></div>
+                <div class="btn-row"><button class="btn btn--secondary btn--small" type="submit">Send reply</button></div></form></div></div></div></section>
+
+      <div data-studio data-studio-api="/api/v1/portal/studio" data-studio-store="server" data-can-edit="{{ 'true' if can_edit else 'false' }}">
+      {{ studio_views("Data sources are synthetic sample data until a pilot connects your own systems.") }}
+      </div>
+
+      {% if is_owner %}
+      <section class="view" id="v-team" aria-labelledby="h-tm" hidden><div class="view-head"><div><h1 id="h-tm">Team</h1><p>Owners manage people and API keys; managers build dashboards, reports and workflows and submit tickets; viewers read. Each active person uses one seat.</p></div></div>
+        <div class="tiles" data-tm-tiles></div>
+        <div class="grid-main studio-split">
+          <form class="card stack-form" data-tm-form><div class="card__head"><h2>Invite a person</h2></div>
+            <div class="field"><label for="tm-name">Name</label><input id="tm-name" name="name" type="text" required minlength="2" maxlength="120"></div>
+            <div class="field"><label for="tm-email">Email</label><input id="tm-email" name="email" type="email" required></div>
+            <div class="field"><label for="tm-role">Role</label><select id="tm-role" name="role"><option value="viewer">Viewer</option><option value="manager">Manager</option><option value="owner">Owner</option></select></div>
+            <div class="btn-row"><button class="btn btn--primary btn--small" type="submit">Send invitation</button></div><div data-tm-msg aria-live="polite"></div></form>
+          <div class="card table-card"><div data-tm-table></div></div></div></section>
+
+      <section class="view" id="v-keys" aria-labelledby="h-ky" hidden><div class="view-head"><div><h1 id="h-ky">API & MCP</h1><p>Keys let an AI client you approve (for example Claude) read this workspace through the Model Context Protocol. A key is shown once; only a hash is stored. Every call is logged and limited to 120 per minute.</p></div></div>
+        <div class="grid-main studio-split">
+          <form class="card stack-form" data-ky-form><div class="card__head"><h2>New key</h2></div>
+            <div class="field"><label for="ky-name">Name</label><input id="ky-name" name="name" type="text" required minlength="2" maxlength="80" placeholder="e.g. Finance team assistant"></div>
+            <fieldset class="field"><legend>Permissions</legend><div data-ky-scopes></div></fieldset>
+            <div class="btn-row"><button class="btn btn--primary btn--small" type="submit">Create key</button></div><div data-ky-msg aria-live="polite"></div></form>
+          <div><div class="card table-card"><div class="card__head"><h2>Keys</h2></div><div data-ky-table></div></div>
+            <div class="card"><div class="card__head"><h2>Connect an AI client</h2></div><div data-ky-howto></div></div></div></div></section>
+      {% endif %}
+
+      <section class="view" id="v-subscription" aria-labelledby="h-sb" hidden><div class="view-head"><div><h1 id="h-sb">Subscription</h1><p>Plan, seats and renewal. Prices are agreed in your contract and are not shown here. To change the plan or seats, open a ticket.</p></div></div>
+        <div class="tiles" data-sb-tiles></div>
+        <div class="grid-even"><div class="card"><div class="card__head"><h2>Plans</h2></div><div data-sb-plans></div></div>
+          <div class="card table-card"><div class="card__head"><h2>History</h2></div><div data-sb-events></div></div></div></section>
+      <p class="demo-foot">Client Portal · {{ org.name }}. <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></p>
+    </main>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="/static/vendor/d3.min.js" defer></script><script src="/static/js/charts.js" defer></script><script src="/static/js/app.js" defer></script><script src="/static/js/demos/common.js" defer></script><script src="/static/js/portal.js" defer></script><script src="/static/js/studio.js" defer></script>{% endblock %}

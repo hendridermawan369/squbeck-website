@@ -1,0 +1,70 @@
+{# Studio views shared by the public demo and the Client Portal. JS: /static/js/studio.js (reads data-studio-* on the root). #}
+{% from "components/icons.html" import icon %}
+{% macro studio_views(source_note) -%}
+<section class="view" id="v-dashboard" aria-labelledby="h-db"><div class="view-head"><div><h1 id="h-db">Dashboard builder</h1><p>Add widgets, choose a data source, a measure and how to group it. Every widget is a definition you can edit, move, export and import. {{ source_note }}</p></div>
+  <div class="search-row"><div class="field"><label for="db-pick">Dashboard</label><select id="db-pick" data-saved="dashboard"></select></div>
+    <div class="field"><label for="db-name">Name</label><input id="db-name" type="text" maxlength="80" data-name="dashboard"></div></div></div>
+  <div class="toolbar studio-bar"><button class="btn btn--primary btn--small" type="button" data-add-widget>Add widget</button>
+    <button class="btn btn--secondary btn--small" type="button" data-save="dashboard">Save</button><button class="btn btn--ghost btn--small" type="button" data-new="dashboard">New</button>
+    <button class="btn btn--ghost btn--small" type="button" data-delete="dashboard">Delete</button><span class="spacer"></span>
+    <button class="btn btn--secondary btn--small" type="button" data-summarise>Summarise</button>
+    <button class="btn btn--ghost btn--small" type="button" data-export-def="dashboard">{{ icon("download") }} Definition</button>
+    <label class="btn btn--ghost btn--small file-btn">Import<input type="file" accept="application/json,.json" data-import-def="dashboard" class="sr-only"></label></div>
+  <div data-db-msg aria-live="polite"></div>
+  <div class="card summary-card" data-summary hidden><div class="card__head"><h2>Summary</h2><span class="chip" data-summary-method>Rules-based</span></div><div data-summary-body></div></div>
+  <div class="dash-grid" data-dash></div></section>
+
+<section class="view" id="v-report" aria-labelledby="h-rb" hidden><div class="view-head"><div><h1 id="h-rb">Report builder</h1><p>Pick a source and columns, filter, sort and subtotal, then download the full result as Excel or CSV. {{ source_note }}</p></div>
+  <div class="search-row"><div class="field"><label for="rb-pick">Report</label><select id="rb-pick" data-saved="report"></select></div>
+    <div class="field"><label for="rb-name">Name</label><input id="rb-name" type="text" maxlength="80" data-name="report"></div></div></div>
+  <div class="grid-main studio-split">
+    <form class="card stack-form" data-rb-form>
+      <div class="field"><label for="rb-src">Data source</label><select id="rb-src" name="source" data-src-select></select><p class="small muted" data-src-desc></p></div>
+      <fieldset class="field"><legend>Columns</legend><div class="pill-list" data-rb-cols></div></fieldset>
+      <div class="field"><span class="label-like">Filters</span><div data-rb-filters></div><button class="btn btn--ghost btn--small" type="button" data-add-filter="rb">Add filter</button></div>
+      <div class="form-row"><div class="field"><label for="rb-sort">Sort by</label><select id="rb-sort" name="sort"></select></div>
+        <div class="field"><label for="rb-dir">Order</label><select id="rb-dir" name="dir"><option value="desc">Largest / latest first</option><option value="asc">Smallest / earliest first</option></select></div></div>
+      <div class="field"><label for="rb-sub">Subtotal by</label><select id="rb-sub" name="subtotal_by"><option value="">No subtotals</option></select></div>
+      <div class="btn-row"><button class="btn btn--primary btn--small" type="submit">Preview</button><button class="btn btn--secondary btn--small" type="button" data-save="report">Save</button>
+        <button class="btn btn--ghost btn--small" type="button" data-new="report">New</button><button class="btn btn--ghost btn--small" type="button" data-delete="report">Delete</button></div>
+      <div data-rb-msg aria-live="polite"></div></form>
+    <div><div class="card table-card"><div class="card__head"><h2 data-rb-title>Preview</h2><span class="btn-row"><button class="btn btn--lime btn--small" type="button" data-rb-xlsx>{{ icon("download") }} Excel</button><button class="btn btn--secondary btn--small" type="button" data-rb-csv>{{ icon("download") }} CSV</button></span></div>
+      <div data-rb-table></div><div data-rb-pager></div></div>
+      <div class="card table-card" data-rb-subcard hidden><div class="card__head"><h2>Subtotals</h2></div><div data-rb-sub></div></div></div></div></section>
+
+<section class="view" id="v-workflow" aria-labelledby="h-wf" hidden><div class="view-head"><div><h1 id="h-wf">Workflow builder</h1><p>Design an approval route as steps with conditions, response times and escalation, then test it on real sample records before anyone uses it. A record follows every step whose condition holds, in order.</p></div>
+  <div class="search-row"><div class="field"><label for="wf-pick">Workflow</label><select id="wf-pick" data-saved="workflow"></select></div></div></div>
+  <div class="grid-main studio-split">
+    <form class="card stack-form" data-wf-form>
+      <div class="form-row"><div class="field"><label for="wf-name">Name</label><input id="wf-name" type="text" name="name" maxlength="80" data-name="workflow"></div>
+        <div class="field"><label for="wf-doc">Document</label><select id="wf-doc" name="document" data-wf-doc></select></div></div>
+      <ol class="wf-steps" data-wf-steps></ol>
+      <div class="btn-row"><button class="btn btn--ghost btn--small" type="button" data-wf-add>Add step</button><button class="btn btn--primary btn--small" type="submit">Test on sample records</button>
+        <button class="btn btn--secondary btn--small" type="button" data-save="workflow">Save</button><button class="btn btn--ghost btn--small" type="button" data-new="workflow">New</button>
+        <button class="btn btn--ghost btn--small" type="button" data-delete="workflow">Delete</button></div>
+      <div data-wf-msg aria-live="polite"></div></form>
+    <div>
+      <div class="tiles" data-wf-tiles></div>
+      <div class="card"><div class="card__head"><h2>Approval paths</h2></div><div data-wf-paths></div></div>
+      <div class="card table-card"><div class="card__head"><h2>Steps</h2></div><div data-wf-stepstats></div></div>
+      <form class="card stack-form" data-wf-test><div class="card__head"><h2>Route one record</h2></div><div class="form-row" data-wf-test-fields></div>
+        <div class="btn-row"><button class="btn btn--secondary btn--small" type="submit">Show route</button></div><div data-wf-test-out aria-live="polite"></div></form>
+    </div></div></section>
+
+<dialog class="profile widget-dialog" data-wdlg aria-labelledby="wdlg-t"><div class="dialog__head"><h2 id="wdlg-t">Widget</h2><button class="icon-btn" type="button" data-wdlg-close aria-label="Close">{{ icon("x") }}</button></div>
+  <form class="dialog__body stack-form" data-wform>
+    <div class="form-row"><div class="field"><label for="wf-title">Title</label><input id="wf-title" name="title" type="text" maxlength="80" required></div>
+      <div class="field"><label for="wf-type">Show as</label><select id="wf-type" name="type"><option value="kpi">Number</option><option value="bar">Bars</option><option value="hbar">Ranked bars</option><option value="line">Trend line</option><option value="table">Table</option></select></div>
+      <div class="field"><label for="wf-width">Width</label><select id="wf-width" name="width"><option value="1">Narrow</option><option value="2">Wide</option></select></div></div>
+    <div class="field"><label for="wf-src">Data source</label><select id="wf-src" name="source" data-src-select></select></div>
+    <div class="form-row"><div class="field"><label for="wf-agg">Measure</label><select id="wf-agg" name="agg"></select></div><div class="field"><label for="wf-mf">of</label><select id="wf-mf" name="mfield"></select></div></div>
+    <div class="form-row"><div class="field"><label for="wf-agg2">Second measure</label><select id="wf-agg2" name="agg2"><option value="">None</option></select></div><div class="field"><label for="wf-mf2">of</label><select id="wf-mf2" name="mfield2"></select></div></div>
+    <div class="form-row"><div class="field"><label for="wf-g1">Group by</label><select id="wf-g1" name="g1"></select></div><div class="field"><label for="wf-g2">then by</label><select id="wf-g2" name="g2"></select></div>
+      <div class="field"><label for="wf-grain">Dates by</label><select id="wf-grain" name="grain"><option value="day">Day</option><option value="week">Week</option><option value="month" selected>Month</option><option value="quarter">Quarter</option><option value="year">Year</option></select></div></div>
+    <div class="field"><span class="label-like">Filters</span><div data-w-filters></div><button class="btn btn--ghost btn--small" type="button" data-add-filter="w">Add filter</button></div>
+    <div class="form-row"><div class="field"><label for="wf-sort">Sort</label><select id="wf-sort" name="sort"><option value="value">Largest first</option><option value="value-asc">Smallest first</option><option value="label">By label</option></select></div>
+      <div class="field"><label for="wf-limit">Show at most</label><input id="wf-limit" name="limit" type="number" min="1" max="500" value="12"></div></div>
+    <div class="card preview-card"><div class="card__head"><h3>Preview</h3></div><div data-wprev></div></div>
+    <div class="btn-row"><button class="btn btn--primary btn--small" type="submit">Save widget</button><button class="btn btn--ghost btn--small" type="button" data-wpreview>Refresh preview</button></div>
+    <div data-wmsg aria-live="polite"></div></form></dialog>
+{%- endmacro %}

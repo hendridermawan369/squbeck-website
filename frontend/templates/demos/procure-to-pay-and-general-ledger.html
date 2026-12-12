@@ -1,0 +1,61 @@
+{% extends "layouts/app.html" %}
+{% from "components/icons.html" import icon, ic %}
+{% from "components/ds_view.html" import nav %}
+{% set app_title = "Ledger & procurement" %}{% set app_role = "Finance controller" %}{% set app_initials = "FC" %}
+{% block sidenav %}{{ nav([("receipt", "Procure to pay", [("requisitions", "Requisitions to invoice"), ("match", "Three-way match"), ("payments", "Payment proposal")]),
+  ("wallet", "Receivables", [("receivables", "Open receivables")]),
+  ("book", "General ledger", [("journal", "Journal"), ("trial", "Trial balance"), ("statements", "Statements")]),
+  ("lock", "Period close", [("close", "Close September")])]) }}{% endblock %}
+{% block topbar_tools %}<span class="chip chip--info hide-sm" data-erp-state>September 2026 · open</span>{% endblock %}
+{% block views %}
+<section class="view" id="v-requisitions" aria-labelledby="h-rq"><div class="view-head"><div><h1 id="h-rq">Requisitions to invoice</h1><p>Each purchase requisition follows the approval route for its amount and budget status, becomes a purchase order, is received into stock and is invoiced by the supplier. One line per requisition shows how far it got.</p></div>
+  <div class="search-row"><div class="field"><label for="rq-route">Approval route</label><select id="rq-route" data-rq-route><option value="">Default approval matrix</option></select></div>
+    <div class="field"><label for="rq-q">Search</label><input id="rq-q" type="search" placeholder="PR, department, supplier" data-rq-q></div></div></div>
+  <div class="tiles" data-rq-tiles></div>
+  <div class="grid-even"><div class="card"><div class="card__head"><h2>Approval paths</h2></div><div data-rq-paths></div></div><div class="card"><div class="card__head"><h2>Where requisitions stand</h2></div><div data-rq-stage></div></div></div>
+  <div class="card table-card"><div data-rq-table></div></div></section>
+
+<section class="view" id="v-match" aria-labelledby="h-mt" hidden><div class="view-head"><div><h1 id="h-mt">Three-way match</h1><p>Every supplier invoice is compared with its purchase order price and the quantity received. Small price differences inside the tolerance post automatically to purchase price variance; anything else waits for a decision.</p></div>
+  <form class="search-row" data-tol-form><div class="field"><label for="mt-tol">Price tolerance (%)</label><input id="mt-tol" type="number" name="tolerance_pct" min="0" max="10" step="0.5" value="2"></div>
+    <div class="field"><label for="mt-show">Show</label><select id="mt-show" data-mt-show><option value="hold">Needs a decision</option><option value="">All invoices</option></select></div>
+    <div class="field"><span class="label-gap" aria-hidden="true">&nbsp;</span><button class="btn btn--secondary btn--small" type="submit">Apply</button></div></form></div>
+  <div class="tiles" data-mt-tiles></div>
+  <div class="card table-card"><div data-mt-table></div></div></section>
+
+<section class="view" id="v-payments" aria-labelledby="h-py" hidden><div class="view-head"><div><h1 id="h-py">Payment proposal</h1><p>Posted supplier invoices and opening bills due within the window, grouped per supplier, with the approvers the vendor-payment route requires. Suppliers whose bank details changed are held back until someone calls them on a known number.</p></div>
+  <div class="search-row"><div class="field"><label for="py-win">Due within (days)</label><select id="py-win" data-py-win><option>7</option><option selected>14</option><option>30</option><option>45</option></select></div></div></div>
+  <div class="tiles" data-py-tiles></div>
+  <div class="card table-card"><div class="card__head"><h2>Proposed payments</h2></div><div data-py-table></div></div>
+  <div class="card table-card"><div class="card__head"><h2>Held back</h2></div><div data-py-excluded></div></div></section>
+
+<section class="view" id="v-receivables" aria-labelledby="h-ar" hidden><div class="view-head"><div><h1 id="h-ar">Open receivables</h1><p>August invoices still open plus September sales invoices, less customer receipts. The aging uses days past due on 30 September 2026.</p></div></div>
+  <div class="tiles" data-ar-tiles></div>
+  <div class="grid-even"><div class="card"><div class="card__head"><h2>Aging</h2></div><div data-ar-aging></div></div><div class="card"><div class="card__head"><h2>Largest balances</h2></div><div data-ar-top></div></div></div>
+  <div class="card table-card"><div data-ar-table></div></div></section>
+
+<section class="view" id="v-journal" aria-labelledby="h-jn" hidden><div class="view-head"><div><h1 id="h-jn">Journal</h1><p>Every entry is generated from a source document by a fixed posting rule, so it can be traced back. Manual journals are listed separately.</p></div>
+  <form class="search-row" data-jn-form><div class="field"><label for="jn-src">Source</label><select id="jn-src" name="source"><option value="">All sources</option></select></div>
+    <div class="field"><label for="jn-acc">Account</label><select id="jn-acc" name="account"><option value="">All accounts</option></select></div>
+    <div class="field"><label for="jn-q">Search</label><input id="jn-q" type="search" name="q" placeholder="Entry, reference, memo"></div></form></div>
+  <div class="tiles" data-jn-tiles></div>
+  <div class="card table-card"><div data-jn-table></div><div data-jn-pager></div></div></section>
+
+<section class="view" id="v-trial" aria-labelledby="h-tb" hidden><div class="view-head"><div><h1 id="h-tb">Trial balance · 30 September 2026</h1><p>Opening balance at 31 August, September debits and credits, and the closing balance for every account with activity. Debit balances are positive, credit balances negative.</p></div></div>
+  <div class="card table-card"><div data-tb-table></div></div></section>
+
+<section class="view" id="v-statements" aria-labelledby="h-st" hidden><div class="view-head"><div><h1 id="h-st">Statements</h1><p>Profit and loss for September and the balance sheet at 30 September, straight from the trial balance.</p></div></div>
+  <div class="tiles" data-st-tiles></div>
+  <div class="grid-even"><div class="card"><div class="card__head"><h2>Profit and loss · September 2026</h2></div><div data-st-pnl></div></div>
+    <div class="card"><div class="card__head"><h2>Balance sheet · 30 September 2026</h2></div><div data-st-bs></div></div></div></section>
+
+<section class="view" id="v-close" aria-labelledby="h-cl" hidden><div class="view-head"><div><h1 id="h-cl">Close September</h1><p>The period closes only when every blocking check passes. Each control account must equal its subledger to the cent. The server signs the exact state that passed; any later change needs a new close.</p></div></div>
+  <div class="card table-card"><div class="card__head"><h2>Control accounts vs subledgers</h2></div><div data-cl-recon></div></div>
+  <div class="card table-card"><div class="card__head"><h2>Close checks</h2><label class="check-inline"><input type="checkbox" data-cl-payroll checked> Post September payroll from PayFlow</label></div><div data-cl-checks></div></div>
+  <div class="grid-even"><div class="card"><div class="card__head"><h2>Close the period</h2></div>
+      <div class="field"><label for="cl-by">Closed by</label><input id="cl-by" type="text" value="Maya Kusuma, Finance controller" maxlength="60"></div>
+      <div data-cl-slot></div><div data-cl-msg aria-live="polite"></div></div>
+    <div class="card"><div class="card__head"><h2>Management commentary</h2><span class="chip" data-nv-method>Rules-based</span></div><div data-cl-narrative></div></div></div></section>
+<dialog class="profile" data-inv-dialog aria-labelledby="inv-t"><div class="dialog__head"><h2 id="inv-t">Invoice</h2><button class="icon-btn" type="button" data-inv-close aria-label="Close">{{ icon("x") }}</button></div><div class="dialog__body" data-inv-body></div></dialog>
+{% endblock %}
+{% block footnote %}Synthetic books of a fictitious distributor, amounts in USD, VAT 11% for illustration. Decisions and the close stay in this browser tab.{% endblock %}
+{% block scripts %}<script src="/static/vendor/d3.min.js" defer></script><script src="/static/js/charts.js" defer></script><script src="/static/js/app.js" defer></script><script src="/static/js/demos/common.js" defer></script><script src="/static/js/demos/erp.js" defer></script>{% endblock %}

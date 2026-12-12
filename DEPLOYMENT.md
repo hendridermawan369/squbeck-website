@@ -54,6 +54,7 @@ The site is **not live**. Do not share a URL until §5 checks pass on the Produc
 | `RESEND_API_KEY` or `SMTP_HOST`/`SMTP_PORT`/`SMTP_USER`/`SMTP_PASSWORD` | provider credentials | test credentials or none | port 465 uses TLS, other ports STARTTLS |
 | `NOTIFY_EMAILS` | who receives new-inquiry emails | optional | can also be set on the SQUBECK organization in `/admin/organizations`; if nobody is set, `ADMIN_EMAIL` receives them |
 | `CRON_SECRET` | 32+ random chars | different, or empty to disable | Vercel sends it as `Authorization: Bearer …` to `/api/v1/cron/tick` |
+| `NARRATIVE_AI` / `ANTHROPIC_API_KEY` / `NARRATIVE_MODEL` | `false` until tested | `false` | optional AI rewrite of management summaries; every number is checked against the figures. Leave off unless the owner decides to send figures to the model provider |
 
 Never put secrets in `vercel.json`, the repo, or build logs.
 
@@ -77,7 +78,9 @@ Vercel → Settings → Domains → add `squbeck.<tld>`; create the DNS records 
 One tick (idempotent; a second run in the same period does nothing):
 1. generates due ReportPilot schedules (day of month reached and the latest complete month not yet generated) and queues the draft emails with PDF/Excel/PowerPoint attachments (4 MB cap; larger files are left for download);
 2. sends queued email (up to 50), retrying failures after 5, 10, 20, 40 minutes, then marking them Failed;
-3. deletes public-demo imports, templates and reports older than 24 hours.
+3. deletes public-demo imports, templates and reports older than 24 hours;
+4. moves subscriptions through their lifecycle (renewal reminders, past due, suspension after the grace period, trial end) and emails the billing contact;
+5. drops monitoring events older than 30 days.
 
 Admins can run the same work from `/admin/reports` → **Run due jobs now**. Each tick takes a few seconds for a handful of schedules, well inside `maxDuration` (30 s). If schedules grow to dozens of organizations, move report generation to a worker (Vercel Queues, or a small worker on Render/Fly/Railway reading the same Postgres) and keep the tick as the trigger.
 
@@ -94,3 +97,11 @@ Admins can run the same work from `/admin/reports` → **Run due jobs now**. Eac
 ## 10. Local development
 
 Windows: double-click `START_SERVER.bat` (creates `.venv`, installs, copies `.env.example` → `.env`, migrates SQLite, starts on http://localhost:8000). macOS/Linux: `./start_server.sh`. To sign in to `/admin` locally, put `ADMIN_EMAIL` and an `ADMIN_PASSWORD_HASH` in `.env`.
+
+## 11. Operations for client workspaces (Phase 7)
+
+- **Monitoring**: point an uptime monitor at `GET /healthz` (200 when the database answers). `/admin/health` shows database latency, email outbox, last cron tick, unhandled errors in 24 h, subscriptions, support targets, tenant exports and the demo store. Alerting from the uptime monitor and Vercel's log drains is the owner's choice of provider; nothing is wired yet.
+- **Backups**: enable the managed PostgreSQL provider's point-in-time recovery (Neon keeps history by plan). In addition, export each active workspace monthly from `/admin/health` (signed JSON) and keep the files outside the provider. Test a restore each quarter: it creates `<slug>-restored`, inactive.
+- **Support**: tickets arrive in `/admin/support` and by email to `NOTIFY_EMAILS`; first-response targets are business hours per plan. A written process (who answers, hours, escalation) is needed before the first paid workspace.
+- **MCP**: the endpoint is `https://<domain>/mcp`. Workspace owners create keys in the portal. Give an AI host the URL and the key as a Bearer token; the host must support Streamable HTTP with JSON responses.
+

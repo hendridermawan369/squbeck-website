@@ -34,10 +34,10 @@
 
   D.chip = (text) => {
     const t = String(text || "");
-    const cls = /breached|missed|expired|investigate|^lost$|declining|incomplete|blocked|over budget|over plan|not linked|absent|unmapped/i.test(t) ? "bad"
-      : /paid|matched$|accepted|\bcomplete|verified|active|approved|delivered|hired|checked in|settled|exceeds|registered|met$|on track|on time|within budget|within tolerance|growing|above target|^ok$|^done$|^linked$|^moving$/i.test(t) ? "ok"
+    const cls = /breached|missed|expired|investigate|^lost$|declining|incomplete|blocked|over budget|over plan|not linked|absent|unmapped|inactive|no receipt|above receipt|above tolerance|suspended|responded late/i.test(t) ? "bad"
+      : /paid|matched$|accepted|\bcomplete|verified|active|approved|delivered|hired|checked in|settled|exceeds|registered|met$|on track|on time|within budget|within tolerance|growing|above target|^ok$|^done$|^linked$|^moving$|^received$|variance approved|responded on time|^resolved$|^current$/i.test(t) ? "ok"
       : /exception|partial|short|missing|rework|overdue|separated|rejected|cancel|no show|below|^E\d|full/i.test(t) ? "bad"
-      : /ready|awaiting|pending|unidentified|withholding|submitted|in progress|review|open|interview|shipped|processing|scheduled|waitlist|at risk|watch|order|excess|adjust|within 10%|needs|returned|waiting|held|within 30|unassigned/i.test(t) ? "warn" : /invoiced|draft|new|assigned/i.test(t) ? "info" : "";
+      : /ready|awaiting|pending|unidentified|withholding|submitted|in progress|review|open|interview|shipped|processing|scheduled|waitlist|at risk|watch|order|excess|adjust|within 10%|needs|returned|waiting|held|within 30|unassigned|not received|partly received|not invoiced|past due|due soon|invited/i.test(t) ? "warn" : /invoiced|draft|new|assigned/i.test(t) ? "info" : "";
     return `<span class="chip ${cls ? "chip--" + cls : ""}">${esc(t || "–")}</span>`;
   };
 })();

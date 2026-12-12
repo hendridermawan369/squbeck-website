@@ -1,0 +1,16 @@
+{% extends "layouts/base.html" %}
+{% block header %}{% endblock %}{% block footer %}{% endblock %}
+{% block main_wrap %}
+<main id="main" class="portal-auth"><div class="portal-auth__card" data-invite="{{ token }}">
+  <a href="/" aria-label="SQUBECK home"><img src="/static/img/logo/squbeck-logo-horizontal-light.svg" alt="SQUBECK" width="132" height="30"></a>
+  <h1>Set your password</h1>
+  <p class="small muted" data-inv-info>Checking your invitation…</p>
+  <div data-inv-result aria-live="assertive"></div>
+  <form class="stack-form" data-invite-form hidden novalidate>
+    <div class="field"><label for="iv-name">Your name</label><input id="iv-name" name="name" type="text" autocomplete="name" required minlength="2" maxlength="120"></div>
+    <div class="field"><label for="iv-pass">Password</label><input id="iv-pass" name="password" type="password" autocomplete="new-password" required minlength="12"><p class="small muted">At least 12 characters with letters and digits.</p></div>
+    <div class="btn-row"><button class="btn btn--primary" type="submit">Set password</button></div>
+  </form>
+</div></main>
+{% endblock %}
+{% block scripts %}<script src="/static/js/portal.js" defer></script>{% endblock %}

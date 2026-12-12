@@ -90,16 +90,16 @@
     {{ section_head("03", "Automation", "From scattered files to a report someone can trust", "This is the pipeline every SQUBECK module is built on. The status line shows what runs on this website today.", id="auto-h") }}
     <ol class="pipeline">
       {% for n, t, d, s in [
-        ("Input", "Spreadsheets & exports", "Excel, CSV, bank statements and system exports from each team.", "Concept"),
-        ("Validate", "Check and reject", "Required fields, types, duplicates and references are checked before anything is saved.", "Concept"),
+        ("Input", "Spreadsheets & exports", "Excel, CSV, bank statements and system exports from each team.", "Functional Demo"),
+        ("Validate", "Check and reject", "Required fields, types, duplicates and references are checked before anything is saved.", "Functional Demo"),
         ("Normalise", "One record per thing", "One customer, one employee, one invoice, linked across files.", "Functional Demo"),
         ("Calculate", "KPIs in Python/SQL", "Days to invoice, unbilled value, headcount on a date. Never typed in by hand.", "Functional Demo"),
         ("Review", "Human decisions", "Exceptions go to a named reviewer. Nothing is closed automatically.", "Functional Demo"),
-        ("Report", "Dashboard & monthly pack", "Interactive dashboard today; scheduled PDF, PowerPoint and Excel reports are planned.", "Concept")] %}
+        ("Report", "Dashboard & monthly pack", "Dashboards and reports users build themselves, plus monthly PDF, PowerPoint and Excel packs with approval.", "Functional Demo")] %}
       <li><span class="mono">{{ "%02d" | format(loop.index) }} · {{ n }}</span><strong>{{ t }}</strong><p>{{ d }}</p>{{ status(s) }}</li>
       {% endfor %}
     </ol>
-    <p class="small muted">"Functional Demo" steps run in the two portfolio demos on prepared synthetic data. The import and scheduled-report steps are not built yet.</p>
+    <p class="small muted">Every step runs in the portfolio demos on synthetic data. Scheduled delivery by email needs an email provider and a cron trigger on the deployment; no client runs this in production yet.</p>
   </div>
 </section>
 

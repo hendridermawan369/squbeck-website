@@ -1,0 +1,15 @@
+{% extends "admin/_shell.html" %}
+{% block admin_actions %}<button class="btn btn--secondary btn--small" type="button" data-logout>Sign out</button>{% endblock %}
+{% block main %}
+<div class="app" data-saas="support"><div class="wrap">
+  <div class="app__head"><div><h1>Support desk</h1><p>Tickets from every client workspace, ordered by first-response due time. Targets are business hours per plan in the client's time zone. Internal notes are never shown to the client.</p></div></div>
+  <div class="kpis" data-sp-kpis></div>
+  <div class="toolbar"><div class="field"><label for="sp-status">Status</label><select id="sp-status" data-sp-status><option value="">Open, in progress, waiting</option></select></div>
+    <div class="field"><label for="sp-pri">Priority</label><select id="sp-pri" data-sp-pri><option value="">All</option><option>P1</option><option>P2</option><option>P3</option></select></div></div>
+  <div class="split-pane">
+    <div class="card"><h2>Queue</h2><div data-sp-list><p class="loading">Loading…</p></div></div>
+    <div class="card" aria-live="polite"><h2>Ticket</h2><div data-sp-detail><p class="sub">Select a ticket.</p></div></div>
+  </div>
+</div></div>
+{% endblock %}
+{% block scripts %}<script src="/static/js/demos/common.js" defer></script><script src="/static/js/admin/saas.js" defer></script>{% endblock %}

@@ -9,7 +9,7 @@ from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from .api import admin, admin_ops, auth, clinic, cron, databridge, demos, docuflow, finsight, payflow, salespulse, servicetrack, stockiq, hris, inquiries, public, reportpilot, school, showcase, timeops
+from .api import admin, admin_ops, auth, clinic, cron, databridge, demos, docuflow, erp, finsight, hris, inquiries, mcp, payflow, portal, public, reportpilot, saas_admin, salespulse, school, servicetrack, showcase, stockiq, studio, timeops
 from .config import ROOT, settings
 from .web import pages
 
@@ -34,7 +34,7 @@ async def security_headers(request: Request, call_next):
     h.setdefault("X-Frame-Options", "DENY")
     if not settings.is_dev:
         h.setdefault("Strict-Transport-Security", "max-age=63072000; includeSubDomains")
-    if request.url.path.startswith(("/api/v1/admin", "/api/v1/auth", "/admin")):
+    if request.url.path.startswith(("/api/v1/admin", "/api/v1/auth", "/admin", "/api/v1/portal", "/portal", "/mcp")):
         h["Cache-Control"] = "no-store"
     if request.url.path.startswith("/api/v1/inquiries") or request.url.path.startswith("/api/v1/briefs"):
         h["Cache-Control"] = "no-store"
@@ -49,6 +49,8 @@ def _wants_html(request: Request) -> bool:
 async def http_error(request: Request, exc: StarletteHTTPException):
     if request.url.path.startswith("/admin") and exc.status_code == 401:
         return RedirectResponse("/admin/login")
+    if request.url.path.startswith("/portal") and exc.status_code == 401:
+        return RedirectResponse("/portal/login")
     if _wants_html(request):
         tpl = "pages/404.html" if exc.status_code == 404 else "pages/error.html"
         return pages.render(request, tpl, status_code=exc.status_code, title="Page not found" if exc.status_code == 404 else "Error",
@@ -66,18 +68,48 @@ async def validation_error(request: Request, exc: RequestValidationError):
     return JSONResponse({"detail": "Please check the highlighted fields.", "errors": errors}, status_code=422)
 
 
+def record_error(path: str, exc: Exception) -> None:
+    """Best effort: store the error for the admin health page. Never raises."""
+    from .database import SessionLocal
+    from .models import AppEvent
+    if SessionLocal is None:
+        return
+    try:
+        with SessionLocal() as db:
+            db.add(AppEvent(level="error", kind="unhandled", path=path[:200], detail={"type": type(exc).__name__, "message": str(exc)[:200]}))
+            db.commit()
+    except Exception:  # noqa: BLE001
+        log.exception("Could not record the error event.")
+
+
 @app.exception_handler(Exception)
 async def unhandled(request: Request, exc: Exception):
     log.exception("Unhandled error on %s", request.url.path)
+    record_error(request.url.path, exc)
     if _wants_html(request):
         return pages.render(request, "pages/error.html", status_code=500, title="Error", description="", code=500, noindex=True)
     return JSONResponse({"detail": "Something went wrong on our side. Nothing was lost; please retry."}, status_code=500)
 
 
-for r in (public.router, inquiries.router, auth.router, admin.router, admin_ops.router, cron.router, timeops.router, school.router, clinic.router, finsight.router, payflow.router, servicetrack.router, stockiq.router, salespulse.router, docuflow.router, demos.router, hris.router, showcase.router, databridge.router, reportpilot.router, pages.router):
+for r in (mcp.router, erp.router, studio.router, portal.router, saas_admin.router, public.router, inquiries.router, auth.router, admin.router, admin_ops.router, cron.router, timeops.router, school.router, clinic.router, finsight.router, payflow.router, servicetrack.router, stockiq.router, salespulse.router, docuflow.router, demos.router, hris.router, showcase.router, databridge.router, reportpilot.router, pages.router):
     app.include_router(r)
 
 app.mount("/static", StaticFiles(directory=str(ROOT / "frontend" / "static")), name="static")
+
+
+@app.get("/healthz", include_in_schema=False)
+def healthz():
+    """Uptime probe: 200 when the database answers, 503 otherwise. No details are exposed."""
+    from sqlalchemy import text
+    from .database import SessionLocal
+    if SessionLocal is None:
+        return JSONResponse({"status": "no-database"}, status_code=503)
+    try:
+        with SessionLocal() as db:
+            db.execute(text("SELECT 1"))
+        return JSONResponse({"status": "ok"}, headers={"Cache-Control": "no-store"})
+    except Exception:  # noqa: BLE001
+        return JSONResponse({"status": "unavailable"}, status_code=503, headers={"Cache-Control": "no-store"})
 
 
 @app.get("/favicon.ico", include_in_schema=False)

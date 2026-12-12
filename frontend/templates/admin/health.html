@@ -1,0 +1,20 @@
+{% extends "admin/_shell.html" %}
+{% block admin_actions %}<button class="btn btn--secondary btn--small" type="button" data-logout>Sign out</button>{% endblock %}
+{% block main %}
+<div class="app" data-saas="health"><div class="wrap">
+  <div class="app__head"><div><h1>Health and backups</h1><p>Live checks of this deployment. Database-level backups are the managed PostgreSQL provider's point-in-time recovery; tenant exports below are per workspace, signed, and restore into a new inactive workspace.</p></div>
+    <div class="btn-row"><button class="btn btn--secondary btn--small" type="button" data-hc-refresh>Run checks again</button></div></div>
+  <div data-hc-status></div>
+  <div class="health-grid" data-hc-checks><p class="loading">Loading…</p></div>
+  <div class="split-pane">
+    <div class="card"><h2>Export a workspace</h2><div data-bk-orgs><p class="loading">Loading…</p></div></div>
+    <div class="card"><h2>Restore from an export</h2>
+      <form class="stack-form" data-bk-restore><div class="field"><label for="bk-file">Export file (.json, up to 20 MB)</label><input id="bk-file" name="file" type="file" accept="application/json,.json" required></div>
+        <div class="btn-row"><button class="btn btn--primary btn--small" type="submit">Verify and restore</button></div><div data-bk-msg aria-live="polite"></div></form>
+      <p class="small muted">Restoring never overwrites a workspace. Passwords, invitations and API keys are not part of an export: activate the restored organization, then resend invitations.</p></div>
+  </div>
+  <div class="card table-card"><div class="card__head"><h2>Backup history</h2></div><div data-bk-history></div></div>
+  <div class="card table-card"><div class="card__head"><h2>Recent unhandled errors</h2></div><div data-hc-errors></div></div>
+</div></div>
+{% endblock %}
+{% block scripts %}<script src="/static/js/demos/common.js" defer></script><script src="/static/js/admin/saas.js" defer></script>{% endblock %}

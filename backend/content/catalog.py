@@ -927,6 +927,90 @@ for _cap in CAPABILITIES:
             "SLA clocks on a business calendar with customer pauses, at-risk and breach escalation, dispatch suggestions and monthly compliance run in the "
             "ServiceTrack demo. A technician mobile app and notifications are Concept."))
 
+# --------------------------------------------------------------------------- Phase 7 (owner request 12 Dec 2026; demos and platform, not validated)
+DEMO_ERP = "/portfolio/procure-to-pay-and-general-ledger/demo"
+DEMO_STUDIO = "/portfolio/dashboard-report-and-workflow-builder/demo"
+PROJECTS.extend([
+    _p6("procure-to-pay-and-general-ledger", "Ledger & procurement", "Procure-to-pay and general ledger with period close",
+        "Requisitions with an approval matrix, three-way match, payment proposal, receivables, automatic journals, statements and a signed close",
+        ["ERP", "Finance"], ["purchasing", "accounting", "finance"], [],
+        "A distributor runs purchasing in email, keys supplier invoices into accounting without checking them against what arrived, and "
+        "closes the month by reconciling spreadsheets. Nobody can say whether payables, receivables or stock in the ledger agree with the detail.",
+        ["Purchase requisitions routed by amount and budget status through an approval matrix that can be redesigned in the workflow builder.",
+         "Three-way match of every supplier invoice against the PO price and the quantity received, with a price tolerance; holds need a decision.",
+         "Automatic journals from goods receipts, supplier invoices, payments, sales invoices, stock issues, customer receipts and the PayFlow payroll, "
+         "with inventory at standard cost and purchase price variance.",
+         "Trial balance, profit and loss and balance sheet; control accounts reconciled to the payables, receivables, received-not-invoiced and stock subledgers.",
+         "Payment proposal with the approvers each payment needs, holding back suppliers whose bank details changed; a period close that signs the exact state that passed its checks."],
+        "Synthetic books of a fictitious distributor for September 2026, amounts in USD; VAT at 11% is for illustration. Decisions and the close stay in your browser tab.",
+        "Not a client project, so there are no business results to report. A pilot would measure days to close, invoices posted without a check and unreconciled differences at month end.",
+        ["FastAPI", "Python posting engine", "HMAC-signed close", "SQLite (read-only demo store)", "D3.js", "pytest"]),
+    _p6("dashboard-report-and-workflow-builder", "Studio", "Dashboard, report and workflow builder",
+        "Dashboards and reports defined by users over whitelisted sources, approval routes tested on sample records, rules-based summaries",
+        ["Dashboard", "SaaS"], ["hris", "purchasing"], ["reportpilot"],
+        "Every new chart, report column or approval rule becomes a change request to a developer, so managers wait weeks for small changes "
+        "and approval rules live in people's heads.",
+        ["Dashboard builder: numbers, bars, ranked bars, trend lines and tables from five data sources, with filters, grouping by up to two fields and time grains.",
+         "Report builder: columns, filters, sort and subtotals, with the full result downloaded as Excel or CSV.",
+         "Workflow builder: approval steps with conditions, response times and escalation for purchase requisitions, leave requests and vendor payments, "
+         "tested on real sample records before use, with a warning when a record would pass without any approval.",
+         "Rules-based dashboard summaries in plain English, built only from the widget figures.",
+         "Definitions are JSON: they can be exported, imported, saved per organization in the Client Portal and read by an approved AI client over MCP."],
+        "Synthetic data from the other demos. Queries run over whitelisted sources and fields only; a definition cannot reach any other table. Definitions stay in your browser tab.",
+        "Not a client project, so there are no business results to report. A pilot would measure how many report and approval changes users make without a developer.",
+        ["FastAPI", "Python query engine (no SQL from users)", "openpyxl", "D3.js", "Vanilla JavaScript", "pytest"]),
+])
+PROJECTS.append({
+    "slug": "client-portal-and-saas-operations", "short": "Client Portal", "title": "Client Portal and SaaS operations",
+    "subtitle": "Workspaces with roles, subscriptions, support with response targets, tenant backup and restore, monitoring and an MCP endpoint",
+    "type": "Own Product", "year": 2026, "categories": ["SaaS"], "suites": [], "lines": [], "capabilities": ["reportpilot"], "demo": False,
+    "image": "/static/img/screens/client-portal-and-saas-operations.png",
+    "problem": "Selling software as a service needs more than the application: someone has to create workspaces, control who signs in, renew or "
+               "suspend subscriptions, answer support within an agreed time, restore a customer's data and know when something breaks.",
+    "built": ["Provisioning: an admin creates a workspace, its first branch, a 30-day trial and an emailed invitation for the owner in one step.",
+              "Client Portal with owner, manager and viewer roles, seat limits, saved dashboards, reports and workflows, approved monthly reports and support tickets.",
+              "Subscription lifecycle: activate, renew, suspend, reinstate and cancel, with reminders, automatic past-due and read-only suspension after a grace period.",
+              "Support desk with business-hour response targets per plan, internal notes and email replies.",
+              "Tenant export with checksum and signature, and restore into a new inactive workspace; health page for database, email, scheduled jobs, errors and backups.",
+              "MCP endpoint: workspace owners issue keys; an approved AI client can read dashboards, reports, tickets and the subscription, and only draft a ticket for a person to submit."],
+    "constraints": "Runs in this deployment's private admin area and for invited workspaces only, so there is no public live demo; the screenshots show a test "
+                   "workspace with synthetic data. Plans carry no prices: prices are agreed per contract. Data views use the synthetic demo sources until a pilot connects a client's systems.",
+    "role": "SQUBECK designed the platform, the security model and the tests.",
+    "tech": ["FastAPI", "SQLAlchemy + Alembic", "PostgreSQL", "Signed sessions + CSRF", "Tenant guard", "Model Context Protocol (JSON-RPC)", "pytest", "Playwright"],
+    "outcome": "No client workspace exists yet. The platform is tested end to end on SQLite and PostgreSQL; it has not run a paying customer.",
+})
+GALLERIES_P7 = {
+    "procure-to-pay-and-general-ledger": [("requisitions", "Requisitions with approval routes"), ("match", "Three-way match decisions"), ("statements", "Profit and loss and balance sheet"), ("close", "Reconciliations and period close")],
+    "dashboard-report-and-workflow-builder": [("dashboard", "Dashboard builder"), ("widget", "Widget editor with preview"), ("report", "Report builder with subtotals"), ("workflow", "Workflow builder with simulation")],
+    "client-portal-and-saas-operations": [("portal", "Client Portal overview"), ("support", "Support ticket with response target"), ("subscriptions", "Admin: subscriptions and provisioning"), ("health", "Admin: health and backups")],
+}
+_P7_MODULES = {
+    "purchasing": {"Purchase Requisition": DEMO_ERP + "#requisitions", "Purchase Order": DEMO_ERP + "#requisitions", "Goods Receipt": DEMO_ERP + "#requisitions",
+                   "Three-Way Match": DEMO_ERP + "#match", "Purchasing Settings & Approval Matrix": DEMO_STUDIO + "#workflow"},
+    "accounting": {"Chart of Accounts": DEMO_ERP + "#trial", "GL Journals": DEMO_ERP + "#journal", "Trial Balance": DEMO_ERP + "#trial",
+                   "Close Checklist & Period Lock": DEMO_ERP + "#close"},
+    "finance": {"Payment Proposals & Batches": DEMO_ERP + "#payments"},
+    "hris": {"Workflow Approval": DEMO_STUDIO + "#workflow"},
+}
+for _s in SUITES:
+    for _, _mods in _s["module_groups"]:
+        for _m in _mods:
+            _ev = _P7_MODULES.get(_s["slug"], {}).get(_m["name"])
+            if _ev:
+                _m["status"], _m["evidence"] = FD, _ev
+_LAYER_NOTES = {
+    "Workflow": ("Functional Demo", "Fixed stages run in every demo. A configurable workflow builder (conditions, response times, escalation, simulation on sample records) "
+                                    "runs in the Studio demo, and its requisition route drives the ERP demo."),
+    "Automation": ("Functional Demo", "Rule-based matching, posting, import validation, scheduled reports, subscription renewals and email retries run; scheduled jobs need a cron trigger on the deployment."),
+    "AI Agent": ("Concept", "Management summaries are written by rules from the figures. An optional AI rewrite is built with a check that rejects any number "
+                            "not in the figures; it is switched off on this site, so no AI model is called here."),
+    "MCP": ("In Development", "A read-only MCP endpoint for Client Portal workspaces (owner-issued keys, audit log, rate limit; one tool can draft a support ticket for a "
+                      "person to submit) is tested at protocol level. It has not been used with a client's AI host yet."),
+}
+for _l in LAYERS:
+    if _l["name"] in _LAYER_NOTES:
+        _l["status"], _l["note"] = _LAYER_NOTES[_l["name"]]
+
 GALLERIES = {
     "work-order-to-cash-reconciliation": [("overview", "Billing summary: KPIs for the selected period, invoiced vs collected, unbilled ageing"),
         ("billing", "Ready to bill: accepted jobs as cards, oldest first, with invoice-draft action and undo"),
@@ -945,6 +1029,7 @@ GALLERIES = {
 }
 GALLERIES.update(GALLERIES_P5)
 GALLERIES.update(GALLERIES_P6)
+GALLERIES.update(GALLERIES_P7)
 for _p in PROJECTS:
     _p["gallery"] = [{"src": f"/static/img/screens/{_p['slug']}/{k}.png", "caption": c} for k, c in GALLERIES.get(_p["slug"], [])]
 

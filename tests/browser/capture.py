@@ -1,6 +1,9 @@
 """Browser QA: real screenshots, console/CSP errors and horizontal overflow at four widths.
 
-    python tests/browser/capture.py http://127.0.0.1:8000 [--cards-only]
+    python tests/browser/capture.py http://127.0.0.1:8000 [--cards-only] [--admin <email> <password-file>]
+
+With --admin, a test client workspace is created through the API (tests/browser/portal_setup.py) and the Client
+Portal and admin SaaS pages are captured and checked too.
 
 Writes docs/screenshots/<width>/<page>.png and frontend/static/img/screens/*.png (portfolio card images),
 plus docs/screenshots/report.json. Exit code 1 if any page has console errors or overflow.
@@ -14,6 +17,12 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parents[2]
 BASE = sys.argv[1].rstrip("/") if len(sys.argv) > 1 else "http://127.0.0.1:8000"
 CARDS_ONLY = "--cards-only" in sys.argv
+ADMIN = (sys.argv[sys.argv.index("--admin") + 1], Path(sys.argv[sys.argv.index("--admin") + 2]).read_text().strip()) if "--admin" in sys.argv else None
+AUTH_PAGES = {
+    "portal-overview": "/portal", "portal-support": "/portal#support", "portal-dashboard": "/portal#dashboard", "portal-workflow": "/portal#workflow",
+    "portal-team": "/portal#team", "portal-keys": "/portal#keys", "portal-subscription": "/portal#subscription",
+    "admin-subscriptions": "/admin/subscriptions", "admin-support": "/admin/support", "admin-health": "/admin/health",
+}
 PAGES = {
     "home": "/", "about": "/about", "services": "/services", "solutions": "/solutions",
     "line-engineering": "/solutions/lines/engineering-support-services", "suite-hris": "/solutions/suites/hris",
@@ -45,6 +54,11 @@ PAGES = {
     "demo-docuflow": "/portfolio/vendor-document-intake-and-approval/demo",
     "demo-docuflow-completeness": "/portfolio/vendor-document-intake-and-approval/demo#completeness",
     "demo-databridge": "/portfolio/databridge-excel-import/demo",
+    "demo-erp": "/portfolio/procure-to-pay-and-general-ledger/demo", "demo-erp-match": "/portfolio/procure-to-pay-and-general-ledger/demo#match",
+    "demo-erp-journal": "/portfolio/procure-to-pay-and-general-ledger/demo#journal", "demo-erp-close": "/portfolio/procure-to-pay-and-general-ledger/demo#close",
+    "demo-studio": "/portfolio/dashboard-report-and-workflow-builder/demo", "demo-studio-report": "/portfolio/dashboard-report-and-workflow-builder/demo#report",
+    "demo-studio-workflow": "/portfolio/dashboard-report-and-workflow-builder/demo#workflow",
+    "project-client-portal": "/portfolio/client-portal-and-saas-operations", "portal-login": "/portal/login",
     "how-we-work": "/how-we-work", "contact": "/contact", "solution-builder": "/solution-builder",
     "privacy": "/privacy", "terms": "/terms", "admin-login": "/admin/login", "not-found": "/this-page-does-not-exist",
 }
@@ -66,6 +80,49 @@ def settle(page):
     page.evaluate("document.querySelectorAll('.reveal').forEach(e => { e.classList.add('is-in'); e.style.transitionDelay = '0ms'; })")
     page.wait_for_timeout(800)
     page.wait_for_timeout(500)
+
+
+def sign_in(page):
+    """Admin and portal sessions in this browser context (cookies are shared by page.request)."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import portal_setup
+    info = portal_setup.setup(BASE, *ADMIN)
+    page.request.post(BASE + "/api/v1/auth/login", data={"email": ADMIN[0], "password": ADMIN[1]})
+    page.request.post(BASE + "/api/v1/portal/auth/login", data={"workspace": info["workspace"], "email": info["email"], "password": info["password"]})
+    return info
+
+
+def gallery_p7(page, out):
+    def shot(slug, key):
+        (out / slug).mkdir(exist_ok=True)
+        page.wait_for_timeout(900)
+        page.screenshot(path=str(out / slug / f"{key}.png"))
+    def view(slug, v):
+        page.goto(f"{BASE}/portfolio/{slug}/demo#{v}")
+        settle(page)
+        page.wait_for_selector(f"#v-{v}:not([hidden])")
+    e = "procure-to-pay-and-general-ledger"
+    page.goto("about:blank")
+    view(e, "requisitions"); page.wait_for_selector("[data-rq-table] table"); shot(e, "requisitions")
+    view(e, "match"); page.wait_for_selector("[data-mt-table] table"); shot(e, "match")
+    view(e, "statements"); page.wait_for_selector("[data-st-pnl] .quote-line"); shot(e, "statements")
+    view(e, "close"); page.wait_for_selector("[data-cl-checks] table"); page.evaluate("window.scrollTo(0, 520)"); shot(e, "close")
+    st = "dashboard-report-and-workflow-builder"
+    view(st, "dashboard"); page.wait_for_selector("[data-dash] .widget svg"); page.wait_for_timeout(1200); shot(st, "dashboard")
+    page.get_by_role("button", name="Add widget").click(); page.select_option("#wf-g1", "region"); page.click("[data-wpreview]"); page.wait_for_selector("[data-wprev] svg"); shot(st, "widget")
+    page.click("[data-wdlg-close]")
+    view(st, "report"); page.wait_for_selector("[data-rb-table] table"); page.wait_for_selector("[data-rb-sub] table"); shot(st, "report")
+    view(st, "workflow"); page.wait_for_selector("[data-wf-stepstats] table"); shot(st, "workflow")
+    if not ADMIN:
+        return
+    cp = "client-portal-and-saas-operations"
+    (out / cp).mkdir(exist_ok=True)
+    page.goto(BASE + "/portal#overview"); settle(page); page.wait_for_selector("[data-ov-tiles] .tile"); shot(cp, "portal")
+    page.screenshot(path=str(out / f"{cp}.png"))
+    page.goto(BASE + "/portal#support"); settle(page); page.wait_for_selector("[data-tk]"); page.locator("[data-tk]", has_text="SUP-00001").click()
+    page.wait_for_selector("[data-tk-msgs] .msg"); shot(cp, "support")
+    page.goto(BASE + "/admin/subscriptions"); settle(page); page.locator("[data-t]", has_text="Northwind").click(); page.wait_for_selector("[data-tenant] h3"); shot(cp, "subscriptions")
+    page.goto(BASE + "/admin/health"); settle(page); page.wait_for_selector("[data-hc-checks] .health-card"); shot(cp, "health")
 
 
 def gallery(page, out):
@@ -184,7 +241,9 @@ def main():
                                 ("field-service-sla-tracking", "/portfolio/field-service-sla-tracking/demo", "[data-st-queue] table"),
                                 ("multi-warehouse-inventory-planning", "/portfolio/multi-warehouse-inventory-planning/demo", "[data-si-chart0] svg"),
                                 ("sales-performance-and-pipeline", "/portfolio/sales-performance-and-pipeline/demo", "[data-sp-chart0] svg"),
-                                ("vendor-document-intake-and-approval", "/portfolio/vendor-document-intake-and-approval/demo", "[data-in-table] table")]:
+                                ("vendor-document-intake-and-approval", "/portfolio/vendor-document-intake-and-approval/demo", "[data-in-table] table"),
+                                ("procure-to-pay-and-general-ledger", "/portfolio/procure-to-pay-and-general-ledger/demo", "[data-rq-table] table"),
+                                ("dashboard-report-and-workflow-builder", "/portfolio/dashboard-report-and-workflow-builder/demo", "[data-dash] .widget svg")]:
             page.goto(BASE + path)
             settle(page)
             page.wait_for_selector(sel)
@@ -200,6 +259,9 @@ def main():
         page.evaluate("document.querySelector('[data-v-tiles]').scrollIntoView({block: 'start'}); window.scrollBy(0, -80)")
         page.wait_for_timeout(500)
         page.screenshot(path=str(out / "databridge-import.png"))
+        if ADMIN:
+            sign_in(page)
+        gallery_p7(page, out)
         gallery(page, out)
         ctx.close()
         if CARDS_ONLY:
@@ -213,7 +275,11 @@ def main():
             page.on("pageerror", lambda e: errors.append(str(e)))
             folder = ROOT / "docs" / "screenshots" / str(width)
             folder.mkdir(parents=True, exist_ok=True)
-            for name, path in PAGES.items():
+            pages = dict(PAGES)
+            if ADMIN:
+                sign_in(page)
+                pages.update(AUTH_PAGES)
+            for name, path in pages.items():
                 errors.clear()
                 if "#" in path:
                     page.goto("about:blank")

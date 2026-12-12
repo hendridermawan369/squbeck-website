@@ -38,8 +38,10 @@ def test_counts_and_honest_statuses(client):
             if m["status"] != "Concept":
                 assert m["evidence"] and client.get(m["evidence"]).status_code == 200
     for layer in c.LAYERS:
-        if layer["name"] in ("AI Agent", "Agentic AI", "WhatsApp", "MCP"):
+        if layer["name"] in ("AI Agent", "Agentic AI", "WhatsApp"):
             assert layer["status"] == "Concept"
+        if layer["name"] == "MCP":  # endpoint exists (Phase 7) but has not been used with a client's AI host
+            assert layer["status"] in ("Concept", "In Development") and "has not been used" in layer["note"]
 
 
 def test_portfolio_only_lists_projects_with_real_demos_and_images(client):
