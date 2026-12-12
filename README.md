@@ -25,11 +25,15 @@ Admin password hash: `python scripts/hash_password.py`.
 |---|---|
 | `/` `/about` `/services` `/how-we-work` | Marketing pages |
 | `/solutions` | 4 business lines, 17 suites, 10 capabilities, AI/channel layers, statuses |
-| `/portfolio` | Completed work (5 independent demos + this website), category filter |
+| `/portfolio` | Completed work (9 independent demos + this website), category filter |
 | `/portfolio/work-order-to-cash-reconciliation/demo` | Working demo: work order → invoice → payment matching |
 | `/portfolio/human-resources-information-system/demo` | Working demo: HRIS modules, employee profile, monthly HR report and leave audit |
 | `/portfolio/databridge-excel-import/demo` | Working demo: Excel/CSV import (work orders, employees, bank statements) with mapping, validation, commit, rollback |
 | `/portfolio/distributor-ordering-portal/demo`, `/portfolio/training-and-events-hub/demo` | Working demos: B2B ordering with server-checked rules; sessions, tickets and check-in |
+| `/portfolio/attendance-and-overtime-engine/demo` | TimeOps: punches → timecards, exceptions and payroll input under editable shift rules |
+| `/portfolio/school-fee-collection/demo` | School fees: virtual-account allocation, unidentified payments, arrears and reminders |
+| `/portfolio/clinic-and-pharmacy-operations/demo` | Clinic & pharmacy: claims, expiry, FEFO picking, reorder proposal |
+| `/portfolio/finance-cash-and-budget-insight/demo` | FinSight: cash position, 13-week forecast scenarios, aging, budget vs actual, close |
 | `/contact`, `/solution-builder` | Inquiry forms (stored with reference numbers) |
 | `/admin` | Private inquiry pipeline |
 | `/admin/organizations`, `/admin/reports`, `/admin/outbox` | Organizations and branches, scheduled reports with approval, email outbox |
@@ -48,7 +52,7 @@ python tests/browser/flows.py http://127.0.0.1:8000 <admin-email> <password-file
 ## Demo data
 
 `demo_data/demo.sqlite` and `backend/content/suite_samples.json` are generated from the owner's synthetic workbooks:
-`python scripts/build_demo_data.py <folder-with-*_DEMO_SQUBECK.xlsx>` then `python scripts/build_demo_data_ext.py <same folder>` (needs `requirements-dev.txt`). Rules: BUSINESS_RULES.md §3.
+`python scripts/build_demo_data.py <folder-with-*_DEMO_SQUBECK.xlsx>`, then `python scripts/build_demo_data_ext.py <same folder>`, then `python scripts/build_demo_data_phase5.py` (needs `requirements-dev.txt`). Rules: BUSINESS_RULES.md §3.
 
 ## Documentation
 

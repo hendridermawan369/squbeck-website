@@ -50,6 +50,13 @@ browser ──► FastAPI (backend/main.py)
 - `backend/jobs.py` + `/api/v1/cron/tick` (Bearer `CRON_SECRET`): scheduled ReportPilot drafts, email delivery, demo-data expiry. See DEPLOYMENT.md §7.
 - ReportPilot renders PDF (ReportLab), Excel (openpyxl) and PowerPoint (python-pptx, native charts) from the same frozen snapshot.
 
+## Phase 5 demo modules
+
+- `backend/modules/datasets.py`: one response shape for read-only module views (tiles, two charts, columns with kinds, filters, paging); rendered by `frontend/static/js/demos/datasets.js` and the `ds_view` macro.
+- `backend/modules/timeops/engine.py`: pure-function attendance engine (mapping, de-duplication, roster placement, rules, corrections); `backend/api/timeops.py` runs it per request with rules and corrections from the browser.
+- `backend/api/school.py` (oldest-first allocation, candidate scoring, reminders), `backend/api/clinic.py` (FEFO, reorder), `backend/api/finsight.py` (forecast, aging, budget), `ds_manpower` in `backend/api/hris.py`.
+- All read the immutable demo store; reviewer decisions live in `sessionStorage`. Moving any of them to a client means new tenant tables (`TenantMixin`) and write endpoints, not changes to the rules.
+
 ## Data model (live tables)
 
 See `migrations/versions/` (latest: `c4d1e7a9f203_tenants_outbox_schedules`). Lead statuses: New → Contacted → Discovery → Proposal → Negotiation → Won/Lost. Every status change, note and export writes an `audit_logs` row.

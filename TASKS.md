@@ -49,7 +49,15 @@ Updated 9 Dec 2026, second pass: theme v2 from owner references + Phase 3 DataBr
 - [x] DataBridge bank-statement target feeding work-to-cash receipt matching
 - [x] 73 pytest tests; 15 browser flows on dev and PostgreSQL
 
+## Done in pass 6 (Phase 5 as demos, owner request 12 Dec 2026)
+- [x] Synthetic data for school fees, clinic & pharmacy, finance, raw time punches and the manpower plan (`scripts/build_demo_data_phase5.py`)
+- [x] Shared module view (`backend/modules/datasets.py` + `frontend/static/js/demos/datasets.js`)
+- [x] TimeOps engine demo, school fee collection, clinic & pharmacy operations, FinSight, HRIS manpower plan
+- [x] Catalog: 4 new projects, 2 new portfolio categories (Education, Healthcare), 13 more modules and 2 business lines at Functional Demo with evidence links; TimeOps and FinSight capabilities at Functional Demo
+- [x] 98 pytest tests; 19 browser flows on dev SQLite and production mode on PostgreSQL; capture clean
+
 ## Blocked (needs the owner)
+- [ ] Show the Phase 5 demos to one school, one clinic and one finance manager before calling any of them a product (spec §28 gate)
 - [ ] Connect GitHub to Claude or push the repo yourself (DEPLOYMENT §1)
 - [ ] Create Vercel Pro project and Neon databases, set env vars (DEPLOYMENT §2–4)
 - [ ] Run release checklist on Preview and Production URLs (DEPLOYMENT §5)

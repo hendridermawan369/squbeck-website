@@ -1,0 +1,29 @@
+{% extends "layouts/app.html" %}
+{% from "components/icons.html" import icon, ic %}
+{% from "components/ds_view.html" import ds_view, nav %}
+{% set app_title = "Clinic & Pharmacy" %}{% set app_role = "Clinic administrator" %}{% set app_initials = "CA" %}
+{% block sidenav %}{{ nav([("calendar", "Clinic", [("appointments", "Appointments"), ("billing", "Billing & claims")]),
+  ("receipt", "Pharmacy", [("stock", "Stock & expiry"), ("dispense", "Dispense (FEFO)"), ("reorder", "Reorder proposal")])]) }}{% endblock %}
+{% block topbar_tools %}<span class="chip chip--info hide-sm">3 branches · data to 30 Sep 2026</span>{% endblock %}
+{% block views %}
+{{ ds_view("appointments", "/api/v1/demos/clinic", "Appointments", "Bookings, walk-ins and follow-ups across three branches. Patients appear only as pseudonymous references.") }}
+{{ ds_view("billing", "/api/v1/demos/clinic", "Billing & claims", "Every completed visit is billed; insurer and corporate visits become claims. Rejections are tracked by reason so the front desk can fix the cause.") }}
+{{ ds_view("stock", "/api/v1/demos/clinic", "Stock & expiry", "Pharmacy lots with bin, expiry and status. Expired and quarantined lots can never be dispensed.") }}
+<section class="view" id="v-dispense" aria-labelledby="h-di" hidden><div class="view-head"><div><h1 id="h-di">Dispense (FEFO)</h1><p>The server picks lots first-expiry-first-out from released stock, skipping expired, quarantined and short-dated lots. This shows which bins to pick from; stock is not changed in the demo.</p></div></div>
+  <div class="grid-main"><form class="card stack-form" data-fefo-form>
+    <div class="field"><label for="fe-sku">Product</label><select id="fe-sku" name="sku" data-fe-sku></select></div>
+    <div class="form-row"><div class="field"><label for="fe-qty">Units to issue</label><input id="fe-qty" type="number" name="quantity" min="1" max="100000" value="200" required></div>
+      <div class="field"><label for="fe-shelf">Minimum shelf life left (days)</label><input id="fe-shelf" type="number" name="min_shelf_days" min="0" max="180" value="30"></div></div>
+    <div class="btn-row"><button class="btn btn--primary btn--small" type="submit">Pick lots</button></div></form>
+  <div class="card" aria-live="polite"><div class="card__head"><h2>Pick list</h2></div><div data-fe-result><p class="sub">Choose a product and quantity.</p></div></div></div></section>
+<section class="view" id="v-reorder" aria-labelledby="h-re" hidden><div class="view-head"><div><h1 id="h-re">Reorder proposal</h1><p>Usage over the last 30 days, usable stock (released and not short-dated) and open purchase orders give a proposal per product. Buyers review and adjust; nothing is ordered.</p></div>
+  <form class="search-row" data-re-form><div class="field"><label for="re-safety">Safety stock (days)</label><input id="re-safety" type="number" name="safety_days" min="0" max="60" value="7"></div>
+    <div class="field"><label for="re-cover">Order to cover (days)</label><input id="re-cover" type="number" name="cover_days" min="7" max="120" value="30"></div>
+    <div class="field"><label for="re-shelf">Minimum shelf life (days)</label><input id="re-shelf" type="number" name="min_shelf_days" min="0" max="180" value="30"></div>
+    <div class="field"><span class="label-gap" aria-hidden="true">&nbsp;</span><button class="btn btn--secondary btn--small" type="submit">Recalculate</button></div></form></div>
+  <div class="tiles" data-re-tiles></div>
+  <div class="card"><div class="card__head"><h2>Proposed order value by vendor (USD)</h2></div><div data-re-chart></div></div>
+  <div class="card table-card"><div data-re-table></div></div></section>
+{% endblock %}
+{% block footnote %}Synthetic, administrative data only: no patient names, diagnoses or clinical notes. Product names are generic medicines for illustration; this is not prescribing or clinical guidance.{% endblock %}
+{% block scripts %}<script src="/static/vendor/d3.min.js" defer></script><script src="/static/js/charts.js" defer></script><script src="/static/js/app.js" defer></script><script src="/static/js/demos/common.js" defer></script><script src="/static/js/demos/datasets.js" defer></script><script src="/static/js/demos/clinic.js" defer></script>{% endblock %}

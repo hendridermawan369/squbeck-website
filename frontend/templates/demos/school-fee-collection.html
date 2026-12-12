@@ -1,0 +1,41 @@
+{% extends "layouts/app.html" %}
+{% from "components/icons.html" import icon, ic %}
+{% from "components/ds_view.html" import ds_view, nav %}
+{% set app_title = "School fees" %}{% set app_role = "School finance officer" %}{% set app_initials = "SF" %}
+{% block sidenav %}{{ nav([("grid", "Dashboard", [("overview", "Collection overview")]),
+  ("users", "Billing", [("students", "Students"), ("invoices", "Invoices")]),
+  ("wallet", "Payments", [("payments", "Payments received"), ("unidentified", "Unidentified payments")]),
+  ("bell", "Follow-up", [("arrears", "Arrears"), ("reminders", "Reminder log")])]) }}{% endblock %}
+{% block topbar_tools %}<span class="chip chip--info hide-sm">School year 2026/27 · data to 30 Sep 2026</span>{% endblock %}
+{% block views %}
+<section class="view" id="v-overview" aria-labelledby="h-ov"><div class="view-head"><div><h1 id="h-ov">Collection overview</h1><p>Two campuses, kindergarten to grade 12. Each family pays to its own virtual account; payments are applied to the oldest open invoice first.</p></div></div>
+  <div class="tiles" data-sc-tiles></div>
+  <div class="grid-even"><div class="card"><div class="card__head"><h2 data-sc-c0></h2></div><div data-sc-chart0></div></div><div class="card"><div class="card__head"><h2 data-sc-c1></h2></div><div data-sc-chart1></div></div></div>
+  <div class="card"><div class="card__head"><h2>Rules used</h2></div><ul class="checklist small">
+    <li>Monthly tuition is due on the 10th; activity, books and the one-time development fee are due on 15 July.</li>
+    <li>Scholarship (25% or 50%) or sibling discount (10% from the second child) applies to tuition; the larger one wins.</li>
+    <li>A payment to a student's virtual account settles that student's oldest open invoice first; any excess stays as credit.</li>
+    <li>Payments to an unknown account wait in the unidentified list until finance assigns them; nothing is guessed automatically.</li>
+    <li>Reminders escalate by days overdue: friendly (1–14), second (15–44), meeting with the finance office (45+).</li></ul></div>
+</section>
+{{ ds_view("students", "/api/v1/demos/school", "Students", "Enrolment, discounts and balance per student. Open a student ID for the statement.") }}
+{{ ds_view("invoices", "/api/v1/demos/school", "Invoices", "Every invoice with what has been applied to it so far.") }}
+{{ ds_view("payments", "/api/v1/demos/school", "Payments received", "Virtual-account, QRIS, cashier and bank-transfer receipts.") }}
+<section class="view" id="v-unidentified" aria-labelledby="h-un" hidden><div class="view-head"><div><h1 id="h-un">Unidentified payments</h1><p>Payments to a closed or mistyped virtual account. Candidates are ranked by guardian name and open balances; finance decides. Assignments stay in this browser tab.</p></div></div>
+  <div class="grid-main"><div class="card"><div class="card__head"><h2>Waiting</h2><span class="sub" data-un-sub></span></div><ul class="list-select" data-un-list></ul></div>
+  <div class="card" aria-live="polite"><div class="card__head"><h2>Candidates</h2></div><div data-un-cands><p class="sub">Select a payment.</p></div></div></div></section>
+<section class="view" id="v-arrears" aria-labelledby="h-ar" hidden><div class="view-head"><div><h1 id="h-ar">Arrears</h1><p>Active students with an overdue balance, oldest first. Draft a reminder in English or Bahasa Indonesia; the demo never sends messages.</p></div>
+  <div class="search-row"><div class="field"><label for="ar-days">Overdue at least (days)</label><input id="ar-days" type="number" min="1" max="120" value="1" data-ar-days></div>
+    <div class="field"><label for="ar-level">Level</label><select id="ar-level" data-ar-level><option value="">All levels</option></select></div>
+    <div class="field"><label for="ar-campus">Campus</label><select id="ar-campus" data-ar-campus><option value="">Both campuses</option></select></div></div></div>
+  <div class="tiles" data-ar-tiles></div><div class="card table-card"><div data-ar-table></div></div></section>
+<section class="view" id="v-reminders" aria-labelledby="h-rl" hidden><div class="view-head"><div><h1 id="h-rl">Reminder log</h1><p>Reminders marked as sent in this browser tab. In a live system this is where WhatsApp or email delivery status would appear.</p></div></div>
+  <div class="card table-card"><div data-rem-log></div></div></section>
+<dialog class="profile" data-st aria-labelledby="st-t"><div class="dialog__head"><h2 id="st-t">Student statement</h2><button class="icon-btn" type="button" data-st-close aria-label="Close">{{ icon("x") }}</button></div><div class="dialog__body" data-st-body></div></dialog>
+<dialog data-rem aria-labelledby="rem-t"><div class="dialog__head"><h2 id="rem-t">Reminder draft</h2><button class="icon-btn" type="button" data-rem-close aria-label="Close">{{ icon("x") }}</button></div>
+  <div class="dialog__body"><div class="liquid" role="group" aria-label="Language"><button type="button" aria-pressed="true" data-lang="en">English</button><button type="button" aria-pressed="false" data-lang="id">Bahasa Indonesia</button></div>
+  <p class="sub" data-rem-stage></p><label class="sr-only" for="rem-text">Message</label><textarea id="rem-text" rows="9" data-rem-text></textarea>
+  <div class="btn-row"><button class="btn btn--secondary btn--small" type="button" data-rem-copy>Copy text</button><button class="btn btn--primary btn--small" type="button" data-rem-sent>Mark as sent</button></div></div></dialog>
+{% endblock %}
+{% block footnote %}Synthetic students, invoices and payments; amounts in USD. Assignments and reminders stay in this browser tab.{% endblock %}
+{% block scripts %}<script src="/static/vendor/d3.min.js" defer></script><script src="/static/js/charts.js" defer></script><script src="/static/js/app.js" defer></script><script src="/static/js/demos/common.js" defer></script><script src="/static/js/demos/datasets.js" defer></script><script src="/static/js/demos/school.js" defer></script>{% endblock %}

@@ -515,7 +515,7 @@ PROCESS = [
 ]
 
 # --------------------------------------------------------------------------- portfolio
-PORTFOLIO_CATEGORIES = ["Human Capital Information System", "E-Commerce", "Events", "Finance", "ERP", "SaaS", "Company Website", "Dashboard"]
+PORTFOLIO_CATEGORIES = ["Human Capital Information System", "Finance", "Education", "Healthcare", "E-Commerce", "Events", "ERP", "SaaS", "Company Website", "Dashboard"]
 
 PROJECTS = [
     {
@@ -660,6 +660,133 @@ PROJECTS.extend([
     },
 ])
 
+# --------------------------------------------------------------------------- Phase 5 demos (sector expansion; synthetic data, not validated with a buyer)
+PROJECTS.extend([
+    {
+        "slug": "attendance-and-overtime-engine", "short": "TimeOps",
+        "title": "Attendance and overtime engine for shift and office staff",
+        "subtitle": "Raw punches from different terminals become timecards, exceptions and payroll input under editable shift rules",
+        "type": "Independent Demo", "year": 2026, "categories": ["Human Capital Information System", "SaaS"],
+        "suites": ["hris"], "lines": [], "capabilities": ["timeops"], "demo": True,
+        "image": "/static/img/screens/attendance-and-overtime-engine.png",
+        "problem": "Plants and branches run different attendance terminals. HR exports each one, fixes night shifts and double punches in a spreadsheet, and argues with supervisors about overtime nobody approved, every pay period.",
+        "built": [
+            "Consolidation of 4,000 raw punches from two fingerprint terminals and one face terminal, with device users linked to employees and unknown users flagged.",
+            "Shift rules that HR can change: grace periods, duplicate-punch window, minimum overtime, rounding, approval requirement and unpaid break; every figure is recalculated on the server.",
+            "Night shifts that end the next morning stay one shift; the terminals' in/out key is ignored because staff press it wrongly.",
+            "Exception queue (missing punch, absence, late arrival, early leave, overtime without approval, unlinked device user) with corrections that are applied on recalculation and can be undone.",
+            "Daily timecard per employee next to the raw punches it came from, and a payroll input file per employee.",
+        ],
+        "constraints": "Synthetic punches for 180 employees from the HRIS demo over one two-week pay period. Corrections stay in your browser tab. Overtime multipliers and pay calculation are out of scope (that is PayFlow, still Concept).",
+        "role": "SQUBECK designed the rules engine, the interface and the tests.",
+        "tech": ["FastAPI", "Python rules engine", "SQLite (read-only demo store)", "D3.js", "Vanilla JavaScript", "pytest"],
+        "outcome": "Not a client project, so there are no business results to report. A pilot would measure hours spent preparing attendance per pay period and unapproved overtime caught before payroll.",
+    },
+    {
+        "slug": "school-fee-collection", "short": "School fees",
+        "title": "School fee collection with virtual accounts and guardian reminders",
+        "subtitle": "Invoices per student, oldest-first payment allocation, unidentified payments and escalating reminders",
+        "type": "Independent Demo", "year": 2026, "categories": ["Education", "Finance"],
+        "suites": ["education", "finance"], "lines": ["education"], "capabilities": [], "demo": True,
+        "image": "/static/img/screens/school-fee-collection.png",
+        "problem": "School bursars match bank transfers to students by hand. Families pay several months at once, pay part of a bill, or pay to an old account number, so nobody can say quickly who is in arrears and by how much.",
+        "built": [
+            "1,600 synthetic students on two campuses from kindergarten to grade 12, with scholarship and sibling discounts.",
+            "Monthly tuition and one-off fees as invoices; each family pays to its own virtual account and payments settle the oldest open invoice first, with credit for advance payments.",
+            "Unidentified payments (closed or mistyped account) ranked against students by guardian name and open balances; finance assigns them and can undo.",
+            "Arrears list with reminder stage by days overdue, and reminder drafts in English and Bahasa Indonesia; the demo never sends messages.",
+            "Student statement with every invoice, payment and balance.",
+        ],
+        "constraints": "Synthetic students, guardians and payments; amounts in USD. No birth dates, contact details or grades. Assignments and the reminder log stay in your browser tab.",
+        "role": "SQUBECK designed the allocation rules, the interface and the tests.",
+        "tech": ["FastAPI", "SQLite (read-only demo store)", "D3.js", "Vanilla JavaScript", "pytest"],
+        "outcome": "Not a client project, so there are no business results to report. A pilot would measure hours to reconcile fee payments per month, unidentified payments and the share of families paying by the due date.",
+    },
+    {
+        "slug": "clinic-and-pharmacy-operations", "short": "Clinic & pharmacy",
+        "title": "Clinic and pharmacy operations: claims, expiry and replenishment",
+        "subtitle": "Appointments, insurer claims with rejection reasons, lot expiry, first-expiry-first-out picking and reorder proposals",
+        "type": "Independent Demo", "year": 2026, "categories": ["Healthcare", "ERP"],
+        "suites": ["clinic", "pharmacy"], "lines": ["health-services-pharmacy"], "capabilities": [], "demo": True,
+        "image": "/static/img/screens/clinic-and-pharmacy-operations.png",
+        "problem": "Small clinic groups lose money in the back office: insurer claims rejected for missing referrals, medicines expiring on the shelf, and orders placed by feel rather than by usage.",
+        "built": [
+            "Appointments for three branches with no-show rate, waiting time and the next two weeks' bookings; patients appear only as pseudonymous references.",
+            "Billing and insurer/corporate claims with status, approved amount, days to pay and money lost by rejection reason.",
+            "Pharmacy lots by bin and expiry, with expired and quarantined stock separated from what can be dispensed.",
+            "First-expiry-first-out pick list that skips expired, quarantined and short-dated lots and reports shortages.",
+            "Reorder proposal from 30-day usage, vendor lead time, safety stock and open purchase orders, rounded to pack sizes.",
+        ],
+        "constraints": "Administrative data only: no patient names, diagnoses, clinical notes or prescribing logic. Medicine names are generic examples; nothing here is clinical guidance. Synthetic data, read-only.",
+        "role": "SQUBECK designed the stock rules, the interface and the tests.",
+        "tech": ["FastAPI", "SQLite (read-only demo store)", "D3.js", "Vanilla JavaScript", "pytest"],
+        "outcome": "Not a client project, so there are no business results to report. A pilot would measure rejected claim value, expired stock written off and stock-outs per month.",
+    },
+    {
+        "slug": "finance-cash-and-budget-insight", "short": "FinSight",
+        "title": "Cash position, 13-week forecast and budget control",
+        "subtitle": "Bank balances, scenario forecast, receivables and payables aging, budget vs actual and month-end close",
+        "type": "Independent Demo", "year": 2026, "categories": ["Finance", "Dashboard"],
+        "suites": ["finance", "accounting"], "lines": ["accounting-tax-automation"], "capabilities": ["finsight"], "demo": True,
+        "image": "/static/img/screens/finance-cash-and-budget-insight.png",
+        "problem": "Finance managers rebuild the cash forecast in a spreadsheet every week, from bank balances, aging reports and the payroll calendar, and still cannot answer quickly what happens if a large customer pays a month late.",
+        "built": [
+            "Daily closing balances for four bank accounts with the Friday trend and balance by account.",
+            "13-week forecast from open invoices (each customer's usual delay), open bills, payroll and tax dates and the recent run-rate, with sliders for late collections, deferred payments and a minimum-cash threshold.",
+            "Receivables and payables aging with days past due and cost centers.",
+            "Budget vs actual per cost center and account, with overspends flagged and open commitments deducted from what is left.",
+            "Month-end close checklist with owner, due workday, evidence reference and status.",
+        ],
+        "constraints": "One synthetic company; balances, ledgers and budgets are generated. Bank names identify account types only. Read-only; scenario settings are not stored.",
+        "role": "SQUBECK designed the forecast logic, the interface and the tests.",
+        "tech": ["FastAPI", "SQLite (read-only demo store)", "D3.js", "Vanilla JavaScript", "pytest"],
+        "outcome": "Not a client project, so there are no business results to report. A pilot would measure time to produce the weekly cash forecast and its error against actual balances.",
+    },
+])
+GALLERIES_P5 = {
+    "attendance-and-overtime-engine": [("overview", "Pay period overview after the shift rules"), ("exceptions", "Exception queue with corrections"),
+        ("timecard", "Daily timecard next to the raw punches"), ("rules", "Editable shift rules")],
+    "school-fee-collection": [("overview", "Collection overview by month and level"), ("unidentified", "Unidentified payments with ranked candidates"),
+        ("arrears", "Arrears with reminder stages"), ("students", "Students with balances")],
+    "clinic-and-pharmacy-operations": [("appointments", "Appointments across three branches"), ("billing", "Insurer claims and rejection reasons"),
+        ("stock", "Pharmacy lots by expiry"), ("reorder", "Reorder proposal")],
+    "finance-cash-and-budget-insight": [("overview", "Cash position and trend"), ("forecast", "13-week forecast with scenario sliders"),
+        ("budget", "Budget vs actual by cost center"), ("receivables", "Receivables aging")],
+}
+
+# Module statuses backed by the Phase 5 demos (evidence = the demo view that runs it)
+_P5_MODULES = {
+    "hris": {"Organization Structure": "/portfolio/human-resources-information-system/demo#organization",
+             "Shift Group & Schedule": "/portfolio/attendance-and-overtime-engine/demo#rules",
+             "Attendance Upload & Edit": "/portfolio/attendance-and-overtime-engine/demo#exceptions",
+             "Attendance, Overtime & Status Reports": "/portfolio/attendance-and-overtime-engine/demo#employees",
+             "Performance Report": "/portfolio/human-resources-information-system/demo#performance",
+             "Training Report": "/portfolio/human-resources-information-system/demo#training",
+             "Recruitment Report": "/portfolio/human-resources-information-system/demo#recruitment"},
+    "finance": {"Budget Lines & Budget vs Actual": "/portfolio/finance-cash-and-budget-insight/demo#budget",
+                "Cash Position": "/portfolio/finance-cash-and-budget-insight/demo#overview",
+                "Cash Forecast": "/portfolio/finance-cash-and-budget-insight/demo#forecast"},
+    "accounting": {"AP Bills & Aging": "/portfolio/finance-cash-and-budget-insight/demo#payables"},
+    "clinic": {"Insurer Claims & Reconciliation": "/portfolio/clinic-and-pharmacy-operations/demo#billing"},
+    "pharmacy": {"Stock Lots & FEFO": "/portfolio/clinic-and-pharmacy-operations/demo#dispense",
+                 "Expiry Alerts": "/portfolio/clinic-and-pharmacy-operations/demo#stock"},
+    "education": {"Fee Invoices & Payments": "/portfolio/school-fee-collection/demo#invoices"},
+}
+for _s in SUITES:
+    for _, _mods in _s["module_groups"]:
+        for _m in _mods:
+            _ev = _P5_MODULES.get(_s["slug"], {}).get(_m["name"])
+            if _ev:
+                _m["status"], _m["evidence"] = FD, _ev
+
+for _line in BUSINESS_LINES:
+    if _line["slug"] == "education":
+        _line.update(status=FD, demo="/portfolio/school-fee-collection/demo",
+                     status_note="Fee invoices, virtual-account payment allocation, unidentified payments and arrears reminders run in the school fee demo on synthetic data. Registration, attendance and grades are Concept; not yet validated with a school.")
+    if _line["slug"] == "health-services-pharmacy":
+        _line.update(status=FD, demo="/portfolio/clinic-and-pharmacy-operations/demo",
+                     status_note="Insurer claim tracking, pharmacy expiry, first-expiry-first-out picking and reorder proposals run in the clinic and pharmacy demo on synthetic, administrative data. Patient registration, cashier close and anything clinical are out of scope; not yet validated with a clinic.")
+
 for _cap in CAPABILITIES:
     if _cap["slug"] == "reportpilot":
         _cap["status"] = "Functional Demo"
@@ -674,6 +801,21 @@ for _cap in CAPABILITIES:
                                "work orders, employees and bank statements. Imported bank lines feed receipt matching in the work-to-cash demo. "
                                "Scheduled synchronisation, SQL/API sources and transformation rules are Concept.")
         _cap["demo"] = "/portfolio/databridge-excel-import/demo"
+    if _cap["slug"] == "timeops":
+        _cap["status"] = FD
+        _cap["status_note"] = ("Punch consolidation from different terminals, editable shift rules, night shifts, overtime approval, exceptions with corrections "
+                               "and a payroll input file run in the TimeOps demo on synthetic data. Live device connections and leave integration are Concept.")
+        _cap["demo"] = "/portfolio/attendance-and-overtime-engine/demo"
+    if _cap["slug"] == "finsight":
+        _cap["status"] = FD
+        _cap["status_note"] = ("Cash position, a 13-week forecast with scenarios, receivables and payables aging, budget vs actual and the close checklist run in "
+                               "the FinSight demo on one synthetic company. Ledger integration, driver-based planning and cost allocation are Concept.")
+        _cap["demo"] = "/portfolio/finance-cash-and-budget-insight/demo"
+    if _cap["slug"] == "workforce360":
+        _cap["status_note"] = ("Headcount at any reporting date, movement, turnover, leave balances, organization, recruitment funnel, the manpower plan "
+                               "(approved vs actual headcount and payroll budget) and the monthly HR report run in the HRIS demo. Workforce cost forecasting is Concept.")
+    if _cap["slug"] == "stockiq":
+        _cap["status_note"] = "Not built as a product. The clinic and pharmacy demo shows reorder proposals and FEFO picking for one pharmacy; multi-warehouse planning is Concept."
 
 GALLERIES = {
     "work-order-to-cash-reconciliation": [("overview", "Billing summary: KPIs for the selected period, invoiced vs collected, unbilled ageing"),
@@ -691,6 +833,7 @@ GALLERIES = {
     "training-and-events-hub": [("upcoming", "Upcoming sessions with seats left"), ("past", "Attendance rate by session type"), ("checkin", "Check-in desk")],
     "squbeck-company-website": [("home", "Home page"), ("solutions", "Solutions catalogue"), ("builder", "Solution Builder"), ("admin", "Admin inbox")],
 }
+GALLERIES.update(GALLERIES_P5)
 for _p in PROJECTS:
     _p["gallery"] = [{"src": f"/static/img/screens/{_p['slug']}/{k}.png", "caption": c} for k, c in GALLERIES.get(_p["slug"], [])]
 

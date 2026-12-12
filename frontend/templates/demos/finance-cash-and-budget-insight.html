@@ -1,0 +1,28 @@
+{% extends "layouts/app.html" %}
+{% from "components/icons.html" import icon, ic %}
+{% from "components/ds_view.html" import ds_view, nav %}
+{% set app_title = "FinSight" %}{% set app_role = "Finance manager" %}{% set app_initials = "FM" %}
+{% block sidenav %}{{ nav([("grid", "Cash", [("overview", "Cash position"), ("forecast", "13-week forecast")]),
+  ("wallet", "Working capital", [("receivables", "Receivables aging"), ("payables", "Payables aging")]),
+  ("table", "Performance", [("budget", "Budget vs actual"), ("close", "Month-end close")])]) }}{% endblock %}
+{% block topbar_tools %}<span class="chip chip--info hide-sm">Data to 30 Sep 2026 · USD</span>{% endblock %}
+{% block views %}
+<section class="view" id="v-overview" aria-labelledby="h-ov"><div class="view-head"><div><h1 id="h-ov">Cash position</h1><p>Closing balances from four bank accounts, open receivables and payables, and budget use for an engineering-services company.</p></div></div>
+  <div class="tiles" data-fs-tiles></div>
+  <div class="grid-main"><div class="card"><div class="card__head"><h2 data-fs-c0></h2></div><div data-fs-chart0></div></div><div class="card"><div class="card__head"><h2 data-fs-c1></h2></div><div data-fs-chart1></div></div></div></section>
+<section class="view" id="v-forecast" aria-labelledby="h-fc" hidden><div class="view-head"><div><h1 id="h-fc">13-week cash forecast</h1><p>Built from open invoices and bills, each customer's usual payment delay, payroll and tax dates, and the recent run-rate. Move the assumptions to test a scenario.</p></div></div>
+  <form class="card fc-form" data-fc-form>
+    <div class="field"><label for="fc-delay">Customers pay later by <output data-out="collection_delay_days">0</output> days</label><input id="fc-delay" type="range" name="collection_delay_days" min="-15" max="60" step="5" value="0"></div>
+    <div class="field"><label for="fc-defer">Defer supplier payments by <output data-out="defer_payables_days">0</output> days</label><input id="fc-defer" type="range" name="defer_payables_days" min="0" max="30" step="5" value="0"></div>
+    <div class="field"><label for="fc-min">Minimum cash (USD)</label><input id="fc-min" type="number" name="min_cash" min="0" max="20000000" step="100000" value="2500000"></div>
+    <label class="check-row"><input type="checkbox" name="include_run_rate" checked> Include new business at the recent run-rate</label></form>
+  <div class="tiles" data-fc-tiles></div>
+  <div class="grid-even"><div class="card"><div class="card__head"><h2>Closing cash vs minimum (USD)</h2></div><div data-fc-chart0></div></div><div class="card"><div class="card__head"><h2>Cash in and out per week (USD)</h2></div><div data-fc-chart1></div></div></div>
+  <div class="card table-card"><div data-fc-table></div></div><p class="small muted" data-fc-assume></p></section>
+{{ ds_view("receivables", "/api/v1/demos/finsight", "Receivables aging", "Open customer invoices by age, with each customer's usual delay after the due date.") }}
+{{ ds_view("payables", "/api/v1/demos/finsight", "Payables aging", "Open supplier bills by due date and cost center.") }}
+{{ ds_view("budget", "/api/v1/demos/finsight", "Budget vs actual", "Year-to-date spend per cost center and account. Lines more than 5% over budget are flagged; committed purchase orders reduce what is left.") }}
+{{ ds_view("close", "/api/v1/demos/finsight", "Month-end close", "September 2026 close checklist with owners, due workday and evidence references.") }}
+{% endblock %}
+{% block footnote %}Synthetic company, bank balances and ledgers. Bank names identify account types only; account numbers are masked placeholders.{% endblock %}
+{% block scripts %}<script src="/static/vendor/d3.min.js" defer></script><script src="/static/js/charts.js" defer></script><script src="/static/js/app.js" defer></script><script src="/static/js/demos/common.js" defer></script><script src="/static/js/demos/datasets.js" defer></script><script src="/static/js/demos/finsight.js" defer></script>{% endblock %}

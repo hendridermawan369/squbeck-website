@@ -6,7 +6,7 @@
 <div class="nav-group"><button type="button" aria-expanded="true">{{ ic("grid") }}<span>Dashboard</span>{{ ic("chev", "chev") }}</button>
   <ul><li><button class="nav-item" type="button" data-view="overview" data-title="Workforce summary">Workforce summary</button></li></ul></div>
 <div class="nav-group"><button type="button" aria-expanded="true">{{ ic("users") }}<span>Core HR</span>{{ ic("chev", "chev") }}</button>
-  <ul><li><button class="nav-item" type="button" data-view="people" data-title="Employees">Employees</button></li><li><button class="nav-item" type="button" data-view="organization" data-title="Organization">Organization</button></li><li><button class="nav-item" type="button" data-view="career" data-title="Career movements">Career movements</button></li></ul></div>
+  <ul><li><button class="nav-item" type="button" data-view="people" data-title="Employees">Employees</button></li><li><button class="nav-item" type="button" data-view="organization" data-title="Organization">Organization</button></li><li><button class="nav-item" type="button" data-view="manpower" data-title="Manpower plan">Manpower plan</button></li><li><button class="nav-item" type="button" data-view="career" data-title="Career movements">Career movements</button></li></ul></div>
 <div class="nav-group"><button type="button" aria-expanded="true">{{ ic("calendar") }}<span>Time Management</span>{{ ic("chev", "chev") }}</button>
   <ul><li><button class="nav-item" type="button" data-view="attendance" data-title="Attendance">Attendance</button></li><li><button class="nav-item" type="button" data-view="overtime" data-title="Overtime">Overtime</button></li><li><button class="nav-item" type="button" data-view="leave-requests" data-title="Leave requests">Leave requests</button></li><li><button class="nav-item" type="button" data-view="leave" data-title="Leave balances">Leave balances<span class="count" data-count="risk"></span></button></li></ul></div>
 <div class="nav-group"><button type="button" aria-expanded="true">{{ ic("wallet") }}<span>Payroll</span>{{ ic("chev", "chev") }}</button>
@@ -59,6 +59,12 @@
 </section>
 <section class="view" id="v-organization" aria-labelledby="h-organization" hidden data-dataset="organization">
   <div class="view-head"><div><h1 id="h-organization">Organization</h1><p>Groups and departments with headcount, tenure, permanent share and open vacancies. Click an employee ID to open the profile.</p></div></div>
+  <div class="search-row" data-ds-filters></div><div class="tiles" data-ds-tiles></div>
+  <div class="grid-even"><div class="card"><div class="card__head"><h2 data-ds-c0></h2></div><div data-ds-chart0></div></div><div class="card"><div class="card__head"><h2 data-ds-c1></h2></div><div data-ds-chart1></div></div></div>
+  <div class="card table-card"><div data-ds-table></div></div>
+</section>
+<section class="view" id="v-manpower" aria-labelledby="h-manpower" hidden data-dataset="manpower">
+  <div class="view-head"><div><h1 id="h-manpower">Manpower plan</h1><p>Approved headcount and monthly payroll budget per department for Q3 2026, against actual headcount on the reporting date and open requisitions. Gap = approved − actual − open requisitions: a positive gap needs a new requisition, a negative one means requisitions exceed the plan.</p></div></div>
   <div class="search-row" data-ds-filters></div><div class="tiles" data-ds-tiles></div>
   <div class="grid-even"><div class="card"><div class="card__head"><h2 data-ds-c0></h2></div><div data-ds-chart0></div></div><div class="card"><div class="card__head"><h2 data-ds-c1></h2></div><div data-ds-chart1></div></div></div>
   <div class="card table-card"><div data-ds-table></div></div>

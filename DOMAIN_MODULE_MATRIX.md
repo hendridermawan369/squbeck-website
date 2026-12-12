@@ -8,20 +8,20 @@ Status values: **Concept** (Scoped and documented. No working software yet.), **
 
 | Suite | Group | Modules | In Functional Demo | Capabilities | Sample entities |
 |---|---|---|---|---|---|
-| HRIS | People | 35 | 4 | Workforce360, TimeOps, PayFlow, ReportPilot | 41 |
+| HRIS | People | 35 | 11 | Workforce360, TimeOps, PayFlow, ReportPilot | 41 |
 | Purchasing | Business Operations | 9 | 0 | DocuFlow, StockIQ, FinSight | 9 |
 | Logistics | Business Operations | 7 | 0 | StockIQ, DataBridge | 8 |
-| Accounting | Revenue & Finance | 8 | 2 | FinSight, DataBridge, ReportPilot | 13 |
+| Accounting | Revenue & Finance | 8 | 3 | FinSight, DataBridge, ReportPilot | 13 |
 | Tax | Revenue & Finance | 7 | 1 | DocuFlow, ReportPilot | 10 |
 | Engineering | Business Operations | 9 | 3 | ServiceTrack, DocuFlow, DataBridge | 9 |
 | Commercial | Revenue & Finance | 6 | 0 | SalesPulse, ReportPilot | 7 |
-| Finance | Revenue & Finance | 7 | 2 | FinSight, ReportPilot, DataBridge | 10 |
+| Finance | Revenue & Finance | 7 | 5 | FinSight, ReportPilot, DataBridge | 10 |
 | Operations | Business Operations | 6 | 0 | ServiceTrack, ReportPilot | 6 |
 | Document & License | Governance | 5 | 0 | DocuFlow | 6 |
 | Legal | Governance | 5 | 0 | DocuFlow | 6 |
-| Clinic | Sector Solutions | 6 | 0 | ReportPilot | 8 |
-| Pharmacy | Sector Solutions | 7 | 0 | StockIQ | 8 |
-| Education | Sector Solutions | 7 | 0 | DataBridge, ReportPilot | 11 |
+| Clinic | Sector Solutions | 6 | 1 | ReportPilot | 8 |
+| Pharmacy | Sector Solutions | 7 | 2 | StockIQ | 8 |
+| Education | Sector Solutions | 7 | 1 | DataBridge, ReportPilot | 11 |
 | Project Management | Business Operations | 8 | 0 | ReportPilot, FinSight | 9 |
 | F&B | Sector Solutions | 7 | 0 | StockIQ, SalesPulse | 10 |
 | FMCG | Sector Solutions | 8 | 0 | StockIQ, SalesPulse | 11 |
@@ -41,7 +41,7 @@ request → validation → role-based review/approval → execution → exceptio
 
 ## HRIS — Human Resource Information System
 
-*Group:* People · *Status:* 4 of 35 modules in a functional demo
+*Group:* People · *Status:* 11 of 35 modules in a functional demo
 
 Employee records, organization, time, leave, claims, payroll inputs, performance, training and recruitment in one system with effective-dated history.
 
@@ -51,7 +51,7 @@ Employee records, organization, time, leave, claims, payroll inputs, performance
 
 | Menu group | Module | Status | Evidence | Notes |
 |---|---|---|---|---|
-| Organization | Organization Structure | Concept | – | Groups, departments, sections, positions and reporting lines with effective dates. |
+| Organization | Organization Structure | Functional Demo | /portfolio/human-resources-information-system/demo#organization | Groups, departments, sections, positions and reporting lines with effective dates. |
 | Employee | Employee Information | Functional Demo | /portfolio/human-resources-information-system/demo | Personal, employment and assignment records with history. |
 | Employee | Employee Request | Concept | – | Employee-initiated data changes routed for HR approval. |
 | Employee | Employee Report | Functional Demo | /portfolio/human-resources-information-system/demo | Headcount, composition and detail reports by any reporting date. |
@@ -65,21 +65,21 @@ Employee records, organization, time, leave, claims, payroll inputs, performance
 | Time & Attendance | Leave Balance Maintenance | Functional Demo | /portfolio/human-resources-information-system/demo | Entitlement, accrual, carry-forward, expiry and reserved days. |
 | Time & Attendance | Overtime Request | Concept | – | Pre-approved overtime with configurable rules. |
 | Time & Attendance | On Duty Request / Declaration / Cancellation | Concept | – | Business travel and field duty. |
-| Time & Attendance | Shift Group & Schedule | Concept | – | Shift patterns, cross-midnight shifts and calendars. |
-| Time & Attendance | Attendance Upload & Edit | Concept | – | Device or spreadsheet import with correction requests. |
-| Time & Attendance | Attendance, Overtime & Status Reports | Concept | – | Period reports for supervisors and payroll. |
+| Time & Attendance | Shift Group & Schedule | Functional Demo | /portfolio/attendance-and-overtime-engine/demo#rules | Shift patterns, cross-midnight shifts and calendars. |
+| Time & Attendance | Attendance Upload & Edit | Functional Demo | /portfolio/attendance-and-overtime-engine/demo#exceptions | Device or spreadsheet import with correction requests. |
+| Time & Attendance | Attendance, Overtime & Status Reports | Functional Demo | /portfolio/attendance-and-overtime-engine/demo#employees | Period reports for supervisors and payroll. |
 | Claims & Loans | Claim Form | Concept | – | Medical and other claims with receipts. |
 | Claims & Loans | Reimbursement Balance & Request | Concept | – | Limits per plan and position. |
 | Claims & Loans | Doctor / Hospital List | Concept | – | Provider reference list. |
 | Claims & Loans | Loan Request, Verification, Upload & Report | Concept | – | Installments that feed payroll deductions. |
 | Compensation & Benefits | Compensation & Benefits | Concept | – | Components, eligibility and payroll handoff (see PayFlow). |
 | Performance | Performance Plan, Planning & Evaluation | Concept | – | Goals, reviews and calibration. |
-| Performance | Performance Report | Concept | – | Rating distribution by unit. |
+| Performance | Performance Report | Functional Demo | /portfolio/human-resources-information-system/demo#performance | Rating distribution by unit. |
 | Training | My Training, Training Request & E-Learning | Concept | – | Requests, attendance and completion. |
-| Training | Training Report | Concept | – | Hours and cost by unit. |
+| Training | Training Report | Functional Demo | /portfolio/human-resources-information-system/demo#training | Hours and cost by unit. |
 | Recruitment | Manpower Planning & Request | Concept | – | Approved versus filled headcount. |
 | Recruitment | Vacancy | Concept | – | Open positions and priority. |
-| Recruitment | Recruitment Report | Concept | – | Applicants, offers and time to fill. |
+| Recruitment | Recruitment Report | Functional Demo | /portfolio/human-resources-information-system/demo#recruitment | Applicants, offers and time to fill. |
 | Administration | System Settings per Domain | Concept | – | Policies, calendars, numbering. |
 | Administration | Workflow Approval | Concept | – | Configurable approval chains. |
 | Administration | Access Management | Concept | – | Roles and data scopes. |
@@ -185,7 +185,7 @@ Receipts, stock ledger by lot, transfers, shipments with proof of delivery, cycl
 
 ## Accounting — General ledger, AR and AP
 
-*Group:* Revenue & Finance · *Status:* 2 of 8 modules in a functional demo
+*Group:* Revenue & Finance · *Status:* 3 of 8 modules in a functional demo
 
 Chart of accounts, journals, AR and AP aging, bank reconciliation, fixed assets and month-end close.
 
@@ -198,7 +198,7 @@ Chart of accounts, journals, AR and AP aging, bank reconciliation, fixed assets 
 | Ledger & close | Chart of Accounts | Concept | – | Accounts, types and normal balance. |
 | Ledger & close | GL Journals | Concept | – | Posting with source document links. |
 | Ledger & close | AR Invoices & Aging | Functional Demo | /portfolio/work-order-to-cash-reconciliation/demo | Invoices from accepted work or orders, with aging. |
-| Ledger & close | AP Bills & Aging | Concept | – | Bills from three-way match. |
+| Ledger & close | AP Bills & Aging | Functional Demo | /portfolio/finance-cash-and-budget-insight/demo#payables | Bills from three-way match. |
 | Ledger & close | Bank Feed & Reconciliation | Functional Demo | /portfolio/work-order-to-cash-reconciliation/demo | Proposed matches with human review of differences. |
 | Ledger & close | Fixed Assets & Depreciation | Concept | – | Register, depreciation drafts, disposal. |
 | Ledger & close | Trial Balance | Concept | – | Period balances by account. |
@@ -339,7 +339,7 @@ Customers, contacts, pipeline, quotations, sales orders and contract renewals li
 
 ## Finance — Treasury, budget and collections
 
-*Group:* Revenue & Finance · *Status:* 2 of 7 modules in a functional demo
+*Group:* Revenue & Finance · *Status:* 5 of 7 modules in a functional demo
 
 Budgets versus actuals, cash position, cash forecast, payment proposals with dual control, collections and cash matching.
 
@@ -349,9 +349,9 @@ Budgets versus actuals, cash position, cash forecast, payment proposals with dua
 
 | Menu group | Module | Status | Evidence | Notes |
 |---|---|---|---|---|
-| Treasury & control | Budget Lines & Budget vs Actual | Concept | – | Approved, committed and actual by cost centre. |
-| Treasury & control | Cash Position | Concept | – | Opening, events and closing by account. |
-| Treasury & control | Cash Forecast | Concept | – | Expected receipts and payments. |
+| Treasury & control | Budget Lines & Budget vs Actual | Functional Demo | /portfolio/finance-cash-and-budget-insight/demo#budget | Approved, committed and actual by cost centre. |
+| Treasury & control | Cash Position | Functional Demo | /portfolio/finance-cash-and-budget-insight/demo#overview | Opening, events and closing by account. |
+| Treasury & control | Cash Forecast | Functional Demo | /portfolio/finance-cash-and-budget-insight/demo#forecast | Expected receipts and payments. |
 | Treasury & control | Payment Proposals & Batches | Concept | – | Dual control before execution. |
 | Treasury & control | Collections & Follow-ups | Functional Demo | /portfolio/work-order-to-cash-reconciliation/demo | Owners and next actions per overdue invoice. |
 | Treasury & control | Cash Matching & Exceptions | Functional Demo | /portfolio/work-order-to-cash-reconciliation/demo | Receipts matched to invoices, differences queued. |
@@ -486,7 +486,7 @@ Contract register, approvals, obligations, renewal tracker and legal matters wit
 
 ## Clinic — Clinic administration
 
-*Group:* Sector Solutions · *Status:* Concept · 6 modules scoped
+*Group:* Sector Solutions · *Status:* 1 of 6 modules in a functional demo
 
 Patients (administrative data), appointments and queues, visit administration, billing, insurer claims and daily close.
 
@@ -500,7 +500,7 @@ Patients (administrative data), appointments and queues, visit administration, b
 | Clinic administration | Appointments & Queue | Concept | – | Scheduling and check-in. |
 | Clinic administration | Service Catalog | Concept | – | Services and standard fees. |
 | Clinic administration | Billing & Cashier Close | Concept | – | Daily close with variance. |
-| Clinic administration | Insurer Claims & Reconciliation | Concept | – | Billed versus paid by insurer. |
+| Clinic administration | Insurer Claims & Reconciliation | Functional Demo | /portfolio/clinic-and-pharmacy-operations/demo#billing | Billed versus paid by insurer. |
 | Clinic administration | Providers | Concept | – | Availability by branch. |
 
 **Entities (synthetic workbook sheets):** VISITS (5,000), CLAIM_RECONCILIATION (5,000), VISIT_NOTES (5,000), SERVICE_CATALOG (32), PROVIDERS (28), CLAIMS_BILLING (5,000), APPOINTMENTS (5,000), PATIENTS (5,000)
@@ -523,7 +523,7 @@ Patients (administrative data), appointments and queues, visit administration, b
 
 ## Pharmacy — Pharmacy stock and sales administration
 
-*Group:* Sector Solutions · *Status:* Concept · 7 modules scoped
+*Group:* Sector Solutions · *Status:* 2 of 7 modules in a functional demo
 
 Products, lots with expiry (FEFO), stock movements, counts, replenishment and sale review by a responsible professional.
 
@@ -534,10 +534,10 @@ Products, lots with expiry (FEFO), stock movements, counts, replenishment and sa
 | Menu group | Module | Status | Evidence | Notes |
 |---|---|---|---|---|
 | Pharmacy stock | Product Master | Concept | – | Units, storage class and reorder point. |
-| Pharmacy stock | Stock Lots & FEFO | Concept | – | Batches with expiry and priority. |
+| Pharmacy stock | Stock Lots & FEFO | Functional Demo | /portfolio/clinic-and-pharmacy-operations/demo#dispense | Batches with expiry and priority. |
 | Pharmacy stock | Stock Movements & Sales | Concept | – | Issues linked to sales or visits. |
 | Pharmacy stock | Stock Counts | Concept | – | Expected versus counted. |
-| Pharmacy stock | Expiry Alerts | Concept | – | Units near expiry and disposition. |
+| Pharmacy stock | Expiry Alerts | Functional Demo | /portfolio/clinic-and-pharmacy-operations/demo#stock | Units near expiry and disposition. |
 | Pharmacy stock | Replenishment Orders | Concept | – | Orders to approved vendors. |
 | Pharmacy stock | Sale Review | Concept | – | Professional verification where required. |
 
@@ -561,7 +561,7 @@ Products, lots with expiry (FEFO), stock movements, counts, replenishment and sa
 
 ## Education — Student administration and fees
 
-*Group:* Sector Solutions · *Status:* Concept · 7 modules scoped
+*Group:* Sector Solutions · *Status:* 1 of 7 modules in a functional demo
 
 Programs, classes, applications and enrolments, attendance, assessments, certificates, fees and guardian messages.
 
@@ -575,7 +575,7 @@ Programs, classes, applications and enrolments, attendance, assessments, certifi
 | Student administration | Applications & Enrolments | Concept | – | Admission to class placement. |
 | Student administration | Student Attendance | Concept | – | Daily attendance with corrections. |
 | Student administration | Assessments & Certificates | Concept | – | Scores and issued certificates. |
-| Student administration | Fee Invoices & Payments | Concept | – | Installments and bank matching. |
+| Student administration | Fee Invoices & Payments | Functional Demo | /portfolio/school-fee-collection/demo#invoices | Installments and bank matching. |
 | Student administration | Guardian Messages | Concept | – | Notices with delivery status. |
 | Student administration | Teacher Assignments | Concept | – | Classes per instructor. |
 
@@ -719,12 +719,12 @@ Demand plan, bill of materials, production orders, QC release, finished goods, d
 |---|---|---|---|---|
 | DataBridge | Data & Reporting | Functional Demo | Upload, header detection, mapping templates, validation, commit and rollback run in the import demo for three target schemas: work orders, employees and bank statements. Imported bank lines feed receipt matching in the work-to-cash demo. Scheduled synchronisation, SQL/API sources and transformation rules are Concept. | HRIS, Accounting, Finance, Education, Logistics |
 | ReportPilot | Data & Reporting | Functional Demo | Monthly snapshots, a template-based summary, approval that locks the version, and downloads run in the work-to-cash and HRIS demos, in two formats: a portrait monthly report and a landscape annual leave audit register, with PDF, Excel and PowerPoint (native, editable charts) downloads. Monthly schedules per organization and email distribution of drafts run in the private admin area and need an email provider and a cron trigger on the deployment. | HRIS, Accounting, Finance, Operations, Commercial |
-| FinSight | Data & Reporting | Concept | Not built. | Finance, Accounting, Project Management |
-| Workforce360 | People & Operations | Functional Demo | Headcount at any reporting date, movement, turnover, leave balances, organization, recruitment funnel and the monthly HR report run in the HRIS demo. Approved-versus-actual manpower planning is Concept. | HRIS |
+| FinSight | Data & Reporting | Functional Demo | Cash position, a 13-week forecast with scenarios, receivables and payables aging, budget vs actual and the close checklist run in the FinSight demo on one synthetic company. Ledger integration, driver-based planning and cost allocation are Concept. | Finance, Accounting, Project Management |
+| Workforce360 | People & Operations | Functional Demo | Headcount at any reporting date, movement, turnover, leave balances, organization, recruitment funnel, the manpower plan (approved vs actual headcount and payroll budget) and the monthly HR report run in the HRIS demo. Workforce cost forecasting is Concept. | HRIS |
 | PayFlow | People & Operations | Concept | Not built. The HRIS demo shows a read-only payroll register with illustrative amounts; the calculation engine, period locking and reconciliation are not built. Payroll rules would come from a validated policy configuration, not hard-coded country rules. | HRIS, Finance |
-| TimeOps | People & Operations | Concept | Not built. The HRIS demo shows read-only attendance and overtime registers; device-file consolidation and shift rules are not built. | HRIS, Operations |
+| TimeOps | People & Operations | Functional Demo | Punch consolidation from different terminals, editable shift rules, night shifts, overtime approval, exceptions with corrections and a payroll input file run in the TimeOps demo on synthetic data. Live device connections and leave integration are Concept. | HRIS, Operations |
 | DocuFlow | Business Workflows | Concept | Not built. | Document & License, Legal, Engineering, Tax, Purchasing |
-| StockIQ | Business Workflows | Concept | Not built. | Logistics, Pharmacy, FMCG, F&B |
+| StockIQ | Business Workflows | Concept | Not built as a product. The clinic and pharmacy demo shows reorder proposals and FEFO picking for one pharmacy; multi-warehouse planning is Concept. | Logistics, Pharmacy, FMCG, F&B |
 | SalesPulse | Business Workflows | Concept | Not built. | Commercial, FMCG, F&B |
 | ServiceTrack | Business Workflows | Concept | Not built. The engineering demo tracks billing stages, not SLA clocks. | Operations, Engineering |
 

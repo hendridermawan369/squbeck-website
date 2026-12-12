@@ -168,6 +168,43 @@ def ds_organization(_rows, _):
         {"type": "hbars", "title": "Headcount by region", "items": by(emps, "region")}]
 
 
+def ds_manpower(_rows, _):
+    """Workforce360 manpower plan: approved headcount and payroll budget versus actual on the reporting date."""
+    plan = {(r["department"], r["quarter"]): r for r in demos._rows("SELECT * FROM hr_manpower_plan")}
+    emps = [e for e in table("hr_employees") if demos.active_on(e, demos.as_of())]
+    actual = Counter(e["department"] for e in emps)
+    vac = Counter()
+    for v in table("hr_vacancies"):
+        if v["status"] != "Filled":
+            vac[v["department"]] += v["openings"] - (v["hired"] or 0)
+    gross = defaultdict(float)
+    idx = emp_index()
+    for p in table("hr_payroll"):
+        if p["period"] == "2026-09" and p["employee_id"] in idx:
+            gross[idx[p["employee_id"]]["department"]] += p["gross_pay"]
+    rows = []
+    for dept in sorted(actual):
+        q3, q4 = plan.get((dept, "2026-Q3")), plan.get((dept, "2026-Q4"))
+        if not q3:
+            continue
+        gap = q3["approved_headcount"] - actual[dept] - vac[dept]
+        over = actual[dept] - q3["approved_headcount"]
+        status = "Over plan" if over > 0 else "Needs requisition" if gap > 0 else "Requisitions exceed plan" if gap < 0 else "On plan"
+        rows.append({"department": dept, "approved": q3["approved_headcount"], "actual": actual[dept], "open_vacancies": vac[dept], "gap": gap,
+                     "approved_q4": q4["approved_headcount"] if q4 else None, "q4_change": (q4["approved_headcount"] - q3["approved_headcount"]) if q4 else None,
+                     "budget_cost": round(q3["approved_monthly_cost"], 2), "actual_cost": round(gross[dept], 2),
+                     "cost_variance": round(gross[dept] - q3["approved_monthly_cost"], 2), "status": status})
+    tot = lambda k: sum(r[k] for r in rows)
+    tiles = [tile("Approved headcount", f"{tot('approved'):,}", "Q3 2026 manpower plan", "lime"),
+             tile("Actual headcount", f"{tot('actual'):,}", f"{tot('actual') - tot('approved'):+,} vs plan · {tot('open_vacancies')} open requisitions"),
+             tile("Departments over plan", f"{sum(r['status'] == 'Over plan' for r in rows)}", "actual above approved", "warn"),
+             tile("Payroll vs budget", f"{'−' if tot('actual_cost') < tot('budget_cost') else '+'}{money(abs(tot('actual_cost') - tot('budget_cost')))}", "September gross vs approved monthly cost")]
+    charts = [{"type": "bars", "title": "Approved vs actual headcount", "labels": [r["department"][:14] for r in rows],
+               "series": [{"name": "Approved", "values": [r["approved"] for r in rows]}, {"name": "Actual", "values": [r["actual"] for r in rows]}]},
+              {"type": "hbars", "title": "Headcount gap after open requisitions", "items": sorted([{"label": r["department"], "value": r["gap"]} for r in rows], key=lambda x: -x["value"])}]
+    return rows, tiles, charts
+
+
 C = lambda key, label, num=False: {"key": key, "label": label, "num": num}
 PEOPLE = [C("employee_id", "ID"), C("full_name", "Name"), C("department", "Department")]
 DATASETS = {
@@ -181,6 +218,9 @@ DATASETS = {
     "training": ("hr_training", False, ds_training, [C("training_id", "Record")] + PEOPLE + [C("title", "Course"), C("training_type", "Format"), C("start_date", "Date"), C("hours", "Hours", 1), C("cost", "Cost (USD)", 1), C("status", "Status"), C("score", "Score", 1)]),
     "career": ("hr_career", False, ds_career, [C("event_id", "Event")] + PEOPLE + [C("event_type", "Type"), C("effective_date", "Effective"), C("grade", "Grade")]),
     "recruitment": ("hr_vacancies", False, ds_recruitment, [C("vacancy_id", "Vacancy"), C("job_title", "Position"), C("department", "Department"), C("location", "Location"), C("openings", "Openings", 1), C("opened_date", "Opened"), C("status", "Status"), C("priority", "Priority"), C("applicants", "Applicants", 1), C("interviewed", "Interviewed", 1), C("hired", "Hired", 1), C("days_open", "Days open", 1)]),
+    "manpower": (None, False, ds_manpower, [C("department", "Department"), C("approved", "Approved Q3", 1), C("actual", "Actual", 1), C("open_vacancies", "Open requisitions", 1),
+                                           C("gap", "Gap", 1), C("approved_q4", "Approved Q4", 1), C("q4_change", "Q4 change", 1), C("budget_cost", "Budget / month (USD)", 1),
+                                           C("actual_cost", "Actual / month (USD)", 1), C("cost_variance", "Variance (USD)", 1), C("status", "Status")]),
     "organization": (None, False, ds_organization, [C("group_name", "Group"), C("department", "Department"), C("headcount", "Headcount", 1), C("locations", "Locations", 1), C("avg_tenure", "Avg tenure (yrs)", 1), C("permanent_pct", "Permanent %", 1), C("open_vacancies", "Open vacancies", 1)]),
 }
 

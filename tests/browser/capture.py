@@ -27,6 +27,15 @@ PAGES = {
     "demo-ordering": "/portfolio/distributor-ordering-portal/demo",
     "demo-events": "/portfolio/training-and-events-hub/demo",
     "project-company-website": "/portfolio/squbeck-company-website",
+    "demo-timeops": "/portfolio/attendance-and-overtime-engine/demo",
+    "demo-timeops-exceptions": "/portfolio/attendance-and-overtime-engine/demo#exceptions",
+    "demo-school": "/portfolio/school-fee-collection/demo",
+    "demo-school-arrears": "/portfolio/school-fee-collection/demo#arrears",
+    "demo-clinic": "/portfolio/clinic-and-pharmacy-operations/demo",
+    "demo-clinic-reorder": "/portfolio/clinic-and-pharmacy-operations/demo#reorder",
+    "demo-finsight": "/portfolio/finance-cash-and-budget-insight/demo",
+    "demo-finsight-forecast": "/portfolio/finance-cash-and-budget-insight/demo#forecast",
+    "demo-hris-manpower": "/portfolio/human-resources-information-system/demo#manpower",
     "demo-databridge": "/portfolio/databridge-excel-import/demo",
     "how-we-work": "/how-we-work", "contact": "/contact", "solution-builder": "/solution-builder",
     "privacy": "/privacy", "terms": "/terms", "admin-login": "/admin/login", "not-found": "/this-page-does-not-exist",
@@ -86,6 +95,25 @@ def gallery(page, out):
     page.locator("[data-ev-form] button[type=submit]").click(); page.wait_for_timeout(400)
     code = page.evaluate("JSON.parse(sessionStorage.getItem('sqb-events')).regs[0].code")
     view(e, "checkin"); page.fill("[data-ci-code]", code); page.locator("[data-ci-form] button[type=submit]").click(); page.wait_for_selector("[data-ci-result] .alert--ok"); shot(e, "checkin")
+    tm = "attendance-and-overtime-engine"
+    view(tm, "overview"); page.wait_for_selector("[data-to-tiles] .tile__value"); shot(tm, "overview")
+    view(tm, "exceptions"); page.wait_for_selector("[data-ex-table] table"); shot(tm, "exceptions")
+    view(tm, "timecard"); page.wait_for_selector("[data-tc-table] table"); shot(tm, "timecard")
+    view(tm, "rules"); page.wait_for_selector("[data-shifts] table"); shot(tm, "rules")
+    sc = "school-fee-collection"
+    view(sc, "overview"); page.wait_for_selector("[data-sc-chart0] svg"); shot(sc, "overview")
+    view(sc, "unidentified"); page.wait_for_selector("[data-pay]"); page.locator("[data-pay]").first.click(); page.wait_for_selector("[data-un-cands] .cand"); shot(sc, "unidentified")
+    view(sc, "arrears"); page.wait_for_selector("[data-ar-table] table"); shot(sc, "arrears")
+    view(sc, "students"); page.wait_for_selector("#v-students [data-ds-table] table"); shot(sc, "students")
+    cl = "clinic-and-pharmacy-operations"
+    for v in ("appointments", "billing", "stock"):
+        view(cl, v); page.wait_for_selector(f"#v-{v} [data-ds-table] table"); shot(cl, v)
+    view(cl, "reorder"); page.wait_for_selector("[data-re-table] table"); shot(cl, "reorder")
+    fs = "finance-cash-and-budget-insight"
+    view(fs, "overview"); page.wait_for_selector("[data-fs-chart0] svg"); shot(fs, "overview")
+    view(fs, "forecast"); page.wait_for_selector("[data-fc-table] table"); shot(fs, "forecast")
+    for v in ("budget", "receivables"):
+        view(fs, v); page.wait_for_selector(f"#v-{v} [data-ds-table] table"); shot(fs, v)
     c = "squbeck-company-website"
     for key, path in (("home", "/"), ("solutions", "/solutions"), ("builder", "/solution-builder"), ("admin", "/admin/login")):
         page.goto(BASE + path); settle(page); shot(c, key)
@@ -114,7 +142,11 @@ def main():
                                 ("hris", "/portfolio/human-resources-information-system/demo", ".tile__value"),
                                 ("distributor-ordering-portal", "/portfolio/distributor-ordering-portal/demo", ".prod"),
                                 ("training-and-events-hub", "/portfolio/training-and-events-hub/demo", ".ev"),
-                                ("squbeck-company-website", "/", "h1")]:
+                                ("squbeck-company-website", "/", "h1"),
+                                ("attendance-and-overtime-engine", "/portfolio/attendance-and-overtime-engine/demo", "[data-to-tiles] .tile__value"),
+                                ("school-fee-collection", "/portfolio/school-fee-collection/demo", "[data-sc-chart0] svg"),
+                                ("clinic-and-pharmacy-operations", "/portfolio/clinic-and-pharmacy-operations/demo", "#v-appointments [data-ds-table] table"),
+                                ("finance-cash-and-budget-insight", "/portfolio/finance-cash-and-budget-insight/demo", "[data-fs-chart0] svg")]:
             page.goto(BASE + path)
             settle(page)
             page.wait_for_selector(sel)

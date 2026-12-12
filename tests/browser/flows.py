@@ -7,6 +7,7 @@ cross-area modules and MCP, admin search/note/status, demo-from-portfolio click-
 reset, and the 404 page. Prints PASS/FAIL per flow; exit code 1 on any failure.
 """
 import sys
+import re
 import time
 import traceback
 from pathlib import Path
@@ -373,6 +374,83 @@ def events(page):
     expect(page.locator("[data-ci-result]")).to_contain_text("not found")
 
 
+@flow("timeops-rules-corrections-export")
+def timeops_flow(page):
+    page.goto(BASE + "/portfolio/attendance-and-overtime-engine/demo")
+    expect(page.locator("[data-to-tiles] .tile__value").first).to_contain_text("%")
+    expect(page.locator('[data-count="exceptions"]')).not_to_have_text("")
+    open_before = int(page.locator('[data-count="exceptions"]').inner_text())
+    page.locator(".nav-item", has_text="Exceptions").click()
+    page.select_option("[data-ex-type]", "Absent without record")
+    page.locator("[data-ex-table] [data-act=mark_leave]").first.click()
+    expect(page.locator('[data-count="exceptions"]')).to_have_text(str(open_before - 1))
+    page.select_option("[data-ex-type]", "Overtime without approval")
+    page.locator("[data-ex-table] [data-act=approve_ot]").first.click()
+    page.locator("[data-fix-form] button[type=submit]").click()
+    expect(page.locator('[data-count="exceptions"]')).to_have_text(str(open_before - 2))
+    expect(page.locator("[data-corr-list] table tbody tr")).to_have_count(2)
+    page.locator(".nav-item", has_text="Shift rules").click()
+    page.locator("[data-rules-form] input[name=require_ot_approval]").uncheck()
+    page.locator("[data-rules-form] button[type=submit]").click()
+    expect(page.locator("[data-rules-form] [data-msg]")).to_contain_text("Recalculated")
+    assert int(page.locator('[data-count="exceptions"]').inner_text()) < open_before - 2
+    page.locator(".nav-item", has_text="Payroll input").click()
+    with page.expect_download() as dl:
+        page.locator("[data-export]").click()
+    assert dl.value.suggested_filename.endswith(".csv")
+
+
+@flow("school-assign-payment-and-reminder")
+def school_flow(page):
+    page.goto(BASE + "/portfolio/school-fee-collection/demo#unidentified")
+    page.wait_for_selector("[data-pay]")
+    first = int(page.locator('[data-count="unidentified"]').inner_text())
+    page.locator("[data-pay]").first.click()
+    page.locator("[data-un-cands] [data-assign]").first.click()
+    expect(page.locator('[data-count="unidentified"]')).to_have_text(str(first - 1))
+    page.locator(".nav-item", has_text="Arrears").click()
+    page.fill("[data-ar-days]", "45")
+    expect(page.locator("[data-ar-table] table")).to_contain_text("Meeting with the finance office")
+    page.locator("[data-remind]").first.click()
+    expect(page.locator("[data-rem-text]")).to_have_value(re.compile("Dear"))
+    page.locator("[data-lang=id]").click()
+    expect(page.locator("[data-rem-text]")).to_have_value(re.compile("Yth."))
+    page.locator("[data-rem-sent]").click()
+    page.locator(".nav-item", has_text="Reminder log").click()
+    expect(page.locator("[data-rem-log] table")).to_contain_text("Bahasa Indonesia")
+    page.locator(".nav-item", has_text="Students").click()
+    page.locator("#v-students [data-ref]").first.click()
+    expect(page.locator("[data-st-body]")).to_contain_text("Invoices")
+
+
+@flow("pharmacy-fefo-and-reorder")
+def pharmacy_flow(page):
+    page.goto(BASE + "/portfolio/clinic-and-pharmacy-operations/demo#dispense")
+    page.fill("#fe-qty", "100000")
+    page.get_by_role("button", name="Pick lots").click()
+    expect(page.locator("[data-fe-result] .alert--warn")).to_contain_text("short")
+    page.locator(".nav-item", has_text="Reorder proposal").click()
+    expect(page.locator("[data-re-table] table")).to_contain_text("Order now")
+    v1 = page.locator("[data-re-tiles] .tile__value").nth(3).inner_text()
+    page.fill("#re-safety", "30")
+    page.locator("[data-re-form] button[type=submit]").click()
+    expect(page.locator("[data-re-tiles] .tile__value").nth(3)).not_to_have_text(v1)
+    page.locator(".nav-item", has_text="Billing & claims").click()
+    expect(page.locator("#v-billing [data-ds-table] table")).to_contain_text("BIL-")
+
+
+@flow("finsight-forecast-scenario")
+def finsight_flow(page):
+    page.goto(BASE + "/portfolio/finance-cash-and-budget-insight/demo#forecast")
+    expect(page.locator("[data-fc-table] table tbody tr")).to_have_count(13)
+    page.locator("#fc-delay").fill("45")
+    page.locator("#fc-min").fill("3000000")
+    expect(page.locator("[data-fc-tiles] .tile__value").nth(3)).not_to_have_text("0")
+    page.locator(".nav-item", has_text="Budget vs actual").click()
+    page.select_option("#budget-st", "Over budget")
+    expect(page.locator("#v-budget [data-ds-table] table")).to_contain_text("Over budget")
+
+
 @flow("command-palette")
 def cmdk(page):
     page.goto(BASE + "/")
@@ -394,7 +472,7 @@ if __name__ == "__main__":
     t0 = time.time()
     with sync_playwright() as p:
         browser = p.chromium.launch()
-        for f in (keyboard, mobile, contact, builder, admin, admin_ops, bank_import, demo, databridge, reports, hris, ordering, events, cmdk, notfound):
+        for f in (keyboard, mobile, contact, builder, admin, admin_ops, bank_import, demo, databridge, reports, hris, ordering, events, timeops_flow, school_flow, pharmacy_flow, finsight_flow, cmdk, notfound):
             f(browser)
         browser.close()
     for name, status, detail in results:

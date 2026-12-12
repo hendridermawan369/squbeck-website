@@ -78,13 +78,17 @@
       const rowH = 30, m = { t: 6, r: 70, b: 6, l: Math.min(170, Math.max(90, (el.clientWidth || 400) * 0.32)) };
       const H = m.t + m.b + rowH * opts.items.length;
       const { svg, tip, width } = frame(el, H, opts.label);
-      const x = d3.scaleLinear().domain([0, d3.max(opts.items, (d) => d.value) || 1]).range([m.l, width - m.r]);
+      const lo = Math.min(0, d3.min(opts.items, (d) => d.value) || 0);
+      const x = d3.scaleLinear().domain([lo, Math.max(d3.max(opts.items, (d) => d.value) || 1, lo < 0 ? 0.0001 : 1)]).range([m.l, width - m.r]);
       const y = d3.scaleBand().domain(opts.items.map((d) => d.label)).range([m.t, H - m.b]).padding(0.32);
       const fmt = opts.format || fmtShort;
       const g = svg.append("g").selectAll("g").data(opts.items).join("g");
       g.append("rect").attr("x", m.l).attr("y", (d) => y(d.label)).attr("width", width - m.r - m.l).attr("height", y.bandwidth()).attr("rx", y.bandwidth() / 2).attr("fill", "#F1F1EB");
-      const bar = g.append("rect").attr("x", m.l).attr("y", (d) => y(d.label)).attr("height", y.bandwidth()).attr("rx", y.bandwidth() / 2).attr("fill", (d) => d.color || opts.color || C.forest).attr("width", 0);
-      (reduce ? bar : bar.transition().duration(600)).attr("width", (d) => Math.max(y.bandwidth(), x(d.value) - m.l));
+      const x0 = x(0);
+      const bar = g.append("rect").attr("x", (d) => (lo < 0 && d.value < 0 ? x(d.value) : lo < 0 ? x0 : m.l)).attr("y", (d) => y(d.label)).attr("height", y.bandwidth()).attr("rx", y.bandwidth() / 2)
+        .attr("fill", (d) => d.color || (lo < 0 && d.value < 0 ? C.warn : opts.color || C.forest)).attr("width", 0);
+      (reduce ? bar : bar.transition().duration(600)).attr("width", (d) => (lo < 0 ? Math.max(3, Math.abs(x(d.value) - x0)) : Math.max(y.bandwidth(), x(d.value) - m.l)));
+      if (lo < 0) svg.append("line").attr("x1", x0).attr("x2", x0).attr("y1", m.t).attr("y2", H - m.b).attr("stroke", C.ink).attr("stroke-opacity", 0.35);
       const maxChars = Math.floor((m.l - 14) / 6.4);
       g.append("text").attr("x", m.l - 10).attr("y", (d) => y(d.label) + y.bandwidth() / 2).attr("dy", "0.35em").attr("text-anchor", "end").attr("font-size", 12).attr("fill", C.ink)
         .text((d) => (d.label.length > maxChars ? d.label.slice(0, maxChars - 1) + "…" : d.label)).append("title").text((d) => d.label);

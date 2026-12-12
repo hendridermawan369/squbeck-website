@@ -1,0 +1,53 @@
+{% extends "layouts/app.html" %}
+{% from "components/icons.html" import icon, ic %}
+{% from "components/ds_view.html" import ds_view, nav %}
+{% set app_title = "TimeOps" %}{% set app_role = "Time & attendance admin" %}{% set app_initials = "TA" %}
+{% block sidenav %}{{ nav([("grid", "Pay period", [("overview", "Overview"), ("exceptions", "Exceptions"), ("employees", "Employee totals")]),
+  ("calendar", "Timecards", [("timecard", "Daily timecard"), ("raw", "Raw punches")]),
+  ("wrench", "Setup", [("rules", "Shift rules"), ("export", "Payroll input")])]) }}{% endblock %}
+{% block topbar_tools %}<span class="chip chip--info hide-sm" data-window></span>{% endblock %}
+{% block views %}
+<section class="view" id="v-overview" aria-labelledby="h-ov"><div class="view-head"><div><h1 id="h-ov">Pay period 14–27 September 2026</h1><p>Punches from two fingerprint terminals (Surabaya, Medan) and one face terminal (Jakarta HQ), consolidated and checked against the shift roster. Change a rule or fix an exception and every figure is recalculated on the server.</p></div></div>
+  <div class="tiles" data-to-tiles></div>
+  <div class="grid-even"><div class="card"><div class="card__head"><h2 data-to-c0>Exceptions by type</h2></div><div data-to-chart0></div></div><div class="card"><div class="card__head"><h2 data-to-c1>Paid overtime by site</h2></div><div data-to-chart1></div></div></div>
+  <div class="grid-even"><div class="card"><div class="card__head"><h2>What the engine does</h2></div><ol class="checklist small">
+    <li>Links device users to employees: fingerprint PIN per terminal, face terminal by employee number.</li>
+    <li>Removes repeated punches within the de-duplication window and ignores the device's in/out key, which staff often press wrongly.</li>
+    <li>Places each punch on the roster day whose shift window contains it, so night shifts that end the next morning stay one shift.</li>
+    <li>Calculates late arrival, early leave, worked hours and overtime with the grace, minimum and rounding rules.</li>
+    <li>Pays overtime only up to approved requests; the rest is held back as an exception.</li></ol></div>
+  <div class="card"><div class="card__head"><h2>Raw device exports</h2></div><p class="small">The same punches in each terminal's own export format:</p><ul class="checklist small">
+    <li><a href="/static/samples/punches-fingerprint-surabaya.csv" download>punches-fingerprint-surabaya.csv</a>: PIN, date-time, status key, device ID.</li>
+    <li><a href="/static/samples/punches-faceid-jakarta.xlsx" download>punches-faceid-jakarta.xlsx</a>: employee number, date (DD/MM/YYYY), time, event.</li></ul>
+    <p class="small muted" data-to-corr-note></p></div></div>
+</section>
+<section class="view" id="v-exceptions" aria-labelledby="h-ex" hidden><div class="view-head"><div><h1 id="h-ex">Exceptions</h1><p>Every item needs a decision before payroll. Corrections are kept in this browser tab and sent with each recalculation; nothing changes in the source punches.</p></div>
+  <div class="search-row"><div class="field"><label for="ex-type">Type</label><select id="ex-type" data-ex-type><option value="">All types</option></select></div><div class="field"><label for="ex-q">Search</label><input id="ex-q" type="search" placeholder="Name or ID" data-ex-q></div></div></div>
+  <div class="card table-card"><div data-ex-table></div></div>
+  <div class="card"><div class="card__head"><h2>Corrections in this session</h2><button class="btn btn--ghost btn--small" type="button" data-corr-clear>Clear all</button></div><div data-corr-list></div></div>
+</section>
+<section class="view" id="v-employees" aria-labelledby="h-em" hidden><div class="view-head"><div><h1 id="h-em">Employee totals</h1><p>Totals per employee for the pay period, after rules and corrections. Open an ID to see the daily timecard.</p></div>
+  <div class="search-row"><div class="field"><label for="em-site">Site</label><select id="em-site" data-em-site><option value="">All sites</option></select></div><div class="field"><label for="em-q">Search</label><input id="em-q" type="search" placeholder="Name or ID" data-em-q></div></div></div>
+  <div class="card table-card"><div data-em-table></div></div></section>
+<section class="view" id="v-timecard" aria-labelledby="h-tc" hidden><div class="view-head"><div><h1 id="h-tc">Daily timecard</h1><p>Roster, consolidated clock-in and clock-out, and the raw punches they came from.</p></div>
+  <div class="search-row"><div class="field"><label for="tc-emp">Employee</label><select id="tc-emp" data-tc-emp></select></div></div></div>
+  <div class="tiles" data-tc-tiles></div><div class="grid-main"><div class="card table-card"><div data-tc-table></div></div><div class="card"><div class="card__head"><h2>Raw punches</h2></div><div data-tc-raw></div></div></div></section>
+{{ ds_view("raw", "/api/v1/demos/timeops", "Raw punches", "Every punch as the terminals recorded it, before any rule. Device users without an employee link are shown so HR can enrol or remove them.") }}
+<section class="view" id="v-rules" aria-labelledby="h-ru" hidden><div class="view-head"><div><h1 id="h-ru">Shift rules</h1><p>Rules apply to the whole pay period. Change a value and recalculate; the overview shows the effect.</p></div></div>
+  <div class="grid-main"><form class="card stack-form" data-rules-form>
+    <div class="form-row"><div class="field"><label for="r-grace">Grace for late arrival (min)</label><input id="r-grace" type="number" min="0" max="30" name="grace_minutes"></div>
+      <div class="field"><label for="r-early">Grace for early leave (min)</label><input id="r-early" type="number" min="0" max="30" name="early_grace_minutes"></div></div>
+    <div class="form-row"><div class="field"><label for="r-dedupe">Duplicate punch window (s)</label><input id="r-dedupe" type="number" min="10" max="600" name="dedupe_seconds"></div>
+      <div class="field"><label for="r-break">Unpaid break, office shift (min)</label><input id="r-break" type="number" min="0" max="90" name="office_break_minutes"></div></div>
+    <div class="form-row"><div class="field"><label for="r-otmin">Minimum overtime (min)</label><input id="r-otmin" type="number" min="0" max="120" name="ot_min_minutes"></div>
+      <div class="field"><label for="r-otround">Round overtime down to</label><select id="r-otround" name="ot_rounding"><option value="1">1 minute</option><option value="15">15 minutes</option><option value="30">30 minutes</option></select></div></div>
+    <label class="check-row"><input type="checkbox" name="require_ot_approval"> Pay overtime only when an approved request exists</label>
+    <div class="btn-row"><button class="btn btn--primary btn--small" type="submit">Recalculate</button><button class="btn btn--ghost btn--small" type="button" data-rules-reset>Restore defaults</button></div><div data-msg aria-live="polite"></div></form>
+  <div class="card"><div class="card__head"><h2>Shifts on the roster</h2></div><div data-shifts></div></div></div></section>
+<section class="view" id="v-export" aria-labelledby="h-xp" hidden><div class="view-head"><div><h1 id="h-xp">Payroll input</h1><p>One row per employee with the figures payroll needs. The file reflects the current rules and corrections.</p></div></div>
+  <div class="card"><div data-export-state></div><div class="btn-row"><button class="btn btn--lime" type="button" data-export>{{ icon("download") }} Download payroll input (CSV)</button></div></div></section>
+<dialog data-fix aria-labelledby="fix-t"><div class="dialog__head"><h2 id="fix-t">Correct</h2><button class="icon-btn" type="button" data-fix-close aria-label="Close">{{ icon("x") }}</button></div>
+  <form class="dialog__body stack-form" data-fix-form><p class="sub" data-fix-what></p><div data-fix-fields></div><div class="btn-row"><button class="btn btn--primary" type="submit">Apply correction</button></div></form></dialog>
+{% endblock %}
+{% block footnote %}Synthetic punches for 180 employees from the HRIS demo. Rules and corrections stay in this browser tab.{% endblock %}
+{% block scripts %}<script src="/static/vendor/d3.min.js" defer></script><script src="/static/js/charts.js" defer></script><script src="/static/js/app.js" defer></script><script src="/static/js/demos/common.js" defer></script><script src="/static/js/demos/datasets.js" defer></script><script src="/static/js/demos/timeops.js" defer></script>{% endblock %}

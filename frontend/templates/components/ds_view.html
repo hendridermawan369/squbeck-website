@@ -1,0 +1,15 @@
+{% macro ds_view(name, api, title, desc, note="") -%}
+<section class="view" id="v-{{ name }}" aria-labelledby="h-{{ name }}" hidden data-ds="{{ name }}" data-api="{{ api }}">
+  <div class="view-head"><div><h1 id="h-{{ name }}">{{ title }}</h1><p>{{ desc }}{% if note %} {{ note }}{% endif %}</p></div></div>
+  <div class="search-row" data-ds-filters></div><div class="tiles" data-ds-tiles></div>
+  <div class="grid-even"><div class="card"><div class="card__head"><h2 data-ds-c0></h2></div><div data-ds-chart0></div></div><div class="card"><div class="card__head"><h2 data-ds-c1></h2></div><div data-ds-chart1></div></div></div>
+  <div class="card table-card"><div data-ds-table></div></div>
+</section>
+{%- endmacro %}
+
+{% macro nav(groups) -%}
+{% from "components/icons.html" import ic %}
+{% for icon_name, label, items in groups %}<div class="nav-group"><button type="button" aria-expanded="true">{{ ic(icon_name) }}<span>{{ label }}</span>{{ ic("chev", "chev") }}</button>
+  <ul>{% for view, text in items %}<li><button class="nav-item" type="button" data-view="{{ view }}" data-title="{{ text }}">{{ text }}<span class="count" data-count="{{ view }}"></span></button></li>{% endfor %}</ul></div>
+{% endfor %}
+{%- endmacro %}
