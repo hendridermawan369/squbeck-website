@@ -8,16 +8,16 @@ Status values: **Concept** (Scoped and documented. No working software yet.), **
 
 | Suite | Group | Modules | In Functional Demo | Capabilities | Sample entities |
 |---|---|---|---|---|---|
-| HRIS | People | 35 | 11 | Workforce360, TimeOps, PayFlow, ReportPilot | 41 |
+| HRIS | People | 35 | 12 | Workforce360, TimeOps, PayFlow, ReportPilot | 41 |
 | Purchasing | Business Operations | 9 | 0 | DocuFlow, StockIQ, FinSight | 9 |
-| Logistics | Business Operations | 7 | 0 | StockIQ, DataBridge | 8 |
+| Logistics | Business Operations | 7 | 3 | StockIQ, DataBridge | 8 |
 | Accounting | Revenue & Finance | 8 | 3 | FinSight, DataBridge, ReportPilot | 13 |
 | Tax | Revenue & Finance | 7 | 1 | DocuFlow, ReportPilot | 10 |
-| Engineering | Business Operations | 9 | 3 | ServiceTrack, DocuFlow, DataBridge | 9 |
-| Commercial | Revenue & Finance | 6 | 0 | SalesPulse, ReportPilot | 7 |
+| Engineering | Business Operations | 9 | 5 | ServiceTrack, DocuFlow, DataBridge | 9 |
+| Commercial | Revenue & Finance | 6 | 1 | SalesPulse, ReportPilot | 7 |
 | Finance | Revenue & Finance | 7 | 5 | FinSight, ReportPilot, DataBridge | 10 |
-| Operations | Business Operations | 6 | 0 | ServiceTrack, ReportPilot | 6 |
-| Document & License | Governance | 5 | 0 | DocuFlow | 6 |
+| Operations | Business Operations | 6 | 1 | ServiceTrack, ReportPilot | 6 |
+| Document & License | Governance | 5 | 2 | DocuFlow | 6 |
 | Legal | Governance | 5 | 0 | DocuFlow | 6 |
 | Clinic | Sector Solutions | 6 | 1 | ReportPilot | 8 |
 | Pharmacy | Sector Solutions | 7 | 2 | StockIQ | 8 |
@@ -41,7 +41,7 @@ request → validation → role-based review/approval → execution → exceptio
 
 ## HRIS — Human Resource Information System
 
-*Group:* People · *Status:* 11 of 35 modules in a functional demo
+*Group:* People · *Status:* 12 of 35 modules in a functional demo
 
 Employee records, organization, time, leave, claims, payroll inputs, performance, training and recruitment in one system with effective-dated history.
 
@@ -72,7 +72,7 @@ Employee records, organization, time, leave, claims, payroll inputs, performance
 | Claims & Loans | Reimbursement Balance & Request | Concept | – | Limits per plan and position. |
 | Claims & Loans | Doctor / Hospital List | Concept | – | Provider reference list. |
 | Claims & Loans | Loan Request, Verification, Upload & Report | Concept | – | Installments that feed payroll deductions. |
-| Compensation & Benefits | Compensation & Benefits | Concept | – | Components, eligibility and payroll handoff (see PayFlow). |
+| Compensation & Benefits | Compensation & Benefits | Functional Demo | /portfolio/payroll-calculation-and-approval/demo#register | Components, eligibility and payroll handoff (see PayFlow). |
 | Performance | Performance Plan, Planning & Evaluation | Concept | – | Goals, reviews and calibration. |
 | Performance | Performance Report | Functional Demo | /portfolio/human-resources-information-system/demo#performance | Rating distribution by unit. |
 | Training | My Training, Training Request & E-Learning | Concept | – | Requests, attendance and completion. |
@@ -147,7 +147,7 @@ Requisitions, sourcing, purchase orders, receipts and three-way match so that on
 
 ## Logistics — Warehouse and distribution
 
-*Group:* Business Operations · *Status:* Concept · 7 modules scoped
+*Group:* Business Operations · *Status:* 3 of 7 modules in a functional demo
 
 Receipts, stock ledger by lot, transfers, shipments with proof of delivery, cycle counts and returns.
 
@@ -158,12 +158,12 @@ Receipts, stock ledger by lot, transfers, shipments with proof of delivery, cycl
 | Menu group | Module | Status | Evidence | Notes |
 |---|---|---|---|---|
 | Warehouse & distribution | Receiving & Put-away | Concept | – | Receipts by lot with quality status. |
-| Warehouse & distribution | Stock Ledger | Concept | – | Every movement with running balance. |
+| Warehouse & distribution | Stock Ledger | Functional Demo | /portfolio/multi-warehouse-inventory-planning/demo#ageing | Every movement with running balance. |
 | Warehouse & distribution | Transfer Orders | Concept | – | Between warehouses with dispatch and receiving status. |
 | Warehouse & distribution | Shipments & Proof of Delivery | Concept | – | Dispatch, carrier and POD reference. |
-| Warehouse & distribution | Cycle Counts | Concept | – | Variance review before adjustment. |
+| Warehouse & distribution | Cycle Counts | Functional Demo | /portfolio/multi-warehouse-inventory-planning/demo#counts | Variance review before adjustment. |
 | Warehouse & distribution | Customer Returns | Concept | – | Return reason and quality disposition. |
-| Warehouse & distribution | SKU Master & Reorder Points | Concept | – | Units, storage type and reorder levels. |
+| Warehouse & distribution | SKU Master & Reorder Points | Functional Demo | /portfolio/multi-warehouse-inventory-planning/demo#plan | Units, storage type and reorder levels. |
 
 **Entities (synthetic workbook sheets):** CUSTOMER_RETURNS (161), TRANSFER_ORDERS (5,000), CYCLE_COUNTS (5,000), STOCK_BALANCES (320), SHIPMENTS (5,000), STOCK_LEDGER (5,000), SKUS (320), RECEIPTS (5,000)
 
@@ -262,7 +262,7 @@ Tax documents, withholding certificates, workpapers, reconciliation to the ledge
 
 ## Engineering — Field engineering and maintenance
 
-*Group:* Business Operations · *Status:* 3 of 9 modules in a functional demo
+*Group:* Business Operations · *Status:* 5 of 9 modules in a functional demo
 
 Service contracts, client assets, work orders, technician assignment, inspection checklists, parts, completion evidence and SLA.
 
@@ -275,12 +275,12 @@ Service contracts, client assets, work orders, technician assignment, inspection
 | Work execution | Service Contracts & Rate Cards | Concept | – | Scope, SLA hours and rates. |
 | Work execution | Client Assets & Maintenance Plans | Concept | – | Assets by site with service frequency. |
 | Work execution | Work Orders | Functional Demo | /portfolio/work-order-to-cash-reconciliation/demo | Requests through completion with full history. |
-| Work execution | Technician Assignment | Concept | – | Skill-based scheduling and hours. |
+| Work execution | Technician Assignment | Functional Demo | /portfolio/field-service-sla-tracking/demo#dispatch | Skill-based scheduling and hours. |
 | Work execution | Inspection Checklists | Concept | – | Safety and functional checks with photos. |
 | Work execution | Work Order Parts | Concept | – | Parts and lots used per job. |
 | Work execution | Completion Evidence & Customer Acceptance | Functional Demo | /portfolio/work-order-to-cash-reconciliation/demo | Evidence completeness and sign-off. |
 | Work execution | Billable Work Queue | Functional Demo | /portfolio/work-order-to-cash-reconciliation/demo | Accepted work not yet invoiced, by age and value, with invoice-draft export. |
-| Work execution | Service SLA | Concept | – | Target versus actual completion. |
+| Work execution | Service SLA | Functional Demo | /portfolio/field-service-sla-tracking/demo#queue | Target versus actual completion. |
 
 **Entities (synthetic workbook sheets):** SERVICE_SLA (5,000), INSPECTION_CHECKLISTS (5,000), WORK_ORDER_PARTS (5,000), MAINTENANCE_PLANS (360), TECH_ASSIGNMENTS (5,000), CLIENT_ASSETS (360), SERVICE_CONTRACTS (360), FIELD_EVIDENCE (5,000), WORK_ORDERS (5,000)
 
@@ -302,7 +302,7 @@ Service contracts, client assets, work orders, technician assignment, inspection
 
 ## Commercial — Sales pipeline to order
 
-*Group:* Revenue & Finance · *Status:* Concept · 6 modules scoped
+*Group:* Revenue & Finance · *Status:* 1 of 6 modules in a functional demo
 
 Customers, contacts, pipeline, quotations, sales orders and contract renewals linked to invoicing.
 
@@ -313,7 +313,7 @@ Customers, contacts, pipeline, quotations, sales orders and contract renewals li
 | Menu group | Module | Status | Evidence | Notes |
 |---|---|---|---|---|
 | Sales | Customers & Contacts | Concept | – | Accounts with consent status. |
-| Sales | Sales Pipeline | Concept | – | Leads and opportunities by stage. |
+| Sales | Sales Pipeline | Functional Demo | /portfolio/sales-performance-and-pipeline/demo#pipeline | Leads and opportunities by stage. |
 | Sales | Sales Activities | Concept | – | Calls, visits and next actions. |
 | Sales | Quotations | Concept | – | Discount approval and customer decision. |
 | Sales | Sales Orders | Concept | – | Approved orders with fulfilment status. |
@@ -377,7 +377,7 @@ Budgets versus actuals, cash position, cash forecast, payment proposals with dua
 
 ## Operations — Service operations and quality
 
-*Group:* Business Operations · *Status:* Concept · 6 modules scoped
+*Group:* Business Operations · *Status:* 1 of 6 modules in a functional demo
 
 Service requests, schedules, shift handovers, quality audits, incidents and CAPA.
 
@@ -387,7 +387,7 @@ Service requests, schedules, shift handovers, quality audits, incidents and CAPA
 
 | Menu group | Module | Status | Evidence | Notes |
 |---|---|---|---|---|
-| Operations | Service Requests | Concept | – | Triage, priority and owner. |
+| Operations | Service Requests | Functional Demo | /portfolio/field-service-sla-tracking/demo#queue | Triage, priority and owner. |
 | Operations | Service Schedules | Concept | – | Planned versus actual. |
 | Operations | Shift Handovers | Concept | – | Open issues acknowledged by the next shift. |
 | Operations | Quality Audits | Concept | – | Checklists and rework. |
@@ -414,7 +414,7 @@ Service requests, schedules, shift handovers, quality audits, incidents and CAPA
 
 ## Document & License — Controlled documents and permits
 
-*Group:* Governance · *Status:* Concept · 5 modules scoped
+*Group:* Governance · *Status:* 2 of 5 modules in a functional demo
 
 Document versions, signature requests, retention rules, access logs and licence renewals.
 
@@ -424,11 +424,11 @@ Document versions, signature requests, retention rules, access logs and licence 
 
 | Menu group | Module | Status | Evidence | Notes |
 |---|---|---|---|---|
-| Documents | Document Register & Versions | Concept | – | Versioned records with approval. |
+| Documents | Document Register & Versions | Functional Demo | /portfolio/vendor-document-intake-and-approval/demo#intake | Versioned records with approval. |
 | Documents | Signature Requests | Concept | – | Signers and verification. |
 | Documents | Retention Rules | Concept | – | Periods and disposal actions. |
 | Documents | Access Log | Concept | – | Who opened or changed what. |
-| Documents | Licence & Permit Renewals | Concept | – | Expiry, notice and submission status. |
+| Documents | Licence & Permit Renewals | Functional Demo | /portfolio/vendor-document-intake-and-approval/demo#expiry | Expiry, notice and submission status. |
 
 **Entities (synthetic workbook sheets):** LICENSE_RENEWALS (2,500), RETENTION_RULES (6), SIGNATURE_REQUESTS (5,000), DOCUMENT_ACCESS_LOG (5,000), DOCUMENT_VERSIONS (5,000), DOCUMENTS_LICENSES (5,000)
 
@@ -721,12 +721,12 @@ Demand plan, bill of materials, production orders, QC release, finished goods, d
 | ReportPilot | Data & Reporting | Functional Demo | Monthly snapshots, a template-based summary, approval that locks the version, and downloads run in the work-to-cash and HRIS demos, in two formats: a portrait monthly report and a landscape annual leave audit register, with PDF, Excel and PowerPoint (native, editable charts) downloads. Monthly schedules per organization and email distribution of drafts run in the private admin area and need an email provider and a cron trigger on the deployment. | HRIS, Accounting, Finance, Operations, Commercial |
 | FinSight | Data & Reporting | Functional Demo | Cash position, a 13-week forecast with scenarios, receivables and payables aging, budget vs actual and the close checklist run in the FinSight demo on one synthetic company. Ledger integration, driver-based planning and cost allocation are Concept. | Finance, Accounting, Project Management |
 | Workforce360 | People & Operations | Functional Demo | Headcount at any reporting date, movement, turnover, leave balances, organization, recruitment funnel, the manpower plan (approved vs actual headcount and payroll budget) and the monthly HR report run in the HRIS demo. Workforce cost forecasting is Concept. | HRIS |
-| PayFlow | People & Operations | Concept | Not built. The HRIS demo shows a read-only payroll register with illustrative amounts; the calculation engine, period locking and reconciliation are not built. Payroll rules would come from a validated policy configuration, not hard-coded country rules. | HRIS, Finance |
+| PayFlow | People & Operations | Functional Demo | Configurable components, proration, overtime from TimeOps, loans, checks, maker-checker approval with a signed register, bank file, payslips and cost summary run in the PayFlow demo with illustrative rates. Statutory tax and social-security tables, retro pay and year-end are Concept. | HRIS, Finance |
 | TimeOps | People & Operations | Functional Demo | Punch consolidation from different terminals, editable shift rules, night shifts, overtime approval, exceptions with corrections and a payroll input file run in the TimeOps demo on synthetic data. Live device connections and leave integration are Concept. | HRIS, Operations |
-| DocuFlow | Business Workflows | Concept | Not built. | Document & License, Legal, Engineering, Tax, Purchasing |
-| StockIQ | Business Workflows | Concept | Not built as a product. The clinic and pharmacy demo shows reorder proposals and FEFO picking for one pharmacy; multi-warehouse planning is Concept. | Logistics, Pharmacy, FMCG, F&B |
-| SalesPulse | Business Workflows | Concept | Not built. | Commercial, FMCG, F&B |
-| ServiceTrack | Business Workflows | Concept | Not built. The engineering demo tracks billing stages, not SLA clocks. | Operations, Engineering |
+| DocuFlow | Business Workflows | Functional Demo | Intake with file-name classification, human verification, completeness checklists, approvals with SLA timers and expiry tracking run in the DocuFlow demo. OCR of document contents, storage of the files and e-signature are Concept. | Document & License, Legal, Engineering, Tax, Purchasing |
+| StockIQ | Business Workflows | Functional Demo | FIFO valuation and ageing, ABC/XYZ, demand-based safety stock and reorder points, transfers between warehouses and count reconciliation run in the StockIQ demo on synthetic data; the clinic demo adds FEFO picking. Posting adjustments and purchase orders to an ERP is Concept. | Logistics, Pharmacy, FMCG, F&B |
+| SalesPulse | Business Workflows | Functional Demo | Target vs actual, rep, product and regional performance, weighted pipeline forecast and retention run in the SalesPulse demo on synthetic data. CRM integration and commission calculation are Concept. | Commercial, FMCG, F&B |
+| ServiceTrack | Business Workflows | Functional Demo | SLA clocks on a business calendar with customer pauses, at-risk and breach escalation, dispatch suggestions and monthly compliance run in the ServiceTrack demo. A technician mobile app and notifications are Concept. | Operations, Engineering |
 
 ## Cross-cutting layers
 

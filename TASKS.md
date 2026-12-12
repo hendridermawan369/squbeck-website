@@ -49,6 +49,12 @@ Updated 9 Dec 2026, second pass: theme v2 from owner references + Phase 3 DataBr
 - [x] DataBridge bank-statement target feeding work-to-cash receipt matching
 - [x] 73 pytest tests; 15 browser flows on dev and PostgreSQL
 
+## Done in pass 7 (Phase 6 as demos, owner request 12 Dec 2026)
+- [x] Synthetic data for payroll, sales, inventory, vendor documents and field service (`scripts/build_demo_data_phase6.py`)
+- [x] PayFlow engine with maker-checker release, ServiceTrack SLA calendar, StockIQ planning, SalesPulse pipeline, DocuFlow intake
+- [x] Catalog: 5 new projects; 11 more modules at Functional Demo with evidence links; all 10 capabilities at Functional Demo
+- [x] 120 pytest tests; 23 browser flows on dev SQLite and production mode on PostgreSQL; capture clean (0 errors, 0 px overflow)
+
 ## Done in pass 6 (Phase 5 as demos, owner request 12 Dec 2026)
 - [x] Synthetic data for school fees, clinic & pharmacy, finance, raw time punches and the manpower plan (`scripts/build_demo_data_phase5.py`)
 - [x] Shared module view (`backend/modules/datasets.py` + `frontend/static/js/demos/datasets.js`)

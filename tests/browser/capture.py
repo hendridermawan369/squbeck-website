@@ -36,6 +36,14 @@ PAGES = {
     "demo-finsight": "/portfolio/finance-cash-and-budget-insight/demo",
     "demo-finsight-forecast": "/portfolio/finance-cash-and-budget-insight/demo#forecast",
     "demo-hris-manpower": "/portfolio/human-resources-information-system/demo#manpower",
+    "demo-payflow": "/portfolio/payroll-calculation-and-approval/demo",
+    "demo-payflow-approval": "/portfolio/payroll-calculation-and-approval/demo#approval",
+    "demo-servicetrack": "/portfolio/field-service-sla-tracking/demo",
+    "demo-stockiq-plan": "/portfolio/multi-warehouse-inventory-planning/demo#plan",
+    "demo-salespulse": "/portfolio/sales-performance-and-pipeline/demo",
+    "demo-salespulse-pipeline": "/portfolio/sales-performance-and-pipeline/demo#pipeline",
+    "demo-docuflow": "/portfolio/vendor-document-intake-and-approval/demo",
+    "demo-docuflow-completeness": "/portfolio/vendor-document-intake-and-approval/demo#completeness",
     "demo-databridge": "/portfolio/databridge-excel-import/demo",
     "how-we-work": "/how-we-work", "contact": "/contact", "solution-builder": "/solution-builder",
     "privacy": "/privacy", "terms": "/terms", "admin-login": "/admin/login", "not-found": "/this-page-does-not-exist",
@@ -114,6 +122,31 @@ def gallery(page, out):
     view(fs, "forecast"); page.wait_for_selector("[data-fc-table] table"); shot(fs, "forecast")
     for v in ("budget", "receivables"):
         view(fs, v); page.wait_for_selector(f"#v-{v} [data-ds-table] table"); shot(fs, v)
+    pf = "payroll-calculation-and-approval"
+    view(pf, "register"); page.wait_for_selector("[data-rg-table] table"); shot(pf, "register")
+    view(pf, "checks"); page.wait_for_selector("[data-ck-table] table"); shot(pf, "checks")
+    view(pf, "approval"); page.wait_for_selector("[data-recon] .quote-line"); shot(pf, "approval")
+    view(pf, "policy"); page.wait_for_selector("[data-policy] input[name=ot_divisor]"); shot(pf, "policy")
+    sv = "field-service-sla-tracking"
+    view(sv, "queue"); page.wait_for_selector("[data-st-queue] table"); shot(sv, "queue")
+    view(sv, "dispatch"); page.wait_for_selector("[data-tk]"); page.locator("[data-tk]").first.click(); page.wait_for_selector("[data-dp-cands] .cand"); shot(sv, "dispatch")
+    view(sv, "performance"); page.wait_for_selector("[data-pf-table] table"); shot(sv, "performance")
+    view(sv, "calendar"); shot(sv, "calendar")
+    sq = "multi-warehouse-inventory-planning"
+    view(sq, "overview"); page.wait_for_selector("[data-si-chart0] svg"); shot(sq, "overview")
+    view(sq, "classes"); page.wait_for_selector("[data-matrix] table"); shot(sq, "classes")
+    view(sq, "plan"); page.wait_for_selector("[data-pl-table] table"); shot(sq, "plan")
+    view(sq, "counts"); page.wait_for_selector("#v-counts [data-ds-table] table"); shot(sq, "counts")
+    sp = "sales-performance-and-pipeline"
+    view(sp, "overview"); page.wait_for_selector("[data-sp-chart0] svg"); shot(sp, "overview")
+    view(sp, "pipeline"); page.wait_for_selector("[data-pi-stale] table"); shot(sp, "pipeline")
+    for v in ("reps", "customers"):
+        view(sp, v); page.wait_for_selector(f"#v-{v} [data-ds-table] table"); shot(sp, v)
+    dfl = "vendor-document-intake-and-approval"
+    view(dfl, "intake"); page.wait_for_selector("[data-in-table] table"); shot(dfl, "intake")
+    view(dfl, "completeness"); page.wait_for_selector("[data-co-table] table"); shot(dfl, "completeness")
+    view(dfl, "approvals"); page.wait_for_selector("[data-ap-table] table"); shot(dfl, "approvals")
+    view(dfl, "expiry"); page.wait_for_selector("#v-expiry [data-ds-table] table"); shot(dfl, "expiry")
     c = "squbeck-company-website"
     for key, path in (("home", "/"), ("solutions", "/solutions"), ("builder", "/solution-builder"), ("admin", "/admin/login")):
         page.goto(BASE + path); settle(page); shot(c, key)
@@ -146,7 +179,12 @@ def main():
                                 ("attendance-and-overtime-engine", "/portfolio/attendance-and-overtime-engine/demo", "[data-to-tiles] .tile__value"),
                                 ("school-fee-collection", "/portfolio/school-fee-collection/demo", "[data-sc-chart0] svg"),
                                 ("clinic-and-pharmacy-operations", "/portfolio/clinic-and-pharmacy-operations/demo", "#v-appointments [data-ds-table] table"),
-                                ("finance-cash-and-budget-insight", "/portfolio/finance-cash-and-budget-insight/demo", "[data-fs-chart0] svg")]:
+                                ("finance-cash-and-budget-insight", "/portfolio/finance-cash-and-budget-insight/demo", "[data-fs-chart0] svg"),
+                                ("payroll-calculation-and-approval", "/portfolio/payroll-calculation-and-approval/demo", "[data-rg-table] table"),
+                                ("field-service-sla-tracking", "/portfolio/field-service-sla-tracking/demo", "[data-st-queue] table"),
+                                ("multi-warehouse-inventory-planning", "/portfolio/multi-warehouse-inventory-planning/demo", "[data-si-chart0] svg"),
+                                ("sales-performance-and-pipeline", "/portfolio/sales-performance-and-pipeline/demo", "[data-sp-chart0] svg"),
+                                ("vendor-document-intake-and-approval", "/portfolio/vendor-document-intake-and-approval/demo", "[data-in-table] table")]:
             page.goto(BASE + path)
             settle(page)
             page.wait_for_selector(sel)

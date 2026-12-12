@@ -1,0 +1,28 @@
+{% extends "layouts/app.html" %}
+{% from "components/icons.html" import icon, ic %}
+{% from "components/ds_view.html" import ds_view, nav %}
+{% set app_title = "SalesPulse" %}{% set app_role = "Sales manager" %}{% set app_initials = "SM" %}
+{% block sidenav %}{{ nav([("grid", "Performance", [("overview", "Target vs actual"), ("reps", "Rep leaderboard"), ("products", "Products & regions")]),
+  ("history", "Pipeline", [("pipeline", "Pipeline & forecast")]), ("users", "Customers", [("customers", "Retention")])]) }}{% endblock %}
+{% block topbar_tools %}<span class="chip chip--info hide-sm">12 reps · 4 regions · data to 30 Sep 2026</span>{% endblock %}
+{% block views %}
+<section class="view" id="v-overview" aria-labelledby="h-ov"><div class="view-head"><div><h1 id="h-ov">Target vs actual</h1><p>A facility-services company selling maintenance contracts, installations, rentals and parts. Revenue is booked from sales orders; targets are set per rep and month.</p></div></div>
+  <div class="tiles" data-sp-tiles></div>
+  <div class="grid-main"><div class="card"><div class="card__head"><h2 data-sp-c0></h2></div><div data-sp-chart0></div></div><div class="card"><div class="card__head"><h2 data-sp-c1></h2></div><div data-sp-chart1></div></div></div></section>
+{{ ds_view("reps", "/api/v1/demos/salespulse", "Rep leaderboard", "Year-to-date revenue against target, win rate since January and open pipeline per rep.") }}
+{{ ds_view("products", "/api/v1/demos/salespulse", "Products & regions", "Revenue of the last six months against the six months before, per product line and region.") }}
+<section class="view" id="v-pipeline" aria-labelledby="h-pi" hidden><div class="view-head"><div><h1 id="h-pi">Pipeline & forecast</h1><p>Quarter forecast = recurring revenue (maintenance contracts and parts, last three months) + open opportunities weighted by stage. Change the stage probabilities to see the effect.</p></div></div>
+  <form class="card fc-form" data-prob>
+    <div class="field"><label for="pb-q">Qualified %</label><input id="pb-q" type="number" min="0" max="100" name="Qualified"></div>
+    <div class="field"><label for="pb-s">Site survey %</label><input id="pb-s" type="number" min="0" max="100" name="Site survey"></div>
+    <div class="field"><label for="pb-p">Proposal sent %</label><input id="pb-p" type="number" min="0" max="100" name="Proposal sent"></div>
+    <div class="field"><label for="pb-n">Negotiation %</label><input id="pb-n" type="number" min="0" max="100" name="Negotiation"></div>
+    <div class="field"><label for="pb-v">Verbal commit %</label><input id="pb-v" type="number" min="0" max="100" name="Verbal commit"></div>
+    <div class="field"><label for="pb-stale">Stale after (days without activity)</label><input id="pb-stale" type="number" min="7" max="90" name="stale_days" value="21"></div></form>
+  <div class="tiles" data-pi-tiles></div>
+  <div class="grid-even"><div class="card"><div class="card__head"><h2>Open pipeline by stage (USD)</h2></div><div data-pi-funnel></div></div><div class="card"><div class="card__head"><h2>Weighted pipeline by close month (USD)</h2></div><div data-pi-month></div></div></div>
+  <div class="grid-main"><div class="card table-card"><div class="card__head"><h2>Stale opportunities</h2></div><div data-pi-stale></div></div><div class="card"><div class="card__head"><h2>Lost value by reason (USD)</h2></div><div data-pi-lost></div></div></div></section>
+{{ ds_view("customers", "/api/v1/demos/salespulse", "Retention", "Customers who ordered regularly but have gone quiet for 75+ days are at risk; 150+ days counts as lost. Retention = customers who ordered in both half-years.") }}
+{% endblock %}
+{% block footnote %}Synthetic customers, orders, targets and opportunities. Probabilities are not stored.{% endblock %}
+{% block scripts %}<script src="/static/vendor/d3.min.js" defer></script><script src="/static/js/charts.js" defer></script><script src="/static/js/app.js" defer></script><script src="/static/js/demos/common.js" defer></script><script src="/static/js/demos/datasets.js" defer></script><script src="/static/js/demos/salespulse.js" defer></script>{% endblock %}

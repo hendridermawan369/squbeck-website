@@ -244,3 +244,18 @@ fieldset.field { border: 0; padding: 0; margin: 0; } fieldset.field legend { fon
 .fc-form output { font-weight: 700; color: var(--forest); }
 dialog textarea { width: 100%; min-height: 200px; font: inherit; line-height: 1.5; margin: 8px 0 12px; }
 .fc-form .check-row { flex-wrap: nowrap; align-items: center; gap: 10px; font-weight: 600; }
+/* Phase 6 demos */
+table.abc td.mx { text-align: center; padding: 18px 10px; border-radius: 0; }
+table.abc td.mx-AX, table.abc td.mx-AY, table.abc td.mx-BX { background: #E9F5D3; }
+table.abc td.mx-AZ, table.abc td.mx-BY, table.abc td.mx-CX { background: #F4F3EE; }
+table.abc td.mx-BZ, table.abc td.mx-CY, table.abc td.mx-CZ { background: #FDF3E4; }
+.dropfiles { border: 1.5px dashed var(--border); border-radius: 16px; padding: 16px; display: grid; gap: 8px; text-align: center; }
+.ck-grid td.ck { text-align: center; }
+[data-ap-slide] { margin-top: 8px; } .seats + .small { display: block; margin-top: 4px; white-space: nowrap; }
+#v-approval .btn-row { margin-top: 12px; }
+.ck-mark { display: inline-block; font-size: .74rem; font-weight: 700; padding: 3px 8px; border-radius: 999px; }
+.ck-ok { color: #1F5E35; background: #E9F5D3; } .ck-bad { color: #8E2A22; background: #FBE7E5; } .ck-warn { color: #7A4A0B; background: #FDF3E4; }
+/* keep absolutely-positioned helpers (sr-only labels) inside scrollable tables */
+.table-wrap { position: relative; }
+/* topbar context chip yields first on mid-size screens */
+@media (max-width: 1200px) { .topbar .chip.hide-sm { display: none; } }

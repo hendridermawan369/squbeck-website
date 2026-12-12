@@ -1,0 +1,27 @@
+{% extends "layouts/app.html" %}
+{% from "components/icons.html" import icon, ic %}
+{% from "components/ds_view.html" import ds_view, nav %}
+{% set app_title = "StockIQ" %}{% set app_role = "Inventory planner" %}{% set app_initials = "IP" %}
+{% block sidenav %}{{ nav([("grid", "Inventory", [("overview", "Stock position"), ("classes", "ABC / XYZ")]),
+  ("receipt", "Planning", [("plan", "Reorder & transfers")]), ("history", "Control", [("ageing", "Stock ageing"), ("counts", "Count reconciliation")])]) }}{% endblock %}
+{% block topbar_tools %}<span class="chip chip--info hide-sm">3 DCs · 26 weeks of demand · data to 30 Sep 2026</span>{% endblock %}
+{% block views %}
+<section class="view" id="v-overview" aria-labelledby="h-ov"><div class="view-head"><div><h1 id="h-ov">Stock position</h1><p>An FMCG distributor's 150 SKUs in Jakarta, Surabaya and Medan, valued at FIFO cost from the receipt layers still on hand.</p></div></div>
+  <div class="tiles" data-si-tiles></div>
+  <div class="grid-even"><div class="card"><div class="card__head"><h2 data-si-c0></h2></div><div data-si-chart0></div></div><div class="card"><div class="card__head"><h2 data-si-c1></h2></div><div data-si-chart1></div></div></div></section>
+<section class="view" id="v-classes" aria-labelledby="h-cl" hidden><div class="view-head"><div><h1 id="h-cl">ABC / XYZ</h1><p>ABC ranks SKUs by annual consumption value; XYZ by how steady weekly demand is (coefficient of variation below 0.5 = X, below 1 = Y, otherwise Z). AX items need tight control; CZ items are candidates for make-to-order or delisting.</p></div></div>
+  <div class="card"><div data-matrix></div></div></section>
+<section class="view" id="v-plan" aria-labelledby="h-pl" hidden><div class="view-head"><div><h1 id="h-pl">Reorder & transfers</h1><p>Safety stock = z × weekly demand deviation × √(lead time + review period). A DC below its reorder point first takes stock another DC holds above its maximum; only the rest is bought.</p></div>
+  <form class="search-row" data-plan-form><div class="field"><label for="pl-sl">Service level</label><select id="pl-sl" name="service_level"><option>90</option><option selected>95</option><option>97</option><option>98</option><option>99</option></select></div>
+    <div class="field"><label for="pl-rv">Review every (weeks)</label><input id="pl-rv" type="number" name="review_weeks" min="1" max="8" value="2"></div>
+    <div class="field"><label for="pl-a">A class up to (% of value)</label><input id="pl-a" type="number" name="abc_a" min="50" max="90" value="80"></div>
+    <div class="field"><label for="pl-b">B class up to</label><input id="pl-b" type="number" name="abc_b" min="85" max="99" value="95"></div>
+    <div class="field"><span class="label-gap" aria-hidden="true">&nbsp;</span><button class="btn btn--secondary btn--small" type="submit">Recalculate</button></div></form></div>
+  <div class="tiles" data-pl-tiles></div>
+  <div class="card table-card"><div class="card__head"><h2>Transfers before purchasing</h2></div><div data-pl-transfers></div></div>
+  <div class="card table-card"><div class="card__head"><h2>Positions</h2><div class="field"><label class="sr-only" for="pl-show">Show</label><select id="pl-show" data-pl-show><option value="action">Needs action</option><option value="">All positions</option></select></div></div><div data-pl-table></div></div></section>
+{{ ds_view("ageing", "/api/v1/demos/stockiq", "Stock ageing", "Receipt layers still on hand, oldest first, with whether the SKU has moved in the last 13 weeks.") }}
+{{ ds_view("counts", "/api/v1/demos/stockiq", "Count reconciliation", "Cycle counts against the system quantity. Small differences are adjusted; anything above USD 25 is investigated before posting.") }}
+{% endblock %}
+{% block footnote %}Synthetic stock ledger and costs. Planning settings are not stored; nothing is ordered or moved.{% endblock %}
+{% block scripts %}<script src="/static/vendor/d3.min.js" defer></script><script src="/static/js/charts.js" defer></script><script src="/static/js/app.js" defer></script><script src="/static/js/demos/common.js" defer></script><script src="/static/js/demos/datasets.js" defer></script><script src="/static/js/demos/stockiq.js" defer></script>{% endblock %}

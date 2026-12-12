@@ -25,7 +25,7 @@ Admin password hash: `python scripts/hash_password.py`.
 |---|---|
 | `/` `/about` `/services` `/how-we-work` | Marketing pages |
 | `/solutions` | 4 business lines, 17 suites, 10 capabilities, AI/channel layers, statuses |
-| `/portfolio` | Completed work (9 independent demos + this website), category filter |
+| `/portfolio` | Completed work (14 independent demos + this website), category filter |
 | `/portfolio/work-order-to-cash-reconciliation/demo` | Working demo: work order → invoice → payment matching |
 | `/portfolio/human-resources-information-system/demo` | Working demo: HRIS modules, employee profile, monthly HR report and leave audit |
 | `/portfolio/databridge-excel-import/demo` | Working demo: Excel/CSV import (work orders, employees, bank statements) with mapping, validation, commit, rollback |
@@ -34,6 +34,11 @@ Admin password hash: `python scripts/hash_password.py`.
 | `/portfolio/school-fee-collection/demo` | School fees: virtual-account allocation, unidentified payments, arrears and reminders |
 | `/portfolio/clinic-and-pharmacy-operations/demo` | Clinic & pharmacy: claims, expiry, FEFO picking, reorder proposal |
 | `/portfolio/finance-cash-and-budget-insight/demo` | FinSight: cash position, 13-week forecast scenarios, aging, budget vs actual, close |
+| `/portfolio/payroll-calculation-and-approval/demo` | PayFlow: register, checks and holds, maker-checker approval, bank file and payslips |
+| `/portfolio/field-service-sla-tracking/demo` | ServiceTrack: SLA clocks, dispatch, escalation, performance, business calendar |
+| `/portfolio/multi-warehouse-inventory-planning/demo` | StockIQ: ABC/XYZ, safety stock, transfers before purchases, ageing, cycle counts |
+| `/portfolio/sales-performance-and-pipeline/demo` | SalesPulse: revenue vs target, weighted pipeline and forecast, customers at risk |
+| `/portfolio/vendor-document-intake-and-approval/demo` | DocuFlow: classify incoming files, verify, completeness, approvals, expiry |
 | `/contact`, `/solution-builder` | Inquiry forms (stored with reference numbers) |
 | `/admin` | Private inquiry pipeline |
 | `/admin/organizations`, `/admin/reports`, `/admin/outbox` | Organizations and branches, scheduled reports with approval, email outbox |
@@ -52,7 +57,7 @@ python tests/browser/flows.py http://127.0.0.1:8000 <admin-email> <password-file
 ## Demo data
 
 `demo_data/demo.sqlite` and `backend/content/suite_samples.json` are generated from the owner's synthetic workbooks:
-`python scripts/build_demo_data.py <folder-with-*_DEMO_SQUBECK.xlsx>`, then `python scripts/build_demo_data_ext.py <same folder>`, then `python scripts/build_demo_data_phase5.py` (needs `requirements-dev.txt`). Rules: BUSINESS_RULES.md §3.
+`python scripts/build_demo_data.py <folder-with-*_DEMO_SQUBECK.xlsx>`, then `python scripts/build_demo_data_ext.py <same folder>`, then `python scripts/build_demo_data_phase5.py`, then `python scripts/build_demo_data_phase6.py` (needs `requirements-dev.txt`). Rules: BUSINESS_RULES.md §3.
 
 ## Documentation
 

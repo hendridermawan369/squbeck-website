@@ -1,0 +1,29 @@
+{% extends "layouts/app.html" %}
+{% from "components/icons.html" import icon, ic %}
+{% from "components/ds_view.html" import ds_view, nav %}
+{% set app_title = "DocuFlow" %}{% set app_role = "Procurement admin" %}{% set app_initials = "PA" %}
+{% block sidenav %}{{ nav([("upload", "Intake", [("intake", "Incoming documents")]),
+  ("file-text", "Vendors", [("completeness", "Completeness"), ("approvals", "Approvals & SLA"), ("expiry", "Expiry calendar")])]) }}{% endblock %}
+{% block topbar_tools %}<span class="chip chip--info hide-sm">Now: 30 Sep 2026, 15:00</span>{% endblock %}
+{% block views %}
+<section class="view" id="v-intake" aria-labelledby="h-in"><div class="view-head"><div><h1 id="h-in">Incoming documents</h1><p>Vendor documents arriving by email and the vendor portal. Rules read the file name to suggest the document type and the vendor; a person confirms or corrects every file before it counts.</p></div></div>
+  <div class="tiles" data-in-tiles></div>
+  <div class="card table-card"><div data-in-table></div></div>
+  <div class="grid-even"><div class="card"><div class="card__head"><h2>Try your own file names</h2></div>
+      <label class="dropfiles" for="in-files"><strong>Choose files</strong><span class="small muted">Only the file names are sent for classification. The files themselves never leave your computer.</span><input id="in-files" type="file" multiple data-in-files></label>
+      <p class="small muted">Or type names, one per line:</p><label class="sr-only" for="in-names">File names</label><textarea id="in-names" rows="4" data-in-names placeholder="NPWP_PT Sinar Teknik Mandiri.pdf"></textarea>
+      <div class="btn-row"><button class="btn btn--secondary btn--small" type="button" data-in-add>Classify these names</button></div></div>
+    <div class="card"><div class="card__head"><h2>Files by suggested type</h2></div><div data-in-chart></div></div></div></section>
+<section class="view" id="v-completeness" aria-labelledby="h-co" hidden><div class="view-head"><div><h1 id="h-co">Completeness</h1><p>Each vendor needs NIB, NPWP, deed, bank reference letter and signed code of conduct; electrical and safety vendors also need ISO 9001, and contractors a K3 licence. Documents verified in the intake count immediately.</p></div></div>
+  <div class="tiles" data-co-tiles></div><div class="card table-card"><div data-co-table></div></div></section>
+<section class="view" id="v-approvals" aria-labelledby="h-ap" hidden><div class="view-head"><div><h1 id="h-ap">Approvals & SLA</h1><p>Vendor packs waiting for review (2 business days) or approval (1 business day), on a Monday–Saturday 08:00–17:00 calendar. A pack can be approved only when it is complete.</p></div></div>
+  <div class="tiles" data-ap-tiles></div><div class="card table-card"><div data-ap-table></div></div><div data-ap-msg aria-live="polite"></div></section>
+{{ ds_view("expiry", "/api/v1/demos/docuflow", "Expiry calendar", "Documents with a validity period, soonest first. Expired documents block payments to that vendor until they are renewed.") }}
+<dialog data-vf aria-labelledby="vf-t"><div class="dialog__head"><h2 id="vf-t">Verify document</h2><button class="icon-btn" type="button" data-vf-close aria-label="Close">{{ icon("x") }}</button></div>
+  <form class="dialog__body stack-form" data-vf-form><p class="sub" data-vf-file></p>
+    <div class="field"><label for="vf-type">Document type</label><select id="vf-type" name="type" data-vf-type></select></div>
+    <div class="field"><label for="vf-vendor">Vendor</label><select id="vf-vendor" name="vendor_id" data-vf-vendor></select></div>
+    <div class="btn-row"><button class="btn btn--primary" type="submit" name="action" value="accept">Confirm and verify</button><button class="btn btn--ghost" type="button" data-vf-reject>Reject: unreadable or wrong document</button></div></form></dialog>
+{% endblock %}
+{% block footnote %}Synthetic vendors and file names. Decisions, approvals and the names you type stay in this browser tab; no document content is uploaded.{% endblock %}
+{% block scripts %}<script src="/static/vendor/d3.min.js" defer></script><script src="/static/js/charts.js" defer></script><script src="/static/js/app.js" defer></script><script src="/static/js/demos/common.js" defer></script><script src="/static/js/demos/datasets.js" defer></script><script src="/static/js/demos/docuflow.js" defer></script>{% endblock %}

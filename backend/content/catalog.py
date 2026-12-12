@@ -787,6 +787,98 @@ for _line in BUSINESS_LINES:
         _line.update(status=FD, demo="/portfolio/clinic-and-pharmacy-operations/demo",
                      status_note="Insurer claim tracking, pharmacy expiry, first-expiry-first-out picking and reorder proposals run in the clinic and pharmacy demo on synthetic, administrative data. Patient registration, cashier close and anything clinical are out of scope; not yet validated with a clinic.")
 
+# --------------------------------------------------------------------------- Phase 6 demos (additional applications; synthetic data, not validated with a buyer)
+def _p6(slug, short, title, subtitle, cats, suites, caps, problem, built, constraints, outcome, tech=None):
+    return {"slug": slug, "short": short, "title": title, "subtitle": subtitle, "type": "Independent Demo", "year": 2026, "categories": cats,
+            "suites": suites, "lines": [], "capabilities": caps, "demo": True, "image": f"/static/img/screens/{slug}.png", "problem": problem, "built": built,
+            "constraints": constraints, "role": "SQUBECK designed the rules, the interface and the tests.",
+            "tech": tech or ["FastAPI", "Python rules engine", "SQLite (read-only demo store)", "D3.js", "Vanilla JavaScript", "pytest"], "outcome": outcome}
+
+
+PROJECTS.extend([
+    _p6("payroll-calculation-and-approval", "PayFlow", "Payroll calculation with maker-checker approval",
+        "Pay components, proration, overtime from TimeOps, loans, checks, signed approval, bank file and payslips",
+        ["Human Capital Information System", "Finance"], ["hris", "finance"], ["payflow", "timeops"],
+        "Payroll is rebuilt in a spreadsheet every month from attendance, overtime and loan files. Mid-month joiners are prorated by hand, nobody compares the result with last month, and the bank file can still be changed after the manager has signed.",
+        ["Register for 180 employees: base pay, transport, shift and meal allowances, overtime from the approved TimeOps timecards, social security, withholding and loan installments.",
+         "Proration for joiners and leavers by calendar or working days; overtime with first-hour and following-hour multipliers and rest-day rates.",
+         "Checks before approval: missing bank account (blocking, can be held), zero or negative net, loan installment too high, net pay change above a threshold versus August.",
+         "Maker-checker approval: the server signs the exact register; any later change to policy, holds or inputs voids the approval.",
+         "Release only after approval: bank transfer file that reconciles to the register, payslips as PDF, and a cost summary per department with the employer's share."],
+        "Synthetic pay data in USD. Every rate (overtime, social security, withholding table) is an illustrative default, not a statement of any country's law; a client's validated policy replaces it. Approvals stay in your browser tab.",
+        "Not a client project, so there are no business results to report. A pilot would measure payroll preparation time, corrections after payment and differences between register and bank file.",
+        ["FastAPI", "Python payroll engine", "HMAC-signed approvals", "ReportLab", "SQLite (read-only demo store)", "D3.js", "pytest"]),
+    _p6("field-service-sla-tracking", "ServiceTrack", "Field service desk with SLA clocks, escalation and dispatch",
+        "Business-hours SLA clocks with customer pauses, at-risk and breach escalation, dispatch suggestions and monthly compliance",
+        ["ERP", "Dashboard"], ["operations", "engineering"], ["servicetrack"],
+        "Facility-maintenance teams promise response and resolution times per contract, then measure them in calendar hours, forget the time spent waiting for the customer, and learn about a breach only when the customer complains.",
+        ["Open queue of tickets for 25 customer sites with live response and resolution clocks per priority and contract tier.",
+         "Clocks on a configurable business calendar (hours, Saturday, 24x7 for P1) that stop while the ticket waits for the customer.",
+         "At-risk and breach states with escalation levels (team lead, service manager, account manager).",
+         "Dispatch suggestions for new tickets by skill, home area and current workload; the coordinator assigns and can undo.",
+         "September compliance by priority, contract tier and skill, with response and resolution hours against target."],
+        "Synthetic tickets, sites and technicians; 'now' is fixed at 30 September 2026, 15:00. Calendar settings and assignments stay in your browser tab.",
+        "Not a client project, so there are no business results to report. A pilot would measure SLA compliance, breaches caught before they happen and time from call to dispatch."),
+    _p6("multi-warehouse-inventory-planning", "StockIQ", "Multi-warehouse inventory planning: ABC/XYZ, reorder points and transfers",
+        "FIFO valuation and ageing, demand-based safety stock, transfers between DCs before purchasing, cycle-count reconciliation",
+        ["ERP", "Dashboard"], ["logistics", "fmcg"], ["stockiq"],
+        "Distributors with several warehouses reorder by feel: one DC runs out while another holds months of the same product, old stock is found at year-end, and count differences are adjusted without anyone asking why.",
+        ["Stock position for 150 SKUs in three distribution centers, valued from FIFO receipt layers, with weeks of cover and dead stock.",
+         "ABC (consumption value) by XYZ (demand variability) matrix with adjustable thresholds.",
+         "Safety stock, reorder point and maximum per SKU and DC from 26 weeks of demand, lead time, review period and service level.",
+         "Transfers from DCs above their maximum to DCs below their reorder point, before any purchase is proposed.",
+         "Stock ageing by receipt layer and cycle-count reconciliation with tolerance and investigation thresholds."],
+        "Synthetic stock ledger and costs. Planning settings are not stored; nothing is ordered, moved or adjusted.",
+        "Not a client project, so there are no business results to report. A pilot would measure stock-outs, stock value and write-offs of old stock."),
+    _p6("sales-performance-and-pipeline", "SalesPulse", "Sales performance, pipeline forecast and customer retention",
+        "Target vs actual, rep leaderboard, product and regional trends, weighted forecast with stage probabilities, stale deals and at-risk customers",
+        ["Dashboard", "SaaS"], ["commercial"], ["salespulse"],
+        "Sales managers collect each rep's spreadsheet on Monday, argue about which deals are real, and notice that a good customer stopped ordering only months later.",
+        ["Revenue against monthly targets per rep and region, year to date.",
+         "Rep leaderboard with attainment, win rate and open pipeline.",
+         "Product line and region trends, last six months against the six before.",
+         "Quarter forecast from recurring revenue plus open opportunities weighted by stage probabilities that the manager can change; stale opportunities and lost value by reason.",
+         "Retention: active, new, at-risk and lost customers by ordering pattern, with revenue at risk per rep."],
+        "Synthetic customers, orders, targets and opportunities for a facility-services company. Probabilities are not stored.",
+        "Not a client project, so there are no business results to report. A pilot would measure forecast accuracy and revenue recovered from at-risk customers."),
+    _p6("vendor-document-intake-and-approval", "DocuFlow", "Vendor document intake, verification and approval with SLA",
+        "File-name classification, human verification, completeness checklists, approvals on a business calendar and licence expiry",
+        ["ERP", "SaaS"], ["purchasing", "document-license"], ["docuflow"],
+        "Procurement receives vendor documents by email with names like scan0012.pdf, files them by hand, approves vendors whose bank letter or licence has expired, and has no idea how long a pack has been waiting.",
+        ["Intake of 48 incoming files: rules suggest document type and vendor from the file name with a confidence score; ties and unknown names go to a person.",
+         "Try-it-yourself classification of your own file names; only the names are sent, never the content.",
+         "Human verification and rejection with undo; verified documents count towards completeness immediately.",
+         "Completeness checklist per vendor (NIB, NPWP, deed, bank letter, code of conduct, plus ISO and K3 where required), including expired documents.",
+         "Approval queue with business-hours SLA timers; incomplete packs cannot be approved. Expiry calendar for documents with a validity period."],
+        "Synthetic vendors and file names. Classification uses file names only (no OCR in this demo). Decisions stay in your browser tab.",
+        "Not a client project, so there are no business results to report. A pilot would measure time from document receipt to vendor approval and payments blocked by expired documents."),
+])
+GALLERIES_P6 = {
+    "payroll-calculation-and-approval": [("register", "Payroll register with checks"), ("checks", "Checks and payment holds"), ("approval", "Maker-checker approval and release"), ("policy", "Configurable pay policy")],
+    "field-service-sla-tracking": [("queue", "Open queue with SLA clocks"), ("dispatch", "Dispatch suggestions"), ("performance", "September SLA performance"), ("calendar", "SLA calendar")],
+    "multi-warehouse-inventory-planning": [("overview", "Stock position and ageing"), ("classes", "ABC / XYZ matrix"), ("plan", "Reorder and transfer plan"), ("counts", "Count reconciliation")],
+    "sales-performance-and-pipeline": [("overview", "Target vs actual"), ("pipeline", "Pipeline and forecast"), ("reps", "Rep leaderboard"), ("customers", "Customer retention")],
+    "vendor-document-intake-and-approval": [("intake", "Incoming documents with suggestions"), ("completeness", "Completeness per vendor"), ("approvals", "Approvals with SLA timers"), ("expiry", "Expiry calendar")],
+}
+_P6_MODULES = {
+    "hris": {"Compensation & Benefits": "/portfolio/payroll-calculation-and-approval/demo#register",
+             "Loan Request, Verification, Upload & Report": None},
+    "engineering": {"Technician Assignment": "/portfolio/field-service-sla-tracking/demo#dispatch", "Service SLA": "/portfolio/field-service-sla-tracking/demo#queue"},
+    "operations": {"Service Requests": "/portfolio/field-service-sla-tracking/demo#queue"},
+    "logistics": {"Cycle Counts": "/portfolio/multi-warehouse-inventory-planning/demo#counts", "SKU Master & Reorder Points": "/portfolio/multi-warehouse-inventory-planning/demo#plan",
+                  "Stock Ledger": "/portfolio/multi-warehouse-inventory-planning/demo#ageing"},
+    "commercial": {"Sales Pipeline": "/portfolio/sales-performance-and-pipeline/demo#pipeline"},
+    "purchasing": {"Vendor Master & Scorecards": None},
+    "document-license": {"Licence & Permit Renewals": "/portfolio/vendor-document-intake-and-approval/demo#expiry",
+                         "Document Register & Versions": "/portfolio/vendor-document-intake-and-approval/demo#intake"},
+}
+for _s in SUITES:
+    for _, _mods in _s["module_groups"]:
+        for _m in _mods:
+            _ev = _P6_MODULES.get(_s["slug"], {}).get(_m["name"])
+            if _ev:
+                _m["status"], _m["evidence"] = FD, _ev
+
 for _cap in CAPABILITIES:
     if _cap["slug"] == "reportpilot":
         _cap["status"] = "Functional Demo"
@@ -815,7 +907,25 @@ for _cap in CAPABILITIES:
         _cap["status_note"] = ("Headcount at any reporting date, movement, turnover, leave balances, organization, recruitment funnel, the manpower plan "
                                "(approved vs actual headcount and payroll budget) and the monthly HR report run in the HRIS demo. Workforce cost forecasting is Concept.")
     if _cap["slug"] == "stockiq":
-        _cap["status_note"] = "Not built as a product. The clinic and pharmacy demo shows reorder proposals and FEFO picking for one pharmacy; multi-warehouse planning is Concept."
+        _cap.update(status=FD, demo="/portfolio/multi-warehouse-inventory-planning/demo", status_note=(
+            "FIFO valuation and ageing, ABC/XYZ, demand-based safety stock and reorder points, transfers between warehouses and count reconciliation "
+            "run in the StockIQ demo on synthetic data; the clinic demo adds FEFO picking. Posting adjustments and purchase orders to an ERP is Concept."))
+    if _cap["slug"] == "payflow":
+        _cap.update(status=FD, demo="/portfolio/payroll-calculation-and-approval/demo", status_note=(
+            "Configurable components, proration, overtime from TimeOps, loans, checks, maker-checker approval with a signed register, bank file, payslips and "
+            "cost summary run in the PayFlow demo with illustrative rates. Statutory tax and social-security tables, retro pay and year-end are Concept."))
+    if _cap["slug"] == "salespulse":
+        _cap.update(status=FD, demo="/portfolio/sales-performance-and-pipeline/demo", status_note=(
+            "Target vs actual, rep, product and regional performance, weighted pipeline forecast and retention run in the SalesPulse demo on synthetic data. "
+            "CRM integration and commission calculation are Concept."))
+    if _cap["slug"] == "docuflow":
+        _cap.update(status=FD, demo="/portfolio/vendor-document-intake-and-approval/demo", status_note=(
+            "Intake with file-name classification, human verification, completeness checklists, approvals with SLA timers and expiry tracking run in the "
+            "DocuFlow demo. OCR of document contents, storage of the files and e-signature are Concept."))
+    if _cap["slug"] == "servicetrack":
+        _cap.update(status=FD, demo="/portfolio/field-service-sla-tracking/demo", status_note=(
+            "SLA clocks on a business calendar with customer pauses, at-risk and breach escalation, dispatch suggestions and monthly compliance run in the "
+            "ServiceTrack demo. A technician mobile app and notifications are Concept."))
 
 GALLERIES = {
     "work-order-to-cash-reconciliation": [("overview", "Billing summary: KPIs for the selected period, invoiced vs collected, unbilled ageing"),
@@ -834,6 +944,7 @@ GALLERIES = {
     "squbeck-company-website": [("home", "Home page"), ("solutions", "Solutions catalogue"), ("builder", "Solution Builder"), ("admin", "Admin inbox")],
 }
 GALLERIES.update(GALLERIES_P5)
+GALLERIES.update(GALLERIES_P6)
 for _p in PROJECTS:
     _p["gallery"] = [{"src": f"/static/img/screens/{_p['slug']}/{k}.png", "caption": c} for k, c in GALLERIES.get(_p["slug"], [])]
 

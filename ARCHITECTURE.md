@@ -57,6 +57,13 @@ browser ──► FastAPI (backend/main.py)
 - `backend/api/school.py` (oldest-first allocation, candidate scoring, reminders), `backend/api/clinic.py` (FEFO, reorder), `backend/api/finsight.py` (forecast, aging, budget), `ds_manpower` in `backend/api/hris.py`.
 - All read the immutable demo store; reviewer decisions live in `sessionStorage`. Moving any of them to a client means new tenant tables (`TenantMixin`) and write endpoints, not changes to the rules.
 
+## Phase 6 demo modules
+
+- `backend/modules/payflow/engine.py`: pure-function payroll (policy dataclass, proration, overtime, tax, checks, fingerprint). `backend/api/payflow.py` adds maker-checker approval signed with HMAC (`SECRET_KEY`) and releases the bank CSV / payslip PDF only against that signature.
+- `backend/modules/servicetrack/sla.py`: business-hours clock with pauses, tier factors and escalation; `backend/api/servicetrack.py` (queue, dispatch, performance, calendar).
+- `backend/api/stockiq.py` (ABC/XYZ, safety stock, transfers before purchases), `backend/api/salespulse.py` (weighted pipeline, forecast, customer status), `backend/api/docuflow.py` (name-based classification, completeness, approvals with SLA).
+- Same pattern as Phase 5: immutable demo store, decisions in `sessionStorage`, no client data.
+
 ## Data model (live tables)
 
 See `migrations/versions/` (latest: `c4d1e7a9f203_tenants_outbox_schedules`). Lead statuses: New → Contacted → Discovery → Proposal → Negotiation → Won/Lost. Every status change, note and export writes an `audit_logs` row.

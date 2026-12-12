@@ -451,6 +451,82 @@ def finsight_flow(page):
     expect(page.locator("#v-budget [data-ds-table] table")).to_contain_text("Over budget")
 
 
+@flow("payflow-hold-maker-checker-release")
+def payflow_flow(page):
+    page.goto(BASE + "/portfolio/payroll-calculation-and-approval/demo#checks")
+    page.wait_for_selector("[data-hold]")
+    for _ in range(page.locator("[data-hold]").count()):
+        page.locator("[data-hold]", has_text="Hold payment").first.click()
+        page.wait_for_timeout(400)
+    expect(page.locator('[data-count="checks"]')).to_have_text("")
+    page.locator(".nav-item", has_text="Approval & release").click()
+    page.get_by_role("button", name="Submit for approval").click()
+    page.fill("#ap-checker", "Rina Wulandari, Payroll officer")
+    page.locator("[data-approve-slot] .thumb").focus()
+    page.keyboard.press("Enter")
+    expect(page.locator("[data-approve-msg]")).to_contain_text("different person")
+    page.get_by_role("button", name="Submit for approval").click()
+    page.fill("#ap-checker", "Budi Santoso, Finance manager")
+    page.locator("[data-approve-slot] .thumb").focus()
+    page.keyboard.press("Enter")
+    expect(page.locator("[data-approve-msg]")).to_contain_text("Approved by")
+    with page.expect_download() as dl:
+        page.locator("[data-bank]").click()
+    assert dl.value.suggested_filename.endswith(".csv")
+    page.locator(".nav-item", has_text="Pay policy").click()
+    page.fill("#po-o1", "1.6")
+    page.locator("[data-policy] button[type=submit]").click()
+    expect(page.locator("[data-pf-state]")).to_have_text("Changed after submission")
+
+
+@flow("servicetrack-dispatch-and-calendar")
+def servicetrack_flow(page):
+    page.goto(BASE + "/portfolio/field-service-sla-tracking/demo#dispatch")
+    page.wait_for_selector("[data-tk]")
+    n = int(page.locator('[data-count="dispatch"]').inner_text())
+    page.locator("[data-tk]").first.click()
+    page.locator("[data-dp-cands] [data-assign]").first.click()
+    expect(page.locator('[data-count="dispatch"]')).to_have_text(str(n - 1))
+    page.locator(".nav-item", has_text="SLA calendar").click()
+    page.locator("[data-cal] input[name=pauses_stop_clock]").uncheck()
+    page.locator("[data-cal] button[type=submit]").click()
+    expect(page.locator("[data-cal] [data-msg]")).to_contain_text("recalculated")
+    page.locator(".nav-item", has_text="SLA performance").click()
+    expect(page.locator("[data-pf-table] table")).to_contain_text("TKT-")
+
+
+@flow("stockiq-plan-and-salespulse-forecast")
+def stock_sales_flow(page):
+    page.goto(BASE + "/portfolio/multi-warehouse-inventory-planning/demo#plan")
+    expect(page.locator("[data-pl-transfers] table")).to_be_visible()
+    before = page.locator("[data-pl-tiles] .tile__value").first.inner_text()
+    page.select_option("#pl-sl", "99")
+    page.locator("[data-plan-form] button[type=submit]").click()
+    expect(page.locator("[data-pl-tiles] .tile__value").first).not_to_have_text(before)
+    page.goto(BASE + "/portfolio/sales-performance-and-pipeline/demo#pipeline")
+    expect(page.locator("[data-pi-stale] table")).to_be_visible()
+    f = page.locator("[data-pi-tiles] .tile__value").first.inner_text()
+    page.fill("#pb-q", "60")
+    expect(page.locator("[data-pi-tiles] .tile__value").first).not_to_have_text(f)
+
+
+@flow("docuflow-verify-and-approve")
+def docuflow_flow(page):
+    page.goto(BASE + "/portfolio/vendor-document-intake-and-approval/demo")
+    page.wait_for_selector("[data-ok]")
+    n = int(page.locator('[data-count="intake"]').inner_text())
+    page.locator("[data-ok]").first.click()
+    expect(page.locator('[data-count="intake"]')).to_have_text(str(n - 1))
+    page.fill("[data-in-names]", "NPWP_PT Sinar Teknik Mandiri.pdf")
+    page.get_by_role("button", name="Classify these names").click()
+    expect(page.locator("[data-in-table] table")).to_contain_text("Your files (name only)")
+    page.locator(".nav-item", has_text="Approvals & SLA").click()
+    page.locator("[data-approve]").first.click()
+    expect(page.locator("[data-ap-msg]")).to_contain_text("incomplete")
+    page.locator("[data-return]").first.click()
+    expect(page.locator("[data-ap-table] table")).to_contain_text("Returned to vendor")
+
+
 @flow("command-palette")
 def cmdk(page):
     page.goto(BASE + "/")
@@ -472,7 +548,7 @@ if __name__ == "__main__":
     t0 = time.time()
     with sync_playwright() as p:
         browser = p.chromium.launch()
-        for f in (keyboard, mobile, contact, builder, admin, admin_ops, bank_import, demo, databridge, reports, hris, ordering, events, timeops_flow, school_flow, pharmacy_flow, finsight_flow, cmdk, notfound):
+        for f in (keyboard, mobile, contact, builder, admin, admin_ops, bank_import, demo, databridge, reports, hris, ordering, events, timeops_flow, school_flow, pharmacy_flow, finsight_flow, payflow_flow, servicetrack_flow, stock_sales_flow, docuflow_flow, cmdk, notfound):
             f(browser)
         browser.close()
     for name, status, detail in results:

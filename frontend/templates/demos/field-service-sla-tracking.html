@@ -1,0 +1,32 @@
+{% extends "layouts/app.html" %}
+{% from "components/icons.html" import icon, ic %}
+{% from "components/ds_view.html" import nav %}
+{% set app_title = "ServiceTrack" %}{% set app_role = "Service coordinator" %}{% set app_initials = "SC" %}
+{% block sidenav %}{{ nav([("bell", "Service desk", [("queue", "Open queue"), ("dispatch", "Dispatch")]),
+  ("history", "Performance", [("performance", "SLA performance"), ("technicians", "Technicians")]), ("wrench", "Setup", [("calendar", "SLA calendar")])]) }}{% endblock %}
+{% block topbar_tools %}<span class="chip chip--info hide-sm">Now: 30 Sep 2026, 15:00</span>{% endblock %}
+{% block views %}
+<section class="view" id="v-queue" aria-labelledby="h-q"><div class="view-head"><div><h1 id="h-q">Open queue</h1><p>Facility maintenance tickets for 25 customer sites. Clocks run on business hours, stop while waiting for the customer, and escalate as the target is used up.</p></div></div>
+  <div class="tiles" data-st-tiles></div>
+  <div class="grid-even"><div class="card"><div class="card__head"><h2 data-st-c0></h2></div><div data-st-chart0></div></div><div class="card"><div class="card__head"><h2 data-st-c1></h2></div><div data-st-chart1></div></div></div>
+  <div class="card table-card"><div data-st-queue></div></div></section>
+<section class="view" id="v-dispatch" aria-labelledby="h-d" hidden><div class="view-head"><div><h1 id="h-d">Dispatch</h1><p>New tickets without a technician. Suggestions rank skilled technicians by home area and current workload; the coordinator decides. Assignments stay in this browser tab.</p></div></div>
+  <div class="grid-main"><div class="card"><div class="card__head"><h2>Waiting for dispatch</h2></div><ul class="list-select" data-dp-list></ul></div>
+  <div class="card" aria-live="polite"><div class="card__head"><h2>Suggested technicians</h2></div><div data-dp-cands><p class="sub">Select a ticket.</p></div></div></div></section>
+<section class="view" id="v-performance" aria-labelledby="h-p" hidden><div class="view-head"><div><h1 id="h-p">SLA performance · September 2026</h1><p>Resolved tickets against response and resolution targets for their priority and contract tier.</p></div></div>
+  <div class="grid-even"><div class="card"><div class="card__head"><h2>SLA met by contract tier (%)</h2></div><div data-pf-tier></div></div><div class="card"><div class="card__head"><h2>Missed SLAs by skill</h2></div><div data-pf-skill></div></div></div>
+  <div class="card table-card"><div data-pf-table></div></div></section>
+<section class="view" id="v-technicians" aria-labelledby="h-t" hidden><div class="view-head"><div><h1 id="h-t">Technicians</h1><p>Skills, home area and open jobs, including assignments made in this session.</p></div></div>
+  <div class="card table-card"><div data-tc-table></div></div></section>
+<section class="view" id="v-calendar" aria-labelledby="h-c" hidden><div class="view-head"><div><h1 id="h-c">SLA calendar</h1><p>Targets (business hours, Gold tier): P1 1 h response / 4 h resolution, P2 2 / 8, P3 4 / 24, P4 8 / 40. Silver × 1.25, Standard × 1.5.</p></div></div>
+  <form class="card stack-form" data-cal>
+    <div class="form-row"><div class="field"><label for="c-start">Business day starts</label><input id="c-start" type="number" name="start_hour" min="0" max="12"></div>
+      <div class="field"><label for="c-end">Business day ends</label><input id="c-end" type="number" name="end_hour" min="13" max="24"></div>
+      <div class="field"><label for="c-risk">At risk from (% of target)</label><input id="c-risk" type="number" name="at_risk_pct" min="50" max="95"></div></div>
+    <label class="check-row"><input type="checkbox" name="saturday"> Saturday is a business day</label>
+    <label class="check-row"><input type="checkbox" name="p1_24x7"> P1 clocks run 24×7</label>
+    <label class="check-row"><input type="checkbox" name="pauses_stop_clock"> Time waiting for the customer does not count</label>
+    <div class="btn-row"><button class="btn btn--primary btn--small" type="submit">Recalculate clocks</button></div><div data-msg aria-live="polite"></div></form></section>
+{% endblock %}
+{% block footnote %}Synthetic tickets, sites and technicians. Calendar settings and assignments stay in this browser tab.{% endblock %}
+{% block scripts %}<script src="/static/vendor/d3.min.js" defer></script><script src="/static/js/charts.js" defer></script><script src="/static/js/app.js" defer></script><script src="/static/js/demos/common.js" defer></script><script src="/static/js/demos/servicetrack.js" defer></script>{% endblock %}
