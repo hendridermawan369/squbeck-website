@@ -1,0 +1,45 @@
+{# Editorial building blocks for public pages. Styles: static/css/editorial.css #}
+{% from "components/icons.html" import icon %}
+{% from "components/ui.html" import crumbs as crumbs_ %}
+
+{% macro ed_head(kicker, title, lede, trail, meta=None) -%}
+<section class="ed-head"><div class="wrap">
+  {{ crumbs_(trail) }}
+  <span class="ed-kicker">{{ kicker }}</span>
+  <h1>{{ title }}</h1>
+  <div class="ed-grid ed-head__row">
+    {% if meta %}<ul class="ed-head__meta">{% for k, v in meta %}<li><strong>{{ k }}</strong> · {{ v }}</li>{% endfor %}</ul>{% endif %}
+    <p class="ed-head__lede">{{ lede }}</p>
+  </div>
+</div></section>
+{%- endmacro %}
+
+{% macro ed_cta(title="Start with one delayed workflow.", text="Tell us where work, documents or payments get stuck. A few sentences are enough; you get a reference number and a reply by email.") -%}
+<section class="ed-cta" aria-labelledby="ed-cta-h"><div class="wrap ed-grid">
+  <h2 id="ed-cta-h">{{ title }}</h2>
+  <div class="ed-cta__side"><p>{{ text }}</p>
+    <div class="btn-row"><a class="btn btn--primary" href="/contact">Discuss your project<span class="disc">{{ icon("arrow-right") }}</span></a>
+      <a class="link-arrow" href="/solution-builder">Build a detailed brief {{ icon("arrow-right") }}</a></div></div>
+</div></section>
+{%- endmacro %}
+
+{% macro work_feature(p, f, heading="h3") -%}
+<article class="flag-card ed-feature">
+  <a class="ed-feature__media" href="/portfolio/{{ p.slug }}/demo" aria-label="Open the {{ p.short }} demo"><img src="{{ p.image }}" alt="Screenshot: {{ f.screen | lower }}" width="1440" height="900" loading="lazy"><span class="open-hint">{{ icon("play") }} Open demo</span></a>
+  <div class="ed-meta"><span class="is-status">{{ p.type }}</span><span>Synthetic data</span><span>You play: {{ f.role }}</span></div>
+  <{{ heading }}><a href="/portfolio/{{ p.slug }}">{{ p.title }}</a></{{ heading }}>
+  <p class="ed-feature__problem">{{ f.problem }}</p>
+  <p class="ed-feature__try"><strong>Try:</strong> {{ f.try }}</p>
+  <div class="ed-links"><a class="btn btn--primary btn--small" href="/portfolio/{{ p.slug }}/demo">{{ icon("play") }} Open the demo</a><a class="link-arrow" href="/portfolio/{{ p.slug }}">Case study {{ icon("arrow-right") }}</a></div>
+</article>
+{%- endmacro %}
+
+{% macro work_tile(p, heading="h3") -%}
+<article class="project-card ed-tile">
+  {% if p.demo %}<a class="project-card__media ed-tile__media" href="/portfolio/{{ p.slug }}/demo" aria-label="Open the {{ p.short }} demo"><img src="{{ p.image }}" alt="Screenshot of {{ p.title | lower }}" width="1440" height="900" loading="lazy"><span class="open-hint">{{ icon("play") }} Open demo</span></a>
+  {% else %}<a class="ed-tile__media" href="/portfolio/{{ p.slug }}" aria-label="{{ p.title }} case study"><img src="{{ p.image }}" alt="Screenshot of {{ p.title | lower }}" width="1440" height="900" loading="lazy"></a>{% endif %}
+  <div class="ed-meta"><span class="is-status">{{ p.type }}</span><span>{{ p.categories[0] }}</span></div>
+  <{{ heading }}><a href="/portfolio/{{ p.slug }}">{{ p.title }}</a></{{ heading }}>
+  <p>{{ p.subtitle }}.</p>
+</article>
+{%- endmacro %}

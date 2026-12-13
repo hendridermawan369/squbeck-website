@@ -360,7 +360,7 @@ legend { font-weight: 600; margin-bottom: var(--s3); padding: 0; }
 @media (max-width: 800px) { .cta-band { grid-template-columns: 1fr; } }
 
 /* ---------- motion */
-.reveal { opacity: 0; transform: translateY(12px); transition: opacity .6s var(--ease), transform .6s var(--ease); }
+.reveal { transform: translateY(12px); transition: transform .6s var(--ease); }
 .reveal.is-in { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }

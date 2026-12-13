@@ -100,3 +100,14 @@ Only interaction feedback: hover transitions (200ms), chevron rotation, 300ms ch
 - HRIS sidebar groups follow the module structure of established HRIS products (Core HR, Time Management, Payroll, Claims & Loans, Talent, Recruitment, Reports). Every module view uses one pattern: filters → four KPI tiles → two D3 charts → paged table; employee IDs open a profile dialog.
 - Reports have two formats: portrait monthly management report, landscape audit register with coloured finding codes.
 - Ordering: product cards with category-tinted icon tiles, quantity stepper, slide-to-place. Events: date badge cards with seat fill bars, ticket cards, check-in desk.
+
+
+## Editorial layer (Dec 2026)
+
+Public pages move to an editorial layout, page by page (About, Services and Portfolio first; Home, How We Work and Contact next).
+- Grid: `.ed-grid`, 12 columns. Section label in columns 1–3, content in 4–12; full-width media in 1–12. One column below 1000px.
+- Type: page title `clamp(2.6rem, 6.2vw, 5.4rem)`; section title `clamp(1.9rem, 3.6vw, 3rem)`; statement `clamp(1.55rem, 2.9vw, 2.45rem)`; body 1.0625rem/1.65, max 64ch; lede max 46ch.
+- Rhythm: `--ed-space` between sections (120px desktop, 56px mobile); a 1px rule at the top of each section on the content edge; the closing call to action has a 2px ink rule instead of a dark card.
+- Pictures: real screenshots of the demos; stock photos are not used on these pages. No founder photo is shown because none has been provided.
+- Motion may move content but never hides it (no opacity in `rise` or `.reveal`).
+- Demo applications keep their own job-specific layouts (`apps.css`).

@@ -122,13 +122,14 @@ dialog { border-radius: 22px; }
 .lightbox .icon-round { position: fixed; top: 16px; right: 16px; }
 
 /* ================= motion ================= */
-@keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+/* motion only moves things: content is fully visible before and without animation */
+@keyframes rise { from { transform: translateY(14px); } to { transform: none; } }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes drop { from { opacity: 0; transform: translateY(-8px) scale(.985); } to { opacity: 1; transform: none; } }
 @keyframes settle { from { transform: scale(1.08); } to { transform: scale(1); } }
 /* scroll reveal: only when JS is on (html.js) so content is never hidden without it */
-html.js .reveal { opacity: 0; transform: translateY(22px); transition: opacity .7s var(--ease), transform .7s var(--ease); }
-html.js .reveal.is-in { opacity: 1; transform: none; }
+html.js .reveal { transform: translateY(16px); transition: transform .7s var(--ease); }
+html.js .reveal.is-in { transform: none; }
 /* hero entrance */
 .hero__panel > img.bg { animation: settle 2.4s var(--ease) both; }
 .hero__inner > div > * { animation: rise .8s var(--ease) both; }
@@ -160,7 +161,7 @@ table.data tbody tr { animation: fade .4s var(--ease) both; }
 .tile, .card { transition: box-shadow .25s, transform .25s var(--ease); }
 .tile:hover { box-shadow: var(--shadow-soft); transform: translateY(-2px); }
 /* page entrance (works in every browser; cross-document View Transitions were dropped because they abort on fast redirects) */
-main#main { animation: fade .45s var(--ease) both; }
+/* no page-level fade: content is visible from the first paint */
 @media (prefers-reduced-motion: reduce) {
   html.js .reveal { opacity: 1; transform: none; transition: none; }
   .hero__panel > img.bg, .hero__inner > *, .hero__inner > div > *, .page-head .wrap > *, .view, .tiles > *, .bill-cards > *, .grid-main > *, .grid-even > *, table.data tbody tr, .mega, dialog { animation: none !important; }
