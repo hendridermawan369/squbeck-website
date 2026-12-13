@@ -45,7 +45,7 @@ body.tone-desk { background: #F1F1EC; }
    HRIS · HR desk: an inbox, one request open, the day's people signals.
    ========================================================================= */
 .desk { gap: 14px; }
-.desk-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+.desk-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; padding-bottom: 4px; }
 .desk-date { margin: 0 0 4px; font-size: .82rem; color: var(--text-2); }
 .desk-head h1 { font-size: clamp(1.35rem, 2.2vw, 1.75rem); margin: 0; }
 .desk-lead { margin: 6px 0 0; max-width: 68ch; font-size: .9rem; color: var(--text-2); }
@@ -354,7 +354,7 @@ h2 .appt__st { font-size: .66rem; padding: 4px 6px; border-radius: 6px; backgrou
    ========================================================================= */
 body.tone-ledger { background: #EEF0EE; }
 .rv { gap: 14px; }
-.rv-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+.rv-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; padding-bottom: 6px; }
 .rv-head h1 { margin: 0; font-size: clamp(1.3rem, 2.1vw, 1.7rem); max-width: 40ch; line-height: 1.15; }
 .rv-sums { display: flex; gap: 0; background: var(--white); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
 .rv-sums div { display: grid; padding: 8px 14px; border-right: 1px solid var(--border); }
