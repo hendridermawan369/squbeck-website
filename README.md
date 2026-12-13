@@ -14,6 +14,7 @@ Manual:
 python -m venv .venv && . .venv/bin/activate      # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 cp .env.example .env                                # optional for local; add ADMIN_EMAIL and ADMIN_PASSWORD_HASH to use /admin
+python scripts/create_admin.py you@example.com          # or create an admin from the terminal (password prompted)
 python -m alembic upgrade head
 python -m uvicorn backend.main:app --host 0.0.0.0 --port 8000 --reload
 ```

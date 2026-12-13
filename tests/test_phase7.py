@@ -425,3 +425,19 @@ def test_phase7_pages(client):
         r = client.get(path)
         assert r.status_code == 200, path
     assert client.get("/portal", follow_redirects=False).status_code in (302, 303, 307)
+
+
+def test_create_admin_script_adds_an_admin_who_can_sign_in(client, monkeypatch):
+    import getpass
+    import runpy
+    import sys
+    answers = iter(["terminal-admin-pass-1", "terminal-admin-pass-1"])
+    monkeypatch.setattr(getpass, "getpass", lambda prompt="": next(answers))
+    monkeypatch.setattr(sys, "argv", ["create_admin.py", "Second.Admin@Test.Local"])
+    runpy.run_path("scripts/create_admin.py", run_name="__main__")
+    r = client.post("/api/v1/auth/login", json={"email": "second.admin@test.local", "password": "terminal-admin-pass-1"})
+    assert r.status_code == 200
+    client.cookies.clear()
+    monkeypatch.setattr(sys, "argv", ["create_admin.py", "second.admin@test.local", "--disable"])
+    runpy.run_path("scripts/create_admin.py", run_name="__main__")
+    assert client.post("/api/v1/auth/login", json={"email": "second.admin@test.local", "password": "terminal-admin-pass-1"}).status_code == 401

@@ -96,7 +96,7 @@ Admins can run the same work from `/admin/reports` → **Run due jobs now**. Eac
 
 ## 10. Local development
 
-Windows: double-click `START_SERVER.bat` (creates `.venv`, installs, copies `.env.example` → `.env`, migrates SQLite, starts on http://localhost:8000). macOS/Linux: `./start_server.sh`. To sign in to `/admin` locally, put `ADMIN_EMAIL` and an `ADMIN_PASSWORD_HASH` in `.env`.
+Windows: double-click `START_SERVER.bat` (creates `.venv`, installs, copies `.env.example` → `.env`, migrates SQLite, starts on http://localhost:8000). macOS/Linux: `./start_server.sh`. To sign in to `/admin` locally, put `ADMIN_EMAIL` and an `ADMIN_PASSWORD_HASH` in `.env`. Or create one from the terminal: `python scripts/create_admin.py you@example.com` (also `--list`, `--disable`, `--enable`); against production, run it with `DATABASE_URL` set to the production database.
 
 ## 11. Operations for client workspaces (Phase 7)
 
