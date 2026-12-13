@@ -174,3 +174,18 @@ def test_preview_without_secret_gets_random_key_but_production_still_refuses(mon
     monkeypatch.setenv("VERCEL_ENV", "production")
     with pytest.raises(RuntimeError):
         config.load_settings()
+
+
+def test_vercel_build_never_migrates_from_a_preview_by_default(tmp_path):
+    import os
+    import subprocess
+    import sys
+    from pathlib import Path
+    script = Path(__file__).resolve().parents[1] / "scripts" / "vercel_build.py"
+    env = {k: v for k, v in os.environ.items() if k not in ("SECRET_KEY", "MIGRATE_ON_PREVIEW")}
+    env.update(VERCEL_ENV="preview", DATABASE_URL="postgresql://prod.invalid/db")
+    r = subprocess.run([sys.executable, str(script)], env=env, capture_output=True, text=True, cwd=tmp_path)
+    assert r.returncode == 0 and "migrations skipped" in r.stdout
+    env.update(VERCEL_ENV="production")
+    r = subprocess.run([sys.executable, str(script)], env=env, capture_output=True, text=True, cwd=tmp_path)
+    assert r.returncode != 0 and "SECRET_KEY" in r.stderr

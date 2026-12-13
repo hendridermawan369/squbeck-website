@@ -35,6 +35,7 @@ Deployment-specific URLs (`squbeck-website-<hash>-….vercel.app`) stay behind V
 2. Push the branch: Vercel builds a **Preview** deployment for it automatically.
 3. Open a pull request into `main`. The description lists what changed and the checks that were run; GitHub Actions runs pytest and the PostgreSQL migration check.
 4. Check the Preview URL (release checklist below), then merge. Merging deploys **Production**.
+4b. Preview builds skip database migrations (a preview may share the production database) and run without a SECRET_KEY if none is set for Preview. Set a separate Preview database plus `MIGRATE_ON_PREVIEW=1` to test migrations on previews.
 5. Tag the merge commit `vYYYY.MM.DD-N` and publish a GitHub Release with the matching CHANGELOG.md entry.
 
 So every update is visible on GitHub in three places: *Pull requests* (what and why), *Releases* (what shipped when) and CHANGELOG.md.
