@@ -35,8 +35,10 @@
   async function catalog() {
     const p = new URLSearchParams({ sort: st.sort, page: st.page, size: 24 });
     if (st.category) p.set("category", st.category); if (st.type) p.set("type", st.type); if (st.q) p.set("q", st.q); if (st.inStock) p.set("in_stock", "true");
+    const ticket = (st.ticket = (st.ticket || 0) + 1);
     const d = await api(`${API}/catalog?${p}`);
     d.items.forEach((x) => (st.products[x.sku] = x));
+    if (ticket !== st.ticket) return;  // a newer filter or search is already loading: do not show stale results
     const cats = $("[data-cats]");
     if (!cats.dataset.ready) {
       const total = Object.values(d.category_counts).reduce((a, b) => a + b, 0);
