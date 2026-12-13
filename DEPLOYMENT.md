@@ -16,13 +16,18 @@ The site is **not live**. Do not share a URL until §5 checks pass on the Produc
 
 ## 1. GitHub (one time)
 
-1. Create an empty private repository, e.g. `squbeck-website` (no README, no licence).
-2. Either connect GitHub to Claude (claude.ai → Settings → Connectors → GitHub) and ask Claude to push, or push yourself:
+1. Test locally first. Windows: double-click `RUN_TESTS.bat` (after `START_SERVER.bat` has run once). macOS/Linux: `.venv/bin/python -m pip install -r requirements-dev.txt && .venv/bin/python -m pytest -q`. All tests must pass.
+2. Create an empty private repository on github.com, e.g. `squbeck-website` (no README, no licence, no .gitignore).
+3. A project extracted from the zip has no git history. In the project folder:
    ```bash
-   git remote add origin git@github.com:<you>/squbeck-website.git
+   git init -b main
+   git add .
+   git status            # must NOT list .env, storage/, *.db or *_DEMO_SQUBECK.xlsx (.gitignore blocks them)
+   git commit -m "SQUBECK website"
+   git remote add origin https://github.com/<you>/squbeck-website.git
    git push -u origin main
    ```
-3. Before every push: `git status` must not show `.env`, `storage/`, `*.db` or workbooks (`.gitignore` blocks them).
+4. GitHub then runs `.github/workflows/tests.yml` on every push: the full test suite on SQLite, and the migrations (upgrade, downgrade one step, upgrade) plus an app start on PostgreSQL 16. See the **Actions** tab; deploy only on a green check.
 
 ## 2. Vercel project
 
