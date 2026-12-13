@@ -471,6 +471,18 @@ LAYERS = [
 ]
 
 # --------------------------------------------------------------------------- services
+# What a paid pilot is, what the client receives, and what moves the price. No prices are published: they depend on these factors.
+PILOT = {
+    "scope": ["One workflow that is late or error-prone today, chosen with you", "One branch, entity or team, and one business cycle (usually a month)",
+              "Your real data, imported from the files and systems you already use", "Two named owners on your side: one from operations, one from finance or HR"],
+    "deliverables": ["A baseline: how long the workflow takes today, measured on your samples", "A working application for that workflow, used by your team during the pilot",
+                     "Import templates, validation rules and the exception queue, documented", "A comparison against the baseline and a written recommendation: extend, change or stop",
+                     "Source code, data export and a rollback plan"],
+    "cost_factors": ["How many data sources must be imported or connected", "How many approval steps and user roles the workflow has",
+                     "Where it runs: our hosting, your cloud account or your server", "Reports and exports needed (PDF, Excel, PowerPoint, accounting import)",
+                     "Data quality of the source files, and how much cleaning they need"],
+}
+
 SERVICES = [
     {"slug": "workflow-discovery-paid-pilot", "name": "Workflow Discovery and Paid Pilot", "problem": "You know a process is slow but not which step loses the time or money.",
      "input": "Anonymised samples of one delayed transaction, current files, the people involved.", "solution": "Map the handoff, agree a baseline, run one workflow for one branch and one cycle.",
@@ -1044,10 +1056,38 @@ SUITE_BY_SLUG = {s["slug"]: s for s in SUITES}
 CAP_BY_SLUG = {c["slug"]: c for c in CAPABILITIES}
 LINE_BY_SLUG = {b["slug"]: b for b in BUSINESS_LINES}
 PROJECT_BY_SLUG = {p["slug"]: p for p in PROJECTS}
-# Shown on the home page (the full list is on /portfolio). Order matters: strongest, most different demos first.
-FEATURED_PROJECTS = ["procure-to-pay-and-general-ledger", "human-resources-information-system", "work-order-to-cash-reconciliation",
-                     "dashboard-report-and-workflow-builder", "payroll-calculation-and-approval", "clinic-and-pharmacy-operations"]
-assert all(s in PROJECT_BY_SLUG for s in FEATURED_PROJECTS)
+# Flagship demos: four different jobs, shown first on Home, Portfolio and in the menu. The rest stay in the full list.
+# Every line describes the demo as built (synthetic data); none of it is a client claim.
+FLAGSHIP_PROJECTS = ["human-resources-information-system", "clinic-and-pharmacy-operations", "distributor-ordering-portal", "work-order-to-cash-reconciliation"]
+FLAGSHIP_INFO = {
+    "human-resources-information-system": {
+        "problem": "Leave, overtime and claim requests arrive from three systems with no checks and no trail.",
+        "role": "HR administrator", "screen": "Request inbox with verification checks",
+        "try": "Verify a leave request, approve it as the HR manager and read the audit trail."},
+    "clinic-and-pharmacy-operations": {
+        "problem": "Visits, insurer claims and expiring stock are tracked on separate sheets.",
+        "role": "Front desk and pharmacy", "screen": "Day schedule by provider",
+        "try": "Check a patient in, bill the visit, send the insurer claim, then pick stock first-expiry-first-out."},
+    "distributor-ordering-portal": {
+        "problem": "Orders come in by chat and break case sizes, stock and credit limits.",
+        "role": "Buyer at a distributor", "screen": "Wholesale catalogue and order panel",
+        "try": "Fill a cart in full cases, pass the credit check and place the order."},
+    "work-order-to-cash-reconciliation": {
+        "problem": "Finished jobs wait weeks for an invoice and payments rarely match it.",
+        "role": "Finance reviewer", "screen": "Review queue with job trace",
+        "try": "Draft the invoice for the oldest job, classify a short payment, trace it end to end."},
+}
+assert all(s in PROJECT_BY_SLUG for s in FLAGSHIP_PROJECTS) and set(FLAGSHIP_INFO) == set(FLAGSHIP_PROJECTS)
+for _slug, _line in {
+        "human-resources-information-system": "HR desk as the first screen: one inbox for leave, overtime and claim requests, server-side checks (balance, overlap, notice, team coverage, overtime limits, claim caps, receipts), verify-then-approve with maker-checker and an audit trail.",
+        "clinic-and-pharmacy-operations": "Front desk as the first screen: the day's schedule by provider, check-in and waiting room, visit billing split between payer and patient under illustrative payer rules, and the document checklist before a claim is sent.",
+        "distributor-ordering-portal": "Rebuilt as a buyer's storefront: search, categories and product types, generated product pictures, case-size steppers, an order panel with credit left and delivery date, and a checkout that shows which order rule passed.",
+        "work-order-to-cash-reconciliation": "Reviewer queue as the first screen: jobs ready to invoice oldest first, payment exceptions with a suggested decision, a trace from work order to decision, and a four-step guided scenario. The Billing Summary stays as the manager view."}.items():
+    PROJECT_BY_SLUG[_slug]["built"].insert(0, _line)
+for _slug, _shots in {"human-resources-information-system": [("desk", "HR desk: request inbox, verification checks and audit trail")],
+                      "clinic-and-pharmacy-operations": [("desk", "Front desk: the day's schedule by provider"), ("pharmacy", "Pharmacy shelf: first-expiry-first-out actions and purchase request")],
+                      "work-order-to-cash-reconciliation": [("review", "Reviewer queue with the trace from work order to payment")]}.items():
+    PROJECT_BY_SLUG[_slug]["gallery"][:0] = [{"src": f"/static/img/screens/{_slug}/{k}.png", "caption": cap} for k, cap in _shots]
 GROUP_NAME = {g["key"]: g["name"] for g in GROUPS}
 CAP_GROUP_NAME = dict(CAPABILITY_GROUPS)
 

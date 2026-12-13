@@ -103,6 +103,13 @@ def load_settings() -> Settings:
             object.__setattr__(s, "database_url", f"sqlite:///{ROOT / 'storage' / 'squbeck.db'}")
         if not s.secret_key:
             object.__setattr__(s, "secret_key", "dev-only-" + secrets.token_hex(16))
+    elif s.env == "preview" and not s.secret_key:
+        # Vercel preview deployments are for review only. Without a configured key, each instance makes its own random
+        # key: nothing is guessable, but admin and portal sessions do not survive between instances. Set SECRET_KEY for
+        # Preview in Vercel to remove this.
+        import logging
+        logging.getLogger("squbeck").warning("SECRET_KEY is not set for this preview deployment; using a per-instance random key.")
+        object.__setattr__(s, "secret_key", "preview-" + secrets.token_hex(24))
     elif len(s.secret_key) < 32:
         raise RuntimeError("SECRET_KEY must be set to at least 32 characters outside development.")
     return s

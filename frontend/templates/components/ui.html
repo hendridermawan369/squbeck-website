@@ -41,7 +41,7 @@
 </article>
 {%- endmacro %}
 
-{% macro cta_band(title="Start with one delayed workflow.", text="Tell us where work, documents or payments get stuck. You get a reference number and a written brief you can share internally.") -%}
+{% macro cta_band(title="Start with one delayed workflow.", text="Tell us where work, documents or payments get stuck. A few sentences are enough; you get a reference number and a reply by email.", project=None) -%}
 <section class="section section--tight" aria-labelledby="cta-title"><div class="wrap">
   <div class="cta-panel cta-band">
     <img class="bg" src="/static/img/photos/fields.jpg" alt="" width="1600" height="900" loading="lazy">
@@ -49,8 +49,8 @@
     <div>
       <p class="lead">{{ text }}</p>
       <div class="btn-row">
-        <a class="btn btn--lime" href="/contact">Discuss your project<span class="disc">{{ icon("arrow-right") }}</span></a>
-        <a class="btn btn--glass" href="/solution-builder">Build a project brief</a>
+        <a class="btn btn--lime" href="/contact{{ '?project=' ~ project.slug if project else '' }}">Discuss your project<span class="disc">{{ icon("arrow-right") }}</span></a>
+        <a class="btn btn--glass" href="/solution-builder{{ ('?project=' ~ project.slug ~ (('&suite=' ~ project.suites[0]) if project.suites else '')) if project else '' }}">Build a detailed brief</a>
       </div>
     </div>
   </div>
@@ -67,4 +67,22 @@
     {% if stats %}<div class="stat-row">{% for v, l in stats %}<div><b>{{ v }}</b><span>{{ l }}</span></div>{% endfor %}</div>{% endif %}
   </figcaption>
 </figure>
+{%- endmacro %}
+
+
+{% macro flagship_card(p, f, heading="h3") -%}
+{% from "components/icons.html" import icon %}
+<article class="flag-card">
+  <a class="flag-card__media" href="/portfolio/{{ p.slug }}/demo" aria-label="Open the {{ p.short }} demo"><img src="{{ p.image }}" alt="Screenshot: {{ f.screen | lower }}" width="1440" height="900" loading="lazy"><span class="open-hint">{{ icon("play") }} Open demo</span></a>
+  <div class="flag-card__body">
+    <div class="flag-card__tags"><span class="tag tag--status">{{ p.type }}</span><span class="tag">Synthetic data</span></div>
+    <{{ heading }}><a href="/portfolio/{{ p.slug }}">{{ p.title }}</a></{{ heading }}>
+    <dl class="flag-card__facts">
+      <dt>Problem</dt><dd>{{ f.problem }}</dd>
+      <dt>You play</dt><dd>{{ f.role }}</dd>
+      <dt>Try</dt><dd>{{ f.try }}</dd>
+    </dl>
+    <div class="btn-row"><a class="btn btn--primary btn--small" href="/portfolio/{{ p.slug }}/demo">{{ icon("play") }} Open the demo</a><a class="link-arrow" href="/portfolio/{{ p.slug }}">Case study {{ icon("arrow-right") }}</a></div>
+  </div>
+</article>
 {%- endmacro %}

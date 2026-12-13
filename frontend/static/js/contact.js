@@ -15,7 +15,7 @@
     }
     const btn = form.querySelector("[type=submit]"); btn.disabled = true; btn.firstChild.textContent = "Sending… ";
     const body = { kind: "contact", contact: { name: form.name.value, email: form.email.value, consent: form.consent.checked },
-      company: form.company.value || null, country: form.country.value || null, topic: form.topic.value || null, message: form.message.value, website: form.website.value || null };
+      company: form.company.value || null, topic: form.topic.value || null, project: form.project.value || null, message: form.message.value, website: form.website.value || null };
     try {
       const res = await api("/api/v1/inquiries/contact", { method: "POST", body: JSON.stringify(body) });
       form.hidden = true;

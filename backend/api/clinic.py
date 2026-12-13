@@ -197,6 +197,137 @@ def product_list():
     return {"items": [{"sku": p["sku"], "name": p["name"], "form": p["form"], "storage": p["storage"]} for p in products().values()]}
 
 
+# --------------------------------------------------------------------------- front desk (schedule board, visit -> bill -> claim)
+DESK_DAY = date(2026, 10, 1)   # the simulated clinic day: the synthetic schedule's first fully booked day after the data cut-off
+
+# Illustrative payer rules for the demo (not real insurer terms): which service prefixes each payer covers,
+# and which documents the front desk must hold before a claim is sent. They mirror the rejection reasons in the bills.
+PAYER_RULES = {
+    "Sehat Sejahtera Insurance": {"kind": "Insurer", "covers": {"GP", "LAB", "DIA", "DEN", "MAT", "PHY"}, "docs": ["Eligibility confirmed with the insurer", "Itemised bill signed by the patient"],
+                                  "referral_for": {"PHY"}},
+    "Mitra Health TPA": {"kind": "TPA", "covers": {"GP", "LAB", "DIA", "PHY", "MAT"}, "docs": ["Eligibility confirmed with the TPA", "Guarantee letter received", "Itemised bill signed by the patient"],
+                         "referral_for": {"PHY"}},
+    "Corporate: Nusantara Logistics": {"kind": "Corporate", "covers": {"GP", "LAB", "DIA", "DEN", "MAT", "PHY", "MCU"}, "docs": ["Employee card checked against the company list"], "referral_for": set()},
+    "Corporate: Garuda Fabrication": {"kind": "Corporate", "covers": {"GP", "LAB", "DIA", "MCU", "PHY"}, "docs": ["Employee card checked against the company list", "Company visit form signed"], "referral_for": set()},
+}
+
+
+@lru_cache(maxsize=1)
+def services() -> dict:
+    return {s["service_code"]: s for s in t("cl_services")}
+
+
+def services_for(provider: dict) -> list[dict]:
+    pref = set(provider["service_prefixes"].split(","))
+    return [s for s in services().values() if s["service_code"].split("-")[0] in pref]
+
+
+def default_service(provider: dict, appt: dict) -> str:
+    role = provider["role"]
+    if role == "Dentist":
+        return "DEN-01"
+    if role == "Midwife":
+        return "MAT-01"
+    if role == "Physiotherapist":
+        return "PHY-01"
+    return "GP-02" if appt["appointment_type"] == "Follow-up" else "GP-01"
+
+
+@router.get("/desk/day")
+def desk_day(branch: str = Query("Kemayoran Clinic", max_length=60)):
+    prov = {p["provider_id"]: p for p in t("cl_providers")}
+    branches = sorted({p["branch"] for p in prov.values()})
+    if branch not in branches:
+        raise HTTPException(404, "Unknown branch.")
+    day = DESK_DAY.isoformat()
+    appts = sorted((a for a in t("cl_appointments") if a["scheduled_at"][:10] == day and a["branch"] == branch), key=lambda a: (a["scheduled_at"], a["appointment_id"]))
+    providers = [p for p in prov.values() if p["branch"] == branch]
+    providers.sort(key=lambda p: ({"General practitioner": 0, "Dentist": 1, "Midwife": 2, "Physiotherapist": 3}[p["role"]], p["provider_name"]))
+    items = [{"appointment_id": a["appointment_id"], "time": a["scheduled_at"][11:16], "provider_id": a["provider_id"], "patient_ref": a["patient_ref"],
+              "type": a["appointment_type"], "payer": a["payer"], "payer_kind": PAYER_RULES.get(a["payer"], {}).get("kind", "Self-pay"),
+              "booked_status": a["status"], "service": default_service(prov[a["provider_id"]], a)} for a in appts]
+    month = (DESK_DAY - timedelta(days=45)).isoformat()
+    fix = sorted((b for b in t("cl_bills") if b["branch"] == branch and b["claim_status"] in ("Rejected", "Partially approved") and b["visit_date"] >= month),
+                 key=lambda b: b["visit_date"], reverse=True)[:6]
+    return {"date": day, "branch": branch, "branches": branches,
+            "providers": [{**p, "services": services_for(p)} for p in providers], "appointments": items,
+            "claims_to_fix": [{k: b[k] for k in ("bill_id", "visit_date", "patient_ref", "services", "payer", "billed", "approved", "claim_status", "rejection_reason")} for b in fix]}
+
+
+class CloseIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    appointment_id: str = Field(max_length=12)
+    services: list[str] = Field(min_length=1, max_length=8)
+
+
+def bill_for(appt: dict, provider: dict, codes: list[str]) -> dict:
+    """Price the visit and split it between payer and patient under the illustrative payer rules."""
+    allowed = {s["service_code"] for s in services_for(provider)}
+    rule = PAYER_RULES.get(appt["payer"])
+    lines, docs = [], []
+    for code in codes:
+        s = services().get(code)
+        if not s or code not in allowed:
+            raise HTTPException(422, f"{code} is not a service this provider gives.")
+        prefix = code.split("-")[0]
+        covered = bool(rule and prefix in rule["covers"])
+        lines.append({"code": code, "name": s["service_name"], "fee": float(s["fee"]), "covered": covered,
+                      "payer_amount": float(s["fee"]) if covered else 0.0, "patient_amount": 0.0 if covered else float(s["fee"]),
+                      "note": "" if covered or not rule else f"Not covered by {appt['payer']}: patient pays"})
+        if rule and prefix in rule["referral_for"] and "Referral letter on file" not in docs:
+            docs.append("Referral letter on file")
+    if rule:
+        docs = rule["docs"] + docs
+    total = round(sum(x["fee"] for x in lines), 2)
+    payer_total = round(sum(x["payer_amount"] for x in lines), 2)
+    return {"appointment_id": appt["appointment_id"], "patient_ref": appt["patient_ref"], "payer": appt["payer"], "payer_kind": rule["kind"] if rule else "Self-pay",
+            "lines": lines, "total": total, "payer_total": payer_total, "patient_total": round(total - payer_total, 2),
+            "claim_needed": payer_total > 0, "required_documents": docs}
+
+
+@router.post("/desk/close-visit")
+def close_visit(body: CloseIn):
+    appt = next((a for a in t("cl_appointments") if a["appointment_id"] == body.appointment_id), None)
+    if not appt or appt["scheduled_at"][:10] != DESK_DAY.isoformat():
+        raise HTTPException(404, "Appointment not on today's board.")
+    prov = {p["provider_id"]: p for p in t("cl_providers")}[appt["provider_id"]]
+    if len(set(body.services)) != len(body.services):
+        raise HTTPException(422, "Each service once per visit.")
+    return bill_for(appt, prov, body.services)
+
+
+@router.get("/pharmacy/expiry-board")
+def expiry_board(within_days: int = Query(90, ge=7, le=365)):
+    """Lots to act on, grouped by product in first-expiry-first-out order: expired, quarantined or expiring soon."""
+    p, horizon = products(), today() + timedelta(days=within_days)
+    by = defaultdict(list)
+    for lot in sorted(t("ph_lots"), key=lambda x: (x["expiry_date"], x["lot_id"])):
+        by[lot["sku"]].append(lot)
+    groups = []
+    for sku, lots in by.items():
+        flagged = [x for x in lots if x["status"] != "Released" or date.fromisoformat(x["expiry_date"]) <= horizon]
+        if not flagged:
+            continue
+        pr = p[sku]
+        rows = []
+        for i, lot in enumerate(lots):
+            exp = date.fromisoformat(lot["expiry_date"])
+            days = (exp - today()).days
+            action = ("Remove from shelf" if days < 0 else "Hold: quarantine" if lot["status"] != "Released"
+                      else "Dispense first" if days <= 30 else "Use next" if days <= within_days else "Later")
+            rows.append({**lot, "days_left": days, "value": round(lot["quantity"] * pr["unit_cost"], 2), "action": action, "fefo_rank": i + 1})
+        worst = min(r["days_left"] for r in rows)
+        groups.append({"sku": sku, "name": pr["name"], "form": pr["form"], "category": pr["category"], "storage": pr["storage"], "vendor_name": pr["vendor_name"],
+                       "lots": rows, "at_risk_value": round(sum(r["value"] for r in rows if r["action"] in ("Remove from shelf", "Dispense first", "Use next", "Hold: quarantine")), 2),
+                       "worst_days": worst})
+    groups.sort(key=lambda g: g["worst_days"])
+    vals = lambda pred: round(sum(r["value"] for g in groups for r in g["lots"] if pred(r)), 2)
+    return {"as_of": today().isoformat(), "within_days": within_days, "groups": groups,
+            "totals": {"expired_value": vals(lambda r: r["days_left"] < 0), "within_30_value": vals(lambda r: 0 <= r["days_left"] <= 30 and r["status"] == "Released"),
+                       "within_window_value": vals(lambda r: 30 < r["days_left"] <= within_days and r["status"] == "Released"),
+                       "quarantine_lots": sum(1 for g in groups for r in g["lots"] if r["status"] != "Released")}}
+
+
 @router.get("/{view}")
 def view(view: str, group: str | None = None, q: str | None = None, status: str | None = None,
          page: int = Query(1, ge=1, le=2000), size: int = Query(15, ge=5, le=100)):

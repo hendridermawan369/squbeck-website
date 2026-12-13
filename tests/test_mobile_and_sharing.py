@@ -34,13 +34,19 @@ def test_every_project_shares_its_own_screenshot(client):
         assert meta(html, "og:title") == f"{p['title']} · SQUBECK".replace("&", "&amp;")
 
 
-def test_home_shows_six_featured_projects_and_links_to_all(client):
+def test_home_and_portfolio_lead_with_four_flagships(client):
     html = client.get("/").text
     work = html.split('id="work-h"')[1].split("</section>")[0]
-    assert work.count('class="project-card"') == len(catalog.FEATURED_PROJECTS) == 6
+    assert work.count('class="flag-card"') == len(catalog.FLAGSHIP_PROJECTS) == 4
     assert f"See all {len(catalog.PROJECTS)} projects" in work
+    for slug in catalog.FLAGSHIP_PROJECTS:
+        info = catalog.FLAGSHIP_INFO[slug]
+        assert info["problem"] and info["role"] and info["try"]
+        assert f"/portfolio/{slug}/demo" in work
     portfolio = client.get("/portfolio").text
+    assert portfolio.count('class="flag-card"') == 4
     assert portfolio.count('class="project-card"') == len(catalog.PROJECTS)
+    assert client.get("/portfolio?category=Events").text.count('class="flag-card"') == 0
 
 
 def test_whatsapp_button_only_appears_when_a_number_is_configured(client, monkeypatch):

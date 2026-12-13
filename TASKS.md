@@ -62,6 +62,14 @@ Updated 9 Dec 2026, second pass: theme v2 from owner references + Phase 3 DataBr
 - [ ] Written support process (hours, escalation contacts) before the first paid workspace
 - [ ] Validate any Phase 5–7 module with a paying buyer before calling it more than a demo
 
+## Done in pass 10 (distinct flagship demos, owner request 13 Dec 2026)
+- [x] Shared app shell with three navigation shapes (sidebar, tabs, storefront); per-demo layouts in `apps.css`
+- [x] HRIS HR desk, Clinic front desk + pharmacy shelf, Distributor storefront, Work order to cash review queue
+- [x] Four flagships on Home, Portfolio and in the menu; honest card fields (problem, role, try, status)
+- [x] Conversation CTAs to /contact with project context; Solution Builder as "Build a detailed brief"
+- [x] Paid pilot scope, deliverables and cost factors (no prices); CHANGELOG.md and tagged releases
+- [ ] Owner: add a Preview `SECRET_KEY` and a separate Preview database in Vercel (preview currently shares production's DATABASE_URL)
+
 ## Done in pass 9 (mobile layout and link previews, owner request 13 Dec 2026)
 - [x] One mobile spacing scale (48 px between sections), section numbers hidden on phones
 - [x] Chip groups (home demo picker, portfolio categories) scroll in one line on phones instead of wrapping

@@ -79,8 +79,15 @@ class ContactIn(_Base):
     company: str | None = Field(default=None, max_length=160)
     country: str | None = Field(default=None, max_length=80)
     topic: str | None = Field(default=None, max_length=120)
+    project: str | None = Field(default=None, max_length=80)   # portfolio project the visitor came from (slug)
     message: str = Field(min_length=20, max_length=4000)
     website: str | None = Field(default=None, max_length=200)  # honeypot, must stay empty
+
+    @field_validator("project")
+    @classmethod
+    def project_ok(cls, v):
+        from .content.catalog import PROJECT_BY_SLUG
+        return v if v in PROJECT_BY_SLUG else None
 
 
 class Selection(_Base):

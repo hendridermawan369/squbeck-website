@@ -42,6 +42,11 @@ PAGES = {
     "demo-school-arrears": "/portfolio/school-fee-collection/demo#arrears",
     "demo-clinic": "/portfolio/clinic-and-pharmacy-operations/demo",
     "demo-clinic-reorder": "/portfolio/clinic-and-pharmacy-operations/demo#reorder",
+    "demo-clinic-pharmacy": "/portfolio/clinic-and-pharmacy-operations/demo#pharmacy",
+    "demo-hris-overview": "/portfolio/human-resources-information-system/demo#overview",
+    "demo-work-to-cash-overview": "/portfolio/work-order-to-cash-reconciliation/demo#overview",
+    "demo-ordering-cart": "/portfolio/distributor-ordering-portal/demo#cart",
+    "contact-from-project": "/contact?project=human-resources-information-system",
     "demo-finsight": "/portfolio/finance-cash-and-budget-insight/demo",
     "demo-finsight-forecast": "/portfolio/finance-cash-and-budget-insight/demo#forecast",
     "demo-hris-manpower": "/portfolio/human-resources-information-system/demo#manpower",
@@ -136,6 +141,7 @@ def gallery(page, out):
         settle(page)
         page.wait_for_selector(f"#v-{v}:not([hidden])")
     s = "work-order-to-cash-reconciliation"
+    view(s, "review"); page.wait_for_selector(".qrow"); page.locator(".qrow").first.click(); page.wait_for_selector(".chain"); shot(s, "review")
     view(s, "overview"); page.wait_for_selector(".tile__value"); shot(s, "overview")
     view(s, "billing"); page.wait_for_selector(".bill"); shot(s, "billing")
     view(s, "receipts"); page.locator("[data-line]").first.click(); page.wait_for_selector(".cand"); shot(s, "receipts")
@@ -143,6 +149,7 @@ def gallery(page, out):
     view(s, "reports"); page.wait_for_selector("[data-rp-period] option", state="attached"); page.select_option("[data-rp-period]", index=1)
     page.click("[data-rp-generate]"); page.wait_for_selector("[data-rp-current] .tile"); shot(s, "reports")
     w = "human-resources-information-system"
+    view(w, "desk"); page.wait_for_selector(".inbox__item"); page.locator(".inbox__item").nth(3).click(); page.wait_for_selector(".checks"); shot(w, "desk")
     view(w, "overview"); page.wait_for_selector("#v-overview .tile__value"); shot(w, "overview")
     for v in ("organization", "attendance", "payroll", "recruitment"):
         view(w, v); page.wait_for_selector(f"#v-{v} [data-ds-table] table"); shot(w, v)
@@ -171,6 +178,8 @@ def gallery(page, out):
     view(sc, "arrears"); page.wait_for_selector("[data-ar-table] table"); shot(sc, "arrears")
     view(sc, "students"); page.wait_for_selector("#v-students [data-ds-table] table"); shot(sc, "students")
     cl = "clinic-and-pharmacy-operations"
+    view(cl, "desk"); page.wait_for_selector(".appt"); page.locator(".appt:not([disabled])").first.click(); shot(cl, "desk")
+    view(cl, "pharmacy"); page.wait_for_selector(".shelf__item"); shot(cl, "pharmacy")
     for v in ("appointments", "billing", "stock"):
         view(cl, v); page.wait_for_selector(f"#v-{v} [data-ds-table] table"); shot(cl, v)
     view(cl, "reorder"); page.wait_for_selector("[data-re-table] table"); shot(cl, "reorder")
@@ -228,14 +237,21 @@ def main():
         page = ctx.new_page()
         out = ROOT / "frontend" / "static" / "img" / "screens"
         out.mkdir(parents=True, exist_ok=True)
-        for name, path, sel in [("work-order-to-cash", "/portfolio/work-order-to-cash-reconciliation/demo", ".tile__value"),
-                                ("hris", "/portfolio/human-resources-information-system/demo", ".tile__value"),
+        # The four flagships are captured mid-task (an item opened) so the card shows the job, not an empty screen.
+        flagship_js = {
+            "work-order-to-cash": "document.querySelector('[data-qwo]').click()",
+            "hris": "[...document.querySelectorAll('[data-req-id]')].find(b => b.querySelector('.flag--fail'))?.click()",
+            "distributor-ordering-portal": "document.querySelectorAll('[data-add]')[1].click(); document.querySelectorAll('[data-add]')[4].click()",
+            "clinic-and-pharmacy-operations": "const a = document.querySelectorAll('.appt:not([disabled])'); a[0].click(); document.querySelector('[data-do=checkin]').click(); a[1].click()",
+        }
+        for name, path, sel in [("work-order-to-cash", "/portfolio/work-order-to-cash-reconciliation/demo", ".qrow"),
+                                ("hris", "/portfolio/human-resources-information-system/demo", ".inbox__item"),
                                 ("distributor-ordering-portal", "/portfolio/distributor-ordering-portal/demo", ".prod"),
                                 ("training-and-events-hub", "/portfolio/training-and-events-hub/demo", ".ev"),
                                 ("squbeck-company-website", "/", "h1"),
                                 ("attendance-and-overtime-engine", "/portfolio/attendance-and-overtime-engine/demo", "[data-to-tiles] .tile__value"),
                                 ("school-fee-collection", "/portfolio/school-fee-collection/demo", "[data-sc-chart0] svg"),
-                                ("clinic-and-pharmacy-operations", "/portfolio/clinic-and-pharmacy-operations/demo", "#v-appointments [data-ds-table] table"),
+                                ("clinic-and-pharmacy-operations", "/portfolio/clinic-and-pharmacy-operations/demo", ".appt"),
                                 ("finance-cash-and-budget-insight", "/portfolio/finance-cash-and-budget-insight/demo", "[data-fs-chart0] svg"),
                                 ("payroll-calculation-and-approval", "/portfolio/payroll-calculation-and-approval/demo", "[data-rg-table] table"),
                                 ("field-service-sla-tracking", "/portfolio/field-service-sla-tracking/demo", "[data-st-queue] table"),
@@ -245,9 +261,15 @@ def main():
                                 ("procure-to-pay-and-general-ledger", "/portfolio/procure-to-pay-and-general-ledger/demo", "[data-rq-table] table"),
                                 ("dashboard-report-and-workflow-builder", "/portfolio/dashboard-report-and-workflow-builder/demo", "[data-dash] .widget svg")]:
             page.goto(BASE + path)
+            page.evaluate("sessionStorage.clear()")
+            page.reload()
             settle(page)
             page.wait_for_selector(sel)
             page.wait_for_timeout(1200)
+            if name in flagship_js:
+                page.evaluate("() => { " + flagship_js[name] + " }")
+                page.wait_for_timeout(1500)
+                page.evaluate("document.querySelectorAll('.toast').forEach(t => t.remove())")
             page.screenshot(path=str(out / f"{name}.png"))
         page.goto(BASE + "/portfolio/databridge-excel-import/demo")
         settle(page)

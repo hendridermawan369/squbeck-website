@@ -61,6 +61,8 @@ def _page(path: str):
         if path == "/portfolio":
             cat = request.query_params.get("category")
             extra = {"active_category": cat if cat in c.PORTFOLIO_CATEGORIES else None}
+        if path in ("/contact", "/solution-builder"):
+            extra["ctx_project"] = c.PROJECT_BY_SLUG.get(request.query_params.get("project") or "")
         return render(request, template, title=title, description=desc, **extra)
     return view
 

@@ -1,6 +1,7 @@
 """Read-only APIs for the Events and Distributor Ordering demos. Synthetic data; nothing is stored server-side."""
 from __future__ import annotations
 
+import zlib
 from collections import Counter
 from datetime import datetime, timedelta
 from functools import lru_cache
@@ -52,18 +53,38 @@ def _distributors():
     return {d["code"]: d for d in demos._rows("SELECT * FROM ec_distributors")}
 
 
+PRODUCT_TYPES = ["Air freshener", "Baby lotion", "Bar soap", "Bathroom cleaner", "Biscuits", "Body wash", "Canned sardines", "Chili sauce", "Conditioner",
+                 "Cooking oil", "Deodorant roll-on", "Detergent powder", "Dishwashing liquid", "Fabric softener", "Face wash", "Floor cleaner", "Garbage bags",
+                 "Glass cleaner", "Hair oil", "Hand soap", "Insect spray", "Instant coffee", "Instant noodles", "Liquid detergent", "Mineral water", "Rice crackers",
+                 "Sanitary pads", "Shampoo", "Sweet soy sauce", "Sweetened condensed milk", "Tea bags", "Tissue box", "Toilet cleaner", "Toothpaste", "Wafer"]
+
+
+def product_type(name: str) -> str:
+    return next((t for t in sorted(PRODUCT_TYPES, key=len, reverse=True) if name.startswith(t)), "Other")
+
+
 @router.get("/ordering/catalog")
-def catalog(category: str | None = None, q: str | None = None, sort: str = Query("name", pattern="^(name|price|stock)$"),
+def catalog(category: str | None = None, q: str | None = None, sort: str = Query("name", pattern="^(featured|name|price|stock)$"),
+            type: str | None = Query(None, max_length=40), in_stock: bool = False,
             page: int = Query(1, ge=1, le=100), size: int = Query(24, ge=6, le=60)):
-    rows = list(_products().values())
+    rows = [{**p, "type": product_type(p["name"])} for p in _products().values()]
     if category:
         rows = [p for p in rows if p["category"] == category]
+    types = Counter(p["type"] for p in rows)
+    if type:
+        rows = [p for p in rows if p["type"] == type]
+    if in_stock:
+        rows = [p for p in rows if p["available_units"] >= p["min_order"]]
     if q:
         ql = q.lower().strip()[:60]
         rows = [p for p in rows if ql in (p["name"] + " " + p["brand"] + " " + p["sku"]).lower()]
-    rows.sort(key={"name": lambda p: p["name"], "price": lambda p: p["price"], "stock": lambda p: -p["available_units"]}[sort])
+    rows.sort(key={"featured": lambda p: zlib.crc32(p["sku"].encode()), "name": lambda p: p["name"], "price": lambda p: p["price"],
+                   "stock": lambda p: -p["available_units"]}[sort])
     start = (page - 1) * size
-    return {"categories": sorted({p["category"] for p in _products().values()}), "total": len(rows), "page": page, "size": size, "items": rows[start:start + size]}
+    return {"categories": sorted({p["category"] for p in _products().values()}),
+            "category_counts": dict(Counter(p["category"] for p in _products().values())),
+            "types": [{"label": k, "count": v} for k, v in sorted(types.items())],
+            "total": len(rows), "page": page, "size": size, "items": rows[start:start + size]}
 
 
 @router.get("/ordering/distributors")

@@ -52,45 +52,48 @@
     </ul>
     <div class="nav__tools">
       <button class="btn btn--secondary btn--small search-btn" type="button" data-cmdk aria-label="Search the site (Ctrl+K)">{{ icon("search") }}<span>Search</span></button>
-      <a class="btn btn--primary btn--small nav__cta" href="/solution-builder">Discuss your project<span class="disc">{{ icon("arrow-right") }}</span></a>
+      <a class="btn btn--primary btn--small nav__cta" href="/contact">Discuss your project<span class="disc">{{ icon("arrow-right") }}</span></a>
     </div>
     <button class="btn btn--secondary btn--small nav__toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" data-mobile-toggle>
       <span data-label>Menu</span></button>
   </div>
   <div class="mega" id="mega-solutions" hidden>
-    <div class="wrap mega__inner">
-      <div>
+    <div class="mega__inner">
+      <div class="mega__col">
         <h3>Business lines</h3>
-        <ul>{% for b in catalog.BUSINESS_LINES %}<li class="mega__line"><a href="/solutions/lines/{{ b.slug }}">{{ b.name }}<span class="tag">{{ b.status }}</span></a><span>{{ b.scope }}</span></li>{% endfor %}</ul>
+        <ul class="mega__lines">{% for b in catalog.BUSINESS_LINES %}<li><a href="/solutions/lines/{{ b.slug }}"><span class="mega__name">{{ b.name }}</span><span class="mega__scope">{{ b.scope }}</span><span class="mega__status">{{ b.status }}</span></a></li>{% endfor %}</ul>
       </div>
-      <div>
-        <h3>17 business suites</h3>
+      <div class="mega__col">
+        <h3>{{ catalog.SUITES | length }} business suites</h3>
         {% for g in catalog.GROUPS %}<div class="mega__group"><p>{{ g.name }}</p><div class="mega__chips">
           {% for s in catalog.SUITES if s.group == g.key %}<a href="/solutions/suites/{{ s.slug }}">{{ s.name }}</a>{% endfor %}</div></div>{% endfor %}
       </div>
-      <div>
+      <div class="mega__col">
         <h3>Reusable capabilities</h3>
         {% for key, name in catalog.CAPABILITY_GROUPS %}<div class="mega__group"><p>{{ name }}</p><div class="mega__chips">
           {% for x in catalog.CAPABILITIES if x.group == key %}<a href="/solutions/capabilities/{{ x.slug }}">{{ x.name }}</a>{% endfor %}</div></div>{% endfor %}
       </div>
       <div class="mega__foot">
-        <a class="link-arrow" href="/solutions">All solutions and statuses {{ icon("arrow-right") }}</a>
-        <a class="link-arrow" href="/solution-builder">Combine modules in the Solution Builder {{ icon("arrow-right") }}</a>
+        <a class="link-arrow" href="/solutions">All solutions and their status {{ icon("arrow-right") }}</a>
+        <a class="link-arrow" href="/solution-builder">Build a detailed brief {{ icon("arrow-right") }}</a>
       </div>
     </div>
   </div>
   <div class="mega" id="mega-portfolio" hidden>
-    <div class="wrap mega__inner mega__inner--narrow">
-      <div>
-        <h3>Selected work by category</h3>
-        <ul>{% for cat in catalog.PORTFOLIO_CATEGORIES %}{% set n = catalog.PROJECTS | selectattr("categories", "contains", cat) | list | length %}
-          <li><a href="/portfolio?category={{ cat | urlencode }}">{{ cat }} <span class="tag">{{ n }} {{ "project" if n == 1 else "projects" }}</span></a></li>{% endfor %}</ul>
+    <div class="mega__inner mega__inner--portfolio">
+      <div class="mega__col">
+        <h3>Flagship demos</h3>
+        <ul class="mega__flag">{% for slug in catalog.FLAGSHIP_PROJECTS %}{% set p = catalog.PROJECT_BY_SLUG[slug] %}{% set f = catalog.FLAGSHIP_INFO[slug] %}
+          <li><a href="/portfolio/{{ p.slug }}/demo"><img src="{{ p.image }}" alt="" width="120" height="75" loading="lazy"><span><strong>{{ p.short }}</strong><small>{{ f.role }}: {{ f.try }}</small></span></a></li>{% endfor %}</ul>
       </div>
-      <div>
-        <h3>Working demos</h3>
-        <ul>{% for p in catalog.PROJECTS if p.demo %}<li class="mega__line"><a href="/portfolio/{{ p.slug }}/demo">{{ p.title }}</a><span>{{ p.type }} · synthetic data</span></li>{% endfor %}</ul>
-        <p class="small muted">Portfolio lists completed work only. Planned modules are under Solutions.</p>
-        <a class="link-arrow" href="/portfolio">View all work {{ icon("arrow-right") }}</a>
+      <div class="mega__col">
+        <h3>Browse by category</h3>
+        <ul class="mega__cats">{% for cat in catalog.PORTFOLIO_CATEGORIES %}{% set n = catalog.PROJECTS | selectattr("categories", "contains", cat) | list | length %}
+          <li><a href="/portfolio?category={{ cat | urlencode }}">{{ cat }}<span>{{ n }}</span></a></li>{% endfor %}</ul>
+      </div>
+      <div class="mega__foot">
+        <a class="link-arrow" href="/portfolio">All {{ catalog.PROJECTS | length }} projects, {{ catalog.PROJECTS | selectattr("demo") | list | length }} with a working demo {{ icon("arrow-right") }}</a>
+        <span class="small muted">Completed work only. Planned modules are listed under Solutions.</span>
       </div>
     </div>
   </div>
@@ -106,7 +109,8 @@
       {% for cat in catalog.PORTFOLIO_CATEGORIES %}<li><a href="/portfolio?category={{ cat | urlencode }}">{{ cat }}</a></li>{% endfor %}
     </ul></details>
     <a href="/services">Services</a><a href="/about">About</a><a href="/how-we-work">How We Work</a><a href="/contact">Contact</a>
-    <a class="btn btn--primary" href="/solution-builder">Discuss your project</a>
+    <a class="btn btn--primary" href="/contact">Discuss your project</a>
+    <a class="btn btn--secondary" href="/solution-builder">Build a detailed brief</a>
   </nav>
 </header>
 {% endblock %}

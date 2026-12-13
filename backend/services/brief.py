@@ -97,7 +97,7 @@ def contact_markdown(data: ContactIn, reference: str | None = None) -> str:
     return "\n".join([
         "# SQUBECK contact request", "", f"Reference: {reference or 'assigned on submission'}  ", f"Prepared: {now}", "",
         f"- Name: {data.contact.name}" + (f", {data.contact.role}" if data.contact.role else ""),
-        f"- Email: {data.contact.email}", f"- Company: {_v(data.company)}", f"- Country: {_v(data.country)}", f"- Topic: {_v(data.topic)}", "",
+        f"- Email: {data.contact.email}", f"- Company: {_v(data.company)}", f"- Country: {_v(data.country)}", f"- Topic: {_v(data.topic)}", f"- Came from: {_project_title(data.project)}", "",
         "## Message", "", data.message, ""])
 
 
@@ -158,3 +158,9 @@ def describe_modules(ids: list[str]) -> list[dict]:
 
 
 __all__ = ["builder_markdown", "contact_markdown", "markdown_to_pdf", "describe_modules", "CAP_BY_SLUG", "SUITE_BY_SLUG"]
+
+
+def _project_title(slug: str | None) -> str:
+    from ..content.catalog import PROJECT_BY_SLUG
+    p = PROJECT_BY_SLUG.get(slug or "")
+    return f"{p['title']} ({p['type']})" if p else "–"

@@ -1,22 +1,57 @@
 {% extends "layouts/app.html" %}
 {% from "components/icons.html" import icon, ic %}
-{% set app_title = "Distributor ordering" %}{% set app_role = "Distributor buyer" %}{% set app_initials = "DB" %}
-{% block sidenav %}
-<div class="nav-group"><button type="button" aria-expanded="true">{{ ic("grid") }}<span>Shop</span>{{ ic("chev", "chev") }}</button>
-  <ul><li><button class="nav-item" type="button" data-view="catalog" data-title="Catalogue">Catalogue<span class="count" data-count="catalog"></span></button></li><li><button class="nav-item" type="button" data-view="cart" data-title="Cart">Cart<span class="count" data-count="cart"></span></button></li></ul></div>
-<div class="nav-group"><button type="button" aria-expanded="true">{{ ic("history") }}<span>Orders</span>{{ ic("chev", "chev") }}</button>
-  <ul><li><button class="nav-item" type="button" data-view="orders" data-title="Order history">Order history<span class="count" data-count="orders"></span></button></li></ul></div>
+{% set app_title = "Distributor ordering" %}{% set app_role = "Buyer at a distributor" %}{% set app_initials = "DB" %}{% set shell = "store" %}
+{% block storenav %}
+<div class="store-top">
+  <div class="store-brand"><span class="store-mark" aria-hidden="true">NP</span><div><strong>Nusa Pelita Wholesale</strong><small>Trade ordering · fictional supplier</small></div></div>
+  <form class="store-search" role="search" data-store-search><label class="sr-only" for="od-q">Search products</label><input id="od-q" type="search" placeholder="Search 320 products, brands or SKUs" data-od-q autocomplete="off">{{ icon("search") }}</form>
+  <div class="store-acct"><label class="sr-only" for="od-dist">Buying for</label><select id="od-dist" data-dist></select><span class="store-credit" data-credit-line>Credit loading…</span></div>
+  <nav class="store-nav" aria-label="Store">
+    <button class="nav-item" type="button" data-view="catalog" data-title="Catalogue">Catalogue</button>
+    <button class="nav-item" type="button" data-view="orders" data-title="Orders">Orders<span class="count" data-count="orders"></span></button>
+    <button class="nav-item store-cart" type="button" data-view="cart" data-title="Cart and checkout">{{ ic("card") }}<span>Cart</span><span class="count" data-count="cart"></span><span class="store-cart__val" data-cart-val></span></button>
+  </nav>
+</div>
 {% endblock %}
-{% block topbar_tools %}<div class="field hide-sm"><label class="sr-only" for="od-dist">Distributor account</label><select id="od-dist" data-dist></select></div>{% endblock %}
 {% block views %}
-<section class="view" id="v-catalog" aria-labelledby="h-cat"><div class="view-head"><div><h1 id="h-cat">Catalogue</h1><p>Wholesale prices for your account. Order in multiples of the minimum quantity; stock is live from the warehouse balance.</p></div>
-  <div class="search-row"><div class="liquid" role="group" aria-label="Category" data-cats></div><div class="field"><label for="od-q">Search</label><input id="od-q" type="search" placeholder="Product, brand or SKU" data-od-q></div>
-  <div class="field"><label for="od-sort">Sort</label><select id="od-sort" data-od-sort><option value="name">Name</option><option value="price">Price</option><option value="stock">Stock</option></select></div></div></div>
-  <div class="tiles" data-od-tiles></div><div class="product-grid" data-products></div><div data-od-pager></div></section>
-<section class="view" id="v-cart" aria-labelledby="h-cart" hidden><div class="view-head"><div><h1 id="h-cart">Cart</h1><p>The server checks quantities, stock, volume discount and your credit limit before the order can be placed.</p></div></div>
-  <div class="grid-main"><div class="card table-card"><div data-cart></div></div><div class="card"><div class="card__head"><h2>Order summary</h2></div><div data-quote><p class="sub">Add products, then check the order.</p></div></div></div></section>
-<section class="view" id="v-orders" aria-labelledby="h-ord" hidden><div class="view-head"><div><h1 id="h-ord">Order history</h1><p>Orders placed in this tab appear first; earlier orders come from the distributor's synthetic history.</p></div></div>
-  <div class="card table-card"><div data-orders></div></div></section>
+<section class="view shop" id="v-catalog" aria-labelledby="h-cat">
+  <h1 id="h-cat" class="sr-only">Catalogue</h1>
+  <div class="shop-cats" role="group" aria-label="Category" data-cats></div>
+  <div class="shop-grid">
+    <aside class="shop-filter" aria-label="Filters">
+      <div class="field"><label for="od-sort">Sort by</label><select id="od-sort" data-od-sort><option value="featured">Featured mix</option><option value="name">Name</option><option value="price">Price, low to high</option><option value="stock">Most in stock</option></select></div>
+      <fieldset class="shop-types"><legend>Product type</legend><div data-types></div></fieldset>
+      <label class="check"><input type="checkbox" data-instock> In stock only</label>
+      <div class="shop-help"><h2>How ordering works</h2><ul>
+        <li>Prices are your account's trade prices, before volume discount.</li>
+        <li>Order in full cases: the case size is the minimum and the step.</li>
+        <li>Orders of USD 2,000 get 1.5% off, USD 5,000 get 3%.</li>
+        <li>The order must fit in your available credit.</li></ul></div>
+    </aside>
+    <div class="shop-main">
+      <p class="shop-result" data-od-result aria-live="polite"></p>
+      <div class="product-grid shop-products" data-products><p class="loading">Loading the catalogue…</p></div>
+      <div data-od-pager></div>
+    </div>
+    <aside class="order-panel" aria-label="Your order">
+      <section><h2>Your order</h2><ul class="mini-cart" data-mini-cart><li class="muted">Your cart is empty.</li></ul>
+        <div class="disc-meter" data-disc></div>
+        <button class="btn btn--primary btn--small btn--block" type="button" data-go-cart disabled>Review and check out</button></section>
+      <section><h2>Account</h2><dl class="acct" data-acct></dl></section>
+    </aside>
+  </div>
+</section>
+<section class="view checkout" id="v-cart" aria-labelledby="h-cart" hidden>
+  <div class="checkout-head"><div><h1 id="h-cart">Review your order</h1><p>The supplier's server checks case sizes, stock, volume discount and your credit limit before the order can be placed.</p></div>
+    <button class="btn btn--ghost btn--small" type="button" data-back-shop>{{ icon("arrow-left") }} Continue shopping</button></div>
+  <ol class="checkout-steps" aria-label="Checkout steps"><li class="on">Cart</li><li data-step-rules>Order rules</li><li data-step-confirm>Confirmation</li></ol>
+  <div class="checkout-grid">
+    <div class="checkout-lines" data-cart></div>
+    <aside class="checkout-sum" aria-live="polite"><h2>Order summary</h2><div data-quote><p class="sub">Add products, then check the order.</p></div></aside>
+  </div>
+</section>
+<section class="view" id="v-orders" aria-labelledby="h-ord" hidden><div class="view-head"><div><h1 id="h-ord">Orders</h1><p>Orders placed in this tab appear first; earlier orders come from the account's synthetic history.</p></div></div>
+  <div data-orders></div></section>
 {% endblock %}
-{% block footnote %}Synthetic catalogue and prices. Orders placed here stay in this browser tab; nothing is shipped or invoiced.{% endblock %}
-{% block scripts %}<script src="/static/vendor/d3.min.js" defer></script><script src="/static/js/charts.js" defer></script><script src="/static/js/app.js" defer></script><script src="/static/js/demos/common.js" defer></script><script src="/static/js/demos/ordering.js" defer></script>{% endblock %}
+{% block footnote %}Synthetic catalogue, prices and accounts; product pictures are generated illustrations. Orders placed here stay in this browser tab: nothing is shipped, invoiced or charged.{% endblock %}
+{% block scripts %}<script src="/static/vendor/d3.min.js" defer></script><script src="/static/js/charts.js" defer></script><script src="/static/js/app.js" defer></script><script src="/static/js/demos/common.js" defer></script><script src="/static/js/demos/packshot.js" defer></script><script src="/static/js/demos/ordering.js" defer></script>{% endblock %}

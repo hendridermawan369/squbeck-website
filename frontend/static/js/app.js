@@ -9,8 +9,10 @@
     const btn = items.find((b) => b.dataset.view === name) || items[0];
     items.forEach((b) => (b === btn ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current")));
     $$(".view").forEach((v) => (v.hidden = v.id !== "v-" + btn.dataset.view));
-    $("[data-crumb-group]").textContent = btn.closest(".nav-group")?.querySelector("button span")?.textContent || "";
-    $("[data-crumb-page]").textContent = btn.dataset.title || btn.textContent.trim();
+    const cg = $("[data-crumb-group]"), cp = $("[data-crumb-page]");
+    if (cg) cg.textContent = btn.closest(".nav-group")?.querySelector("button span")?.textContent || "";
+    if (cp) cp.textContent = btn.dataset.title || btn.textContent.trim();
+    document.title = `${btn.dataset.title || btn.textContent.trim()} · ${document.title.split(" · ").slice(-2).join(" · ")}`;
     history.replaceState(null, "", "#" + btn.dataset.view);
     frame.classList.remove("nav-open"); $("[data-app-toggle]").setAttribute("aria-expanded", "false");
     if (focus) $("#app-content").focus({ preventScroll: true });
@@ -18,6 +20,7 @@
     listeners.forEach((f) => f(btn.dataset.view));
   };
   items.forEach((b) => b.addEventListener("click", () => show(b.dataset.view, true)));
+  $$("[data-reset-proxy]").forEach((b) => b.addEventListener("click", () => $("[data-reset]")?.click()));
   $$(".nav-group > button", frame).forEach((g) => g.addEventListener("click", () => {
     const grp = g.parentElement, open = grp.dataset.open !== "false"; grp.dataset.open = String(!open); g.setAttribute("aria-expanded", String(!open));
   }));

@@ -39,5 +39,5 @@
     {% if project.capabilities %}<dt>Capabilities</dt><dd>{% for s in project.capabilities %}<a href="/solutions/capabilities/{{ s }}">{{ catalog.CAP_BY_SLUG[s].name }}</a>{% endfor %}</dd>{% endif %}
   </dl>
 </div></div></section>
-{{ cta_band("Want this for your own workflow?", "We would start with a paid pilot on your data: one branch, one cycle, measured against your current process.") }}
+{{ cta_band("Want this for your own workflow?", "We would start with a paid pilot on your data: one branch, one cycle, measured against your current process.", project=project) }}
 {% endblock %}

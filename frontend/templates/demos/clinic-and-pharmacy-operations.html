@@ -1,11 +1,43 @@
 {% extends "layouts/app.html" %}
 {% from "components/icons.html" import icon, ic %}
-{% from "components/ds_view.html" import ds_view, nav %}
-{% set app_title = "Clinic & Pharmacy" %}{% set app_role = "Clinic administrator" %}{% set app_initials = "CA" %}
-{% block sidenav %}{{ nav([("calendar", "Clinic", [("appointments", "Appointments"), ("billing", "Billing & claims")]),
-  ("receipt", "Pharmacy", [("stock", "Stock & expiry"), ("dispense", "Dispense (FEFO)"), ("reorder", "Reorder proposal")])]) }}{% endblock %}
-{% block topbar_tools %}<span class="chip chip--info hide-sm">3 branches · data to 30 Sep 2026</span>{% endblock %}
+{% from "components/ds_view.html" import ds_view %}
+{% set app_title = "Clinic & Pharmacy" %}{% set app_role = "Front desk & pharmacy admin" %}{% set app_initials = "CA" %}{% set shell = "tabs" %}
+{% block tabnav %}
+{% for view, text in [("desk", "Front desk"), ("billing", "Claims & billing"), ("pharmacy", "Pharmacy"), ("dispense", "Dispense (FEFO)"), ("reorder", "Reorder"), ("stock", "All lots"), ("appointments", "Visit log")] %}
+<button class="nav-item" type="button" data-view="{{ view }}" data-title="{{ text }}">{{ text }}<span class="count" data-count="{{ view }}"></span></button>{% endfor %}
+{% endblock %}
+{% block tabnav_tools %}<div class="field branch-pick"><label class="sr-only" for="cl-branch">Branch</label><select id="cl-branch" data-branch><option>Kemayoran Clinic</option><option>Bekasi Clinic</option><option>Depok Clinic</option></select></div>{% endblock %}
 {% block views %}
+<section class="view fd" id="v-desk" aria-labelledby="h-fd">
+  <div class="fd-head">
+    <div><p class="fd-date" data-fd-date>Thursday 1 October 2026 · simulated clinic day</p><h1 id="h-fd"><span data-fd-branch>Kemayoran Clinic</span> · today's schedule</h1></div>
+    <ul class="fd-count" data-fd-count aria-label="Today so far"></ul>
+  </div>
+  <div class="guide" data-fd-guide><strong>Try it:</strong> pick a booking on the board · check the patient in · start and complete the visit · send the insurer claim once the documents are ticked. Patients are pseudonymous references; clinical notes stay in the clinical system.</div>
+  <div class="fd-grid">
+    <div class="board-wrap"><div class="board" data-board role="grid" aria-label="Schedule by provider"><p class="loading">Loading the schedule…</p></div></div>
+    <aside class="fd-side">
+      <section class="waiting" aria-labelledby="h-wait"><h2 id="h-wait">Waiting room</h2><ol class="waitlist" data-waiting></ol></section>
+      <section class="visit" aria-labelledby="h-visit" aria-live="polite" data-visit><h2 id="h-visit">Selected visit</h2><p class="small muted">Pick a booking on the board.</p></section>
+      <section aria-labelledby="h-today-claims"><h2 id="h-today-claims">Bills and claims from today</h2><ul class="mini-list" data-today-bills><li class="muted">Completed visits appear here.</li></ul></section>
+      <section aria-labelledby="h-fix"><h2 id="h-fix">Claims to fix</h2><p class="small muted">Rejected or cut in the last 45 days, with the reason</p><ul class="mini-list" data-fix></ul></section>
+    </aside>
+  </div>
+</section>
+<section class="view ph" id="v-pharmacy" aria-labelledby="h-ph" hidden>
+  <div class="fd-head"><div><p class="fd-date" data-ph-date>Pharmacy · stock as of 30 September 2026</p><h1 id="h-ph">Use first, remove, reorder</h1>
+    <p class="desk-lead">Lots are listed first-expiry-first-out within each product. The shelf order tells the pharmacist what to pick next; expired and quarantined lots are never dispensed.</p></div>
+    <ul class="fd-count" data-ph-count aria-label="Stock at risk"></ul></div>
+  <div class="ph-grid">
+    <section aria-labelledby="h-shelf"><div class="ph-sec-head"><h2 id="h-shelf">Shelf actions</h2>
+      <div class="seg" role="group" aria-label="Horizon" data-ph-horizon><button type="button" data-d="30" aria-pressed="false">30 days</button><button type="button" data-d="90" aria-pressed="true">90 days</button><button type="button" data-d="180" aria-pressed="false">180 days</button></div></div>
+      <div class="shelf" data-shelf><p class="loading">Loading lots…</p></div></section>
+    <section class="ph-po" aria-labelledby="h-po"><div class="ph-sec-head"><h2 id="h-po">Purchase request</h2></div>
+      <p class="small muted">Products below their reorder point (30-day usage, lead time and 7 days' safety stock). Tick lines to add them to a draft request for the buyer.</p>
+      <ul class="po-list" data-po-list><li class="loading">Calculating…</li></ul>
+      <div class="po-foot" data-po-foot></div></section>
+  </div>
+</section>
 {{ ds_view("appointments", "/api/v1/demos/clinic", "Appointments", "Bookings, walk-ins and follow-ups across three branches. Patients appear only as pseudonymous references.") }}
 {{ ds_view("billing", "/api/v1/demos/clinic", "Billing & claims", "Every completed visit is billed; insurer and corporate visits become claims. Rejections are tracked by reason so the front desk can fix the cause.") }}
 {{ ds_view("stock", "/api/v1/demos/clinic", "Stock & expiry", "Pharmacy lots with bin, expiry and status. Expired and quarantined lots can never be dispensed.") }}
@@ -26,4 +58,4 @@
   <div class="card table-card"><div data-re-table></div></div></section>
 {% endblock %}
 {% block footnote %}Synthetic, administrative data only: no patient names, diagnoses or clinical notes. Product names are generic medicines for illustration; this is not prescribing or clinical guidance.{% endblock %}
-{% block scripts %}<script src="/static/vendor/d3.min.js" defer></script><script src="/static/js/charts.js" defer></script><script src="/static/js/app.js" defer></script><script src="/static/js/demos/common.js" defer></script><script src="/static/js/demos/datasets.js" defer></script><script src="/static/js/demos/clinic.js" defer></script>{% endblock %}
+{% block scripts %}<script src="/static/vendor/d3.min.js" defer></script><script src="/static/js/charts.js" defer></script><script src="/static/js/app.js" defer></script><script src="/static/js/demos/common.js" defer></script><script src="/static/js/demos/datasets.js" defer></script><script src="/static/js/demos/frontdesk.js" defer></script><script src="/static/js/demos/clinic.js" defer></script>{% endblock %}

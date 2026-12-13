@@ -3,44 +3,45 @@
 {% from "components/icons.html" import icon %}
 {% from "components/suite_icons.html" import sicon %}
 {% block main %}
-<section class="page-head"><div class="wrap has-visual"><div>
+<section class="page-head page-head--short"><div class="wrap">
   {{ crumbs([("Contact", None)]) }}
-  <span class="eyebrow">Contact</span>
-  <h1>Describe the workflow you want to fix</h1>
-  <p class="lead">A short description is enough. You will get a reference number on screen. For a structured brief with modules, data sources and MCP options, use the <a href="/solution-builder">Solution Builder</a>.</p>
-</div>
-  {{ page_visual("valley.jpg", "Reply by email", "A reference number, straight away", "Your message is stored the moment you send it. Keep the reference; we use it in every reply.", icon=sicon("mail")) }}
+  <span class="eyebrow">Start a conversation</span>
+  <h1>Tell us where the work gets stuck</h1>
+  <p class="lead">Four fields and a few sentences are enough. You get a reference number on screen and a reply by email. No module lists, no pricing forms.</p>
 </div></section>
-<section class="section section--tight"><div class="wrap grid-2">
+<section class="section section--tight"><div class="wrap contact-grid">
   <div>
     {% if not settings.storage_ready %}<div class="alert alert--error" role="alert">Inquiry storage is not configured on this deployment, so the form cannot save submissions right now.</div>{% endif %}
+    {% if ctx_project %}<div class="ctx-card"><img src="{{ ctx_project.image }}" alt="" width="144" height="90" loading="lazy">
+      <div><span class="eyebrow">You came from</span><strong>{{ ctx_project.title }}</strong><p class="small">{{ ctx_project.type }} · synthetic data. Your message will mention it, so we can reply about a system like this one.</p></div></div>{% endif %}
     <div data-result aria-live="polite"></div>
-    <form id="contact-form" novalidate data-contact-form>
+    <form id="contact-form" class="contact-form" novalidate data-contact-form>
+      <input type="hidden" name="project" value="{{ ctx_project.slug if ctx_project else '' }}">
       <div class="form-grid">
         <div class="field"><label for="c-name">Your name *</label><input id="c-name" name="name" type="text" autocomplete="name" required minlength="2" maxlength="120"></div>
         <div class="field"><label for="c-email">Work email *</label><input id="c-email" name="email" type="email" autocomplete="email" required maxlength="254"></div>
-        <div class="field"><label for="c-company">Company</label><input id="c-company" name="company" type="text" autocomplete="organization" maxlength="160"></div>
-        <div class="field"><label for="c-country">Country</label><input id="c-country" name="country" type="text" autocomplete="country-name" maxlength="80"></div>
-        <div class="field full"><label for="c-topic">Topic</label>
-          <select id="c-topic" name="topic"><option value="">General question</option>
+        <div class="field"><label for="c-company">Company <span class="muted">(optional)</span></label><input id="c-company" name="company" type="text" autocomplete="organization" maxlength="160"></div>
+        <div class="field"><label for="c-topic">About</label>
+          <select id="c-topic" name="topic"><option value="">{{ "A system like " ~ ctx_project.short if ctx_project else "Not sure yet" }}</option>
             {% for b in catalog.BUSINESS_LINES %}<option>{{ b.name }}</option>{% endfor %}
             {% for s in catalog.SERVICES %}<option>{{ s.name }}</option>{% endfor %}</select></div>
         <div class="field full"><label for="c-message">What happens today, and where does it get stuck? *</label>
-          <textarea id="c-message" name="message" required minlength="20" maxlength="4000" aria-describedby="c-message-hint"></textarea>
-          <span class="hint" id="c-message-hint">At least 20 characters. Please do not include passwords, bank details or personal data of others.</span></div>
+          <textarea id="c-message" name="message" required minlength="20" maxlength="4000" rows="5" aria-describedby="c-message-hint" placeholder="For example: technicians send photos by chat, finance invoices from a spreadsheet every Friday, so completed jobs wait two weeks."></textarea>
+          <span class="hint" id="c-message-hint">At least 20 characters. Please leave out passwords, bank details and other people's personal data.</span></div>
         <div class="field full" hidden aria-hidden="true"><label for="c-website">Leave empty</label><input id="c-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
         <label class="check-inline full"><input type="checkbox" name="consent" required> <span>I have read the <a href="/privacy">privacy policy</a> and agree that SQUBECK stores this message to reply to me. *</span></label>
       </div>
       <div class="btn-row"><button class="btn btn--primary" type="submit">Send message {{ icon("arrow-right") }}</button><span class="small muted">* required</span></div>
     </form>
+    <p class="small contact-alt">Already know the modules, data sources and users? <a href="/solution-builder{{ '?project=' ~ ctx_project.slug ~ (('&suite=' ~ ctx_project.suites[0]) if ctx_project.suites else '') if ctx_project else '' }}">Build a detailed brief</a> instead (about 10 minutes, eight short steps).</p>
   </div>
-  <aside>
+  <aside class="contact-aside">
     <div class="panel">
       <h2 class="h3-size">What happens next</h2>
-      <ol class="rows">
-        <li><span class="mono">01</span><h3>Reference</h3><p>Your message is stored with a reference number shown on screen.</p></li>
-        <li><span class="mono">02</span><h3>Reply</h3><p>We reply by email with questions or a time for a short call.</p></li>
-        <li><span class="mono">03</span><h3>Discovery</h3><p>If there is a fit, we propose a paid discovery or pilot with a fixed scope.</p></li>
+      <ol class="next-list">
+        <li><strong>Reference now.</strong> Your message is stored with a reference number shown on screen.</li>
+        <li><strong>Reply by email.</strong> Questions about your process, or a time for a short call.</li>
+        <li><strong>A scoped proposal.</strong> If there is a fit, a fixed-scope paid pilot on one workflow (see <a href="/how-we-work#pilot">what a pilot includes</a>).</li>
       </ol>
       {% if settings.contact_email %}<p class="small">Prefer email? <a href="mailto:{{ settings.contact_email }}">{{ settings.contact_email }}</a></p>{% endif %}
       {% if settings.whatsapp_number %}<p class="small">Prefer WhatsApp? <a href="https://wa.me/{{ settings.whatsapp_number }}?text={{ 'Hello SQUBECK, I would like to discuss a workflow.' | urlencode }}" target="_blank" rel="noopener">Chat with us on WhatsApp</a></p>{% endif %}

@@ -1,5 +1,5 @@
 {% extends "layouts/base.html" %}
-{% from "components/ui.html" import status, section_head, project_card, cta_band %}
+{% from "components/ui.html" import status, section_head, project_card, flagship_card, cta_band %}
 {% from "components/icons.html" import icon %}
 {% from "components/suite_icons.html" import sicon %}
 {% block main %}
@@ -23,7 +23,7 @@
         </div>
         <h2>Paid pilots for one workflow</h2>
         <p>One branch, one cycle, measured against your current baseline. Send a brief and receive a reference number straight away.</p>
-        <div class="glass__foot"><a href="/solution-builder">Start a conversation</a><a class="icon-round" href="/solution-builder" aria-label="Open the Solution Builder">{{ icon("arrow-right") }}</a></div>
+        <div class="glass__foot"><a href="/contact">Start a conversation</a><a class="icon-round" href="/contact" aria-label="Start a conversation">{{ icon("arrow-right") }}</a></div>
       </aside>
     </div>
   </div>
@@ -125,9 +125,9 @@
 
 <section class="section" aria-labelledby="work-h">
   <div class="wrap">
-    {{ section_head("05", "Selected work", "Completed work you can open and use", "Six of our " ~ (catalog.PROJECTS | selectattr("demo") | list | length) ~ " working demos, all built by SQUBECK with synthetic data. Click a screenshot to open the working application inside this site.", id="work-h") }}
-    <div class="projects">{% for slug in catalog.FEATURED_PROJECTS %}{{ project_card(catalog.PROJECT_BY_SLUG[slug]) }}{% endfor %}</div>
-    <div class="more-row"><a class="btn btn--primary" href="/portfolio">See all {{ catalog.PROJECTS | length }} projects<span class="disc">{{ icon("arrow-right") }}</span></a></div>
+    {{ section_head("05", "Selected work", "Four demos, four different jobs", "Each one opens as the working application for one role: an HR desk, a clinic front desk, a wholesale storefront and a finance review queue. All built by SQUBECK with synthetic data.", id="work-h") }}
+    <div class="flagships">{% for slug in catalog.FLAGSHIP_PROJECTS %}{{ flagship_card(catalog.PROJECT_BY_SLUG[slug], catalog.FLAGSHIP_INFO[slug]) }}{% endfor %}</div>
+    <div class="more-row"><a class="btn btn--secondary" href="/portfolio">See all {{ catalog.PROJECTS | length }} projects and {{ catalog.PROJECTS | selectattr("demo") | list | length }} demos<span class="disc">{{ icon("arrow-right") }}</span></a></div>
   </div>
 </section>
 
@@ -136,7 +136,12 @@
     {{ section_head("06", "How we work", "Seven steps, small working slices", "You see working software every week or two, not a big reveal at the end.", id="process-h") }}
     <ol class="process snap" role="region" aria-label="How we work, seven steps (swipe for more)" tabindex="0">{% for t, d in catalog.PROCESS %}<li><span class="mono">{{ "%02d" | format(loop.index) }}</span><h3>{{ t }}</h3><p>{{ d }}</p></li>{% endfor %}</ol>
     <p class="swipe-hint" aria-hidden="true">Swipe for more {{ icon("arrow-right") }}</p>
-    <p><a class="link-arrow" href="/how-we-work">Pilot, implementation and subscription explained {{ icon("arrow-right") }}</a></p>
+    <div class="pilot-strip">
+      <div><h3>A paid pilot covers</h3><p>{{ catalog.PILOT.scope[0] }}; {{ catalog.PILOT.scope[1] | lower }}.</p></div>
+      <div><h3>You receive</h3><p>A measured baseline, a working application your team uses, and a written extend-or-stop recommendation with the source code.</p></div>
+      <div><h3>The price depends on</h3><p>Data sources, approval steps, hosting and reports. You get a fixed price in the proposal; we do not publish a price list.</p></div>
+    </div>
+    <p><a class="link-arrow" href="/how-we-work#pilot">Pilot, implementation and subscription explained {{ icon("arrow-right") }}</a></p>
   </div>
 </section>
 {{ cta_band() }}
