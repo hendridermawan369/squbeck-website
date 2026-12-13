@@ -374,11 +374,11 @@ body.tone-ledger { background: #EEF0EE; }
 .queue { padding: 12px; display: grid; gap: 8px; }
 .queue__head .seg button { font-size: .84rem; }
 .queue__head .seg span { font-weight: 500; opacity: .7; margin-left: 4px; }
-.queue__cols, .qrow { display: grid; grid-template-columns: 92px minmax(0, 1fr) 120px 110px; gap: 10px; align-items: center; }
+.queue__cols, .qrow { display: grid; grid-template-columns: 92px minmax(0, 1fr) 140px 100px; gap: 10px; align-items: center; }
 .queue__cols { padding: 0 10px; font: 600 .7rem/1 var(--font-body); color: var(--text-2); text-transform: uppercase; letter-spacing: .05em; }
 .queue__cols span:last-child { text-align: right; }
 .queue__list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--border); }
-.qrow { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; display: grid; grid-template-columns: 92px minmax(0, 1fr) 120px 110px; gap: 10px; align-items: center; padding: 9px 10px; border-bottom: 1px solid #EEEFEC; font-size: .84rem; }
+.qrow { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; display: grid; grid-template-columns: 92px minmax(0, 1fr) 140px 100px; gap: 10px; align-items: center; padding: 9px 10px; border-bottom: 1px solid #EEEFEC; font-size: .84rem; }
 .qrow:hover { background: var(--paper); }
 .qrow[aria-pressed="true"] { background: #F2F6EC; box-shadow: inset 3px 0 0 var(--forest-2); }
 .qrow:focus-visible { outline: 2px solid var(--forest); outline-offset: -2px; }
@@ -389,6 +389,7 @@ body.tone-ledger { background: #EEF0EE; }
 .qrow__age { position: relative; display: block; font-weight: 600; font-size: .8rem; padding-top: 8px; }
 .qrow__age i { position: absolute; left: 0; top: 0; height: 4px; border-radius: 999px; background: var(--bar-forest); max-width: 100%; }
 .qrow__age.age--late i { background: #D98A2B; } .qrow__age.age--old i { background: var(--danger); } .qrow__age.age--old { color: var(--danger); }
+.qrow__type { min-width: 0; overflow: hidden; } .qrow__type .chip { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block; vertical-align: middle; }
 .qrow__amt { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
 .qrow__amt small { display: block; font-weight: 600; color: var(--forest-2); font-size: .7rem; }
 .trace { padding: 16px 18px; display: grid; gap: 14px; position: sticky; top: 78px; }

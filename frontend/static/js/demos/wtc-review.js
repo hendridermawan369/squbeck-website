@@ -29,7 +29,9 @@
   }
 
   async function queue() {
-    const d = (st.data = await api(`${API}/review-queue?queue=${st.q}&page=${st.page}&size=20`));
+    const q = st.q, d = await api(`${API}/review-queue?queue=${q}&page=${st.page}&size=20`);
+    if (q !== st.q) return;  // the reviewer switched queues meanwhile
+    st.data = d;
     head(d);
     const dr = drafts(), de = decisions();
     $("[data-q-cols]").innerHTML = st.q === "ready" ? "<span>Work order</span><span>Customer</span><span>Waiting</span><span>Amount</span>" : "<span>Invoice</span><span>Customer</span><span>Type</span><span>Difference</span>";
@@ -51,7 +53,8 @@
     const box = $("[data-trace]");
     if (!st.sel) { box.innerHTML = '<div class="req__empty"><h2 id="h-trace">Trace a job</h2><p>Pick a line to follow it from work order to evidence, invoice, payment and decision.</p></div>'; return; }
     box.innerHTML = '<p class="loading">Tracing…</p>';
-    const r = await api(`${API}/work-orders/${encodeURIComponent(st.sel)}`);
+    const want = st.sel, r = await api(`${API}/work-orders/${encodeURIComponent(want)}`);
+    if (want !== st.sel) return;  // a newer selection is already loading
     const item = st.data.items.find((x) => x.work_order_id === st.sel) || {};
     const dr = drafts()[r.work_order_id], de = decisions()[r.work_order_id];
     const inv = r.ar_invoice_id ? { s: "done", t: r.ar_invoice_id, d: date(r.invoice_date) } : dr ? { s: "done", t: "Draft created", d: "this session" } : { s: "todo", t: "Not invoiced", d: `${r.unbilled_age_days} days since acceptance` };
@@ -96,7 +99,8 @@
     if (e.target.closest("[data-rv-undecide]")) { const m = decisions(); delete m[st.sel]; S.set("decisions", m); queue(); trace(); }
   });
   $$("[data-q-tabs] button").forEach((b) => b.addEventListener("click", () => {
-    $$("[data-q-tabs] button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); st.q = b.dataset.q; st.page = 1; st.sel = null; queue(); trace();
+    $$("[data-q-tabs] button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); st.q = b.dataset.q; st.page = 1; st.sel = null;
+    $("[data-queue]").innerHTML = '<li class="loading">Loading…</li>'; queue(); trace();
   }));
   $("[data-reset]").addEventListener("click", () => { st.sel = null; setTimeout(() => { tour(); queue(); trace(); }, 0); });
   SQBApp.onView((v) => { if (v === "review") { tour(); queue().catch((err) => ($("[data-queue]").innerHTML = `<li class="alert alert--error">${esc(err.message)}</li>`)); trace(); } });

@@ -429,6 +429,7 @@ def wtc_review(page):
     page.locator("[data-rv-draft]").click()
     expect(page.locator("[data-trace]")).to_contain_text("Invoice draft created")
     page.locator("[data-q-tabs] button", has_text="Payment exceptions").click()
+    expect(page.locator(".queue__cols")).to_contain_text("Difference")
     page.locator(".qrow").first.click()
     expect(page.locator(".suggest")).to_be_visible()
     page.locator("[data-rv-decide]").click()
