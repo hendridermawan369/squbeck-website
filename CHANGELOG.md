@@ -3,10 +3,11 @@
 Every change that reaches production is listed here, newest first. Each entry matches a pull request and a tagged
 GitHub release (`vYYYY.MM.DD-N`), so the history can be read on GitHub under *Releases* or *Pull requests*.
 
-## v2026.12.13-3 · Copy and spacing
+## v2026.12.13-3 · Copy, spacing and a catalogue race
 
 - HR desk: clearer wording for leave types that always need a document.
 - Review queue and HR desk: a little room between the heading and the guide.
+- Distributor catalogue: a slow response for an earlier filter can no longer replace the results of a newer one.
 
 ## v2026.12.13-2 · Distinct flagship demos, conversation-first CTAs
 
