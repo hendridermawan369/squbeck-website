@@ -2,17 +2,17 @@
 
 Target: public site on **Vercel** (Preview deployments for work branches, Production for `main`), inquiries and admin data in **managed PostgreSQL** (Neon via the Vercel Marketplace, or any Postgres with a pooled connection string).
 
-## Status on 10 Dec 2026
+## Status on 13 Dec 2026
 
 | Item | State |
 |---|---|
-| Code, Vercel config (`pyproject.toml` `[tool.vercel]`, `vercel.json`, `.vercelignore`, `scripts/vercel_build.py`) | Ready |
-| Production-mode run on PostgreSQL 16 with migrations, browser flows and restart persistence | Tested locally (see QUALITY_GATES.md G6) |
-| GitHub repository | **Blocked** — no GitHub account is linked to this Claude session, so nothing was pushed |
-| Vercel project, Preview/Production URLs | **Blocked** — the build workspace cannot reach vercel.com; needs your Vercel account |
-| Managed PostgreSQL | **Blocked** — needs a Neon (or other) database under your account |
+| GitHub repository `hendridermawan369/squbeck-website` (private) | Pushed; GitHub Actions green (pytest + PostgreSQL migrations) |
+| Vercel project `squbeck-website` (Hobby), region sin1, Production URL https://squbeck-website.vercel.app | Deployed from `main` (6bbbf87); build applied all migrations to Neon |
+| Neon database (Free, via Vercel Marketplace) | Connected; note it is attached to Production **and** Preview — give Preview its own database before using preview branches |
+| Checks on the Production URL | `/api/v1/health` = ok / `inquiry_storage: ready`; capture.py on all public pages × 4 widths: 0 console errors, 0 overflow; no runtime errors in Vercel |
+| Still open | Admin sign-in and an inquiry round-trip checked by the owner; redeploy persistence check; email provider (EMAIL_PROVIDER=none); preview SECRET_KEY and preview database; custom domain; Pro plan before commercial use |
 
-The site is **not live**. Do not share a URL until §5 checks pass on the Production URL.
+Deployment-specific URLs (`squbeck-website-<hash>-….vercel.app`) stay behind Vercel Authentication; the production domain is public.
 
 ## 1. GitHub (one time)
 
