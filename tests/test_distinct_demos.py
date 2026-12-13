@@ -1,0 +1,176 @@
+"""Business rules behind the reworked flagship demos and the conversation CTAs."""
+import pytest
+
+from backend.api import clinic, demos, hrdesk
+from backend.content import catalog
+
+HD = "/api/v1/demos/hr-desk"
+
+
+# --------------------------------------------------------------------------- HR desk
+def test_inbox_items_carry_server_checks_and_sla(client):
+    d = client.get(f"{HD}/inbox").json()
+    assert d["items"] and {x["kind"] for x in d["items"]} == {"leave", "overtime", "claim"}
+    for x in d["items"]:
+        assert x["checks"] and x["blocking"] == any(c["result"] == "fail" for c in x["checks"])
+        assert x["due"] in ("Overdue", "Due today") or x["due"].startswith("Due in")
+    assert sum(d["older_backlog"].values()) > 0  # disclosed, not hidden
+
+
+def act(client, rid, **body):
+    return client.post(f"{HD}/requests/{rid}/action", json={"note": "", **body})
+
+
+def test_workflow_needs_verify_before_approve_and_a_different_approver(client):
+    item = next(x for x in client.get(f"{HD}/inbox").json()["items"] if not x["blocking"])
+    r = act(client, item["id"], action="approve", state="Submitted", actor_role="HR manager")
+    assert r.status_code == 409 and "submitted" in r.json()["detail"]
+    r = act(client, item["id"], action="verify", state="Submitted", actor_role="HR manager")
+    assert r.status_code == 409  # verification belongs to the HR administrator
+    r = act(client, item["id"], action="verify", state="Submitted", actor_role="HR administrator")
+    assert r.status_code == 200 and r.json()["state"] == "Verified"
+    r = act(client, item["id"], action="approve", state="Verified", actor_role="HR administrator", verified_by_role="HR administrator")
+    assert r.status_code == 409  # only the HR manager approves
+    r = act(client, item["id"], action="approve", state="Verified", actor_role="HR manager", verified_by_role="HR administrator")
+    assert r.status_code == 200 and r.json()["state"] == "Approved" and r.json()["event"]["actor"] == "HR manager"
+
+
+def test_failed_check_blocks_verification_unless_override_reason(client):
+    item = next(x for x in client.get(f"{HD}/inbox").json()["items"] if x["blocking"])
+    # the browser cannot claim the request is clean: the server uses its own checks for inbox items
+    r = act(client, item["id"], action="verify", state="Submitted", actor_role="HR administrator", blocking=False)
+    assert r.status_code == 409 and "override" in r.json()["detail"]
+    r = act(client, item["id"], action="verify", state="Submitted", actor_role="HR administrator", note="Original receipt seen at the desk.")
+    assert r.status_code == 200 and "override" in r.json()["event"]["action"]
+
+
+def test_reject_and_return_need_a_reason(client):
+    item = client.get(f"{HD}/inbox").json()["items"][0]
+    assert act(client, item["id"], action="return", state="Submitted", actor_role="HR administrator").status_code == 409
+    r = act(client, item["id"], action="return", state="Submitted", actor_role="HR administrator", note="Please attach the receipt.")
+    assert r.json()["state"] == "Returned to employee"
+
+
+def test_typed_leave_request_is_checked_against_the_balance(client):
+    emps = client.get(f"{HD}/sample-employees").json()["items"]
+    empty = next(e for e in emps if e["available_days"] <= 0.5)
+    roomy = next(e for e in emps if e["available_days"] >= 10)
+    bad = client.post(f"{HD}/requests", json={"employee_id": empty["employee_id"], "kind": "leave", "days": 3}).json()
+    good = client.post(f"{HD}/requests", json={"employee_id": roomy["employee_id"], "kind": "leave", "days": 3}).json()
+    assert next(c for c in bad["checks"] if c["code"] == "L2")["result"] == "fail" and bad["blocking"]
+    assert next(c for c in good["checks"] if c["code"] == "L2")["result"] == "pass"
+
+
+def test_overtime_daily_limit_and_claim_receipt_rules(client):
+    emp = client.get(f"{HD}/sample-employees").json()["items"][3]["employee_id"]
+    ot = client.post(f"{HD}/requests", json={"employee_id": emp, "kind": "overtime", "hours": 5, "day_type": "Workday"}).json()
+    assert next(c for c in ot["checks"] if c["code"] == "O2")["result"] == "fail"
+    ok = client.post(f"{HD}/requests", json={"employee_id": emp, "kind": "overtime", "hours": 5, "day_type": "Rest day"}).json()
+    assert next(c for c in ok["checks"] if c["code"] == "O2")["result"] == "pass"
+    cl = client.post(f"{HD}/requests", json={"employee_id": emp, "kind": "claim", "category": "Dental", "amount": 40, "document": False}).json()
+    assert cl["checks"][0]["code"] == "C1" and cl["checks"][0]["result"] == "fail"
+
+
+# --------------------------------------------------------------------------- clinic front desk
+def test_desk_day_lists_one_branch_and_its_providers(client):
+    d = client.get("/api/v1/demos/clinic/desk/day?branch=Depok Clinic").json()
+    provs = {p["provider_id"] for p in d["providers"]}
+    assert d["date"] == clinic.DESK_DAY.isoformat() and d["appointments"]
+    assert all(a["provider_id"] in provs for a in d["appointments"])
+    assert client.get("/api/v1/demos/clinic/desk/day?branch=Nowhere").status_code == 404
+
+
+def test_visit_bill_splits_payer_and_patient_and_lists_documents(client):
+    d = client.get("/api/v1/demos/clinic/desk/day").json()
+    a = next(x for x in d["appointments"] if x["payer"] == "Sehat Sejahtera Insurance" and x["service"].startswith("GP"))
+    bill = client.post("/api/v1/demos/clinic/desk/close-visit", json={"appointment_id": a["appointment_id"], "services": ["GP-01", "MCU-01"]}).json()
+    by = {line["code"]: line for line in bill["lines"]}
+    assert by["GP-01"]["covered"] and not by["MCU-01"]["covered"]  # the insurer does not cover check-ups
+    assert bill["payer_total"] == 18 and bill["patient_total"] == 65 and bill["total"] == 83
+    assert "Eligibility confirmed with the insurer" in bill["required_documents"] and bill["claim_needed"]
+    r = client.post("/api/v1/demos/clinic/desk/close-visit", json={"appointment_id": a["appointment_id"], "services": ["DEN-04"]})
+    assert r.status_code == 422  # a GP does not bill dental work
+
+
+def test_self_pay_visit_needs_no_claim(client):
+    d = client.get("/api/v1/demos/clinic/desk/day").json()
+    a = next(x for x in d["appointments"] if x["payer"] == "Self-pay")
+    bill = client.post("/api/v1/demos/clinic/desk/close-visit", json={"appointment_id": a["appointment_id"], "services": [a["service"]]}).json()
+    assert not bill["claim_needed"] and bill["payer_total"] == 0 and bill["required_documents"] == []
+
+
+def test_expiry_board_orders_lots_first_expiry_first_out(client):
+    d = client.get("/api/v1/demos/clinic/pharmacy/expiry-board?within_days=90").json()
+    assert d["groups"]
+    for g in d["groups"]:
+        dates = [lot["expiry_date"] for lot in g["lots"]]
+        assert dates == sorted(dates) and [lot["fefo_rank"] for lot in g["lots"]] == list(range(1, len(dates) + 1))
+        for lot in g["lots"]:
+            if lot["days_left"] < 0:
+                assert lot["action"] == "Remove from shelf"
+
+
+# --------------------------------------------------------------------------- work order to cash review
+def test_review_queue_is_oldest_first_and_suggests_within_tolerance(client):
+    d = client.get("/api/v1/demos/work-to-cash/review-queue").json()
+    ages = [x["age_days"] for x in d["items"]]
+    assert ages == sorted(ages, reverse=True) and d["counts"]["ready"] == d["total"]
+    assert d["backlog"]["median_age_days"] > 90  # the deliberate synthetic backlog the page explains
+    e = client.get("/api/v1/demos/work-to-cash/review-queue?queue=exceptions").json()
+    for x in e["items"]:
+        if x["match_status"] == "Short payment":
+            assert (x["difference"] <= 50) == (x["suggested"].startswith("Accept bank charge"))
+
+
+@pytest.mark.parametrize("status,diff,expected", [("Short payment", 12.5, "Accept bank charge"), ("Short payment", 80, "Escalate"),
+                                                  ("Partial payment", 400, "Request balance"), ("Withholding evidence missing", 9, "Withholding certificate")])
+def test_suggest_decision_rules(status, diff, expected):
+    s, why = demos.suggest_decision({"match_status": status, "difference_amount": diff, "withholding_amount": 0})
+    assert s.startswith(expected) and why
+
+
+# --------------------------------------------------------------------------- conversation CTAs
+def test_primary_ctas_open_the_short_contact_form(client):
+    html = client.get("/").text
+    assert 'class="btn btn--primary btn--small nav__cta" href="/contact"' in html
+    assert 'href="/solution-builder">Build a detailed brief' in html
+
+
+def test_contact_carries_project_context(client):
+    page = client.get("/contact?project=distributor-ordering-portal").text
+    assert "You came from" in page and 'name="project" value="distributor-ordering-portal"' in page
+    assert "You came from" not in client.get("/contact?project=not-a-project").text
+    demo = client.get("/portfolio/distributor-ordering-portal/demo").text
+    assert 'href="/contact?project=distributor-ordering-portal"' in demo
+
+
+def test_contact_inquiry_stores_valid_project_only(client):
+    body = {"kind": "contact", "contact": {"name": "Flow Test", "email": "flow@example.com", "consent": True},
+            "topic": None, "project": "human-resources-information-system", "message": "We want an HR desk like the demo for one entity."}
+    r = client.post("/api/v1/inquiries/contact", json=body, headers={"Origin": "http://testserver"})
+    assert r.status_code in (200, 201), r.text
+    assert "Human Resources Information System" in r.json()["brief_markdown"]
+    body["project"] = "made-up"
+    r = client.post("/api/v1/inquiries/contact", json=body, headers={"Origin": "http://testserver"})
+    assert r.status_code in (200, 201) and "Came from: –" in r.json()["brief_markdown"]
+
+
+def test_pilot_page_explains_scope_and_cost_without_prices(client):
+    html = client.get("/how-we-work").text
+    assert 'id="pilot"' in html and "What decides the cost" in html
+    for x in catalog.PILOT["cost_factors"]:
+        assert x.split(",")[0] in html
+    assert "Rp" not in html.split('id="pilot"')[1].split("</section>")[0] and "USD" not in html.split('id="pilot"')[1].split("</section>")[0]
+
+
+def test_preview_without_secret_gets_random_key_but_production_still_refuses(monkeypatch):
+    from backend import config
+    monkeypatch.delenv("SECRET_KEY", raising=False)
+    monkeypatch.setenv("DATABASE_URL", "sqlite:///:memory:")
+    monkeypatch.delenv("APP_ENV", raising=False)
+    monkeypatch.setenv("VERCEL_ENV", "preview")
+    a, b = config.load_settings(), config.load_settings()
+    assert a.secret_key.startswith("preview-") and len(a.secret_key) > 40 and a.secret_key != b.secret_key
+    monkeypatch.setenv("VERCEL_ENV", "production")
+    with pytest.raises(RuntimeError):
+        config.load_settings()

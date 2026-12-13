@@ -1,0 +1,380 @@
+"""HR administrator desk for the HRIS demo: request inbox, verification checks, approval transitions and audit trail.
+
+Synthetic data, stateless server: the browser keeps each request's workflow state for its own tab and sends it back
+with every action; the server decides whether the transition is allowed and stamps the audit event. Nothing is stored.
+
+Workflow (documented in BUSINESS_RULES.md, "HR request desk"):
+    Submitted --verify--> Verified --approve--> Approved
+    Submitted|Verified --return--> Returned to employee (reason required)
+    Verified --reject--> Rejected (reason required)
+    Verify is refused while a blocking check fails, unless the administrator records an override reason (>= 15 chars).
+    Approve needs the approver role (HR manager); the administrator who verified cannot also approve (maker-checker).
+"""
+from __future__ import annotations
+
+import zlib
+from collections import Counter, defaultdict
+from datetime import date, datetime, timedelta, timezone
+from functools import lru_cache
+from typing import Literal
+
+from fastapi import APIRouter, HTTPException, Query
+from pydantic import BaseModel, ConfigDict, Field
+
+from . import demos, hris
+
+router = APIRouter(prefix="/api/v1/demos/hr-desk", tags=["demos"])
+
+SLA_DAYS = 3                      # HR verifies within three calendar days of submission
+OT_DAY_LIMIT = {"Workday": 4.0, "Rest day": 8.0, "Public holiday": 8.0}
+OT_MONTH_CAP = 40.0
+CLAIM_CAP = {"Outpatient": 600.0, "Dental": 300.0, "Optical": 250.0}   # illustrative policy, USD per calendar year
+DOC_REQUIRED = {"Sick leave": 2, "Marriage leave": 0, "Bereavement leave": 0, "Maternity leave": 0, "Paternity leave": 0}
+ROLES = ("HR administrator", "HR manager")
+
+
+def today() -> date:
+    return demos.as_of()
+
+
+def _d(s: str | None) -> date | None:
+    return date.fromisoformat(s) if s else None
+
+
+def has_document(request_id: str) -> bool:
+    """Synthetic: about four in five requests come with their supporting document (stable per request id)."""
+    return zlib.crc32(request_id.encode()) % 5 != 0
+
+
+@lru_cache(maxsize=1)
+def balances() -> dict[str, dict]:
+    return {b["employee_id"]: b for b in demos._rows("SELECT * FROM hr_leave_balances WHERE leave_type = 'Annual leave' AND year = 2026")}
+
+
+@lru_cache(maxsize=1)
+def leave_by_emp() -> dict[str, list[dict]]:
+    out = defaultdict(list)
+    for r in hris.table("hr_leave_requests"):
+        out[r["employee_id"]].append(r)
+    return out
+
+
+@lru_cache(maxsize=1)
+def ot_by_emp_month() -> dict[tuple[str, str], float]:
+    out = defaultdict(float)
+    for r in hris.table("hr_overtime"):
+        if r["status"] != "Rejected":
+            out[(r["employee_id"], r["work_date"][:7])] += r["hours"]
+    return out
+
+
+@lru_cache(maxsize=1)
+def claims_by_emp() -> dict[str, list[dict]]:
+    out = defaultdict(list)
+    for r in hris.table("hr_claims"):
+        out[r["employee_id"]].append(r)
+    return out
+
+
+@lru_cache(maxsize=1)
+def dept_headcount() -> Counter:
+    return Counter(e["department"] for e in demos._employees() if demos.active_on(e, today()))
+
+
+@lru_cache(maxsize=1)
+def dept_leave_days() -> dict[tuple[str, str], int]:
+    """(department, ISO date) -> people on approved leave that day."""
+    idx = hris.emp_index()
+    out = Counter()
+    for r in hris.table("hr_leave_requests"):
+        if r["status"] != "Approved" or r["start_date"] < "2026-08-01":
+            continue
+        dept = idx.get(r["employee_id"], {}).get("department")
+        d, end = _d(r["start_date"]), _d(r["end_date"])
+        while d <= end:
+            out[(dept, d.isoformat())] += 1
+            d += timedelta(days=1)
+    return out
+
+
+def check(code: str, label: str, result: str, detail: str) -> dict:
+    return {"code": code, "label": label, "result": result, "detail": detail}
+
+
+# --------------------------------------------------------------------------- verification checks
+def leave_checks(r: dict, emp: dict) -> list[dict]:
+    out = []
+    start, end = _d(r["start_date"]), _d(r["end_date"])
+    active = demos.active_on(emp, start)
+    out.append(check("L1", "Employed on the leave dates", "pass" if active else "fail",
+                     "Active on the start date." if active else f"Separated on {emp['terminate_date']}."))
+    if r["leave_type"] == "Annual leave":
+        b = balances().get(r["employee_id"])
+        if not b:
+            out.append(check("L2", "Annual leave balance", "fail", "No 2026 balance on record."))
+        else:
+            # Pending requests (this one included) are already reserved in available_days; a request typed in the demo is not.
+            after = round(b["available_days"] - (r["days"] if r["request_id"].startswith("NEW-") else 0), 1)
+            out.append(check("L2", "Annual leave balance", "pass" if after >= 0 else "fail",
+                             f"{after:g} day(s) left after this and other pending requests "
+                             f"(accrued {b['accrued_days']:g} + carried {b['carried_forward_days']:g} − used {b['used_days']:g} − pending {b['reserved_pending_days']:g})."))
+        notice = (start - _d(r["submitted_date"])).days
+        out.append(check("L3", "Seven days' notice", "pass" if notice >= 7 else "warn",
+                         f"Submitted {notice} day(s) before the start." + ("" if notice >= 7 else " Allowed, but note the short notice.")))
+    else:
+        need = DOC_REQUIRED.get(r["leave_type"])
+        if need is None or r["days"] <= need:
+            out.append(check("L2", "Supporting document", "pass", f"{r['leave_type']}: no document needed for {r['days']} day(s)."))
+        else:
+            doc = has_document(r["request_id"])
+            out.append(check("L2", "Supporting document", "pass" if doc else "fail",
+                             "Document attached and readable." if doc else f"{r['leave_type']} over {need} day(s) needs a supporting document; none attached."))
+    overlap = [x for x in leave_by_emp().get(r["employee_id"], []) if x["request_id"] != r["request_id"] and x["status"] != "Rejected"
+               and _d(x["start_date"]) <= end and _d(x["end_date"]) >= start]
+    out.append(check("L4", "No overlapping leave", "fail" if overlap else "pass",
+                     f"Overlaps {overlap[0]['request_id']} ({overlap[0]['start_date']} to {overlap[0]['end_date']})." if overlap else "No other leave on these dates."))
+    hc = dept_headcount().get(emp["department"], 0) or 1
+    peak = max((dept_leave_days().get((emp["department"], (start + timedelta(days=i)).isoformat()), 0) for i in range((end - start).days + 1)), default=0)
+    share = (peak + 1) / hc * 100
+    out.append(check("L5", "Team coverage", "pass" if share <= 10 else "warn",
+                     f"{peak} colleague(s) in {emp['department']} already off on the busiest day ({share:.1f}% of {hc} with this request; limit 10%)."))
+    return out
+
+
+def overtime_checks(r: dict, emp: dict) -> list[dict]:
+    out = []
+    wd = _d(r["work_date"])
+    out.append(check("O1", "Employed on the work date", "pass" if demos.active_on(emp, wd) else "fail",
+                     "Active on the work date." if demos.active_on(emp, wd) else "Not employed on that date."))
+    lim = OT_DAY_LIMIT.get(r["day_type"], 4.0)
+    out.append(check("O2", f"Within {lim:g} hours for a {r['day_type'].lower()}", "pass" if r["hours"] <= lim else "fail",
+                     f"{r['hours']:g} hour(s) claimed." + ("" if r["hours"] <= lim else " Above the daily limit: needs a written reason.")))
+    month = ot_by_emp_month().get((r["employee_id"], r["work_date"][:7]), 0.0)
+    out.append(check("O3", f"Monthly cap of {OT_MONTH_CAP:g} hours", "pass" if month <= OT_MONTH_CAP else "warn",
+                     f"{month:.1f} hour(s) claimed in {r['work_date'][:7]} including this one."))
+    out.append(check("O4", "Not a future date", "pass" if wd <= today() else "fail", f"Worked on {wd.isoformat()}."))
+    return out
+
+
+def claim_checks(r: dict, emp: dict) -> list[dict]:
+    out = []
+    receipt = r["status"] != "Needs receipt" and has_document(r["claim_id"])
+    out.append(check("C1", "Receipt attached", "pass" if receipt else "fail", "Itemised receipt attached." if receipt else "No readable receipt: return to the employee."))
+    cap = CLAIM_CAP.get(r["category"], 300.0)
+    year = r["claim_date"][:4]
+    used = sum(x["approved_amount"] or 0 for x in claims_by_emp().get(r["employee_id"], []) if x["claim_date"][:4] == year
+               and x["claim_id"] != r["claim_id"] and x["status"] in ("Paid", "Verified"))
+    left = round(cap - used, 2)
+    out.append(check("C2", f"{r['category']} limit (USD {cap:,.0f} a year)", "pass" if r["amount"] <= left else "warn",
+                     f"USD {used:,.2f} used, USD {max(left, 0):,.2f} left; this claim is USD {r['amount']:,.2f}." +
+                     ("" if r["amount"] <= left else f" Only USD {max(left, 0):,.2f} can be approved.")))
+    dup = [x for x in claims_by_emp().get(r["employee_id"], []) if x["claim_id"] != r["claim_id"] and x["category"] == r["category"]
+           and abs(x["amount"] - r["amount"]) < 0.01 and abs((_d(x["claim_date"]) - _d(r["claim_date"])).days) <= 30]
+    out.append(check("C3", "Not a duplicate", "warn" if dup else "pass",
+                     f"Same amount claimed as {dup[0]['claim_id']} on {dup[0]['claim_date']}." if dup else "No similar claim in 30 days."))
+    out.append(check("C4", "Employed on the claim date", "pass" if demos.active_on(emp, _d(r["claim_date"])) else "fail", "Checked against join and separation dates."))
+    return out
+
+
+def item(kind: str, r: dict) -> dict | None:
+    emp = hris.emp_index().get(r["employee_id"])
+    if not emp:
+        return None
+    base = {"employee_id": emp["employee_id"], "full_name": emp["full_name"], "department": emp["department"], "job_title": emp["job_title"], "location": emp["location"]}
+    if kind == "leave":
+        checks = leave_checks(r, emp)
+        x = {**base, "id": r["request_id"], "kind": "leave", "type": r["leave_type"], "submitted": r["submitted_date"],
+             "summary": f"{r['days']} day(s), {r['start_date']} to {r['end_date']}", "days": r["days"], "start_date": r["start_date"], "end_date": r["end_date"],
+             "origin": "Supervisor approved" if r["status"] == "Waiting manager" else "New from employee portal"}
+    elif kind == "overtime":
+        checks = overtime_checks(r, emp)
+        x = {**base, "id": r["claim_id"], "kind": "overtime", "type": "Overtime", "submitted": r["work_date"],
+             "summary": f"{r['hours']:g} h on {r['work_date']} ({r['day_type'].lower()})", "hours": r["hours"], "day_type": r["day_type"], "origin": "From time clock"}
+    else:
+        checks = claim_checks(r, emp)
+        x = {**base, "id": r["claim_id"], "kind": "claim", "type": f"{r['category']} claim", "submitted": r["claim_date"],
+             "summary": f"USD {r['amount']:,.2f} · {r['category'].lower()}", "amount": r["amount"], "origin": "From claims app"}
+    age = (today() - _d(x["submitted"])).days
+    x.update(checks=checks, blocking=any(c["result"] == "fail" for c in checks), warnings=sum(c["result"] == "warn" for c in checks),
+             age_days=age, due=("Overdue" if age > SLA_DAYS else "Due today" if age == SLA_DAYS else f"Due in {SLA_DAYS - age} d"))
+    return x
+
+
+@lru_cache(maxsize=1)
+def inbox_items() -> list[dict]:
+    """The 60 most recent requests that need HR: pending leave, pending overtime, submitted or receipt-less claims."""
+    since = (today() - timedelta(days=14)).isoformat()
+    leave = sorted((r for r in hris.table("hr_leave_requests") if r["status"].startswith("Waiting") and r["submitted_date"] >= since),
+                   key=lambda r: r["submitted_date"], reverse=True)[:26]
+    ot = sorted((r for r in hris.table("hr_overtime") if r["status"] == "Pending" and r["work_date"] >= since),
+                key=lambda r: (r["work_date"], r["claim_id"]), reverse=True)[:20]
+    cl = sorted((r for r in hris.table("hr_claims") if r["status"] in ("Submitted", "Needs receipt") and r["claim_date"] >= since),
+                key=lambda r: r["claim_date"], reverse=True)[:14]
+    out = [item("leave", r) for r in leave] + [item("overtime", r) for r in ot] + [item("claim", r) for r in cl]
+    return sorted([x for x in out if x], key=lambda x: (x["submitted"], x["id"]), reverse=True)
+
+
+def backlog_counts() -> dict:
+    since = (today() - timedelta(days=14)).isoformat()
+    return {"leave": sum(1 for r in hris.table("hr_leave_requests") if r["status"].startswith("Waiting") and r["submitted_date"] < since),
+            "overtime": sum(1 for r in hris.table("hr_overtime") if r["status"] == "Pending" and r["work_date"] < since),
+            "claims": sum(1 for r in hris.table("hr_claims") if r["status"] in ("Submitted", "Needs receipt") and r["claim_date"] < since)}
+
+
+@router.get("/inbox")
+def inbox(kind: str | None = Query(None, pattern="^(leave|overtime|claim)$")):
+    items = inbox_items()
+    if kind:
+        items = [x for x in items if x["kind"] == kind]
+    return {"as_of": today().isoformat(), "sla_days": SLA_DAYS, "items": items, "older_backlog": backlog_counts(),
+            "counts": dict(Counter(x["kind"] for x in inbox_items()))}
+
+
+@router.get("/today")
+def today_board():
+    """Anomalies and movements for the HR administrator's start-of-day view."""
+    idx = hris.emp_index()
+    period = max(r["period"] for r in hris.table("hr_attendance"))
+    att = [r for r in hris.table("hr_attendance") if r["period"] == period]
+    flags = []
+    for r in att:
+        e = idx.get(r["employee_id"])
+        if not e or not demos.active_on(e, today()):
+            continue
+        why = []
+        if r["missing_punches"] >= 2:
+            why.append(f"{r['missing_punches']} missing punches")
+        if r["absent_days"] >= 2:
+            why.append(f"{r['absent_days']} unplanned absences")
+        if r["late_count"] >= 5:
+            why.append(f"late {r['late_count']} times")
+        if why:
+            flags.append({"employee_id": e["employee_id"], "full_name": e["full_name"], "department": e["department"], "reason": ", ".join(why),
+                          "severity": len(why) + (r["absent_days"] >= 3) + (r["missing_punches"] >= 3)})
+    flags.sort(key=lambda x: (-x["severity"], x["full_name"]))
+    bal = [b for b in balances().values() if b["employee_id"] in idx and demos.active_on(idx[b["employee_id"]], today())]
+    risk = [b for b in bal if b["carried_forward_days"] - b["expired_days"] - b["used_days"] > 3]
+    since = today() - timedelta(days=30)
+    moves = [{"date": e["join_date"], "kind": "Joined", "employee_id": e["employee_id"], "full_name": e["full_name"], "detail": f"{e['job_title']}, {e['department']}"}
+             for e in demos._employees() if since < _d(e["join_date"]) <= today()]
+    moves += [{"date": e["terminate_date"], "kind": "Leaving" if _d(e["terminate_date"]) > today() else "Left", "employee_id": e["employee_id"], "full_name": e["full_name"],
+               "detail": e["terminate_category"] or ""} for e in demos._employees() if e["terminate_date"] and since < _d(e["terminate_date"]) <= today() + timedelta(days=30)]
+    moves += [{"date": c["effective_date"], "kind": c["event_type"], "employee_id": c["employee_id"], "full_name": idx.get(c["employee_id"], {}).get("full_name", c["employee_id"]),
+               "detail": f"{c['department']} · grade {c['grade']}"} for c in hris.table("hr_career") if since < _d(c["effective_date"]) <= today() + timedelta(days=30)]
+    moves.sort(key=lambda m: m["date"], reverse=True)
+    return {"as_of": today().isoformat(), "period": period, "attendance_flags": flags[:8], "attendance_flag_count": len(flags),
+            "carryover_risk_count": len(risk), "movements": moves[:10], "movement_counts": dict(Counter(m["kind"] for m in moves))}
+
+
+# --------------------------------------------------------------------------- workflow
+STATES = ("Submitted", "Verified", "Approved", "Rejected", "Returned to employee")
+TRANSITIONS = {"verify": ("Submitted",), "approve": ("Verified",), "reject": ("Verified",), "return": ("Submitted", "Verified")}
+
+
+class ActionIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    action: Literal["verify", "approve", "reject", "return"]
+    state: Literal["Submitted", "Verified", "Approved", "Rejected", "Returned to employee"]
+    actor_role: Literal["HR administrator", "HR manager"]
+    verified_by_role: Literal["HR administrator", "HR manager"] | None = None
+    note: str = Field("", max_length=400)
+    blocking: bool = False
+
+
+def decide(body: ActionIn) -> dict:
+    """Apply one workflow action. Raises 409 with a plain reason when the rules do not allow it."""
+    note = body.note.strip()
+    if body.state not in TRANSITIONS[body.action]:
+        raise HTTPException(409, f"Cannot {body.action} a request that is {body.state.lower()}.")
+    if body.action == "verify":
+        if body.actor_role != "HR administrator":
+            raise HTTPException(409, "Verification is done by the HR administrator.")
+        if body.blocking and len(note) < 15:
+            raise HTTPException(409, "A check failed. Return the request, or record why you override it (at least 15 characters).")
+        new = "Verified"
+    elif body.action == "approve":
+        if body.actor_role != "HR manager":
+            raise HTTPException(409, "Only the HR manager can approve. Switch the acting role to HR manager.")
+        if body.verified_by_role == body.actor_role:
+            raise HTTPException(409, "The person who verified cannot also approve.")
+        new = "Approved"
+    else:
+        if len(note) < 5:
+            raise HTTPException(409, "Give a short reason the employee will see.")
+        new = "Rejected" if body.action == "reject" else "Returned to employee"
+    labels = {"verify": "Verified" + (" with override" if body.blocking else ""), "approve": "Approved", "reject": "Rejected", "return": "Returned to employee"}
+    return {"state": new, "event": {"at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "actor": body.actor_role,
+                                    "action": labels[body.action], "from": body.state, "to": new, "note": note}}
+
+
+@router.post("/requests/{request_id}/action")
+def act(request_id: str, body: ActionIn):
+    known = {x["id"]: x for x in inbox_items()}
+    if request_id not in known and not request_id.startswith("NEW-"):
+        raise HTTPException(404, "Request not found in the inbox.")
+    if request_id in known:
+        body = body.model_copy(update={"blocking": known[request_id]["blocking"]})  # the server's checks, not the browser's claim
+    return decide(body)
+
+
+class NewRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    employee_id: str = Field(max_length=12)
+    kind: Literal["leave", "overtime", "claim"]
+    leave_type: Literal["Annual leave", "Sick leave", "Marriage leave", "Bereavement leave"] = "Annual leave"
+    start_date: date | None = None
+    days: int = Field(1, ge=1, le=30)
+    hours: float = Field(2, gt=0, le=16)
+    day_type: Literal["Workday", "Rest day", "Public holiday"] = "Workday"
+    category: Literal["Outpatient", "Dental", "Optical"] = "Outpatient"
+    amount: float = Field(25, gt=0, le=5000)
+    document: bool = True
+
+
+@router.post("/requests")
+def new_request(body: NewRequest):
+    """Run the same checks on a request typed in the demo (as if the employee had submitted it today)."""
+    if body.employee_id not in hris.emp_index():
+        raise HTTPException(404, "Employee not found.")
+    rid = f"NEW-{body.kind[:2].upper()}-{zlib.crc32(body.model_dump_json().encode()) % 100000:05d}"
+    t = today()
+    if body.kind == "leave":
+        start = body.start_date or t + timedelta(days=10)
+        end = start + timedelta(days=body.days - 1)
+        r = {"request_id": rid, "employee_id": body.employee_id, "leave_type": body.leave_type, "submitted_date": t.isoformat(),
+             "start_date": start.isoformat(), "end_date": end.isoformat(), "days": body.days, "status": "Waiting supervisor"}
+        x = item("leave", r)
+        need = DOC_REQUIRED.get(body.leave_type)
+        if body.leave_type != "Annual leave" and need is not None and body.days > need:
+            for c in x["checks"]:
+                if c["code"] == "L2":
+                    c.update(result="pass", detail="Document attached and readable.") if body.document else \
+                        c.update(result="fail", detail=f"{body.leave_type} over {need} day(s) needs a supporting document; none attached.")
+    elif body.kind == "overtime":
+        wd = body.start_date or t
+        x = item("overtime", {"claim_id": rid, "employee_id": body.employee_id, "work_date": wd.isoformat(), "day_type": body.day_type, "hours": body.hours, "status": "Pending"})
+    else:
+        x = item("claim", {"claim_id": rid, "employee_id": body.employee_id, "category": body.category, "claim_date": t.isoformat(),
+                           "amount": round(body.amount, 2), "approved_amount": None, "status": "Submitted" if body.document else "Needs receipt"})
+        x["checks"][0].update(result="pass", detail="Itemised receipt attached.") if body.document else \
+            x["checks"][0].update(result="fail", detail="No readable receipt: return to the employee.")
+    x["origin"] = "Typed in this demo"
+    x["blocking"] = any(c["result"] == "fail" for c in x["checks"])
+    x["warnings"] = sum(c["result"] == "warn" for c in x["checks"])
+    return x
+
+
+@router.get("/sample-employees")
+def sample_employees():
+    """Eight active employees with different annual-leave balances, for typing a request in the demo."""
+    idx = hris.emp_index()
+    pool = sorted((b for b in balances().values() if b["employee_id"] in idx and demos.active_on(idx[b["employee_id"]], today())),
+                  key=lambda b: b["employee_id"])
+    picks, seen = [], set()
+    for target in (0, 1, 2, 3, 5, 8, 11, 14):
+        b = next((x for x in pool if round(x["available_days"]) == target and x["employee_id"] not in seen), None)
+        if b:
+            seen.add(b["employee_id"])
+            e = idx[b["employee_id"]]
+            picks.append({"employee_id": e["employee_id"], "full_name": e["full_name"], "department": e["department"], "available_days": b["available_days"]})
+    return {"items": picks}

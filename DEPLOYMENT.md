@@ -29,6 +29,16 @@ Deployment-specific URLs (`squbeck-website-<hash>-….vercel.app`) stay behind V
    ```
 4. GitHub then runs `.github/workflows/tests.yml` on every push: the full test suite on SQLite, and the migrations (upgrade, downgrade one step, upgrade) plus an app start on PostgreSQL 16. See the **Actions** tab; deploy only on a green check.
 
+## 1b. How changes are released (history on GitHub)
+
+1. Work on a branch (`redesign/...`, `fix/...`), never directly on `main`.
+2. Push the branch: Vercel builds a **Preview** deployment for it automatically.
+3. Open a pull request into `main`. The description lists what changed and the checks that were run; GitHub Actions runs pytest and the PostgreSQL migration check.
+4. Check the Preview URL (release checklist below), then merge. Merging deploys **Production**.
+5. Tag the merge commit `vYYYY.MM.DD-N` and publish a GitHub Release with the matching CHANGELOG.md entry.
+
+So every update is visible on GitHub in three places: *Pull requests* (what and why), *Releases* (what shipped when) and CHANGELOG.md.
+
 ## 2. Vercel project
 
 1. Plan: the site is commercial. Vercel positions **Pro** for professional and business use: USD 20/month per developer seat, including USD 20 of usage credit, then pay-as-you-go. Viewer seats are free. Check Vercel's fair-use terms before using Hobby for anything commercial.

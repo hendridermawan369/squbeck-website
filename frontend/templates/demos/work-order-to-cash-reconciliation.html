@@ -1,9 +1,11 @@
 {% extends "layouts/app.html" %}
 {% from "components/icons.html" import icon, ic %}
 {% from "components/report_view.html" import report_view %}
-{% set app_title = "Work order to cash" %}{% set app_role = "Finance reviewer" %}{% set app_initials = "FR" %}
+{% set app_title = "Work order to cash" %}{% set app_role = "Finance reviewer" %}{% set app_initials = "FR" %}{% set app_tone = "ledger" %}
 {% block sidenav %}
-<div class="nav-group"><button type="button" aria-expanded="true">{{ ic("grid") }}<span>Overview</span>{{ ic("chev", "chev") }}</button>
+<div class="nav-group"><button type="button" aria-expanded="true">{{ ic("check") }}<span>My review</span>{{ ic("chev", "chev") }}</button>
+  <ul><li><button class="nav-item" type="button" data-view="review" data-title="Review queue">Review queue</button></li></ul></div>
+<div class="nav-group"><button type="button" aria-expanded="true">{{ ic("grid") }}<span>Manager view</span>{{ ic("chev", "chev") }}</button>
   <ul><li><button class="nav-item" type="button" data-view="overview" data-title="Billing summary">Billing summary</button></li></ul></div>
 <div class="nav-group"><button type="button" aria-expanded="true">{{ ic("wrench") }}<span>Operations</span>{{ ic("chev", "chev") }}</button>
   <ul><li><button class="nav-item" type="button" data-view="billing" data-title="Ready to bill">Ready to bill<span class="count" data-count="billing"></span></button></li>
@@ -21,7 +23,30 @@
 </div>
 {% endblock %}
 {% block views %}
-<section class="view" id="v-overview" aria-labelledby="h-overview">
+<section class="view rv" id="v-review" aria-labelledby="h-rv">
+  <div class="rv-head">
+    <div><p class="fd-date" data-rv-date>Finance reviewer</p><h1 id="h-rv" data-rv-title>Review queue</h1></div>
+    <div class="rv-sums" data-rv-sums></div>
+  </div>
+  <ol class="tour" data-tour aria-label="Guided scenario, about two minutes">
+    <li data-t="open"><b>1</b><span>Open the oldest job waiting for an invoice</span></li>
+    <li data-t="draft"><b>2</b><span>Check its evidence and create the invoice draft</span></li>
+    <li data-t="exc"><b>3</b><span>Switch to payment exceptions and open one</span></li>
+    <li data-t="decide"><b>4</b><span>Record a decision and see it on the trace</span></li>
+  </ol>
+  <details class="why"><summary>Why are some jobs waiting more than a year?</summary><p data-rv-why></p></details>
+  <div class="rv-grid">
+    <section class="queue" aria-labelledby="h-q">
+      <div class="queue__head"><h2 id="h-q" class="sr-only">Queue</h2>
+        <div class="seg" role="group" aria-label="Queue" data-q-tabs><button type="button" aria-pressed="true" data-q="ready">Ready to bill <span data-qn="ready"></span></button><button type="button" aria-pressed="false" data-q="exceptions">Payment exceptions <span data-qn="exceptions"></span></button></div></div>
+      <div class="queue__cols" aria-hidden="true" data-q-cols></div>
+      <ul class="queue__list" data-queue aria-label="Work items"><li class="loading">Loading…</li></ul>
+      <div data-queue-pager></div>
+    </section>
+    <section class="trace" aria-labelledby="h-trace" aria-live="polite" data-trace><div class="req__empty"><h2 id="h-trace">Trace a job</h2><p>Pick a line to follow it from work order to evidence, invoice, payment and decision.</p></div></section>
+  </div>
+</section>
+<section class="view" id="v-overview" aria-labelledby="h-overview" hidden>
   <div class="view-head"><div><h1 id="h-overview">Billing summary</h1><p>Field jobs, customer acceptance, invoices and bank receipts for a fictional maintenance contractor.</p></div>
     <div class="search-row">
       <div class="liquid" role="group" aria-label="Period for days-to-invoice" data-window>
@@ -86,4 +111,4 @@
    ["Generating creates a new Draft version; earlier versions are kept.", "Drafts download with a DRAFT watermark.", "The reviewer slides to approve; the version is then locked and the name and time are printed in the report.", "No AI writes numbers: the summary is a template filled from computed values."]) }}
 {% endblock %}
 {% block footnote %}Synthetic data; customers and amounts are invented. Withholding uses a 2% sample rate to show evidence tracking and is not a tax rule.{% endblock %}
-{% block scripts %}<script src="/static/vendor/d3.min.js" defer></script><script src="/static/js/charts.js" defer></script><script src="/static/js/app.js" defer></script><script src="/static/js/demos/common.js" defer></script><script src="/static/js/demos/reportpilot.js" defer></script><script src="/static/js/demos/work-to-cash.js" defer></script>{% endblock %}
+{% block scripts %}<script src="/static/vendor/d3.min.js" defer></script><script src="/static/js/charts.js" defer></script><script src="/static/js/app.js" defer></script><script src="/static/js/demos/common.js" defer></script><script src="/static/js/demos/reportpilot.js" defer></script><script src="/static/js/demos/wtc-review.js" defer></script><script src="/static/js/demos/work-to-cash.js" defer></script>{% endblock %}

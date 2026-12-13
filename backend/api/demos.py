@@ -177,6 +177,51 @@ def timeline(r: dict) -> list[dict]:
     return [{"label": label.strip(), "date": d} for label, d in ev if d]
 
 
+SUGGESTED_DECISION = {"Short payment": "Accept bank charge (write off difference)", "Partial payment": "Request balance from customer",
+                      "Withholding evidence missing": "Withholding certificate received"}
+
+
+def suggest_decision(r: dict) -> tuple[str, str]:
+    """Rule-of-thumb suggestion for the reviewer; the reviewer decides. Thresholds documented in BUSINESS_RULES.md."""
+    diff = round((r["difference_amount"] or 0) + (r["withholding_amount"] or 0), 2)
+    if r["match_status"] == "Short payment":
+        return (SUGGESTED_DECISION["Short payment"], f"Short by USD {diff:,.2f}, within the USD 50 bank-charge tolerance.") if diff <= 50 else \
+            ("Escalate to finance manager", f"Short by USD {diff:,.2f}: above the USD 50 tolerance, so a manager decides.")
+    if r["match_status"] == "Partial payment":
+        return SUGGESTED_DECISION["Partial payment"], f"USD {diff:,.2f} still open; ask the customer for the balance or a payment plan."
+    return "Withholding certificate received", f"USD {diff:,.2f} withheld; close it only when the customer's certificate is on file, otherwise chase it."
+
+
+@router.get("/work-to-cash/review-queue")
+def wtc_review_queue(queue: str = Query("ready", pattern="^(ready|exceptions)$"), page: int = Query(1, ge=1, le=200), size: int = Query(25, ge=5, le=60)):
+    """The reviewer's work: accepted jobs to invoice (oldest first) or receipts that do not equal the invoice (latest receipt first)."""
+    today = as_of()
+    rows = _work_orders()
+    ready = sorted((r for r in rows if r["stage"] == "Ready to bill"), key=lambda r: (r["acceptance_date"], r["work_order_id"]))
+    exc = sorted((r for r in rows if r["stage"] == "Payment exception"), key=lambda r: (r["payment_date"] or "", r["work_order_id"]), reverse=True)
+    ages = [unbilled_age(r, today) for r in ready]
+    src = ready if queue == "ready" else exc
+    start = (page - 1) * size
+    items = []
+    for r in src[start:start + size]:
+        x = {k: r[k] for k in ("work_order_id", "customer_name", "region", "job_type", "invoice_amount", "acceptance_date", "ar_invoice_id", "match_status",
+                               "payment_amount", "evidence_status", "coordinator_review", "customer_acceptance")}
+        if queue == "ready":
+            x["age_days"] = unbilled_age(r, today)
+            x["checks"] = [{"label": "Evidence complete", "ok": r["evidence_status"] == "Complete"},
+                           {"label": "Coordinator verified", "ok": r["coordinator_review"] == "Verified"},
+                           {"label": "Customer accepted", "ok": r["customer_acceptance"] == "Accepted"}]
+        else:
+            x["difference"] = round((r["difference_amount"] or 0) + (r["withholding_amount"] or 0), 2)
+            x["suggested"], x["why"] = suggest_decision(r)
+        items.append(x)
+    return {"as_of": today.isoformat(), "queue": queue, "total": len(src), "page": page, "size": size, "items": items,
+            "counts": {"ready": len(ready), "exceptions": len(exc)},
+            "backlog": {"median_age_days": statistics.median(ages) if ages else None, "over_90_days": sum(1 for a in ages if a > 90),
+                        "ready_value": round(sum(r["invoice_amount"] for r in ready), 2),
+                        "exceptions_value": round(sum((r["difference_amount"] or 0) + (r["withholding_amount"] or 0) for r in exc), 2)}}
+
+
 @router.get("/work-to-cash/work-orders/{wo_id}")
 def wtc_work_order(wo_id: str):
     rows = [r for r in _work_orders() if r["work_order_id"] == wo_id]

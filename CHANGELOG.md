@@ -1,0 +1,39 @@
+# Changelog
+
+Every change that reaches production is listed here, newest first. Each entry matches a pull request and a tagged
+GitHub release (`vYYYY.MM.DD-N`), so the history can be read on GitHub under *Releases* or *Pull requests*.
+
+## v2026.12.13-2 · Distinct flagship demos, conversation-first CTAs
+
+Four demos now open on the work of one person instead of a shared dashboard template:
+
+- **HRIS**: HR desk first screen. Request inbox (leave, overtime, claims) with server-side checks, verify → approve
+  with maker-checker, return/reject with reasons, an audit trail, and a form to submit your own request. The
+  headcount dashboard moved to *Reports & analytics*.
+- **Clinic & Pharmacy**: tabbed front-desk shell. Day schedule by provider, check-in and waiting room, visit billing
+  split between payer and patient, claim document checklist, claims to fix; a pharmacy shelf with FEFO actions and a
+  purchase-request draft.
+- **Distributor ordering**: rebuilt as a buyer's storefront. Search, categories and product types, generated product
+  pictures per type, case-size steppers, an order panel with credit left, discount progress and delivery date, a
+  checkout that shows which rule passed, a confirmation and order cards.
+- **Work order to cash**: reviewer queue first. Ready-to-bill and payment-exception queues, a trace from work order
+  to decision, suggested decisions, a four-step guided scenario and an explanation of the synthetic backlog. Billing
+  Summary stays as the manager view.
+
+Site:
+
+- Mega menus rebuilt (padding, compact business-line cards, suite chips, flagship demos with thumbnails).
+- Home and Portfolio lead with the four flagships: problem, role, what to try, status.
+- "Discuss your project" and "Start a conversation" open a short Contact form; the Solution Builder is the second
+  option ("Build a detailed brief"). Demos and case studies pass the project to both.
+- How We Work explains what a paid pilot includes, what the client receives and what decides the cost (no prices).
+- Preview deployments start without a configured SECRET_KEY (per-instance random key); production still refuses.
+
+## v2026.12.13-1 · Mobile layout and link previews
+
+- One mobile spacing scale, single-line scrolling chip groups, swipe rows, compact portfolio list, tables as cards.
+- 1200×630 link-preview images per page and per project; optional WhatsApp button from `WHATSAPP_NUMBER`.
+
+## Earlier
+
+Phases 0–7 and the first production deployment: see `git log` and DEVELOPMENT_ROADMAP.md.

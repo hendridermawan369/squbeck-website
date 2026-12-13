@@ -1,33 +1,52 @@
 {% extends "layouts/base.html" %}
 {% from "components/icons.html" import icon, ic %}
-{% block body_class %}app-body{% endblock %}
-{% block head %}<meta name="robots" content="noindex">{% endblock %}
+{#
+  App shell for the portfolio demos. Shared: brand, topbar tools, reset, case-study link, CTA, synthetic-data footer.
+  Each demo chooses how its work is navigated, because the people who use them work differently:
+    shell = "sidebar"  deep module tree (HRIS, ERP, finance tools)            -> {% block sidenav %}
+    shell = "tabs"     a few work areas switched all day (front desk)          -> {% block tabnav %}
+    shell = "store"    a buyer browsing and ordering (B2B storefront)          -> {% block storenav %}
+#}
+{% set shell = shell | default("sidebar") %}
+{% block body_class %}app-body app-body--{{ shell }}{% if app_tone %} tone-{{ app_tone }}{% endif %}{% endblock %}
+{% block head %}<meta name="robots" content="noindex"><link rel="stylesheet" href="/static/css/apps.css">{% endblock %}
 {% block header %}<a class="skip" href="#app-content">Skip to content</a>{% endblock %}
 {% block footer %}{% endblock %}
 {% block main_wrap %}
-<div class="app-frame" data-app>
+<div class="app-frame app-frame--{{ shell }}" data-app>
+  {% if shell == "sidebar" %}
   <aside class="sidebar" id="sidebar" aria-label="{{ app_title }} navigation">
     <div class="sidebar__brand"><img src="/static/img/logo/squbeck-symbol-light.svg" alt="" width="26" height="26">
       <div><span>{{ app_title }}</span><small>SQUBECK · independent demo</small></div></div>
     <nav>{% block sidenav %}{% endblock %}</nav>
     <div class="sidebar__user"><span class="avatar" aria-hidden="true">{{ app_initials }}</span><div><strong>{{ app_role }}</strong><small>Demo role · synthetic data</small></div></div>
   </aside>
+  {% endif %}
   <div class="app-main">
     <header class="topbar">
-      <button class="icon-round app-toggle" type="button" aria-controls="sidebar" aria-expanded="false" data-app-toggle aria-label="Open navigation">{{ ic("menu") }}</button>
+      <button class="icon-round app-toggle" type="button" aria-controls="sidebar" aria-expanded="false" data-app-toggle aria-label="Open navigation" {% if shell != "sidebar" %}hidden{% endif %}>{{ ic("menu") }}</button>
       <a class="icon-round hide-sm" href="/portfolio" aria-label="Back to Portfolio">{{ icon("arrow-left") }}</a>
+      {% if shell != "sidebar" %}
+      <div class="app-brand"><img src="/static/img/logo/squbeck-symbol-light.svg" alt="" width="24" height="24"><div><strong>{{ app_title }}</strong><small>{{ app_role }} · synthetic data</small></div></div>
+      {% else %}
       <nav class="crumb" aria-label="Breadcrumb"><span data-crumb-group></span><span aria-hidden="true">›</span><strong data-crumb-page></strong></nav>
+      {% endif %}
       <span class="spacer"></span>
       {% block topbar_tools %}{% endblock %}
       <span class="date-chip hide-sm" data-asof>Synthetic data</span>
       <button class="btn btn--secondary btn--small hide-sm" type="button" data-reset>{{ icon("rotate-ccw") }} Reset</button>
       <a class="btn btn--secondary btn--small hide-sm" href="/portfolio/{{ project.slug }}">Case study</a>
-      <a class="btn btn--primary btn--small" href="/contact?topic={{ 'Workflow Discovery and Paid Pilot' | urlencode }}">Discuss a pilot<span class="disc">{{ icon("arrow-right") }}</span></a>
+      <a class="btn btn--primary btn--small" href="/contact?project={{ project.slug }}"><span>Discuss<span class="hide-xs"> this project</span></span><span class="disc">{{ icon("arrow-right") }}</span></a>
     </header>
+    {% if shell == "tabs" %}
+    <nav class="tabnav" aria-label="{{ app_title }} areas"><div class="tabnav__inner">{% block tabnav %}{% endblock %}</div>{% block tabnav_tools %}{% endblock %}</nav>
+    {% elif shell == "store" %}
+    <div class="storebar">{% block storenav %}{% endblock %}</div>
+    {% endif %}
     <main class="app-content" id="app-content" tabindex="-1">
       <noscript><div class="alert alert--error">This demo needs JavaScript. The <a href="/portfolio/{{ project.slug }}">case study</a> describes it without.</div></noscript>
       {% block views %}{% endblock %}
-      <p class="demo-foot">{% block footnote %}{% endblock %} <a href="/portfolio/{{ project.slug }}">Read how it was built</a> · <a href="/portfolio">Back to Portfolio</a></p>
+      <p class="demo-foot">{% block footnote %}{% endblock %} <a href="/portfolio/{{ project.slug }}">Read how it was built</a> · <a href="/portfolio">Back to Portfolio</a> · <button class="linklike show-sm" type="button" data-reset-proxy>Reset demo</button></p>
     </main>
   </div>
 </div>

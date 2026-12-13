@@ -239,7 +239,9 @@ def bank_import(page):
 def demo(page):
     page.goto(BASE + "/portfolio")
     page.locator('a.project-card__media[href$="work-order-to-cash-reconciliation/demo"]').click()
-    expect(page).to_have_url(BASE + "/portfolio/work-order-to-cash-reconciliation/demo")
+    expect(page).to_have_url(__import__("re").compile(r".*/portfolio/work-order-to-cash-reconciliation/demo(#review)?$"))
+    expect(page.locator(".qrow").first).to_be_visible()
+    page.locator(".nav-item", has_text="Billing summary").click()
     expect(page.locator(".tile__value").first).not_to_have_text("")
     expect(page.locator("[data-chart=monthly] svg rect").first).to_be_attached()
     page.locator(".nav-item", has_text="Unidentified receipts").click()
@@ -256,11 +258,11 @@ def demo(page):
     page.locator("[data-billing] [data-wo]").first.click()
     expect(page.locator("[data-dialog]")).to_contain_text("Timeline")
     page.keyboard.press("Escape")
-    page.get_by_role("button", name="Reset").click()
+    page.get_by_role("button", name="Reset").first.click()
     expect(page.locator("[data-session]")).to_be_hidden()
     page.get_by_role("link", name="Case study").click()
     expect(page).to_have_url(BASE + "/portfolio/work-order-to-cash-reconciliation")
-    page.goto(BASE + "/portfolio/human-resources-information-system/demo")
+    page.goto(BASE + "/portfolio/human-resources-information-system/demo#overview")
     first = page.locator(".tile__value").first
     expect(first).not_to_have_text("")
     now = first.inner_text()
@@ -334,13 +336,22 @@ def hris(page):
     assert dl.value.suggested_filename.endswith(".xlsx")
 
 
-@flow("distributor-order-rules")
+@flow("distributor-storefront-order-rules")
 def ordering(page):
     page.goto(BASE + "/portfolio/distributor-ordering-portal/demo")
+    page.locator(".cat", has_text="Personal Care").click()
+    page.locator("[data-type][value='Toothpaste']").check()
+    expect(page.locator("[data-od-result]")).to_contain_text("Toothpaste")
     first = page.locator(".prod").first
+    first.locator("[data-qty]").fill("5")  # not a full case: refused in the browser before the server sees it
+    first.locator("[data-add]").click()
+    expect(first.locator(".prod__err")).to_contain_text("full cases")
+    first.locator("[data-qty]").fill("0")
     first.locator("[data-step='1']").click()
     first.locator("[data-add]").click()
-    page.locator(".nav-item", has_text="Cart").click()
+    expect(page.locator("[data-mini-cart]")).to_contain_text("Toothpaste")
+    expect(page.locator("[data-disc]")).to_contain_text("Credit left after this order")
+    page.locator("[data-go-cart]").click()
     expect(page.locator("[data-quote]")).to_contain_text("Total")
     # break the case multiple: the server must refuse
     sku = page.locator("[data-remove]").first.get_attribute("data-remove")
@@ -351,7 +362,79 @@ def ordering(page):
     page.reload()
     page.locator("[data-place] .thumb").focus()
     page.keyboard.press("Enter")
+    expect(page.locator(".confirm-card")).to_contain_text("placed")
+    page.locator("[data-show-orders]").click()
     expect(page.locator("[data-orders]")).to_contain_text("placed in this tab")
+
+
+@flow("hris-desk-verify-approve-audit")
+def hr_desk(page):
+    page.goto(BASE + "/portfolio/human-resources-information-system/demo")
+    expect(page.locator(".inbox__item").first).to_be_visible()
+    failed = page.locator(".inbox__item", has=page.locator(".flag--fail")).first
+    failed.click()
+    page.locator("[data-act=verify]").click()  # blocked without an override reason
+    expect(page.locator("[data-act-err]")).to_contain_text("override")
+    page.fill("[data-note]", "Receipt was seen at the desk.")
+    page.locator("[data-act=return]").click()
+    expect(page.locator("[data-req]")).to_contain_text("Returned to employee")
+    clean = page.locator(".inbox__item", has=page.locator(".flag--ok")).first
+    clean.click()
+    page.locator("[data-act=verify]").click()
+    expect(page.locator(".req__steps .now")).to_have_text("Verified")
+    page.locator("[data-switch-role='HR manager']").click()
+    page.locator("[data-act=approve]").click()
+    expect(page.locator(".audit")).to_contain_text("Approved")
+    expect(page.locator(".audit")).to_contain_text("HR manager")
+    expect(page.locator("[data-desk-guide]")).to_have_class(__import__("re").compile("is-done"))
+    page.locator("[data-new-req]").click()
+    page.select_option("[data-nr-emp]", index=0)  # zero leave days left
+    page.locator("[data-new-form] button[type=submit]").click()
+    expect(page.locator(".checks .c-fail")).to_contain_text("Annual leave balance")
+    page.get_by_role("button", name="Reset").first.click()
+    expect(page.locator("[data-req] .req__empty")).to_be_visible()
+    expect(page.locator(".inbox__item.is-moved")).to_have_count(0)
+
+
+@flow("clinic-front-desk-visit-claim-and-pharmacy")
+def clinic_desk(page):
+    page.goto(BASE + "/portfolio/clinic-and-pharmacy-operations/demo")
+    insured = page.locator(".appt:not([disabled])", has=page.locator(".pk--insurer, .pk--tpa")).first
+    insured.click()
+    page.locator("[data-do=checkin]").click()
+    expect(page.locator("[data-waiting]")).not_to_contain_text("Nobody waiting")
+    page.locator("[data-do=start]").click()
+    page.locator("[data-do=complete]").click()
+    expect(page.locator("[data-visit] .bill-lines")).to_be_visible()
+    expect(page.locator("[data-do=claim]")).to_be_disabled()
+    for box in page.locator("[data-doc]").all():
+        box.check()
+    page.locator("[data-do=claim]").click()
+    expect(page.locator("[data-visit]")).to_contain_text("sent")
+    expect(page.locator("[data-fd-count]")).to_contain_text("1")
+    page.locator(".tabnav .nav-item", has_text="Pharmacy").click()
+    expect(page.locator(".shelf__item").first).to_be_visible()
+    page.locator("[data-po]").first.check()
+    page.locator("[data-pr]").click()
+    expect(page.locator("[data-po-foot]")).to_contain_text("waiting for the buyer")
+    page.locator("[data-pick]").first.click()
+    expect(page.locator("[data-fe-result]")).to_contain_text("Pick", timeout=8000)
+
+
+@flow("work-to-cash-guided-review")
+def wtc_review(page):
+    page.goto(BASE + "/portfolio/work-order-to-cash-reconciliation/demo")
+    page.locator(".qrow").first.click()
+    expect(page.locator(".chain")).to_contain_text("Not invoiced")
+    page.locator("[data-rv-draft]").click()
+    expect(page.locator("[data-trace]")).to_contain_text("Invoice draft created")
+    page.locator("[data-q-tabs] button", has_text="Payment exceptions").click()
+    page.locator(".qrow").first.click()
+    expect(page.locator(".suggest")).to_be_visible()
+    page.locator("[data-rv-decide]").click()
+    expect(page.locator("[data-tour]")).to_have_class(__import__("re").compile("is-done"))
+    page.locator(".nav-item", has_text="Payment exceptions").click()
+    expect(page.locator("[data-decide]").first).to_be_attached()
 
 
 @flow("events-register-and-check-in")
@@ -429,13 +512,13 @@ def pharmacy_flow(page):
     page.fill("#fe-qty", "100000")
     page.get_by_role("button", name="Pick lots").click()
     expect(page.locator("[data-fe-result] .alert--warn")).to_contain_text("short")
-    page.locator(".nav-item", has_text="Reorder proposal").click()
+    page.locator(".nav-item", has_text="Reorder").first.click()
     expect(page.locator("[data-re-table] table")).to_contain_text("Order now")
     v1 = page.locator("[data-re-tiles] .tile__value").nth(3).inner_text()
     page.fill("#re-safety", "30")
     page.locator("[data-re-form] button[type=submit]").click()
     expect(page.locator("[data-re-tiles] .tile__value").nth(3)).not_to_have_text(v1)
-    page.locator(".nav-item", has_text="Billing & claims").click()
+    page.locator(".nav-item", has_text="Claims & billing").click()
     expect(page.locator("#v-billing [data-ds-table] table")).to_contain_text("BIL-")
 
 
@@ -708,7 +791,7 @@ if __name__ == "__main__":
     t0 = time.time()
     with sync_playwright() as p:
         browser = p.chromium.launch()
-        for f in (keyboard, mobile, contact, builder, admin, admin_ops, bank_import, demo, databridge, reports, hris, ordering, events, timeops_flow, school_flow, pharmacy_flow, finsight_flow, payflow_flow, servicetrack_flow, stock_sales_flow, docuflow_flow, erp_flow, studio_flow, saas_flow, portal_flow, cmdk, notfound):
+        for f in (keyboard, mobile, contact, builder, admin, admin_ops, bank_import, demo, databridge, reports, hris, hr_desk, clinic_desk, wtc_review, ordering, events, timeops_flow, school_flow, pharmacy_flow, finsight_flow, payflow_flow, servicetrack_flow, stock_sales_flow, docuflow_flow, erp_flow, studio_flow, saas_flow, portal_flow, cmdk, notfound):
             f(browser)
         browser.close()
     for name, status, detail in results:

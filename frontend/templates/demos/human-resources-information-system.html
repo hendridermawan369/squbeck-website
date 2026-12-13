@@ -1,10 +1,10 @@
 {% extends "layouts/app.html" %}
 {% from "components/icons.html" import icon, ic %}
 {% from "components/report_view.html" import report_view %}
-{% set app_title = "Human Resources Information System" %}{% set app_role = "HR administrator" %}{% set app_initials = "HR" %}
+{% set app_title = "Human Resources Information System" %}{% set app_role = "HR administrator" %}{% set app_initials = "HR" %}{% set app_tone = "desk" %}
 {% block sidenav %}
-<div class="nav-group"><button type="button" aria-expanded="true">{{ ic("grid") }}<span>Dashboard</span>{{ ic("chev", "chev") }}</button>
-  <ul><li><button class="nav-item" type="button" data-view="overview" data-title="Workforce summary">Workforce summary</button></li></ul></div>
+<div class="nav-group"><button type="button" aria-expanded="true">{{ ic("bell") }}<span>Today</span>{{ ic("chev", "chev") }}</button>
+  <ul><li><button class="nav-item" type="button" data-view="desk" data-title="HR desk">Request inbox<span class="count" data-count="desk"></span></button></li></ul></div>
 <div class="nav-group"><button type="button" aria-expanded="true">{{ ic("users") }}<span>Core HR</span>{{ ic("chev", "chev") }}</button>
   <ul><li><button class="nav-item" type="button" data-view="people" data-title="Employees">Employees</button></li><li><button class="nav-item" type="button" data-view="organization" data-title="Organization">Organization</button></li><li><button class="nav-item" type="button" data-view="manpower" data-title="Manpower plan">Manpower plan</button></li><li><button class="nav-item" type="button" data-view="career" data-title="Career movements">Career movements</button></li></ul></div>
 <div class="nav-group"><button type="button" aria-expanded="true">{{ ic("calendar") }}<span>Time Management</span>{{ ic("chev", "chev") }}</button>
@@ -17,17 +17,62 @@
   <ul><li><button class="nav-item" type="button" data-view="performance" data-title="Performance">Performance</button></li><li><button class="nav-item" type="button" data-view="training" data-title="Training">Training</button></li></ul></div>
 <div class="nav-group"><button type="button" aria-expanded="true">{{ ic("upload") }}<span>Recruitment</span>{{ ic("chev", "chev") }}</button>
   <ul><li><button class="nav-item" type="button" data-view="recruitment" data-title="Vacancies & pipeline">Vacancies & pipeline</button></li></ul></div>
-<div class="nav-group"><button type="button" aria-expanded="true">{{ ic("history") }}<span>Reports</span>{{ ic("chev", "chev") }}</button>
-  <ul><li><button class="nav-item" type="button" data-view="reports" data-title="Monthly HR report">Monthly HR report</button></li><li><button class="nav-item" type="button" data-view="leave-audit" data-title="Leave audit report">Leave audit report</button></li></ul></div>
+<div class="nav-group"><button type="button" aria-expanded="true">{{ ic("history") }}<span>Reports & analytics</span>{{ ic("chev", "chev") }}</button>
+  <ul><li><button class="nav-item" type="button" data-view="overview" data-title="Workforce summary">Workforce summary</button></li><li><button class="nav-item" type="button" data-view="reports" data-title="Monthly HR report">Monthly HR report</button></li><li><button class="nav-item" type="button" data-view="leave-audit" data-title="Leave audit report">Leave audit report</button></li></ul></div>
 {% endblock %}
 {% block views %}
-<div class="view-head" data-wf-toolbar><div class="search-row">
+<section class="view desk" id="v-desk" aria-labelledby="h-desk">
+  <div class="desk-head">
+    <div><p class="desk-date" data-desk-date>HR administrator</p><h1 id="h-desk" data-desk-title>Request inbox</h1>
+      <p class="desk-lead">Requests from the employee portal, the time clock and the claims app land here. Check them, verify, and pass them to the HR manager for approval. Every step is written to the audit trail.</p></div>
+    <div class="role-pick"><span class="label" id="role-l">Acting as</span>
+      <div class="liquid" role="group" aria-labelledby="role-l" data-role><button type="button" aria-pressed="true" data-r="HR administrator">HR administrator</button><button type="button" aria-pressed="false" data-r="HR manager">HR manager</button></div></div>
+  </div>
+  <ol class="desk-strip" data-desk-strip aria-label="Work today"></ol>
+  <div class="guide" data-desk-guide><strong>Try it in a minute:</strong> open a request with a failed check and return it · open a clean one and verify it · switch to <em>HR manager</em> and approve it · read the audit trail. <button class="linklike" type="button" data-new-req>Or submit a request yourself</button></div>
+  <div class="desk-grid">
+    <section class="inbox" aria-labelledby="h-inbox">
+      <div class="inbox__head"><h2 id="h-inbox">Inbox</h2>
+        <div class="seg seg--scroll inbox__filter" role="group" aria-label="Request type" data-inbox-filter>
+          <button type="button" aria-pressed="true" data-k="">All</button><button type="button" aria-pressed="false" data-k="leave">Leave</button><button type="button" aria-pressed="false" data-k="overtime">Overtime</button><button type="button" aria-pressed="false" data-k="claim">Claims</button></div></div>
+      <div class="field inbox__q"><label class="sr-only" for="inbox-q">Search the inbox</label><input id="inbox-q" type="search" placeholder="Search name, ID or type" data-inbox-q></div>
+      <ul class="inbox__list" data-inbox aria-label="Requests"><li class="loading">Loading…</li></ul>
+      <p class="small muted" data-inbox-foot></p>
+    </section>
+    <section class="req" aria-labelledby="h-req" aria-live="polite" data-req>
+      <div class="req__empty"><h2 id="h-req">Pick a request</h2><p>Its checks, the decision buttons and the audit trail appear here.</p></div>
+    </section>
+    <aside class="desk-side" aria-label="Today in HR">
+      <section><h2>Attendance to follow up</h2><p class="small muted" data-att-sub></p><ul class="mini-list" data-att></ul></section>
+      <section><h2>People movements</h2><p class="small muted">Last 30 days and next 30 days</p><ul class="mini-list" data-moves></ul></section>
+      <section><h2>Go to</h2><div class="jump">
+        <button type="button" data-go-view="people">Employee profiles</button><button type="button" data-go-view="organization">Organization</button>
+        <button type="button" data-go-view="attendance">Attendance</button><button type="button" data-go-view="leave">Leave balances<span data-risk-n></span></button>
+        <button type="button" data-go-view="payroll">Payroll input</button><button type="button" data-go-view="overview">Workforce analytics</button>
+        <button type="button" data-go-view="reports">Monthly HR report</button></div></section>
+    </aside>
+  </div>
+</section>
+<dialog class="new-req" data-new-dialog aria-labelledby="nr-title"><div class="dialog__head"><h2 id="nr-title">Submit a request as an employee</h2><button class="icon-btn" type="button" data-nr-close aria-label="Close">{{ icon("x") }}</button></div>
+  <form class="dialog__body stack-form" data-new-form>
+    <div class="field"><label for="nr-emp">Employee</label><select id="nr-emp" name="employee_id" data-nr-emp required></select><span class="hint">A few synthetic employees with different balances.</span></div>
+    <div class="field"><label for="nr-kind">Request</label><select id="nr-kind" name="kind" data-nr-kind><option value="leave">Leave</option><option value="overtime">Overtime</option><option value="claim">Medical claim</option></select></div>
+    <div data-nr-for="leave" class="form-row"><div class="field"><label for="nr-lt">Leave type</label><select id="nr-lt" name="leave_type"><option>Annual leave</option><option>Sick leave</option><option>Marriage leave</option><option>Bereavement leave</option></select></div>
+      <div class="field"><label for="nr-days">Working days</label><input id="nr-days" name="days" type="number" min="1" max="30" value="3"></div></div>
+    <div data-nr-for="overtime" class="form-row" hidden><div class="field"><label for="nr-h">Hours</label><input id="nr-h" name="hours" type="number" min="0.5" max="16" step="0.5" value="3"></div>
+      <div class="field"><label for="nr-dt">Day type</label><select id="nr-dt" name="day_type"><option>Workday</option><option>Rest day</option><option>Public holiday</option></select></div></div>
+    <div data-nr-for="claim" class="form-row" hidden><div class="field"><label for="nr-cat">Category</label><select id="nr-cat" name="category"><option>Outpatient</option><option>Dental</option><option>Optical</option></select></div>
+      <div class="field"><label for="nr-amt">Amount (USD)</label><input id="nr-amt" name="amount" type="number" min="1" max="5000" step="0.01" value="45"></div></div>
+    <label class="check"><input type="checkbox" name="document" checked> Supporting document or receipt attached</label>
+    <div class="btn-row"><button class="btn btn--primary btn--small" type="submit">Submit to HR</button></div>
+  </form></dialog>
+<div class="view-head" data-wf-toolbar hidden><div class="search-row">
   <div class="liquid" role="group" aria-label="Reporting date" data-quick-dates></div>
   <div class="field"><label for="w-date">Reporting date</label><input id="w-date" type="date" data-wf-date></div>
   <div class="field"><label for="w-group">Group</label><select id="w-group" data-wf-filter="group"><option value="">All groups</option></select></div>
   <div class="field"><label for="w-loc">Location</label><select id="w-loc" data-wf-filter="location"><option value="">All locations</option></select></div>
 </div></div>
-<section class="view" id="v-overview" aria-labelledby="h-ov">
+<section class="view" id="v-overview" aria-labelledby="h-ov" hidden>
   <div class="view-head"><div><h1 id="h-ov">Workforce on <span data-on></span></h1><p>Every figure is rebuilt from join and separation dates for the date you choose, so last year's headcount does not change when today's records do.</p></div></div>
   <div class="tiles" data-tiles><div class="tile"><span class="tile__label">Loading…</span></div></div>
   <div class="grid-main">
@@ -136,4 +181,4 @@
 <dialog class="profile" data-profile aria-labelledby="pf-title"><div class="dialog__head"><h2 id="pf-title">Employee</h2><button class="icon-btn" type="button" data-pf-close aria-label="Close">{{ icon("x") }}</button></div><div class="dialog__body" data-pf-body></div></dialog>
 {% endblock %}
 {% block footnote %}Synthetic employees. Identity numbers, birth dates, bank, medical and family data from the source workbook are excluded.{% endblock %}
-{% block scripts %}<script src="/static/vendor/d3.min.js" defer></script><script src="/static/js/charts.js" defer></script><script src="/static/js/app.js" defer></script><script src="/static/js/demos/common.js" defer></script><script src="/static/js/demos/reportpilot.js" defer></script><script src="/static/js/demos/workforce.js" defer></script><script src="/static/js/demos/hris.js" defer></script>{% endblock %}
+{% block scripts %}<script src="/static/vendor/d3.min.js" defer></script><script src="/static/js/charts.js" defer></script><script src="/static/js/app.js" defer></script><script src="/static/js/demos/common.js" defer></script><script src="/static/js/demos/reportpilot.js" defer></script><script src="/static/js/demos/hrdesk.js" defer></script><script src="/static/js/demos/workforce.js" defer></script><script src="/static/js/demos/hris.js" defer></script>{% endblock %}

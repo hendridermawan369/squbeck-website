@@ -26,6 +26,16 @@
   </dl>
   <p><a href="/portfolio/work-order-to-cash-reconciliation/demo">See the same flow running on synthetic data</a>.</p>
 </div></div></section>
+<section class="section section--tight" id="pilot" aria-labelledby="pilot-h"><div class="wrap split"><div class="section-head__num">(02b)</div><div>
+  <h2 id="pilot-h">What a paid pilot includes</h2>
+  <p class="muted">We do not publish prices, because the same pilot can be a small or a large job depending on your data. Here is what you get and what moves the cost; the proposal states a fixed price before work starts.</p>
+  <div class="pilot-cols">
+    <div class="panel"><h3 class="h3-size">Scope</h3><ul class="checklist">{% for x in catalog.PILOT.scope %}<li>{{ x }}</li>{% endfor %}</ul></div>
+    <div class="panel"><h3 class="h3-size">You receive</h3><ul class="checklist">{% for x in catalog.PILOT.deliverables %}<li>{{ x }}</li>{% endfor %}</ul></div>
+    <div class="panel panel--quiet"><h3 class="h3-size">What decides the cost</h3><ul class="checklist">{% for x in catalog.PILOT.cost_factors %}<li>{{ x }}</li>{% endfor %}</ul></div>
+  </div>
+  <div class="btn-row"><a class="btn btn--primary" href="/contact">Ask about a pilot</a><a class="btn btn--secondary" href="/solution-builder">Build a detailed brief</a></div>
+</div></div></section>
 <section class="section section--tight"><div class="wrap split"><div class="section-head__num">(03)</div><div>
   <h2>The first 90 days</h2>
   <p class="muted">A planning outline, not a promised schedule.</p>

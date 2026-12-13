@@ -60,7 +60,7 @@ def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     jobs = [("og-default.jpg", page("B2B software studio", "Business systems built around the way you work",
                                     "Modular apps for operations, finance and reporting, with working demos you can open.",
-                                    catalog.PROJECT_BY_SLUG[catalog.FEATURED_PROJECTS[0]]["image"], "Open the demos →"))]
+                                    catalog.PROJECT_BY_SLUG[catalog.FLAGSHIP_PROJECTS[0]]["image"], "Open the demos →"))]
     for p in catalog.PROJECTS:
         jobs.append((f"og-{p['slug']}.jpg", page(f"{p['type']} · {p['year']}", p["title"], p["subtitle"] + ".", p["image"],
                                                  "Working demo with synthetic data →" if p.get("demo") else "Case study →")))
