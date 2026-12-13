@@ -128,7 +128,7 @@ def leave_checks(r: dict, emp: dict) -> list[dict]:
         else:
             doc = has_document(r["request_id"])
             out.append(check("L2", "Supporting document", "pass" if doc else "fail",
-                             "Document attached and readable." if doc else f"{r['leave_type']} over {need} day(s) needs a supporting document; none attached."))
+                             "Document attached and readable." if doc else (f"{r['leave_type']} needs a supporting document" + (f" when longer than {need} day(s)" if need else "") + "; none attached.")))
     overlap = [x for x in leave_by_emp().get(r["employee_id"], []) if x["request_id"] != r["request_id"] and x["status"] != "Rejected"
                and _d(x["start_date"]) <= end and _d(x["end_date"]) >= start]
     out.append(check("L4", "No overlapping leave", "fail" if overlap else "pass",
@@ -349,7 +349,7 @@ def new_request(body: NewRequest):
             for c in x["checks"]:
                 if c["code"] == "L2":
                     c.update(result="pass", detail="Document attached and readable.") if body.document else \
-                        c.update(result="fail", detail=f"{body.leave_type} over {need} day(s) needs a supporting document; none attached.")
+                        c.update(result="fail", detail=f"{body.leave_type} needs a supporting document" + (f" when longer than {need} day(s)" if need else "") + "; none attached.")
     elif body.kind == "overtime":
         wd = body.start_date or t
         x = item("overtime", {"claim_id": rid, "employee_id": body.employee_id, "work_date": wd.isoformat(), "day_type": body.day_type, "hours": body.hours, "status": "Pending"})
