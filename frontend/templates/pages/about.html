@@ -1,44 +1,80 @@
 {% extends "layouts/base.html" %}
-{% from "components/ui.html" import page_visual, crumbs, cta_band %}
+{% from "components/editorial.html" import ed_head, ed_cta %}
 {% block main %}
-<section class="page-head"><div class="wrap has-visual"><div>
-  {{ crumbs([("About", None)]) }}
-  <span class="eyebrow">About SQUBECK</span>
-  <h1>An independent studio, stated plainly</h1>
-  <p class="lead">SQUBECK is a one-founder software studio that builds business systems for operations, finance and reporting. We work with international SMEs, startups, professional services firms and departments of larger companies.</p>
-</div>
-  {{ page_visual("mist.jpg", "Founder-led", "One studio, one accountable builder", "You talk to the person who designs and writes the software. Specialists join only when a project needs them, and you know who they are.", icon='<img src="/static/img/logo/squbeck-symbol-light.svg" alt="">'|safe) }}
-</div></section>
-<section class="section section--tight"><div class="wrap split"><div class="section-head__num">(01)</div><div class="prose">
-  <h2>Founder</h2>
-  <p>{{ catalog.FOUNDER.bio }}</p>
-  <p>That background shapes how SQUBECK works: start from the report someone has to defend in a meeting, trace each number back to its source, and remove the manual steps in between.</p>
-  <h2>What we are, and are not</h2>
-  <ul class="checklist">
-    <li>Independent: no offices abroad, no large team, no reseller agreements.</li>
-    <li>Specialists may be brought in for a specific project (for example security review); you will know who they are before they start.</li>
-    <li>No client logos, testimonials or results appear on this site until a client has agreed to publish them.</li>
-  </ul>
-</div></div></section>
-<section class="section section--tight"><div class="wrap split"><div class="section-head__num">(02)</div><div>
-  <h2>Expertise</h2>
-  <div class="grid-2">
-    <div><h3>Business processes</h3><ul class="checklist"><li>HR data, leave, attendance and benefits administration</li><li>Work-to-invoice and payment reconciliation</li><li>Management reporting and KPI definitions</li><li>Approval flows and audit trails</li></ul></div>
-    <div><h3>Technical</h3><ul class="checklist"><li>Python, FastAPI, SQLAlchemy, PostgreSQL</li><li>HTML, CSS and JavaScript without heavy frameworks</li><li>Excel and data pipelines (pandas, openpyxl)</li><li>PDF, PowerPoint and Excel report generation</li></ul></div>
+{{ ed_head("About SQUBECK", "One founder, building the systems behind the reports.",
+   "SQUBECK is a one-founder software studio. It builds business systems for operations, finance and reporting, for international SMEs, startups, professional services firms and departments of larger companies.",
+   [("About", None)], meta=[("Founder-led", "you talk to the person who builds"), ("Independent", "no resellers, no offices abroad"), ("Honest status", "concept, demo or deployed")]) }}
+
+<section class="ed-sec" aria-labelledby="founder-h"><div class="wrap ed-grid">
+  <header class="ed-label"><span class="ed-num">01</span><h2 id="founder-h">The founder</h2></header>
+  <div class="ed-body">
+    <p class="ed-statement">Every number in a management report should lead back to the file it came from.</p>
+    <div class="ed-cols">
+      <div><p>{{ catalog.FOUNDER.bio }}</p>
+        <p>That background shapes how SQUBECK works: start from the report someone has to defend in a meeting, trace each number back to its source, and remove the manual steps in between.</p></div>
+      <dl class="ed-facts">
+        <div><dt>Founder</dt><dd>{{ catalog.FOUNDER.name }}</dd></div>
+        <div><dt>Background</dt><dd>Human capital data, benefits administration, reports for executive management</dd></div>
+        <div><dt>Builds</dt><dd>Designs and writes SQUBECK's software himself</dd></div>
+        <div><dt>Specialists</dt><dd>Brought in for a specific project only, and named before they start</dd></div>
+      </dl>
+    </div>
   </div>
-</div></div></section>
-<section class="section section--tight"><div class="wrap split"><div class="section-head__num">(03)</div><div>
-  <h2>Working principles</h2>
-  <ol class="rows">
-    <li><span class="mono">01</span><h3>Measure before and after</h3><p>Every pilot has a baseline agreed in advance, so the result is a comparison, not an opinion.</p></li>
-    <li><span class="mono">02</span><h3>People approve, software prepares</h3><p>Payments, tax treatment, payroll release, clinical and legal decisions stay with the people accountable for them.</p></li>
-    <li><span class="mono">03</span><h3>Numbers come from code</h3><p>KPIs are calculated in Python or SQL from validated data and documented. AI may explain a number; it never produces one.</p></li>
-    <li><span class="mono">04</span><h3>Honest status</h3><p>Every module shows whether it is a concept, a demo or deployed.</p></li>
-  </ol>
-</div></div></section>
-<section class="section section--tight"><div class="wrap split"><div class="section-head__num">(04)</div><div class="grid-2">
-  <div><h2 class="h3-size">Mission</h2><p>Help growing companies replace fragile spreadsheet handoffs with small, well-tested systems they understand and own.</p></div>
-  <div><h2 class="h3-size">Vision</h2><p>A library of configurable modules where each client project improves the product for the next, while configuration and data stay private to each client.</p></div>
-</div></div></section>
-{{ cta_band() }}
+</div></section>
+
+<section class="ed-sec" aria-labelledby="built-h"><div class="wrap ed-grid">
+  <header class="ed-label"><span class="ed-num">02</span><h2 id="built-h">What he builds</h2></header>
+  <div class="ed-body">
+    <h3 class="ed-h2">Software for the person doing the work, not a dashboard for everyone.</h3>
+    <p>Each demo opens on one job: an HR administrator checking requests, a clinic front desk running the day, a finance reviewer clearing a queue. These are real screenshots of applications running on this site with synthetic data.</p>
+  </div>
+  <div class="ed-wide ed-shots">
+    {% for slug in catalog.FLAGSHIP_PROJECTS[:3] %}{% set p = catalog.PROJECT_BY_SLUG[slug] %}{% set f = catalog.FLAGSHIP_INFO[slug] %}
+    <figure class="ed-shot"><a href="/portfolio/{{ p.slug }}/demo"><img src="{{ p.image }}" alt="Screenshot: {{ f.screen | lower }}" width="1440" height="900" loading="lazy"></a>
+      <figcaption><strong>{{ p.short }}</strong>{{ f.role }}. {{ f.screen }}.</figcaption></figure>{% endfor %}
+  </div>
+</div></section>
+
+<section class="ed-sec" aria-labelledby="principles-h"><div class="wrap ed-grid">
+  <header class="ed-label"><span class="ed-num">03</span><h2 id="principles-h">How the studio works</h2></header>
+  <div class="ed-body">
+    <ol class="ed-steps">
+      <li><span class="n">01</span><div><h3>Measure before and after</h3><p>Every pilot has a baseline agreed in advance, so the result is a comparison, not an opinion.</p></div></li>
+      <li><span class="n">02</span><div><h3>People approve, software prepares</h3><p>Payments, tax treatment, payroll release, clinical and legal decisions stay with the people accountable for them.</p></div></li>
+      <li><span class="n">03</span><div><h3>Numbers come from code</h3><p>KPIs are calculated in Python or SQL from validated data and documented. AI may explain a number; it never produces one.</p></div></li>
+      <li><span class="n">04</span><div><h3>Honest status</h3><p>Every module shows whether it is a concept, a demo or deployed. Nothing is presented as client work without permission.</p></div></li>
+    </ol>
+  </div>
+</div></section>
+
+<section class="ed-sec" aria-labelledby="is-h"><div class="wrap ed-grid">
+  <header class="ed-label"><span class="ed-num">04</span><h2 id="is-h">What SQUBECK is, and is not</h2></header>
+  <div class="ed-body ed-cols">
+    <div><h3 class="ed-h3">Is</h3><ul class="ed-list">
+      <li>A founder-led studio: the person you talk to designs and writes the software.</li>
+      <li>Small on purpose: one workflow at a time, measured, then extended.</li>
+      <li>Open about what exists: {{ catalog.PROJECTS | selectattr('demo') | list | length }} working demos on synthetic data and {{ catalog.PROJECTS | selectattr('type', 'equalto', 'Own Product') | list | length }} of its own products; no client work published yet.</li></ul></div>
+    <div><h3 class="ed-h3">Is not</h3><ul class="ed-list">
+      <li>An agency with offices abroad, a large team or reseller agreements.</li>
+      <li>A source of client logos, testimonials or results, until a client agrees to publish them.</li>
+      <li>A place where AI decides payments, payroll, tax, clinical or legal questions.</li></ul></div>
+  </div>
+</div></section>
+
+<section class="ed-sec" aria-labelledby="exp-h"><div class="wrap ed-grid">
+  <header class="ed-label"><span class="ed-num">05</span><h2 id="exp-h">Expertise</h2></header>
+  <div class="ed-body ed-cols">
+    <div><h3 class="ed-h3">Business processes</h3><ul class="ed-list"><li>HR data, leave, attendance and benefits administration</li><li>Work-to-invoice and payment reconciliation</li><li>Management reporting and KPI definitions</li><li>Approval flows and audit trails</li></ul></div>
+    <div><h3 class="ed-h3">Technical</h3><ul class="ed-list"><li>Python, FastAPI, SQLAlchemy, PostgreSQL</li><li>HTML, CSS and JavaScript without heavy frameworks</li><li>Excel and data pipelines (pandas, openpyxl)</li><li>PDF, PowerPoint and Excel report generation</li></ul></div>
+  </div>
+</div></section>
+
+<section class="ed-sec" aria-labelledby="mv-h"><div class="wrap ed-grid">
+  <header class="ed-label"><span class="ed-num">06</span><h2 id="mv-h">Mission and vision</h2></header>
+  <div class="ed-body ed-cols">
+    <div><h3 class="ed-h3">Mission</h3><p class="ed-statement">Help growing companies replace fragile spreadsheet handoffs with small, well-tested systems they understand and own.</p></div>
+    <div><h3 class="ed-h3">Vision</h3><p>A library of configurable modules where each client project improves the product for the next, while configuration and data stay private to each client.</p></div>
+  </div>
+</div></section>
+{{ ed_cta() }}
 {% endblock %}

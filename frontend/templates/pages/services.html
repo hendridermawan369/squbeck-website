@@ -1,44 +1,46 @@
 {% extends "layouts/base.html" %}
-{% from "components/ui.html" import page_visual, crumbs, cta_band %}
+{% from "components/editorial.html" import ed_head, ed_cta %}
 {% from "components/icons.html" import icon %}
-{% from "components/suite_icons.html" import sicon %}
 {% block main %}
-<section class="page-head"><div class="wrap has-visual"><div>
-  {{ crumbs([("Services", None)]) }}
-  <span class="eyebrow">Services</span>
-  <h1>Professional work you can hire us for</h1>
-  <p class="lead">Services are the work we do with you: discovery, building, integrating, training and support. The software those services produce is described under <a href="/solutions">Solutions</a>.</p>
-</div>
-  {{ page_visual("valley.jpg", "Commercial model", "Pilot, implement, then decide", "A fixed-scope paid pilot on one workflow comes first. Implementation and optional subscription follow only when the pilot proves itself.", stats=[("1","workflow per pilot"),("3","stages"),("0","fixed prices before discovery")], icon=sicon("shield")) }}
+{{ ed_head("Services", (catalog.SERVICES | length) ~ " kinds of work, one way of doing it.",
+   "Services are the work we do with you: discovery, building, integrating, training and support. The software they produce is described under Solutions. Every engagement starts with a paid pilot on one workflow.",
+   [("Services", None)], meta=[(catalog.SERVICES | length ~ " services", "listed below"), ("Start", "a paid pilot on one workflow"), ("Prices", "fixed per proposal, not published")]) }}
+
+<section class="ed-sec" aria-labelledby="index-h"><div class="wrap ed-grid">
+  <header class="ed-label"><span class="ed-num">Index</span><h2 id="index-h">All services</h2></header>
+  <div class="ed-body"><ol class="ed-index">{% for s in catalog.SERVICES %}
+    <li><a href="#{{ s.slug }}"><span class="n">{{ "%02d" | format(loop.index) }}</span><strong>{{ s.name }}</strong><span>{{ s.problem }}</span></a></li>{% endfor %}</ol></div>
 </div></section>
-<section class="section section--tight"><div class="wrap">
-  <div class="panel panel--quiet">
-    <h2 class="h3-size">How the commercial model fits together</h2>
-    <ol class="rows">
-      <li><span class="mono">01</span><h3>Paid pilot</h3><p>One defined workflow for one branch and one cycle, with a baseline measured before we start. Fixed scope, agreed after discovery.</p></li>
-      <li><span class="mono">02</span><h3>Implementation</h3><p>Configuration, integration and data migration for your organisation, scoped and billed per client.</p></li>
-      <li><span class="mono">03</span><h3>Subscription (optional)</h3><p>Recurring fee for active modules and support, offered only once hosting, backups, monitoring and tenant controls are ready for you.</p></li>
+
+<section class="ed-sec" aria-labelledby="model-h"><div class="wrap ed-grid">
+  <header class="ed-label"><span class="ed-num">Model</span><h2 id="model-h">How the commercial model fits together</h2></header>
+  <div class="ed-body">
+    <ol class="ed-steps ed-steps--3">
+      <li><span class="n">1</span><div><h3>Paid pilot</h3><p>One defined workflow for one branch and one cycle, with a baseline measured before we start. Fixed scope, agreed after discovery.</p></div></li>
+      <li><span class="n">2</span><div><h3>Implementation</h3><p>Configuration, integration and data migration for your organisation, scoped and billed per client.</p></div></li>
+      <li><span class="n">3</span><div><h3>Subscription, optional</h3><p>A recurring fee for active modules and support, offered only once hosting, backups, monitoring and tenant controls are ready for you.</p></div></li>
     </ol>
-    <p class="small muted">ERP describes how much of your business the system covers. SaaS describes how it is delivered and paid for. A system can be both.</p>
+    <p class="small muted">ERP describes how much of your business the system covers; SaaS describes how it is delivered and paid for. A system can be both. <a href="/how-we-work#pilot">What a pilot includes and what decides the cost</a>.</p>
   </div>
 </div></section>
+
 {% for s in catalog.SERVICES %}
-<section class="section section--tight" id="{{ s.slug }}" aria-labelledby="{{ s.slug }}-h"><div class="wrap split">
-  <div class="section-head__num">({{ "%02d" | format(loop.index) }})</div>
-  <div>
-    <h2 id="{{ s.slug }}-h">{{ s.name }}</h2>
-    <dl class="def">
-      <dt>Business problem</dt><dd>{{ s.problem }}</dd>
-      <dt>Typical input</dt><dd>{{ s.input }}</dd>
-      <dt>Approach</dt><dd>{{ s.solution }}</dd>
-      <dt>Deliverable</dt><dd>{{ s.deliverable }}</dd>
-      {% if s.availability %}<dt>Availability</dt><dd>{{ s.availability }}</dd>{% endif %}
-      <dt>Related</dt><dd>{% if s.solutions %}{% for l in s.solutions %}<a href="/solutions/lines/{{ l }}">{{ catalog.LINE_BY_SLUG[l].name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}{% else %}<a href="/solutions">Any suite</a>{% endif %}
-        {% if s.slug in ("workflow-discovery-paid-pilot", "document-evidence-management") %} · Demo: <a href="/portfolio/work-order-to-cash-reconciliation">work order to cash</a>{% elif s.slug == "dashboards-business-intelligence" %} · Demo: <a href="/portfolio/human-resources-information-system">HRIS dashboards and reports</a>{% endif %}</dd>
+<section class="ed-sec ed-svc" id="{{ s.slug }}" aria-labelledby="{{ s.slug }}-h"><div class="wrap ed-grid">
+  <header class="ed-label"><span class="ed-num">{{ "%02d" | format(loop.index) }}</span></header>
+  <div class="ed-body">
+    <h2 class="ed-svc__name" id="{{ s.slug }}-h">{{ s.name }}</h2>
+    <p class="ed-svc__problem">{{ s.problem }}</p>
+    <dl class="ed-facts">
+      <div><dt>Typical input</dt><dd>{{ s.input }}</dd></div>
+      <div><dt>Approach</dt><dd>{{ s.solution }}</dd></div>
+      <div><dt>Deliverable</dt><dd>{{ s.deliverable }}</dd></div>
+      <div><dt>Related</dt><dd>{% if s.solutions %}{% for l in s.solutions %}<a href="/solutions/lines/{{ l }}">{{ catalog.LINE_BY_SLUG[l].name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}{% else %}<a href="/solutions">Any suite</a>{% endif %}
+        {% if s.slug in ("workflow-discovery-paid-pilot", "document-evidence-management") %} · Demo: <a href="/portfolio/work-order-to-cash-reconciliation">work order to cash</a>{% elif s.slug == "dashboards-business-intelligence" %} · Demo: <a href="/portfolio/human-resources-information-system">HRIS dashboards and reports</a>{% endif %}</dd></div>
+      {% if s.availability %}<div><dt>Availability</dt><dd>{{ s.availability }}</dd></div>{% endif %}
     </dl>
     <a class="link-arrow" href="/contact?topic={{ s.name | urlencode }}">Ask about this service {{ icon("arrow-right") }}</a>
   </div>
 </div></section>
 {% endfor %}
-{{ cta_band() }}
+{{ ed_cta() }}
 {% endblock %}

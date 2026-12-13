@@ -3,6 +3,13 @@
 Every change that reaches production is listed here, newest first. Each entry matches a pull request and a tagged
 GitHub release (`vYYYY.MM.DD-N`), so the history can be read on GitHub under *Releases* or *Pull requests*.
 
+## v2026.12.13-4 · Editorial layout for About, Services and Portfolio
+
+- New editorial layer (`static/css/editorial.css`, `components/editorial.html`): one 12-column grid, one type scale, 64ch paragraphs, one section rhythm with rules instead of boxes.
+- Page heads are big type with a short facts column and a lede, not text-left + card-right.
+- About tells the founder's story and how the studio works, with real demo screenshots; Services opens with an index of all services and gives each one an entry; Portfolio puts project pictures first.
+- Motion only moves things now: no page fade and no opacity reveal, so content is visible before and without animation.
+
 ## v2026.12.13-3 · Copy, spacing and a catalogue race
 
 - HR desk: clearer wording for leave types that always need a document.

@@ -44,9 +44,9 @@ def test_home_and_portfolio_lead_with_four_flagships(client):
         assert info["problem"] and info["role"] and info["try"]
         assert f"/portfolio/{slug}/demo" in work
     portfolio = client.get("/portfolio").text
-    assert portfolio.count('class="flag-card"') == 4
-    assert portfolio.count('class="project-card"') == len(catalog.PROJECTS)
-    assert client.get("/portfolio?category=Events").text.count('class="flag-card"') == 0
+    assert portfolio.count('class="flag-card ed-feature"') == 4
+    assert portfolio.count('class="project-card ed-tile"') == len(catalog.PROJECTS)
+    assert client.get("/portfolio?category=Events").text.count('class="flag-card ed-feature"') == 0
 
 
 def test_whatsapp_button_only_appears_when_a_number_is_configured(client, monkeypatch):
@@ -65,3 +65,23 @@ def test_whatsapp_number_is_read_as_digits_only(monkeypatch):
     assert Settings().whatsapp_number == "6281200000000"
     monkeypatch.setenv("WHATSAPP_NUMBER", "call me")
     assert Settings().whatsapp_number is None
+
+
+def test_editorial_pages_have_one_h1_and_no_side_card(client):
+    import re
+    for path in ("/about", "/services", "/portfolio"):
+        html = client.get(path).text
+        assert len(re.findall(r"<h1[ >]", html)) == 1, path
+        assert 'class="ed-head"' in html and "page-visual" not in html, path
+    services = client.get("/services").text
+    for s in catalog.SERVICES:  # the index links to every service entry
+        assert f'href="#{s["slug"]}"' in services and f'id="{s["slug"]}"' in services
+
+
+def test_motion_never_hides_content():
+    from pathlib import Path
+    css = (Path(__file__).resolve().parents[1] / "frontend" / "static" / "css" / "polish.css").read_text()
+    rise = css.split("@keyframes rise")[1].split("}")[0]
+    assert "opacity" not in rise
+    reveal = css.split("html.js .reveal {")[1].split("}")[0]
+    assert "opacity" not in reveal
