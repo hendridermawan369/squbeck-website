@@ -52,6 +52,7 @@ Deployment-specific URLs (`squbeck-website-<hash>-….vercel.app`) stay behind V
 | `ADMIN_PASSWORD_HASH` | hash of a strong password | hash of a different password | `python scripts/hash_password.py` (prompts, never echoes) |
 | `SITE_URL` | `https://<your-domain>` | leave empty (falls back to `VERCEL_URL`) | used for canonical links, sitemap, origin check |
 | `CONTACT_EMAIL` | optional | optional | shown on the site only when set |
+| `WHATSAPP_NUMBER` | optional | optional | international form, digits only (e.g. `6281234567890`); adds the WhatsApp button and contact link only when set |
 | `SHOW_API_DOCS` | `false` | `true` | OpenAPI at `/api/docs` |
 | `APP_ENV` | not needed | not needed | derived from `VERCEL_ENV` |
 | `EMAIL_PROVIDER` | `resend` or `smtp` | `console` or `none` | `none` keeps messages queued in the outbox; `console` only logs them |

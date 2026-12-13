@@ -1044,6 +1044,10 @@ SUITE_BY_SLUG = {s["slug"]: s for s in SUITES}
 CAP_BY_SLUG = {c["slug"]: c for c in CAPABILITIES}
 LINE_BY_SLUG = {b["slug"]: b for b in BUSINESS_LINES}
 PROJECT_BY_SLUG = {p["slug"]: p for p in PROJECTS}
+# Shown on the home page (the full list is on /portfolio). Order matters: strongest, most different demos first.
+FEATURED_PROJECTS = ["procure-to-pay-and-general-ledger", "human-resources-information-system", "work-order-to-cash-reconciliation",
+                     "dashboard-report-and-workflow-builder", "payroll-calculation-and-approval", "clinic-and-pharmacy-operations"]
+assert all(s in PROJECT_BY_SLUG for s in FEATURED_PROJECTS)
 GROUP_NAME = {g["key"]: g["name"] for g in GROUPS}
 CAP_GROUP_NAME = dict(CAPABILITY_GROUPS)
 

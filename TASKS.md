@@ -62,6 +62,16 @@ Updated 9 Dec 2026, second pass: theme v2 from owner references + Phase 3 DataBr
 - [ ] Written support process (hours, escalation contacts) before the first paid workspace
 - [ ] Validate any Phase 5–7 module with a paying buyer before calling it more than a demo
 
+## Done in pass 9 (mobile layout and link previews, owner request 13 Dec 2026)
+- [x] One mobile spacing scale (48 px between sections), section numbers hidden on phones
+- [x] Chip groups (home demo picker, portfolio categories) scroll in one line on phones instead of wrapping
+- [x] Home: 6 featured projects plus "See all", swipe rows for business lines, automation and process; suites list replaced by one link on phones
+- [x] Portfolio on phones: compact list with the screenshot on the left; no underlined titles
+- [x] Demo tables become labelled cards at 640 px and below (labels from the table header, set in `interactions.js`)
+- [x] Link previews: 1200×630 images per page and per project (`scripts/make_og_images.py`), `og:url`, `og:site_name`, `twitter:card`
+- [x] Optional WhatsApp button and contact link from `WHATSAPP_NUMBER` (hidden until the owner sets a number)
+- [ ] Owner: set `WHATSAPP_NUMBER` in Vercel if a WhatsApp button is wanted
+
 ## Done in pass 7 (Phase 6 as demos, owner request 12 Dec 2026)
 - [x] Synthetic data for payroll, sales, inventory, vendor documents and field service (`scripts/build_demo_data_phase6.py`)
 - [x] PayFlow engine with maker-checker release, ServiceTrack SLA calendar, StockIQ planning, SalesPulse pipeline, DocuFlow intake

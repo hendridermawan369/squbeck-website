@@ -1,6 +1,8 @@
 """Server-rendered public pages (Jinja2). Interactivity is progressive JavaScript on top."""
 from __future__ import annotations
 
+from pathlib import Path
+
 from datetime import date
 
 from fastapi import APIRouter, Depends, HTTPException, Request
@@ -38,6 +40,9 @@ PAGES = {  # path -> (template, title, description)
     "/privacy": ("pages/privacy.html", "Privacy Policy", "How SQUBECK handles information submitted through this website."),
     "/terms": ("pages/terms.html", "Terms of Use", "Terms for using the SQUBECK website and its demos."),
 }
+
+
+_OG_DIR = Path(__file__).resolve().parents[2] / "frontend" / "static" / "img" / "og"
 
 
 def render(request: Request, template: str, status_code: int = 200, **ctx) -> HTMLResponse:
@@ -86,7 +91,10 @@ def capability_detail(request: Request, slug: str):
 @router.get("/portfolio/{slug}", response_class=HTMLResponse)
 def project_detail(request: Request, slug: str):
     project = c.PROJECT_BY_SLUG.get(slug) or _404()
-    return render(request, "pages/project_detail.html", title=project["title"], description=project["subtitle"], project=project)
+    og = f"/static/img/og/og-{slug}.jpg"
+    og_image = og if (_OG_DIR / f"og-{slug}.jpg").is_file() else None
+    return render(request, "pages/project_detail.html", title=project["title"], description=project["subtitle"], project=project,
+                  og_image=og_image, og_image_alt=f'{project["title"]}: screenshot of the SQUBECK demo')
 
 
 @router.get("/portfolio/{slug}/demo", response_class=HTMLResponse)

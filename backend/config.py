@@ -51,6 +51,9 @@ class Settings:
     admin_email: str | None = field(default_factory=lambda: os.getenv("ADMIN_EMAIL"))
     admin_password_hash: str | None = field(default_factory=lambda: os.getenv("ADMIN_PASSWORD_HASH"))
     contact_email: str | None = field(default_factory=lambda: os.getenv("CONTACT_EMAIL") or None)
+    # WhatsApp business number in international form, digits only (e.g. 6281234567890). Shown only when set.
+    whatsapp_number: str | None = field(default_factory=lambda: (lambda v: v if v.isdigit() and 8 <= len(v) <= 15 else None)(
+        "".join(ch for ch in os.getenv("WHATSAPP_NUMBER", "") if ch.isdigit())))
     site_url: str = field(default_factory=lambda: os.getenv("SITE_URL") or (
         "https://" + os.environ["VERCEL_PROJECT_PRODUCTION_URL"] if os.getenv("VERCEL_ENV") == "production" and os.getenv("VERCEL_PROJECT_PRODUCTION_URL")
         else "https://" + os.environ["VERCEL_URL"] if os.getenv("VERCEL_URL") else "http://localhost:8000"))

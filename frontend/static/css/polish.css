@@ -82,7 +82,7 @@ dialog { border-radius: 22px; }
 
 /* ---------- page head with visual */
 .page-head .wrap.has-visual { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 64px); align-items: center; }
-.page-visual { position: relative; border-radius: 28px; overflow: hidden; aspect-ratio: 5 / 4; isolation: isolate; box-shadow: var(--shadow-soft); }
+.page-visual { margin: 0; position: relative; border-radius: 28px; overflow: hidden; aspect-ratio: 5 / 4; isolation: isolate; box-shadow: var(--shadow-soft); }
 .page-visual > img.bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; transform: scale(1.04); transition: transform 1.6s var(--ease); }
 .page-visual.is-in > img.bg { transform: none; }
 .page-visual::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(15,30,23,0) 30%, rgba(15,30,23,.55)); }
@@ -333,3 +333,112 @@ td .btn-row { flex-wrap: nowrap; }
 .prog { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
 @media (max-width: 1100px) { .studio-split, #v-support .studio-split, #v-team .studio-split, #v-keys .studio-split { grid-template-columns: minmax(0, 1fr); } }
 .banner:empty { display: none; }
+
+/* ======================================================================
+   Mobile rhythm (Dec 2026). One spacing scale for phones, chip groups that
+   scroll in one line, swipe rows, compact project cards, tables as cards.
+   ====================================================================== */
+.only-sm, .swipe-hint { display: none; }
+.more-row { display: flex; justify-content: center; margin-top: clamp(28px, 4vw, 48px); }
+.project-card h2 { margin: 0; font-size: 1.35rem; }
+.project-card h2 a, .project-card h3 a { color: var(--ink); text-decoration: none; }
+.project-card h2 a:hover, .project-card h3 a:hover { color: var(--petrol); }
+.glass__thumbs { overflow: hidden; max-width: 60%; }
+.glass__thumbs img { flex: none; }
+
+/* floating WhatsApp (only rendered when WHATSAPP_NUMBER is set) */
+.wa-float { position: fixed; right: 20px; bottom: 20px; z-index: 60; display: inline-flex; align-items: center; gap: 8px; min-height: 52px; padding: 0 20px 0 16px;
+  border-radius: 999px; background: #1F7A45; color: #fff; font: 600 .95rem/1 var(--font-body); text-decoration: none; box-shadow: 0 12px 28px rgba(21, 32, 27, .25); }
+.wa-float:hover { background: #17633A; color: #fff; }
+.wa-float svg { width: 22px; height: 22px; }
+.app-body .wa-float { display: none; }
+
+@media (max-width: 760px) {
+  /* one vertical rhythm: 56px between sections, 24px under headings */
+  .section { padding: 48px 0; }
+  .section--tight { padding: 36px 0; }
+  .section-head { margin-bottom: 24px; }
+  .section-head__num { display: none; }
+  .section-head .lead, .page-head .lead { font-size: 1.02rem; }
+  h2 { font-size: 1.75rem; }
+  .only-sm { display: block; margin-top: 16px; }
+  .index-list { display: none; }
+
+  /* chip groups: one line that scrolls, instead of a wrapped blob */
+  .liquid--scroll, .seg--scroll { display: flex; flex-wrap: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+  .liquid--scroll::-webkit-scrollbar, .seg--scroll::-webkit-scrollbar { display: none; }
+  .liquid--scroll > *, .seg--scroll > * { flex: none; }
+  .seg--scroll { border: 0; background: transparent; padding: 0; gap: 8px; border-radius: 0; }
+  .seg--scroll .btn--ghost { background: var(--white); border-color: var(--border); }
+  .toolbar .field { min-width: 0; width: 100%; }
+
+  /* rows that swipe sideways on phones */
+  .snap { display: grid !important; grid-auto-flow: column; grid-template-columns: none !important; grid-auto-columns: 84%; gap: 12px !important;
+    overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain;
+    margin: 0 calc(-1 * var(--gutter)); padding: 2px var(--gutter) 4px; scroll-padding-inline: var(--gutter); border: 0 !important; }
+  .snap::-webkit-scrollbar { display: none; }
+  .snap > * { scroll-snap-align: start; }
+  .swipe-hint { display: inline-flex; align-items: center; gap: 6px; margin: 12px 0 0; font-size: .82rem; color: var(--text-2); }
+  .swipe-hint svg { width: 14px; height: 14px; }
+  .lines.snap { background: transparent; }
+  .lines.snap .line { background: var(--white); border: 1px solid var(--border); border-radius: 20px; padding: 20px; }
+  .pipeline.snap li { border-bottom: 1px solid var(--border) !important; padding: 18px; }
+  .process.snap li { border-top: 1px solid currentColor; padding: 16px 4px 0 0; }
+
+  /* problem list: tighter cards */
+  .rows--compact > li { grid-template-columns: 30px minmax(0, 1fr); padding: 14px 16px; row-gap: 4px; }
+  .rows--compact > li h3 { font-size: 1.02rem; }
+  .rows--compact > li p { font-size: .92rem; }
+
+  /* project cards */
+  .projects { gap: 28px; }
+  .project-card { gap: 10px; }
+  .project-card__media { border-radius: 18px; }
+  .project-card__media img { aspect-ratio: 16 / 9; }
+  .project-card h2, .project-card h3 { font-size: 1.15rem; line-height: 1.25; }
+  .project-card p { margin: 0; font-size: .94rem; color: var(--text-2); }
+  .project-card__meta { gap: 6px; }
+  .project-card__meta .tag { font-size: .72rem; }
+  .project-card__meta .tag:nth-child(n+3) { display: none; }
+  .project-card .open-hint { display: none; }
+  .more-row .btn { width: 100%; justify-content: center; }
+
+  /* portfolio page: a compact list, screenshot on the left */
+  .projects--list { gap: 12px; }
+  .projects--list .project-card { display: grid; grid-template-columns: 112px minmax(0, 1fr); column-gap: 14px; row-gap: 4px; align-items: start;
+    background: var(--white); border: 1px solid var(--border); border-radius: 18px; padding: 12px; }
+  .projects--list .project-card__media { grid-row: 1 / span 3; border-radius: 12px; }
+  .projects--list .project-card__media img { aspect-ratio: 1 / 1; }
+  .projects--list .project-card__meta .tag:nth-child(n+2) { display: none; }
+  .projects--list .project-card h2 { font-size: 1rem; }
+  .projects--list .project-card p { font-size: .86rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .projects--list .project-card .btn-row { display: none; }
+
+  /* page heads with a picture: picture below, shorter */
+  .page-visual { aspect-ratio: 4 / 3; border-radius: 22px; margin: 4px 0 0; }
+  .page-visual .glass { left: 12px; right: 12px; bottom: 12px; padding: 16px; }
+  .page-visual .glass p { display: none; }
+  .page-visual .float-icon { display: none; }
+
+  .wa-float { right: 16px; bottom: 16px; width: 56px; height: 56px; padding: 0; justify-content: center; }
+  .wa-float span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .wa-float svg { width: 26px; height: 26px; }
+}
+
+/* data tables as labelled cards on phones (labels are set by interactions.js) */
+@media (max-width: 640px) {
+  .table-wrap:has(> table.data[data-cards]) { border: 0; background: transparent; overflow: visible; border-radius: 0; }
+  table.data[data-cards] thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  table.data[data-cards], table.data[data-cards] tbody, table.data[data-cards] tr, table.data[data-cards] td { display: block; width: auto; }
+  table.data[data-cards] tr { background: var(--white); border: 1px solid var(--border); border-radius: 16px; padding: 10px 14px; margin-bottom: 10px; }
+  table.data[data-cards] tbody tr:hover { background: var(--white); }
+  table.data[data-cards] td { position: relative; padding: 6px 0 6px 40%; min-height: 30px; border: 0; white-space: normal; text-align: right; font-size: .88rem; overflow-wrap: anywhere; }
+  table.data[data-cards] td::before { content: attr(data-label); position: absolute; left: 0; top: 8px; width: calc(40% - 12px); text-align: left; font: 600 .74rem/1.3 var(--font-body); color: var(--text-2); }
+  table.data[data-cards] td .chip { margin: 2px 0 2px 4px; }
+  table.data[data-cards] td:first-child { text-align: left; font-weight: 600; padding: 2px 0 8px; margin-bottom: 4px; border-bottom: 1px solid var(--border); }
+  table.data[data-cards] td:first-child::before { content: none; }
+  table.data[data-cards] td:empty, table.data[data-cards] td[data-label=""] { display: none; }
+  table.data[data-cards] td.n { font-family: var(--font-body); }
+  table.data[data-cards] td[colspan] { padding-left: 0; text-align: left; }
+  table.data[data-cards] td[colspan]::before { content: none; }
+}

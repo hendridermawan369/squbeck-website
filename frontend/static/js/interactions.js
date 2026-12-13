@@ -32,10 +32,32 @@
       blob.style.left = on.offsetLeft + "px"; blob.style.width = on.offsetWidth + "px"; blob.style.top = on.offsetTop + "px"; blob.style.height = on.offsetHeight + "px";
     };
     place(); new ResizeObserver(place).observe(group);
-    group.addEventListener("click", () => requestAnimationFrame(place));
+    group.addEventListener("click", (e) => requestAnimationFrame(() => {
+      place();
+      const hit = e.target.closest && e.target.closest("button, a");
+      if (hit && group.scrollWidth > group.clientWidth) group.scrollTo({ left: hit.offsetLeft - (group.clientWidth - hit.offsetWidth) / 2, behavior: "smooth" });
+    }));
     group._place = place;
   };
   $$(".liquid").forEach(SQB.liquid);
+
+  /* ---------- data tables become labelled cards on phones (CSS reads data-label) */
+  const labelTables = () => {
+    $$("table.data:not(.abc)").forEach((t) => {
+      const heads = $$("thead th", t).map((th) => th.textContent.trim());
+      if (!heads.length) return;
+      $$("tbody tr:not([data-l])", t).forEach((tr) => {
+        tr.setAttribute("data-l", "");
+        let i = 0;
+        Array.from(tr.children).forEach((td) => { if (heads[i]) td.setAttribute("data-label", heads[i]); i += td.colSpan || 1; });
+      });
+      t.setAttribute("data-cards", "");
+    });
+  };
+  labelTables();
+  let tableTick = 0;
+  new MutationObserver(() => { if (!tableTick) tableTick = requestAnimationFrame(() => { tableTick = 0; labelTables(); }); })
+    .observe(document.body, { childList: true, subtree: true });
 
   /* ---------- accordion: one opens, the others close */
   $$(".accordion").forEach((acc) => acc.addEventListener("toggle", (e) => {

@@ -18,7 +18,7 @@
       </div>
       <aside class="glass" aria-label="How engagements start">
         <div class="glass__top">
-          <div class="glass__thumbs">{% for p in catalog.PROJECTS %}<img src="{{ p.image }}" alt="" width="44" height="32">{% endfor %}</div>
+          <div class="glass__thumbs">{% for p in catalog.PROJECTS[:6] %}<img src="{{ p.image }}" alt="" width="44" height="32">{% endfor %}</div>
           <span class="pill-open">OPEN</span>
         </div>
         <h2>Paid pilots for one workflow</h2>
@@ -32,7 +32,7 @@
 <section class="section section--tight" aria-labelledby="proof-h">
   <div class="wrap">
     <div class="view-head"><div><span class="eyebrow">Working software, not mock-ups</span><h2 id="proof-h">Open the demos inside this site</h2></div>
-      <div class="liquid" role="group" aria-label="Choose a demo" data-showcase>
+      <div class="liquid liquid--scroll" role="group" aria-label="Choose a demo" data-showcase>
         {% for p in catalog.PROJECTS if p.demo %}<button type="button" aria-pressed="{{ 'true' if loop.first else 'false' }}" data-shot="{{ p.image }}" data-href="/portfolio/{{ p.slug }}/demo">{{ p.short }}</button>{% endfor %}
       </div></div>
     <div class="showcase">
@@ -46,7 +46,7 @@
 <section class="section" aria-labelledby="problems">
   <div class="wrap">
     {{ section_head("01", "The problem", "Where work, documents and money get stuck", "Most of the companies we talk to already own accounting or HR software. The delays happen in the handoffs between teams and files.", id="problems") }}
-    <ol class="rows">
+    <ol class="rows rows--compact">
       {% for t, d in [
         ("Fragmented spreadsheets", "The same customer, employee or item lives in several files with different values."),
         ("Repetitive monthly reporting", "Analysts rebuild the same report every month by copying data between workbooks."),
@@ -64,7 +64,7 @@
 <section class="section" aria-labelledby="solutions-h">
   <div class="wrap">
     {{ section_head("02", "Solutions", "Four entry points, one shared core", "Each business line starts as a small paid pilot. Modules from 17 business suites and ten reusable capabilities are added as the pilot proves itself.", id="solutions-h") }}
-    <div class="lines">
+    <div class="lines snap" role="region" aria-label="Business lines (swipe for more)" tabindex="0">
       {% for b in catalog.BUSINESS_LINES %}
       <article class="line">
         <div class="line__meta"><span class="tag">{{ b.scope }}</span>{{ status(b.status) }}</div>
@@ -76,11 +76,13 @@
       </article>
       {% endfor %}
     </div>
+    <p class="swipe-hint" aria-hidden="true">Swipe for more {{ icon("arrow-right") }}</p>
     <div class="index-list" aria-label="All business suites">
       {% for g in catalog.GROUPS %}
       <div><h4>{{ g.name }}</h4><ul>{% for s in catalog.SUITES if s.group == g.key %}<li><a href="/solutions/suites/{{ s.slug }}"><span class="icon-tile icon-tile--sm">{{ sicon(s.slug) }}</span>{{ s.name }}</a></li>{% endfor %}</ul></div>
       {% endfor %}
     </div>
+    <p class="only-sm"><a class="link-arrow" href="/solutions">Browse all {{ catalog.SUITES | length }} business suites {{ icon("arrow-right") }}</a></p>
     <p class="small muted">Statuses are shown on every solution page. A catalog page does not mean the software is finished.</p>
   </div>
 </section>
@@ -88,7 +90,7 @@
 <section class="section" aria-labelledby="auto-h">
   <div class="wrap">
     {{ section_head("03", "Automation", "From scattered files to a report someone can trust", "This is the pipeline every SQUBECK module is built on. The status line shows what runs on this website today.", id="auto-h") }}
-    <ol class="pipeline">
+    <ol class="pipeline snap" role="region" aria-label="Automation pipeline (swipe for more)" tabindex="0">
       {% for n, t, d, s in [
         ("Input", "Spreadsheets & exports", "Excel, CSV, bank statements and system exports from each team.", "Functional Demo"),
         ("Validate", "Check and reject", "Required fields, types, duplicates and references are checked before anything is saved.", "Functional Demo"),
@@ -99,6 +101,7 @@
       <li><span class="mono">{{ "%02d" | format(loop.index) }} · {{ n }}</span><strong>{{ t }}</strong><p>{{ d }}</p>{{ status(s) }}</li>
       {% endfor %}
     </ol>
+    <p class="swipe-hint" aria-hidden="true">Swipe for more {{ icon("arrow-right") }}</p>
     <p class="small muted">Every step runs in the portfolio demos on synthetic data. Scheduled delivery by email needs an email provider and a cron trigger on the deployment; no client runs this in production yet.</p>
   </div>
 </section>
@@ -122,15 +125,17 @@
 
 <section class="section" aria-labelledby="work-h">
   <div class="wrap">
-    {{ section_head("05", "Selected work", "Completed work you can open and use", "Both projects are independent demos built by SQUBECK with synthetic data. Click a screenshot to open the working application inside this site.", id="work-h") }}
-    <div class="projects">{% for p in catalog.PROJECTS %}{{ project_card(p) }}{% endfor %}</div>
+    {{ section_head("05", "Selected work", "Completed work you can open and use", "Six of our " ~ (catalog.PROJECTS | selectattr("demo") | list | length) ~ " working demos, all built by SQUBECK with synthetic data. Click a screenshot to open the working application inside this site.", id="work-h") }}
+    <div class="projects">{% for slug in catalog.FEATURED_PROJECTS %}{{ project_card(catalog.PROJECT_BY_SLUG[slug]) }}{% endfor %}</div>
+    <div class="more-row"><a class="btn btn--primary" href="/portfolio">See all {{ catalog.PROJECTS | length }} projects<span class="disc">{{ icon("arrow-right") }}</span></a></div>
   </div>
 </section>
 
 <section class="section" aria-labelledby="process-h">
   <div class="wrap">
     {{ section_head("06", "How we work", "Seven steps, small working slices", "You see working software every week or two, not a big reveal at the end.", id="process-h") }}
-    <ol class="process">{% for t, d in catalog.PROCESS %}<li><span class="mono">{{ "%02d" | format(loop.index) }}</span><h3>{{ t }}</h3><p>{{ d }}</p></li>{% endfor %}</ol>
+    <ol class="process snap" role="region" aria-label="How we work, seven steps (swipe for more)" tabindex="0">{% for t, d in catalog.PROCESS %}<li><span class="mono">{{ "%02d" | format(loop.index) }}</span><h3>{{ t }}</h3><p>{{ d }}</p></li>{% endfor %}</ol>
+    <p class="swipe-hint" aria-hidden="true">Swipe for more {{ icon("arrow-right") }}</p>
     <p><a class="link-arrow" href="/how-we-work">Pilot, implementation and subscription explained {{ icon("arrow-right") }}</a></p>
   </div>
 </section>

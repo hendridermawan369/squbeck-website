@@ -1,5 +1,7 @@
 # QUALITY_GATES
 
+Pass 9 (mobile layout and link previews, 13 Dec 2026): `pytest` 150 passed (5 new in `tests/test_mobile_and_sharing.py`); `flows.py` 27/27 PASS on dev SQLite; `capture.py` 0 console errors, 0 CSP violations, 0 px overflow at 390/768/1024/1440. Home at 390 px went from 20,203 px to about 10,200 px tall, the portfolio from 11,723 px to about 5,000 px. Link previews checked from the HTML meta tags only; NOT TESTED inside the WhatsApp, LinkedIn or X apps (they cache previews and need the public URL).
+
 Pass 8 (Phase 7, 13 Dec 2026): `pytest` 144 passed; `flows.py` 27/27 PASS on dev SQLite and production mode on PostgreSQL 16 (migration `d9a3f1c2b7e4` applied incrementally to a database with data); `capture.py --admin` 0 console errors, 0 CSP violations, 0 px overflow on 62 pages × 4 widths, including the Client Portal and the admin subscriptions, support and health pages. NOT TESTED: the MCP endpoint with a real AI host (protocol-level tests only), the AI narrative rewrite against a live model (off; tested with a fake provider), real email delivery, Vercel Cron, provider backups and alerting. No client workspace exists.
 
 Pass 7 (Phase 6 demos, 12 Dec 2026): `pytest` 120 passed; `flows.py` 23/23 PASS on dev SQLite and production mode on PostgreSQL 16; `capture.py` 0 console errors, 0 CSP violations, 0 px overflow on all pages × 4 widths. Phase 6 demos are NOT validated with any buyer.

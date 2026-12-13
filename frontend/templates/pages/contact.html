@@ -43,6 +43,7 @@
         <li><span class="mono">03</span><h3>Discovery</h3><p>If there is a fit, we propose a paid discovery or pilot with a fixed scope.</p></li>
       </ol>
       {% if settings.contact_email %}<p class="small">Prefer email? <a href="mailto:{{ settings.contact_email }}">{{ settings.contact_email }}</a></p>{% endif %}
+      {% if settings.whatsapp_number %}<p class="small">Prefer WhatsApp? <a href="https://wa.me/{{ settings.whatsapp_number }}?text={{ 'Hello SQUBECK, I would like to discuss a workflow.' | urlencode }}" target="_blank" rel="noopener">Chat with us on WhatsApp</a></p>{% endif %}
     </div>
   </aside>
 </div></section>
