@@ -1161,8 +1161,8 @@ COUNTS = {
 assert COUNTS["portfolio_demo_entries"] + COUNTS["bundled_demos"] == COUNTS["demos"]
 assert COUNTS["portfolio_demo_entries"] + COUNTS["own_products"] + COUNTS["client_work"] == COUNTS["portfolio_entries"]
 _hosts = ", ".join(PROJECT_BY_SLUG[h]["short"] for h in COUNTS["bundle_hosts"])
-COUNTS_NOTE = (f"{COUNTS['portfolio_entries']} entries: {COUNTS['portfolio_demo_entries']} demos and {COUNTS['own_products']} own products. "
-               f"{_hosts} also holds {COUNTS['bundled_demos']} demos that open on their own, so the site runs {COUNTS['demos']} demos in all. "
+COUNTS_NOTE = (f"That is {COUNTS['portfolio_demo_entries']} demos and {COUNTS['own_products']} own products. "
+               f"{_hosts} also holds {COUNTS['bundled_demos']} more demos that open on their own, so the site runs {COUNTS['demos']} demos in all. "
                f"Modules are counted separately, on Solutions.")
 
 # Three demos for the About page: one each for an HR, an operations and a finance team.

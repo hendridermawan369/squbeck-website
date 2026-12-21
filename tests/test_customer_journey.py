@@ -19,7 +19,7 @@ def test_public_counts_come_from_one_place_and_add_up():
     assert n["portfolio_entries"] == len(c.PORTFOLIO_PROJECTS)
     assert n["portfolio_demo_entries"] + n["bundled_demos"] == n["demos"]
     assert n["modules_demo"] + n["modules_concept"] <= n["modules"] == c.MODULE_COUNT
-    for k in ("portfolio_entries", "demos", "own_products"):
+    for k in ("portfolio_demo_entries", "bundled_demos", "demos", "own_products"):
         assert str(n[k]) in c.COUNTS_NOTE
 
 
