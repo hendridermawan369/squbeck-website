@@ -3,6 +3,12 @@
 Every change that reaches production is listed here, newest first. Each entry matches a pull request and a tagged
 GitHub release (`vYYYY.MM.DD-N`), so the history can be read on GitHub under *Releases* or *Pull requests*.
 
+## v2026.12.21-8 · On duty trips in the HR desk, gallery screenshots in each demo's colours
+
+- New HRIS module, On Duty Request / Declaration / Cancellation: business travel and field duty reach the HR request inbox from the travel desk, with their own checks (notice, leave and double bookings, advance within policy, late or receipt-less declarations, cancellations after departure). Try it under "On duty" in the inbox or submit a trip yourself. HRIS now runs 22 of its 35 modules.
+- 54 case-study gallery screenshots are retaken in each demo's own colours. The rest follow.
+- Fix: the "OK" status dot stays green in every demo, also where the demo's accent is red or amber.
+
 ## v2026.12.21-7 · Each demo has its own colour and style
 
 - Owner request: the demos all looked like one green template. Each demo now has its own accent colour and its own style: canvas tone, a light, tinted or dark sidebar, rounded or square corners, and how the key figure is shown (tinted, solid or outlined). Charts follow the demo's colour. Colours are set in one table in `scripts/gen_brands.py`, which writes `static/css/brands.css`.

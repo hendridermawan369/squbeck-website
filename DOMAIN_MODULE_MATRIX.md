@@ -8,7 +8,7 @@ Status values: **Concept** (Scoped and documented. No working software yet.), **
 
 | Suite | Group | Modules | In Functional Demo | Capabilities | Sample entities |
 |---|---|---|---|---|---|
-| HRIS | People | 35 | 21 | Workforce360, TimeOps, PayFlow, ReportPilot | 41 |
+| HRIS | People | 35 | 22 | Workforce360, TimeOps, PayFlow, ReportPilot | 41 |
 | Purchasing | Business Operations | 9 | 5 | DocuFlow, StockIQ, FinSight | 9 |
 | Logistics | Business Operations | 7 | 3 | StockIQ, DataBridge | 8 |
 | Accounting | Revenue & Finance | 8 | 7 | FinSight, DataBridge, ReportPilot | 13 |
@@ -41,7 +41,7 @@ request → validation → role-based review/approval → execution → exceptio
 
 ## HRIS — Human Resource Information System
 
-*Group:* People · *Status:* 21 of 35 modules in a functional demo
+*Group:* People · *Status:* 22 of 35 modules in a functional demo
 
 Employee records, organization, time, leave, claims, payroll inputs, performance, training and recruitment in one system with effective-dated history.
 
@@ -64,7 +64,7 @@ Employee records, organization, time, leave, claims, payroll inputs, performance
 | Time & Attendance | Leave Request | Functional Demo | /portfolio/human-resources-information-system/demo#desk | Requests validated against policy and balance. |
 | Time & Attendance | Leave Balance Maintenance | Functional Demo | /portfolio/human-resources-information-system/demo | Entitlement, accrual, carry-forward, expiry and reserved days. |
 | Time & Attendance | Overtime Request | Functional Demo | /portfolio/human-resources-information-system/demo#desk | Pre-approved overtime with configurable rules. |
-| Time & Attendance | On Duty Request / Declaration / Cancellation | Concept | – | Business travel and field duty. |
+| Time & Attendance | On Duty Request / Declaration / Cancellation | Functional Demo | /portfolio/human-resources-information-system/demo#desk | Business travel and field duty. |
 | Time & Attendance | Shift Group & Schedule | Functional Demo | /portfolio/attendance-and-overtime-engine/demo#rules | Shift patterns, cross-midnight shifts and calendars. |
 | Time & Attendance | Attendance Upload & Edit | Functional Demo | /portfolio/attendance-and-overtime-engine/demo#exceptions | Device or spreadsheet import with correction requests. |
 | Time & Attendance | Attendance, Overtime & Status Reports | Functional Demo | /portfolio/attendance-and-overtime-engine/demo#employees | Period reports for supervisors and payroll. |

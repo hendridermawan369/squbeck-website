@@ -105,6 +105,8 @@ html[data-theme="dark"] [class*="brand-"] :is(.ed-tile__media, .ed-feature__medi
             out.append(f"body.brand-{slug} .tile--lime .tile__label {{ color: {base}; }}")
         else:
             out.append(f"body.brand-{slug} .tile--lime {{ background: linear-gradient(160deg, {tint2} 0%, {soft} 70%); border-color: {tint2}; }}")
+    # Status colours never follow the accent: "OK" stays green even in a red or amber demo.
+    out.append('body.app-body[class*="brand-"] .chip--ok::before { background: #2E8B57; }')
     OUT.write_text("\n".join(out) + "\n")
     print(f"wrote {OUT.relative_to(OUT.parents[3])}")
 

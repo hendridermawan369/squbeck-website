@@ -11,6 +11,7 @@ Workflow (documented in BUSINESS_RULES.md, "HR request desk"):
     Approve needs the approver role (HR manager); the administrator who verified cannot also approve (maker-checker).
 
 Employee data change requests (Employee Request module) go through the same workflow with their own checks.
+On duty requests (business travel and field duty: request, declaration after the trip, cancellation) do too.
 """
 from __future__ import annotations
 
@@ -266,6 +267,103 @@ def change_checks(r: dict, emp: dict) -> list[dict]:
     return out
 
 
+# --------------------------------------------------------------------------- on duty (business travel and field duty)
+# Illustrative policy, USD: daily allowance by destination type, lodging cap per night, notice and declaration windows.
+DUTY_PLACES = {"Surabaya plant": "Plant", "Medan site": "Remote site", "Balikpapan site": "Remote site",
+               "Semarang branch": "Branch", "Makassar office": "Branch", "Jakarta HQ": "Head office"}
+DUTY_DAILY = {"Plant": 30.0, "Remote site": 45.0, "Branch": 30.0, "Head office": 25.0}
+DUTY_LODGING = 60.0             # per night, all destinations
+DUTY_NOTICE_DAYS = 3            # a request reaches HR at least three days before departure
+DUTY_DECLARE_DAYS = 7           # the declaration and receipts are due within seven days of return
+DUTY_PURPOSES = ["Equipment audit", "Site inspection", "Client visit", "Training delivery", "Vendor meeting", "Commissioning support"]
+# (stage, start offset from today, days, advance factor) – factor > 1 asks for more than the policy allows
+DUTY_PLAN = [("Request", 9, 3, 1.0), ("Request", 2, 2, 1.0), ("Request", 14, 4, 1.35), ("Request", 6, 3, 1.0), ("Request", 11, 2, 0.8),
+             ("Declaration", -9, 3, 1.0), ("Declaration", -21, 4, 1.0), ("Declaration", -12, 2, 1.0),
+             ("Cancellation", 5, 3, 1.0), ("Cancellation", -1, 2, 1.0)]
+
+
+def duty_allowance(place: str, days: int) -> float:
+    return round(DUTY_DAILY[DUTY_PLACES[place]] * days + DUTY_LODGING * max(days - 1, 0), 2)
+
+
+@lru_cache(maxsize=1)
+def duty_requests() -> list[dict]:
+    """Ten synthetic on duty items from the travel desk (stable): requests before the trip, declarations after it, cancellations."""
+    t = today()
+    active = sorted((e for e in demos._employees() if demos.active_on(e, t)), key=lambda e: e["employee_id"])
+    places = list(DUTY_PLACES)
+    out = []
+    for i, (stage, off, days, factor) in enumerate(DUTY_PLAN):
+        emp = active[(i * 433 + 91) % len(active)]
+        start = t + timedelta(days=off)
+        if i == 3:   # the same engineer is booked twice: this trip overlaps the first request, so the inbox holds one clash to catch
+            emp, start = active[91 % len(active)], t + timedelta(days=DUTY_PLAN[0][1] + 1)
+        end = start + timedelta(days=days - 1)
+        place = places[(i * 5 + 1) % len(places)]
+        if place == "Jakarta HQ" and emp["location"].startswith("Jakarta"):
+            place = "Medan site"
+        allowed = duty_allowance(place, days)
+        rid = f"OD-2609-{i + 1:03d}"
+        seed = zlib.crc32(rid.encode())
+        submitted = (start - timedelta(days=1 if i == 1 else 4 + seed % 5)) if stage != "Declaration" else end + timedelta(days=2 if i != 6 else 13)
+        if stage == "Cancellation":
+            submitted = min(t, start - timedelta(days=1)) if i == 8 else t
+        r = {"request_id": rid, "employee_id": emp["employee_id"], "stage": stage, "destination": place, "purpose": DUTY_PURPOSES[i % len(DUTY_PURPOSES)],
+             "start_date": start.isoformat(), "end_date": end.isoformat(), "days": days, "advance": round(allowed * factor, 2), "allowed": allowed,
+             "submitted_date": min(submitted, t).isoformat(), "receipts": stage != "Declaration" or i != 7}
+        if stage == "Declaration":
+            r["spent"] = round(allowed * (0.86 if i == 5 else 1.12), 2)
+        out.append(r)
+    return out
+
+
+def duty_checks(r: dict, emp: dict) -> list[dict]:
+    out = []
+    start, end = _d(r["start_date"]), _d(r["end_date"])
+    ok = demos.active_on(emp, start) and demos.active_on(emp, end)
+    out.append(check("U1", "Employed on the travel dates", "pass" if ok else "fail",
+                     "Active from departure to return." if ok else "Not employed for the whole trip."))
+    if r["stage"] == "Request":
+        notice = (start - _d(r["submitted_date"])).days
+        out.append(check("U2", f"{DUTY_NOTICE_DAYS} days' notice", "pass" if notice >= DUTY_NOTICE_DAYS else "warn",
+                         f"Reached HR {notice} day(s) before departure." + ("" if notice >= DUTY_NOTICE_DAYS else " Allowed, but the travel desk books at short notice.")))
+        lv = [x for x in leave_by_emp().get(r["employee_id"], []) if x["status"] not in ("Rejected",) and _d(x["start_date"]) <= end and _d(x["end_date"]) >= start]
+        out.append(check("U3", "No leave on the travel dates", "fail" if lv else "pass",
+                         f"{lv[0]['leave_type']} {lv[0]['request_id']} runs {lv[0]['start_date']} to {lv[0]['end_date']}. Move the trip or cancel the leave first." if lv
+                         else "No leave on these dates."))
+        other = [x for x in duty_requests() if x["request_id"] != r["request_id"] and x["employee_id"] == r["employee_id"] and x["stage"] == "Request"
+                 and _d(x["start_date"]) <= end and _d(x["end_date"]) >= start]
+        older = [x for x in other if (x["submitted_date"], x["request_id"]) < (r["submitted_date"], r["request_id"])]
+        if older:   # the later booking waits for the earlier one
+            out.append(check("U4", "No other trip on these dates", "fail",
+                             f"{older[0]['request_id']} already books {older[0]['destination']} from {older[0]['start_date']} to {older[0]['end_date']}. Settle that one first."))
+        elif other:
+            out.append(check("U4", "No other trip on these dates", "warn", f"{other[0]['request_id']}, sent later, overlaps this trip. Settle this one first."))
+        else:
+            out.append(check("U4", "No other trip on these dates", "pass", "Only trip on these dates."))
+        out.append(check("U5", "Advance within policy", "pass" if r["advance"] <= r["allowed"] + 0.005 else "fail",
+                         f"USD {r['advance']:,.2f} asked; policy allows USD {r['allowed']:,.2f} for {r['days']} day(s) at {r['destination']} "
+                         f"(USD {DUTY_DAILY[DUTY_PLACES[r['destination']]]:g} a day + USD {DUTY_LODGING:g} a night)."
+                         + ("" if r["advance"] <= r["allowed"] + 0.005 else " Return it to be corrected.")))
+    elif r["stage"] == "Declaration":
+        late = (_d(r["submitted_date"]) - end).days
+        out.append(check("U6", f"Declared within {DUTY_DECLARE_DAYS} days of return", "pass" if late <= DUTY_DECLARE_DAYS else "warn",
+                         f"Declared {late} day(s) after return." + ("" if late <= DUTY_DECLARE_DAYS else " Late: note it in the employee's file.")))
+        out.append(check("U7", "Receipts attached", "pass" if r["receipts"] else "fail",
+                         "Lodging and transport receipts attached." if r["receipts"] else "No receipts for lodging or transport: return the declaration."))
+        diff = round(r["spent"] - r["advance"], 2)
+        capped = round(min(r["spent"], r["allowed"]) - r["advance"], 2)
+        out.append(check("U8", "Settlement against the advance", "pass" if r["spent"] <= r["allowed"] else "warn",
+                         (f"Spent USD {r['spent']:,.2f} of a USD {r['advance']:,.2f} advance. " +
+                          (f"USD {-diff:,.2f} comes back through payroll." if diff < 0 else f"USD {capped:,.2f} is paid back to the employee")) +
+                         ("" if r["spent"] <= r["allowed"] else f", capped at the policy of USD {r['allowed']:,.2f}.")))
+    else:
+        started = start <= _d(r["submitted_date"])
+        out.append(check("U9", "Cancelled before departure", "warn" if started else "pass",
+                         "Cancelled on or after the departure date: ask the travel desk about tickets already used." if started else "Cancelled before departure."))
+        out.append(check("U10", "Advance recovered", "pass", f"USD {r['advance']:,.2f} advance is deducted in the next payroll unless the employee returns it first."))
+    return out
+
 def item(kind: str, r: dict) -> dict | None:
     emp = hris.emp_index().get(r["employee_id"])
     if not emp:
@@ -285,6 +383,13 @@ def item(kind: str, r: dict) -> dict | None:
         x = {**base, "id": r["request_id"], "kind": "change", "type": f"Data change: {r['field']}", "submitted": r["submitted_date"],
              "summary": f"{r['old_value']} → {r['new_value']}", "field": r["field"], "old_value": r["old_value"], "new_value": r["new_value"],
              "origin": "From employee portal"}
+    elif kind == "duty":
+        checks = duty_checks(r, emp)
+        money = f"USD {r['advance']:,.2f} advance" + (f", USD {r['spent']:,.2f} spent" if r["stage"] == "Declaration" else "")
+        x = {**base, "id": r["request_id"], "kind": "duty", "type": f"On duty {r['stage'].lower()}", "submitted": r["submitted_date"],
+             "summary": f"{r['destination']} · {r['start_date']} to {r['end_date']} · {money}", "stage": r["stage"], "destination": r["destination"],
+             "purpose": r["purpose"], "start_date": r["start_date"], "end_date": r["end_date"], "advance": r["advance"],
+             "origin": "From the travel desk"}
     else:
         checks = claim_checks(r, emp)
         x = {**base, "id": r["claim_id"], "kind": "claim", "type": f"{r['category']} claim", "submitted": r["claim_date"],
@@ -305,7 +410,7 @@ def inbox_items() -> list[dict]:
                 key=lambda r: (r["work_date"], r["claim_id"]), reverse=True)[:20]
     cl = sorted((r for r in hris.table("hr_claims") if r["status"] in ("Submitted", "Needs receipt") and r["claim_date"] >= since),
                 key=lambda r: r["claim_date"], reverse=True)[:14]
-    out = [item("leave", r) for r in leave] + [item("overtime", r) for r in ot] + [item("claim", r) for r in cl] + [item("change", r) for r in change_requests()]
+    out = [item("leave", r) for r in leave] + [item("overtime", r) for r in ot] + [item("claim", r) for r in cl] + [item("change", r) for r in change_requests()] + [item("duty", r) for r in duty_requests()]
     return sorted([x for x in out if x], key=lambda x: (x["submitted"], x["id"]), reverse=True)
 
 
@@ -317,7 +422,7 @@ def backlog_counts() -> dict:
 
 
 @router.get("/inbox")
-def inbox(kind: str | None = Query(None, pattern="^(leave|overtime|claim|change)$")):
+def inbox(kind: str | None = Query(None, pattern="^(leave|overtime|claim|change|duty)$")):
     items = inbox_items()
     if kind:
         items = [x for x in items if x["kind"] == kind]
@@ -415,7 +520,7 @@ def act(request_id: str, body: ActionIn):
 class NewRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     employee_id: str = Field(max_length=12)
-    kind: Literal["leave", "overtime", "claim", "change"]
+    kind: Literal["leave", "overtime", "claim", "change", "duty"]
     leave_type: Literal["Annual leave", "Sick leave", "Marriage leave", "Bereavement leave"] = "Annual leave"
     start_date: date | None = None
     days: int = Field(1, ge=1, le=30)
@@ -424,6 +529,8 @@ class NewRequest(BaseModel):
     category: Literal["Outpatient", "Dental", "Optical"] = "Outpatient"
     amount: float = Field(25, gt=0, le=5000)
     document: bool = True
+    destination: Literal["Surabaya plant", "Medan site", "Balikpapan site", "Semarang branch", "Makassar office", "Jakarta HQ"] = "Surabaya plant"
+    advance: float | None = Field(None, ge=0, le=5000)
     field: Literal["Home address", "Mobile phone", "Emergency contact", "Marital status", "Dependants", "Education level", "Job title", "Department"] = "Home address"
 
 
@@ -454,6 +561,12 @@ def new_request(body: NewRequest):
         old_v, new_v = change_values(body.field, emp, zlib.crc32(rid.encode()))
         x = item("change", {"request_id": rid, "employee_id": body.employee_id, "field": body.field, "old_value": old_v, "new_value": new_v,
                             "submitted_date": t.isoformat(), "document": body.document})
+    elif body.kind == "duty":
+        start = body.start_date or t + timedelta(days=7)
+        allowed = duty_allowance(body.destination, body.days)
+        x = item("duty", {"request_id": rid, "employee_id": body.employee_id, "stage": "Request", "destination": body.destination, "purpose": "Typed in this demo",
+                          "start_date": start.isoformat(), "end_date": (start + timedelta(days=body.days - 1)).isoformat(), "days": body.days,
+                          "advance": round(allowed if body.advance is None else body.advance, 2), "allowed": allowed, "submitted_date": t.isoformat(), "receipts": True})
     else:
         x = item("claim", {"claim_id": rid, "employee_id": body.employee_id, "category": body.category, "claim_date": t.isoformat(),
                            "amount": round(body.amount, 2), "approved_amount": None, "status": "Submitted" if body.document else "Needs receipt"})

@@ -198,3 +198,4 @@ body.brand-squbeck-company-website .tile--lime { background: linear-gradient(160
 body.app-body.brand-client-portal-and-saas-operations { --forest: #224434; --forest-2: #1E3D2E; --lime: #A0EEC8; --lime-2: #CDF4E1; --lime-soft: #EFFBF5; --bar-lime: #A0EEC8; --bar-forest: #1E3D2E; --petrol: #1E3D2E; --petrol-tint: #EFFBF5; --brand-deep: #224434; --chart-main: #1E3D2E; --chart-soft: #A0EEC8; background: #EDF4F1; }
 body.app-body.brand-client-portal-and-saas-operations { --side: plain; }
 body.brand-client-portal-and-saas-operations .tile--lime { background: linear-gradient(160deg, #CDF4E1 0%, #EFFBF5 70%); border-color: #CDF4E1; }
+body.app-body[class*="brand-"] .chip--ok::before { background: #2E8B57; }
