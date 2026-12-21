@@ -3,6 +3,11 @@
 Every change that reaches production is listed here, newest first. Each entry matches a pull request and a tagged
 GitHub release (`vYYYY.MM.DD-N`), so the history can be read on GitHub under *Releases* or *Pull requests*.
 
+## v2026.12.21-3 · Seven HRIS modules marked as running
+
+- Leave Request, Overtime Request, Claim Form and Request Inbox & My Requests run in the HRIS demo's HR desk (submit, checks, verify, approve, audit trail); Career Report, Manpower Planning & Request and Vacancy run in its Career movements, Manpower plan and Vacancies views. The catalog and the module matrix now say so, with the view as evidence. HRIS: 20 of 35 modules in a functional demo.
+- Demo scripts also carry the deploy version, like the site's own scripts.
+
 ## v2026.12.21-2 · Fresh styles after every deploy
 
 - Stylesheets and scripts now carry a version in their address, so phones that kept yesterday's copy (cached for a day) load the new one straight after a deploy instead of mixing old styles with new pages.

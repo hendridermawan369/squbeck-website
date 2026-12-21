@@ -19,4 +19,4 @@
   <div class="card table-card"><div class="card__head"><h2>Reports by organization</h2><div class="field"><label class="sr-only" for="rp-org">Organization</label><select id="rp-org" data-run-org></select></div></div><div data-runs><p class="sub">Choose an organization.</p></div></div>
 </div></div>
 {% endblock %}
-{% block scripts %}<script src="/static/js/demos/common.js" defer></script><script src="/static/js/admin/ops.js" defer></script>{% endblock %}
+{% block scripts %}<script src="/static/js/demos/common.js?v={{ asset_v }}" defer></script><script src="/static/js/admin/ops.js" defer></script>{% endblock %}

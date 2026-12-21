@@ -8,7 +8,7 @@ Status values: **Concept** (Scoped and documented. No working software yet.), **
 
 | Suite | Group | Modules | In Functional Demo | Capabilities | Sample entities |
 |---|---|---|---|---|---|
-| HRIS | People | 35 | 13 | Workforce360, TimeOps, PayFlow, ReportPilot | 41 |
+| HRIS | People | 35 | 20 | Workforce360, TimeOps, PayFlow, ReportPilot | 41 |
 | Purchasing | Business Operations | 9 | 5 | DocuFlow, StockIQ, FinSight | 9 |
 | Logistics | Business Operations | 7 | 3 | StockIQ, DataBridge | 8 |
 | Accounting | Revenue & Finance | 8 | 7 | FinSight, DataBridge, ReportPilot | 13 |
@@ -41,7 +41,7 @@ request → validation → role-based review/approval → execution → exceptio
 
 ## HRIS — Human Resource Information System
 
-*Group:* People · *Status:* 13 of 35 modules in a functional demo
+*Group:* People · *Status:* 20 of 35 modules in a functional demo
 
 Employee records, organization, time, leave, claims, payroll inputs, performance, training and recruitment in one system with effective-dated history.
 
@@ -60,15 +60,15 @@ Employee records, organization, time, leave, claims, payroll inputs, performance
 | Career | Career Transition Request | Concept | – | Promotion, transfer and demotion requests with approvals. |
 | Career | Awards | Concept | – | Recognition records. |
 | Career | Disciplines | Concept | – | Case records with restricted access. |
-| Career | Career Report | Concept | – | Movement history by employee and unit. |
-| Time & Attendance | Leave Request | Concept | – | Requests validated against policy and balance. |
+| Career | Career Report | Functional Demo | /portfolio/human-resources-information-system/demo#career | Movement history by employee and unit. |
+| Time & Attendance | Leave Request | Functional Demo | /portfolio/human-resources-information-system/demo#desk | Requests validated against policy and balance. |
 | Time & Attendance | Leave Balance Maintenance | Functional Demo | /portfolio/human-resources-information-system/demo | Entitlement, accrual, carry-forward, expiry and reserved days. |
-| Time & Attendance | Overtime Request | Concept | – | Pre-approved overtime with configurable rules. |
+| Time & Attendance | Overtime Request | Functional Demo | /portfolio/human-resources-information-system/demo#desk | Pre-approved overtime with configurable rules. |
 | Time & Attendance | On Duty Request / Declaration / Cancellation | Concept | – | Business travel and field duty. |
 | Time & Attendance | Shift Group & Schedule | Functional Demo | /portfolio/attendance-and-overtime-engine/demo#rules | Shift patterns, cross-midnight shifts and calendars. |
 | Time & Attendance | Attendance Upload & Edit | Functional Demo | /portfolio/attendance-and-overtime-engine/demo#exceptions | Device or spreadsheet import with correction requests. |
 | Time & Attendance | Attendance, Overtime & Status Reports | Functional Demo | /portfolio/attendance-and-overtime-engine/demo#employees | Period reports for supervisors and payroll. |
-| Claims & Loans | Claim Form | Concept | – | Medical and other claims with receipts. |
+| Claims & Loans | Claim Form | Functional Demo | /portfolio/human-resources-information-system/demo#desk | Medical and other claims with receipts. |
 | Claims & Loans | Reimbursement Balance & Request | Concept | – | Limits per plan and position. |
 | Claims & Loans | Doctor / Hospital List | Concept | – | Provider reference list. |
 | Claims & Loans | Loan Request, Verification, Upload & Report | Concept | – | Installments that feed payroll deductions. |
@@ -77,15 +77,15 @@ Employee records, organization, time, leave, claims, payroll inputs, performance
 | Performance | Performance Report | Functional Demo | /portfolio/human-resources-information-system/demo#performance | Rating distribution by unit. |
 | Training | My Training, Training Request & E-Learning | Concept | – | Requests, attendance and completion. |
 | Training | Training Report | Functional Demo | /portfolio/human-resources-information-system/demo#training | Hours and cost by unit. |
-| Recruitment | Manpower Planning & Request | Concept | – | Approved versus filled headcount. |
-| Recruitment | Vacancy | Concept | – | Open positions and priority. |
+| Recruitment | Manpower Planning & Request | Functional Demo | /portfolio/human-resources-information-system/demo#manpower | Approved versus filled headcount. |
+| Recruitment | Vacancy | Functional Demo | /portfolio/human-resources-information-system/demo#recruitment | Open positions and priority. |
 | Recruitment | Recruitment Report | Functional Demo | /portfolio/human-resources-information-system/demo#recruitment | Applicants, offers and time to fill. |
 | Administration | System Settings per Domain | Concept | – | Policies, calendars, numbering. |
 | Administration | Workflow Approval | Functional Demo | /portfolio/dashboard-report-and-workflow-builder/demo#workflow | Configurable approval chains. |
 | Administration | Access Management | Concept | – | Roles and data scopes. |
 | Administration | System Log | Concept | – | Audit trail. |
 | Administration | Template Management | Concept | – | Letters and report templates. |
-| Administration | Request Inbox & My Requests | Concept | – | One place to act on and track requests. |
+| Administration | Request Inbox & My Requests | Functional Demo | /portfolio/human-resources-information-system/demo#desk | One place to act on and track requests. |
 
 **Entities (synthetic workbook sheets):** Employees (5,000), Org_Units (250), Position (500), Manpower_Planning (5,000), Vacancies (800), Family_Profile (5,000), Medical (5,000), Facility (5,000), Facility_Assignment (5,000), Insurance (5,000), Payroll_Bank (5,000), Reimbursement (5,000), Loans (5,000), Performance (5,000), Attendance (5,000), HR_Requests (5,000), Family_Members (5,000), Payroll (5,000), Career_History (5,000), Training_Records (5,000), Awards (5,000), Leave_Types (8), Leave_Policies (5), Leave_Request (5,000), Leave_Transactions (5,000), Leave_Approvals (5,000), Exit_Cleareance (121), Employments_Contracts (5,000), Overtime_Claims (5,000), Attendance_Corrections (5,000), Employee_Schedules (5,000), Work_Schedules (10), Payslip_Register (5,000), Payroll_Components (20,000), Employee_Documens (5,000), Benefit_Eligibility (5,000), Holiday_Calendar (24), Leave_Balances (10,000), Disciplines (5,000), Job_Experience (5,000), Recruitment (5,000)
 
