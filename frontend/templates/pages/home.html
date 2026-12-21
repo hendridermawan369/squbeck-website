@@ -53,16 +53,16 @@
 
 <section class="section" aria-labelledby="solutions-h">
   <div class="wrap">
-    {{ section_head("02", "Solutions", "Where a pilot usually starts", id="solutions-h") }}
+    {{ section_head("02", "Solutions", "Where a first project usually starts", id="solutions-h") }}
     <div class="lines snap" role="region" aria-label="Business lines (swipe for more)" tabindex="0">
       {% for b in catalog.BUSINESS_LINES %}
       <article class="line">
         <div class="line__meta"><span class="tag">{{ b.scope }}</span>{{ status(b.status) }}</div>
         <span class="icon-tile">{{ sicon(b.icon) }}</span>
-        <h3><a href="/solutions/lines/{{ b.slug }}">{{ b.name }}</a></h3>
+        <h3><a href="/solutions/lines/{{ b.slug }}">{{ b.name }}</a></h3>{% if b.headline %}<p class="line__headline">{{ b.headline }}</p>{% endif %}
         <div class="flow-chips" aria-label="Flow">{% for f in b.flow %}<span>{{ f }}</span>{% if not loop.last %}<i></i>{% endif %}{% endfor %}</div>
         <p>{{ b.handoff }}</p>
-        <span class="link-arrow">Pilot and status {{ icon("arrow-right") }}</span>
+        <span class="link-arrow">First project and status {{ icon("arrow-right") }}</span>
       </article>
       {% endfor %}
     </div>
@@ -77,8 +77,8 @@
     {{ section_head("03", "Services", "What you can hire me for", id="services-h") }}
     <div class="accordion">
       {% for t, d, href in [
-        ("Find the delay and prove a fix", "Workflow discovery and a paid pilot for one workflow, with a baseline and a go/no-go comparison.", "/services#workflow-discovery-paid-pilot"),
-        ("Replace spreadsheets with a system", "Custom web applications, Excel-to-web migration and approval automation on a shared core. The DataBridge demo shows the import step: mapping, validation, commit and rollback.", "/services#custom-web-applications-modular-erp"),
+        ("Find the delay and prove a fix", "A process review and a first paid project for one process, with a baseline and a go/no-go comparison.", "/services#workflow-discovery-paid-pilot"),
+        ("Replace spreadsheets with a system", "Custom web applications, Excel-to-web migration and approval automation on a shared core. The data import demo shows the import step: mapping, validation, commit and rollback.", "/services#custom-web-applications-modular-erp"),
         ("Connect what you already own", "File-based integration with your accounting, ERP or HRIS first, API integration once the mapping is stable.", "/services#system-integration"),
         ("Report without copy and paste", "Dashboards and monthly reports built from validated data, with documented metric definitions.", "/services#monthly-report-automation"),
         ("Keep it running", "Implementation, training, maintenance and support for the systems I build.", "/services#maintenance-hosting-support")] %}
@@ -99,13 +99,13 @@
 
 <section class="section" aria-labelledby="process-h">
   <div class="wrap">
-    {{ section_head("05", "How it starts", "A paid pilot on one workflow", id="process-h") }}
+    {{ section_head("05", "How it starts", "A first paid project on one process", id="process-h") }}
     <div class="pilot-strip">
       <div><h3>Scope</h3><p>One workflow, one team, one business cycle, on your data.</p></div>
       <div><h3>You receive</h3><p>A baseline, a working application and an extend-or-stop recommendation, with the source code.</p></div>
       <div><h3>Price</h3><p>Fixed in the proposal, before work starts.</p></div>
     </div>
-    <p><a class="link-arrow" href="/how-we-work#pilot">How a pilot works {{ icon("arrow-right") }}</a></p>
+    <p><a class="link-arrow" href="/how-we-work#pilot">How a first project works {{ icon("arrow-right") }}</a></p>
   </div>
 </section>
 {{ cta_band() }}

@@ -26,10 +26,10 @@
     <div class="lines">{% for b in catalog.BUSINESS_LINES %}
       <article class="line"><div class="line__meta"><span class="tag">{{ b.scope }}</span>{{ status(b.status) }}</div>
         <span class="icon-tile">{{ sicon(b.icon) }}</span>
-        <h3><a href="/solutions/lines/{{ b.slug }}">{{ b.name }}</a></h3>
+        <h3><a href="/solutions/lines/{{ b.slug }}">{{ b.name }}</a></h3>{% if b.headline %}<p class="line__headline">{{ b.headline }}</p>{% endif %}
         <div class="flow-chips" aria-label="Flow">{% for f in b.flow %}<span>{{ f }}</span>{% if not loop.last %}<i></i>{% endif %}{% endfor %}</div>
         <p>{{ b.status_note }}</p>
-        <span class="link-arrow">Pilot, measures and caveats {{ icon("arrow-right") }}</span></article>{% endfor %}
+        <span class="link-arrow">First project, measures and caveats {{ icon("arrow-right") }}</span></article>{% endfor %}
     </div>
   </div></div>
 </div></section>
@@ -98,5 +98,5 @@
   <h2>Status definitions</h2>
   <dl class="def">{% for k, v in catalog.STATUSES.items() %}<dt>{{ k }}</dt><dd>{{ v }}</dd>{% endfor %}</dl>
 </div></div></div></section>
-{{ cta_band("Need modules from different areas?", "The Solution Builder lets you pick, for example, cash matching from Finance and work orders from Engineering, then produces a brief you can download.") }}
+{{ cta_band("Need modules from different areas?", "Describe your project lets you pick, for example, cash matching from Finance and work orders from Engineering, then produces a brief you can download.") }}
 {% endblock %}

@@ -47,7 +47,7 @@ TOOLS = [
      "inputSchema": _schema({"kind": {"type": "string", "enum": ["dashboard", "report", "workflow"]}}), "annotations": {"readOnlyHint": True}},
     {"name": "run_saved_view", "title": "Run a saved view", "description": "Run a saved dashboard (figures per widget), report (first 50 rows and totals) or workflow (route simulation).",
      "inputSchema": _schema({"id": {"type": "integer"}}, ["id"]), "annotations": {"readOnlyHint": True}},
-    {"name": "list_reports", "title": "List monthly reports", "description": "ReportPilot monthly reports for the workspace with status and the approved summary.",
+    {"name": "list_reports", "title": "List monthly reports", "description": "Monthly reports for the workspace with status and the approved summary.",
      "inputSchema": _schema({}), "annotations": {"readOnlyHint": True}},
     {"name": "list_support_tickets", "title": "List support tickets", "description": "Support tickets with status and response-time state.",
      "inputSchema": _schema({"status": {"type": "string"}}), "annotations": {"readOnlyHint": True}},

@@ -1,9 +1,21 @@
 {% extends "layouts/base.html" %}
+{# Shared case study. A project with its own file in pages/case_studies/<slug>.html extends this one and overrides `case`
+   to reorder the cs_* blocks and add its own section; editing that file changes only that project. #}
 {% from "components/ui.html" import status, crumbs, cta_band %}
 {% from "components/icons.html" import icon %}
 {% from "components/editorial.html" import work_tile %}
-{% block main %}
-<section class="page-head"><div class="wrap">
+{% block main %}{% block case %}
+{{ self.cs_head() }}
+{{ self.cs_shot() }}
+{{ self.cs_parts() }}
+{{ self.cs_gallery() }}
+{{ self.cs_story() }}
+{{ self.cs_facts() }}
+{% endblock %}
+{{ cta_band("Want this for your own team?", "I would start with a first paid project on your data: one branch, one cycle, measured against how you work today.", project=project) }}
+{% endblock %}
+
+{% block cs_head %}<section class="page-head"><div class="wrap">
   {% set parent = catalog.PROJECT_BY_SLUG[project.part_of] if project.part_of else None %}
   {% if parent %}{{ crumbs([("Portfolio", "/portfolio"), (parent.short, "/portfolio/" ~ parent.slug), (project.short, None)]) }}{% else %}{{ crumbs([("Portfolio", "/portfolio"), (project.title, None)]) }}{% endif %}
   <span class="eyebrow">Case study · {{ project.type }} · {{ project.year }}</span>
@@ -11,43 +23,41 @@
   <p class="lead">{{ project.subtitle }}.</p>
   {% if parent %}<p class="part-of">Part of the <a href="/portfolio/{{ parent.slug }}">{{ parent.title }}</a>, which lists it as one of its modules.</p>{% endif %}
   <div class="btn-row">{% for c in project.categories %}<a class="tag" href="/portfolio?category={{ c | urlencode }}">{{ c }}</a>{% endfor %}</div>
-</div></section>
-<section class="section section--tight"><div class="wrap">
+</div></section>{% endblock %}
+{% block cs_shot %}<section class="section section--tight"><div class="wrap">
   <figure class="shot">
     <div class="shot__bar" aria-hidden="true"><i></i><i></i><i></i><span>{{ settings.site_url | replace("https://","") | replace("http://","") }}{% if project.demo %}/portfolio/{{ project.slug }}/demo{% endif %}</span></div>
     {% if project.demo %}<a href="/portfolio/{{ project.slug }}/demo">{% endif %}<img src="{{ project.image }}" width="1440" height="900" alt="Screenshot of {{ project.title | lower }}">{% if project.demo %}</a>{% endif %}
     <figcaption>{% if project.demo %}Actual screenshot of the running demo, captured by the automated browser test.{% else %}Actual screenshot of this website, captured by the automated browser test.{% endif %}</figcaption>
   </figure>
-  {% if project.demo %}<div class="btn-row"><a class="btn btn--primary" href="/portfolio/{{ project.slug }}/demo">{{ icon("play") }} Open the working demo</a><span class="small muted">Runs inside this site. Synthetic data, resettable.</span></div>{% else %}<div class="btn-row"><a class="btn btn--primary" href="/solutions">{{ icon("arrow-right") }} Browse the site you are on</a><a class="btn btn--secondary" href="/solution-builder">Try the Solution Builder</a></div>{% endif %}
-</div></section>
-{% if project.parts %}
+  {% if project.demo %}<div class="btn-row"><a class="btn btn--primary" href="/portfolio/{{ project.slug }}/demo">{{ icon("play") }} Open the working demo</a><span class="small muted">Runs inside this site. Synthetic data, resettable.</span></div>{% else %}<div class="btn-row"><a class="btn btn--primary" href="/solutions">{{ icon("arrow-right") }} Browse the site you are on</a><a class="btn btn--secondary" href="/solution-builder">Describe your project</a></div>{% endif %}
+</div></section>{% endblock %}
+{% block cs_parts %}{% if project.parts %}
 <section class="section section--tight" aria-labelledby="parts-h"><div class="wrap">
   <span class="eyebrow">Same system</span><h2 id="parts-h">More modules of this system</h2>
   <p class="lead">Each one opens as its own working app with the same synthetic employees.</p>
   <div class="ed-tiles">{% for slug in project.parts %}{{ work_tile(catalog.PROJECT_BY_SLUG[slug], "h3") }}{% endfor %}</div>
 </div></section>
-{% endif %}
-{% if project.gallery %}
+{% endif %}{% endblock %}
+{% block cs_gallery %}{% if project.gallery %}
 <section class="section section--tight" aria-labelledby="gal-h"><div class="wrap">
   <span class="eyebrow">{% if project.demo %}Inside the app{% else %}Inside the site{% endif %}</span><h2 id="gal-h">{% if project.demo %}Screens from the working demo{% else %}Screens from this website{% endif %}</h2>
   <div class="gallery">{% for g in project.gallery %}<figure><button type="button" data-zoom="{{ g.src }}" data-caption="{{ g.caption }}" aria-label="Enlarge: {{ g.caption }}"><img src="{{ g.src }}" alt="{{ g.caption }}" width="1440" height="900" loading="lazy"></button><figcaption>{{ g.caption }}</figcaption></figure>{% endfor %}</div>
 </div></section>
-{% endif %}
-<section class="section section--tight"><div class="wrap split"><div class="section-head__num" aria-hidden="true"></div><div class="prose">
+{% endif %}{% endblock %}
+{% block cs_story %}<section class="section section--tight"><div class="wrap split"><div class="section-head__num" aria-hidden="true"></div><div class="prose">
   <h2>Context and problem</h2><p>{{ project.problem }}</p>
   <h2>What was built</h2><ul class="checklist">{% for b in project.built %}<li>{{ b }}</li>{% endfor %}</ul>
   <h2>Inputs and limits</h2><p>{{ project.constraints }}</p>
   <h2>SQUBECK's role</h2><p>{{ project.role }}</p>
   <h2>Results</h2><p>{{ project.outcome }}</p>
-</div></div></section>
-<section class="section section--tight"><div class="wrap split"><div class="section-head__num" aria-hidden="true"></div><div>
+</div></div></section>{% endblock %}
+{% block cs_facts %}<section class="section section--tight"><div class="wrap split"><div class="section-head__num" aria-hidden="true"></div><div>
   <dl class="def">
     <dt>Project type</dt><dd>{{ project.type }} (not client work)</dd>
     <dt>Technology</dt><dd>{{ project.tech | join(", ") }}</dd>
     <dt>Suites used</dt><dd>{% for s in project.suites %}<a href="/solutions/suites/{{ s }}">{{ catalog.SUITE_BY_SLUG[s].name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</dd>
     {% if project.lines %}<dt>Business lines</dt><dd>{% for s in project.lines %}<a href="/solutions/lines/{{ s }}">{{ catalog.LINE_BY_SLUG[s].name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</dd>{% endif %}
-    {% if project.capabilities %}<dt>Capabilities</dt><dd>{% for s in project.capabilities %}<a href="/solutions/capabilities/{{ s }}">{{ catalog.CAP_BY_SLUG[s].name }}</a>{% endfor %}</dd>{% endif %}
+    {% if project.capabilities %}<dt>Capabilities</dt><dd>{% for s in project.capabilities %}<a href="/solutions/capabilities/{{ s }}">{{ catalog.CAP_BY_SLUG[s].name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</dd>{% endif %}
   </dl>
-</div></div></section>
-{{ cta_band("Want this for your own workflow?", "I would start with a paid pilot on your data: one branch, one cycle, measured against how you work today.", project=project) }}
-{% endblock %}
+</div></div></section>{% endblock %}

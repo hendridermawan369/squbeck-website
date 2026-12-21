@@ -40,7 +40,7 @@ PAGES = {  # path -> (template, title, description)
     "/portfolio": ("pages/portfolio.html", "Portfolio", "Completed work only: independent demo projects with synthetic data, with working demos where they exist."),
     "/how-we-work": ("pages/how_we_work.html", "How We Work", "From one delayed workflow to a paid pilot, implementation and optional subscription."),
     "/contact": ("pages/contact.html", "Contact", "Describe the workflow you want to fix. You get a reference number and a copy of your message."),
-    "/solution-builder": ("pages/builder.html", "Solution Builder", "Choose modules across any business area, describe your data and reporting, and download a project brief."),
+    "/solution-builder": ("pages/builder.html", "Describe Your Project", "Choose modules across any business area, describe your data and reporting, and download a project brief."),
     "/privacy": ("pages/privacy.html", "Privacy Policy", "How SQUBECK handles information submitted through this website."),
     "/terms": ("pages/terms.html", "Terms of Use", "Terms for using the SQUBECK website and its demos."),
 }
@@ -64,6 +64,7 @@ def _page(path: str):
                               "deployments": DEPLOYMENTS, "ai_hosts": AI_HOSTS}}
         if path == "/portfolio":
             cat = request.query_params.get("category")
+            cat = c.CATEGORY_ALIASES.get(cat, cat)
             extra = {"active_category": cat if cat in c.PORTFOLIO_CATEGORIES else None}
         if path in ("/contact", "/solution-builder"):
             extra["ctx_project"] = c.PROJECT_BY_SLUG.get(request.query_params.get("project") or "")
@@ -101,7 +102,10 @@ def project_detail(request: Request, slug: str):
     project = c.PROJECT_BY_SLUG.get(slug) or _404()
     og = f"/static/img/og/og-{slug}.jpg"
     og_image = og if (_OG_DIR / f"og-{slug}.jpg").is_file() else None
-    return render(request, "pages/project_detail.html", title=project["title"], description=project["subtitle"], project=project,
+    # A project may have its own case-study layout (pages/case_studies/<slug>.html); otherwise the shared one.
+    own = ROOT / "frontend" / "templates" / "pages" / "case_studies" / f"{slug}.html"
+    tpl = f"pages/case_studies/{slug}.html" if own.is_file() else "pages/project_detail.html"
+    return render(request, tpl, title=project["title"], description=project["subtitle"], project=project,
                   og_image=og_image, og_image_alt=f'{project["title"]}: screenshot of the SQUBECK demo')
 
 

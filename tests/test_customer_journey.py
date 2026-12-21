@@ -40,8 +40,8 @@ def test_pages_show_the_same_counts(client):
 def test_about_offers_a_demo_and_a_conversation_near_the_introduction(client):
     about = _get(client, "/about")
     head = about.split('id="founder-h"')[0]
-    demo = re.search(r'href="([^"]+)">Explore a working demo', head)
-    talk = re.search(r'href="([^"]+)">Discuss your workflow', head)
+    demo = re.search(r'href="([^"]+)">See a working demo', head)
+    talk = re.search(r'href="([^"]+)">Discuss your project', head)
     assert demo and talk
     assert demo.group(1).endswith("/demo") and talk.group(1).startswith("/contact")
     for url in (demo.group(1), talk.group(1), *(f"/portfolio/{s}/demo" for s in c.ABOUT_PROOF)):

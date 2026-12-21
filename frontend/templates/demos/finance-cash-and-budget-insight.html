@@ -1,7 +1,7 @@
 {% extends "layouts/app.html" %}
 {% from "components/icons.html" import icon, ic %}
 {% from "components/ds_view.html" import ds_view, nav %}
-{% set app_title = "FinSight" %}{% set app_role = "Finance manager" %}{% set app_initials = "FM" %}
+{% set app_title = "Cash & budget dashboard" %}{% set app_role = "Finance manager" %}{% set app_initials = "FM" %}
 {% block sidenav %}{{ nav([("grid", "Cash", [("overview", "Cash position"), ("forecast", "13-week forecast")]),
   ("wallet", "Working capital", [("receivables", "Receivables aging"), ("payables", "Payables aging")]),
   ("table", "Performance", [("budget", "Budget vs actual"), ("close", "Month-end close")])]) }}{% endblock %}

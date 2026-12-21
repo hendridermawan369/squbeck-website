@@ -1,0 +1,22 @@
+{% extends "pages/project_detail.html" %}
+{# Job billing case study: leads with one job traced from work order to payment decision. Edit here only for this project. #}
+{% block case %}
+{{ self.cs_head() }}
+{% set demo = "/portfolio/" ~ project.slug ~ "/demo" %}
+<section class="section section--tight" aria-labelledby="trace-h"><div class="wrap">
+  <span class="eyebrow">Transaction trace</span><h2 id="trace-h">One job, from work order to the payment decision</h2>
+  <ol class="cs-trace">
+    <li><h3>Work order</h3><p>The job, the customer and the agreed rate.</p></li>
+    <li><h3>Completion evidence</h3><p>Photos and checklist attached; missing items keep the job out of billing.</p></li>
+    <li><h3>Customer acceptance</h3><p>Only accepted work moves to the billable queue, oldest first.</p></li>
+    <li><h3>Invoice draft</h3><p>Labour and parts lines, exported as an accounting-import file.</p></li>
+    <li><h3>Bank receipt</h3><p>Payments are matched to invoices by customer, amount and date.</p></li>
+    <li><h3>Exception decision</h3><p>Short or partial payments and missing withholding slips wait for a reviewer's decision.</p></li>
+  </ol>
+  <div class="btn-row"><a class="btn btn--primary" href="{{ demo }}">{{ icon("play") }} Trace a job yourself</a><span class="small muted">Synthetic jobs and bank lines. Decisions stay in your browser tab.</span></div>
+</div></section>
+{{ self.cs_shot() }}
+{{ self.cs_story() }}
+{{ self.cs_gallery() }}
+{{ self.cs_facts() }}
+{% endblock %}

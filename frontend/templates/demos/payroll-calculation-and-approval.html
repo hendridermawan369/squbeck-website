@@ -1,12 +1,12 @@
 {% extends "layouts/app.html" %}
 {% from "components/icons.html" import icon, ic %}
 {% from "components/ds_view.html" import nav %}
-{% set app_title = "PayFlow" %}{% set app_role = "Payroll officer" %}{% set app_initials = "PO" %}
+{% set app_title = "Payroll & approvals" %}{% set app_role = "Payroll officer" %}{% set app_initials = "PO" %}
 {% block sidenav %}{{ nav([("wallet", "September 2026", [("register", "Payroll register"), ("checks", "Checks"), ("journal", "Cost summary")]),
   ("lock", "Release", [("approval", "Approval & release")]), ("wrench", "Setup", [("policy", "Pay policy")])]) }}{% endblock %}
 {% block topbar_tools %}<span class="chip chip--info hide-sm" data-pf-state>Draft</span>{% endblock %}
 {% block views %}
-<section class="view" id="v-register" aria-labelledby="h-rg"><div class="view-head"><div><h1 id="h-rg">Payroll register · September 2026</h1><p>180 employees from the TimeOps pay group. Overtime comes from the approved TimeOps timecards (cut-off 14–27 September); loans from the HRIS loan register.</p></div>
+<section class="view" id="v-register" aria-labelledby="h-rg"><div class="view-head"><div><h1 id="h-rg">Payroll register · September 2026</h1><p>180 employees from the attendance demo's pay group. Overtime comes from the approved attendance timecards (cut-off 14–27 September); loans from the HRIS loan register.</p></div>
   <div class="search-row"><div class="field"><label for="rg-filter">Show</label><select id="rg-filter" data-rg-filter><option value="">All employees</option><option value="checks">With checks</option><option value="prorated">Prorated</option><option value="held">Payment held</option></select></div>
     <div class="field"><label for="rg-q">Search</label><input id="rg-q" type="search" placeholder="Name or ID" data-rg-q></div></div></div>
   <div class="tiles" data-pf-tiles></div>

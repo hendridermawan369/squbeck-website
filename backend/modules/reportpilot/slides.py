@@ -60,7 +60,7 @@ def to_pptx(run) -> bytes:
         if kicker:
             text(sl, Inches(0.6), Inches(0.35), Inches(9), Inches(0.4), kicker.upper(), 11, True, FOREST)
         text(sl, Inches(0.6), Inches(0.65), Inches(11.5), Inches(0.8), title, 28, True)
-        foot = f"SQUBECK ReportPilot · {s['title']} · {_label(s['period'])} · v{run.version} · {'DRAFT' if draft else 'Approved'} · synthetic demo data"
+        foot = f"SQUBECK Monthly Reporting · {s['title']} · {_label(s['period'])} · v{run.version} · {'DRAFT' if draft else 'Approved'} · synthetic demo data"
         text(sl, Inches(0.6), Inches(7.0), Inches(12), Inches(0.3), foot, 9, False, GREY)
         if draft:
             wm = text(sl, Inches(9.6), Inches(0.35), Inches(3.1), Inches(0.4), "DRAFT", 12, True, WARN, PP_ALIGN.RIGHT)
@@ -123,7 +123,7 @@ def to_pptx(run) -> bytes:
     text(sl, Inches(0.8), Inches(2.6), Inches(11.5), Inches(1.6), s["title"], 40, True, "FFFFFF")
     text(sl, Inches(0.8), Inches(4.1), Inches(11), Inches(0.6), f"{_label(s['period'])} · data to {s['as_of']} · version {run.version}", 18, False, "E9F5D3")
     text(sl, Inches(0.8), Inches(4.7), Inches(11), Inches(0.6), status_line, 16, True, LIME if not draft else "FFD9A8")
-    text(sl, Inches(0.8), Inches(6.6), Inches(11), Inches(0.4), "Prepared with SQUBECK ReportPilot from a frozen snapshot. Synthetic demo data.", 11, False, "CFE3D6")
+    text(sl, Inches(0.8), Inches(6.6), Inches(11), Inches(0.4), "Prepared with SQUBECK Monthly Reporting from a frozen snapshot. Synthetic demo data.", 11, False, "CFE3D6")
 
     # KPIs
     sl = frame("Key figures", _label(s["period"]))
@@ -184,7 +184,7 @@ def to_pptx(run) -> bytes:
     text(sl, Inches(0.6), Inches(6.3), Inches(12), Inches(0.5), status_line, 14, True, WARN if draft else FOREST)
 
     prs.core_properties.title = f"{s['title']} — {_label(s['period'])}"
-    prs.core_properties.author = "SQUBECK ReportPilot"
+    prs.core_properties.author = "SQUBECK Monthly Reporting"
     buf = io.BytesIO()
     prs.save(buf)
     return buf.getvalue()

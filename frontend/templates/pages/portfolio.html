@@ -2,8 +2,8 @@
 {% from "components/editorial.html" import ed_head, ed_cta, work_card %}
 {% block main %}
 {% set n = catalog.COUNTS %}
-{{ ed_head("Portfolio", "Completed work, and nothing else.",
-   n.demos ~ " working demos on synthetic data and " ~ n.own_products ~ " of SQUBECK's own products. Open any of them. Client work appears here only with the client's permission.",
+{{ ed_head("Portfolio", "Working demos you can open and try.",
+   n.portfolio_entries ~ " entries: " ~ n.portfolio_demo_entries ~ " demos on sample data and " ~ n.own_products ~ " of SQUBECK's own products. The HR system holds " ~ n.bundled_demos ~ " more demos that open on their own, so " ~ n.demos ~ " demos run in all. None of this is client work; client projects appear only with the client's permission.",
    [("Portfolio", None)]) }}
 
 <section class="ed-sec ed-sec--flush" aria-labelledby="all-h"><div class="wrap">
@@ -29,5 +29,5 @@
     <a class="btn btn--secondary btn--small" href="/portfolio">Show all work</a></div>
   {% endif %}
 </div></section>
-{{ ed_cta("Want one of these for your own workflow?", "Start with a paid pilot on your data: one team, one cycle, measured.") }}
+{{ ed_cta("Want one of these for your own team?", "Start with a first paid project on your data: one team, one cycle, measured.") }}
 {% endblock %}

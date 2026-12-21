@@ -1,7 +1,7 @@
 {% extends "layouts/app.html" %}
 {% from "components/icons.html" import icon, ic %}
 {% from "components/ds_view.html" import nav %}
-{% set app_title = "ServiceTrack" %}{% set app_role = "Service coordinator" %}{% set app_initials = "SC" %}
+{% set app_title = "Field service desk" %}{% set app_role = "Service coordinator" %}{% set app_initials = "SC" %}
 {% block sidenav %}{{ nav([("bell", "Service desk", [("queue", "Open queue"), ("dispatch", "Dispatch")]),
   ("history", "Performance", [("performance", "SLA performance"), ("technicians", "Technicians")]), ("wrench", "Setup", [("calendar", "SLA calendar")])]) }}{% endblock %}
 {% block topbar_tools %}<span class="chip chip--info hide-sm">Now: 30 Sep 2026, 15:00</span>{% endblock %}

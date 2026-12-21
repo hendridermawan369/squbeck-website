@@ -8,7 +8,7 @@ from datetime import date, timedelta
 
 from ...api import demos
 
-SOURCES = {"work_to_cash": "Work order to cash — monthly management report", "workforce": "Human resources — monthly management report",
+SOURCES = {"work_to_cash": "Job billing — monthly management report", "workforce": "Human resources — monthly management report",
            "leave_audit": "Annual leave audit — 5-year register"}
 
 

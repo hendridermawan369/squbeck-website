@@ -40,7 +40,7 @@
 
   /* ---------- kind label */
   const kindLabel = $("[data-kind-label]");
-  const syncKind = () => { const k = form.querySelector('input[name="kind"]:checked').value; kindLabel.textContent = k === "proposal" ? "Solution Builder · request a proposal" : "Solution Builder · project brief"; submit.firstChild.textContent = k === "proposal" ? "Submit proposal request " : "Submit brief "; };
+  const syncKind = () => { const k = form.querySelector('input[name="kind"]:checked').value; kindLabel.textContent = k === "proposal" ? "Describe your project · request a proposal" : "Describe your project · brief"; submit.firstChild.textContent = k === "proposal" ? "Submit proposal request " : "Submit brief "; };
   $$('input[name="kind"]', form).forEach((r) => r.addEventListener("change", syncKind));
 
   /* ---------- payload */

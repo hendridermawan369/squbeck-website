@@ -11,14 +11,14 @@ from typing import Callable
 
 SOURCES: dict[str, dict] = {
     "sales_orders": {
-        "label": "Sales orders", "description": "SalesPulse orders, Oct 2025–Sep 2026, with rep, region and customer segment.",
+        "label": "Sales orders", "description": "Sales dashboard orders, Oct 2025–Sep 2026, with rep, region and customer segment.",
         "sql": "SELECT o.order_id, o.order_date, r.rep_name AS rep, r.region, c.segment, c.customer_name AS customer, o.product_line, o.amount "
                "FROM sp_orders o JOIN sp_reps r USING(rep_id) JOIN sp_customers c USING(customer_id)",
         "fields": {"order_date": ("Order date", "date"), "rep": ("Sales rep", "text"), "region": ("Region", "text"), "segment": ("Segment", "text"),
                    "customer": ("Customer", "text"), "product_line": ("Product line", "text"), "amount": ("Amount", "money"), "order_id": ("Order", "text")},
     },
     "service_tickets": {
-        "label": "Service tickets", "description": "ServiceTrack tickets, September 2026, with site tier and technician.",
+        "label": "Service tickets", "description": "Field service tickets, September 2026, with site tier and technician.",
         "sql": "SELECT t.ticket_id, substr(t.created_at, 1, 10) AS created_date, t.priority, t.skill, t.status, s.tier, s.area, s.customer_name AS customer, "
                "COALESCE(x.technician_name, 'Unassigned') AS technician FROM st_tickets t JOIN st_sites s USING(site_id) "
                "LEFT JOIN st_technicians x USING(technician_id)",
@@ -27,7 +27,7 @@ SOURCES: dict[str, dict] = {
                    "ticket_id": ("Ticket", "text")},
     },
     "receivables": {
-        "label": "Receivables", "description": "FinSight customer invoices, Jan–Sep 2026, with payment status on 30 Sep 2026.",
+        "label": "Receivables", "description": "Cash and budget dashboard invoices, Jan–Sep 2026, with payment status on 30 Sep 2026.",
         "sql": "SELECT invoice_id, customer_name AS customer, invoice_date, due_date, amount, paid_date, "
                "CASE WHEN paid_date IS NOT NULL AND paid_date <= :as_of THEN 'Paid' WHEN due_date < :as_of THEN 'Overdue' ELSE 'Open' END AS status, "
                "CASE WHEN paid_date IS NOT NULL THEN julianday(paid_date) - julianday(invoice_date) END AS days_to_pay FROM fn_ar_invoices WHERE invoice_date <= :as_of",

@@ -3,6 +3,13 @@
 Every change that reaches production is listed here, newest first. Each entry matches a pull request and a tagged
 GitHub release (`vYYYY.MM.DD-N`), so the history can be read on GitHub under *Releases* or *Pull requests*.
 
+## v2026.12.21-12 · Plain names, Building AC Monitoring, a layout per flagship case study
+
+- Owner review: visible project and module names now say what the system does. DataBridge → Data Import & Validation, ReportPilot → Monthly Reporting, FinSight → Finance Dashboard (project: Cash & budget dashboard), Workforce360 → Workforce Analytics, PayFlow → Payroll (project: Payroll & approvals), TimeOps → Attendance & Overtime, DocuFlow → Documents & Approvals (project: Vendor documents & approvals), StockIQ → Inventory (project: Inventory planning), SalesPulse → Sales Dashboard, ServiceTrack → Field Service (project: Field service desk), Studio → Report & dashboard builder, Excel import → Data import & validation, Ledger & procurement → Purchasing & general ledger, Work order to cash → Job billing & payments, Solution Builder → Describe your project. "Pilot" now reads "first project". URLs and demo routes are unchanged.
+- Engineering Support & Services now presents Building AC Monitoring (cassette units: run status, electricity use and estimated cost, unusual patterns, inspection guide) as a Concept, with five Concept modules in the Engineering suite. The job billing demo is no longer shown as the engineering example; it stays under Finance.
+- The four flagship case studies each have their own layout file: HRIS leads with tasks by role, the clinic with the visit-to-claim sequence, the distributor with the order rules, job billing with a transaction trace. Other projects keep the shared layout.
+- Portfolio filters are business areas (HR, Finance, Operations, Sales & distribution, Healthcare, Education, Data & reporting, SQUBECK products); old filter links still open the matching area. The portfolio intro explains the 15 entries, 13 demos, 2 products and 16 demos in all.
+
 ## v2026.12.21-11 · Reimbursements in the HR desk
 
 - New HRIS module, Reimbursement Balance & Request: non-medical benefits (phone and internet, fitness, professional course, work equipment) reach the HR request inbox with their own checks: the plan that follows the employee's grade, fixed-term coverage, receipt age, the yearly balance left, and duplicates. Each request shows the employee's balance this year. Try it under "Reimbursement" in the inbox or submit one yourself. HRIS now runs 23 of its 35 modules.
