@@ -73,7 +73,7 @@
   <header class="ed-label"><span class="ed-num">06</span><h2 id="now-h">Where things stand</h2></header>
   <div class="ed-body">
     {% set sc = catalog.MODULE_STATUS_COUNTS %}
-    <p class="ed-statement">{{ sc.get("Functional Demo", 0) }} of {{ catalog.MODULE_COUNT }} modules run as working demos on this site. The rest are still concepts.</p>
+    <p class="ed-statement">{{ sc.get("Functional Demo", 0) }} of {{ catalog.MODULE_COUNT }} modules run as working demos on this site, and {{ sc.get("Concept", 0) }} are still concepts.</p>
     <p>I build the remaining modules one at a time. A module only moves from Concept to Functional Demo when it works on this site and its tests pass, and the status on every solution page changes with it. This count is read from the same catalog, so it is never edited by hand.</p>
   </div>
 </div></section>
