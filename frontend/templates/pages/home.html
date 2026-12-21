@@ -14,7 +14,7 @@
         <a class="btn btn--primary" href="/portfolio/human-resources-information-system/demo">Open the HR desk demo<span class="disc">{{ icon("arrow-right") }}</span></a>
         <a class="btn btn--secondary" href="/contact">Tell me what is late</a>
       </div>
-      <p class="hero-plain__note">{{ catalog.PROJECTS | selectattr("demo") | list | length }} working demos on this site, all on synthetic data. No client work is published yet.</p>
+      <p class="hero-plain__note">{{ catalog.COUNTS.demos }} working demos on this site, all on synthetic data. No client work is published yet.</p>
     </div>
     <figure class="hero-plain__shot">
       <a href="/portfolio/human-resources-information-system/demo"><img src="{{ catalog.PROJECT_BY_SLUG['human-resources-information-system'].image }}" width="1440" height="900" alt="HR desk demo: request inbox with verification checks" fetchpriority="high"></a>
@@ -120,7 +120,7 @@
   <div class="wrap">
     {{ section_head("05", "Selected work", "Try a demo as the person who does the job", "Each one opens as the screen one role works in every day: an HR desk, a clinic front desk, a wholesale storefront and a finance review queue. I built all of them; the data is synthetic.", id="work-h") }}
     <div class="flagships">{% for slug in catalog.FLAGSHIP_PROJECTS %}{{ flagship_card(catalog.PROJECT_BY_SLUG[slug], catalog.FLAGSHIP_INFO[slug]) }}{% endfor %}</div>
-    <div class="more-row"><a class="btn btn--secondary" href="/portfolio">See all {{ catalog.PORTFOLIO_PROJECTS | length }} projects and {{ catalog.PROJECTS | selectattr("demo") | list | length }} demos<span class="disc">{{ icon("arrow-right") }}</span></a></div>
+    <div class="more-row"><a class="btn btn--secondary" href="/portfolio">See all {{ catalog.COUNTS.portfolio_entries }} projects and {{ catalog.COUNTS.demos }} demos<span class="disc">{{ icon("arrow-right") }}</span></a></div>
   </div>
 </section>
 

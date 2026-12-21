@@ -99,7 +99,7 @@
           <li><a href="/portfolio?category={{ cat | urlencode }}">{{ cat }}<span>{{ n }}</span></a></li>{% endfor %}</ul>
       </div>
       <div class="mega__foot">
-        <a class="link-arrow" href="/portfolio">All {{ catalog.PORTFOLIO_PROJECTS | length }} projects and {{ catalog.PROJECTS | selectattr("demo") | list | length }} working demos {{ icon("arrow-right") }}</a>
+        <a class="link-arrow" href="/portfolio">All {{ catalog.COUNTS.portfolio_entries }} projects and {{ catalog.COUNTS.demos }} working demos {{ icon("arrow-right") }}</a>
         <span class="small muted">Completed work only. Planned modules are listed under Solutions.</span>
       </div>
     </div>
