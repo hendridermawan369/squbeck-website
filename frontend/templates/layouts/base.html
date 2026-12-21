@@ -94,11 +94,11 @@
       </div>
       <div class="mega__col">
         <h3>Browse by category</h3>
-        <ul class="mega__cats">{% for cat in catalog.PORTFOLIO_CATEGORIES %}{% set n = catalog.PROJECTS | selectattr("categories", "contains", cat) | list | length %}
+        <ul class="mega__cats">{% for cat in catalog.PORTFOLIO_CATEGORIES %}{% set n = catalog.PORTFOLIO_PROJECTS | selectattr("categories", "contains", cat) | list | length %}
           <li><a href="/portfolio?category={{ cat | urlencode }}">{{ cat }}<span>{{ n }}</span></a></li>{% endfor %}</ul>
       </div>
       <div class="mega__foot">
-        <a class="link-arrow" href="/portfolio">All {{ catalog.PROJECTS | length }} projects, {{ catalog.PROJECTS | selectattr("demo") | list | length }} with a working demo {{ icon("arrow-right") }}</a>
+        <a class="link-arrow" href="/portfolio">All {{ catalog.PORTFOLIO_PROJECTS | length }} projects and {{ catalog.PROJECTS | selectattr("demo") | list | length }} working demos {{ icon("arrow-right") }}</a>
         <span class="small muted">Completed work only. Planned modules are listed under Solutions.</span>
       </div>
     </div>
@@ -118,7 +118,7 @@
       <div class="mobile-nav__panel">
         <a class="mobile-nav__all" href="/portfolio">All work {{ icon("arrow-right") }}</a>
         <p class="mobile-nav__label">Browse by category</p>
-        <ul class="mobile-nav__rows">{% for cat in catalog.PORTFOLIO_CATEGORIES %}{% set n = catalog.PROJECTS | selectattr("categories", "contains", cat) | list | length %}<li><a href="/portfolio?category={{ cat | urlencode }}">{{ cat }}<span>{{ n }}</span></a></li>{% endfor %}</ul>
+        <ul class="mobile-nav__rows">{% for cat in catalog.PORTFOLIO_CATEGORIES %}{% set n = catalog.PORTFOLIO_PROJECTS | selectattr("categories", "contains", cat) | list | length %}<li><a href="/portfolio?category={{ cat | urlencode }}">{{ cat }}<span>{{ n }}</span></a></li>{% endfor %}</ul>
       </div></details>
     {% for href, label in [("/services","Services"),("/about","About"),("/how-we-work","How We Work"),("/contact","Contact")] %}<a class="mobile-nav__link" href="{{ href }}" {% if path == href %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
     <div class="mobile-nav__cta">

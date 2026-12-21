@@ -17,12 +17,12 @@
 <section class="ed-sec" aria-labelledby="all-h"><div class="wrap">
   <div class="ed-filter">
     <div><h2 id="all-h" class="ed-h2">{{ "All projects" if not active_category else active_category }}</h2>
-      {% set shown = catalog.PROJECTS | selectattr("categories", "contains", active_category) | list if active_category else catalog.PROJECTS %}
+      {% set shown = catalog.PORTFOLIO_PROJECTS | selectattr("categories", "contains", active_category) | list if active_category else catalog.PORTFOLIO_PROJECTS %}
       <p class="ed-count">{{ shown | length }} {{ "project" if shown | length == 1 else "projects" }}{% if active_category %} in {{ active_category }}{% endif %}.</p></div>
     <div class="field"><span class="label sr-only" id="cat-label">Category</span>
       <div class="seg seg--scroll" role="group" aria-labelledby="cat-label" data-portfolio-filter>
-        <a class="btn btn--small {{ 'btn--primary' if not active_category else 'btn--ghost' }}" href="/portfolio" {% if not active_category %}aria-current="true"{% endif %}>All ({{ catalog.PROJECTS | length }})</a>
-        {% for cat in catalog.PORTFOLIO_CATEGORIES %}{% set n = catalog.PROJECTS | selectattr("categories", "contains", cat) | list | length %}
+        <a class="btn btn--small {{ 'btn--primary' if not active_category else 'btn--ghost' }}" href="/portfolio" {% if not active_category %}aria-current="true"{% endif %}>All ({{ catalog.PORTFOLIO_PROJECTS | length }})</a>
+        {% for cat in catalog.PORTFOLIO_CATEGORIES %}{% set n = catalog.PORTFOLIO_PROJECTS | selectattr("categories", "contains", cat) | list | length %}
         <a class="btn btn--small {{ 'btn--primary' if active_category == cat else 'btn--ghost' }}" href="/portfolio?category={{ cat | urlencode }}" {% if active_category == cat %}aria-current="true"{% endif %}>{{ cat }} ({{ n }})</a>
         {% endfor %}
       </div></div>

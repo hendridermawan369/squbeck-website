@@ -3,6 +3,11 @@
 Every change that reaches production is listed here, newest first. Each entry matches a pull request and a tagged
 GitHub release (`vYYYY.MM.DD-N`), so the history can be read on GitHub under *Releases* or *Pull requests*.
 
+## v2026.12.21-4 · One entry for the HR system
+
+- The portfolio lists the Human Resources Information System once. TimeOps (attendance and overtime), PayFlow (payroll) and Training & events now show as modules inside that entry, with links to their demos, instead of as three separate projects. Their demos and case studies stay online, and each case study links back to the HR system.
+- Project counts on the portfolio, menu, home page and the projects API count the HR system once (15 projects, 16 working demos).
+
 ## v2026.12.21-3 · Seven HRIS modules marked as running
 
 - Leave Request, Overtime Request, Claim Form and Request Inbox & My Requests run in the HRIS demo's HR desk (submit, checks, verify, approve, audit trail); Career Report, Manpower Planning & Request and Vacancy run in its Career movements, Manpower plan and Vacancies views. The catalog and the module matrix now say so, with the view as evidence. HRIS: 20 of 35 modules in a functional demo.

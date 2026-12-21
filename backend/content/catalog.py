@@ -555,7 +555,7 @@ PROJECTS = [
     {
         "slug": "human-resources-information-system", "short": "HRIS",
         "title": "Human Resources Information System",
-        "subtitle": "Core HR, time, payroll, claims, talent, recruitment and HR reports in one system with effective-dated history",
+        "subtitle": "Core HR, attendance and overtime, payroll, claims, training and events, talent, recruitment and HR reports in one system with effective-dated history",
         "type": "Independent Demo", "year": 2026, "categories": ["Human Capital Information System", "Dashboard", "SaaS"],
         "suites": ["hris"], "lines": [], "capabilities": ["workforce360", "reportpilot"], "demo": True,
         "image": "/static/img/screens/hris.png",
@@ -1056,6 +1056,20 @@ SUITE_BY_SLUG = {s["slug"]: s for s in SUITES}
 CAP_BY_SLUG = {c["slug"]: c for c in CAPABILITIES}
 LINE_BY_SLUG = {b["slug"]: b for b in BUSINESS_LINES}
 PROJECT_BY_SLUG = {p["slug"]: p for p in PROJECTS}
+# One portfolio entry for the HR system (owner request, 21 Dec 2026). These demos stay online and keep their own case
+# studies, but the portfolio lists them as modules of the HRIS entry instead of as separate projects.
+HRIS_PARTS = ["attendance-and-overtime-engine", "payroll-calculation-and-approval", "training-and-events-hub"]
+_hr = PROJECT_BY_SLUG["human-resources-information-system"]
+_hr["parts"] = HRIS_PARTS
+_hr["built"].append("Three more modules of the same system open as their own working apps: the attendance and overtime engine (TimeOps), "
+                    "payroll with maker-checker approval (PayFlow), and training and company events with seats, tickets and check-in.")
+for _slug in HRIS_PARTS:
+    PROJECT_BY_SLUG[_slug]["part_of"] = _hr["slug"]
+    _hr["categories"] += [x for x in PROJECT_BY_SLUG[_slug]["categories"] if x not in _hr["categories"]]
+    _hr["suites"] += [x for x in PROJECT_BY_SLUG[_slug]["suites"] if x not in _hr["suites"]]
+    _hr["capabilities"] += [x for x in PROJECT_BY_SLUG[_slug]["capabilities"] if x not in _hr["capabilities"]]
+# What the portfolio lists and counts: every project except the modules shown inside another entry.
+PORTFOLIO_PROJECTS = [p for p in PROJECTS if not p.get("part_of")]
 # Flagship demos: four different jobs, shown first on Home, Portfolio and in the menu. The rest stay in the full list.
 # Every line describes the demo as built (synthetic data); none of it is a client claim.
 FLAGSHIP_PROJECTS = ["human-resources-information-system", "clinic-and-pharmacy-operations", "distributor-ordering-portal", "work-order-to-cash-reconciliation"]

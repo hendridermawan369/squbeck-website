@@ -41,5 +41,6 @@
   <div class="ed-meta"><span class="is-status">{{ p.type }}</span><span>{{ p.categories[0] }}</span></div>
   <{{ heading }}><a href="/portfolio/{{ p.slug }}">{{ p.title }}</a></{{ heading }}>
   <p>{{ p.subtitle }}.</p>
+  {% if p.parts %}<ul class="ed-parts" aria-label="Modules of this system">{% for slug in p.parts %}{% set x = catalog.PROJECT_BY_SLUG[slug] %}<li><a href="/portfolio/{{ x.slug }}/demo">{{ x.short }}</a></li>{% endfor %}</ul>{% endif %}
 </article>
 {%- endmacro %}
