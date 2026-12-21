@@ -1,4 +1,6 @@
 {% extends "layouts/base.html" %}
+{# Demo apps, admin and client portal stay in the light theme (dark mode covers the public site). #}
+{% block theme %}{% endblock %}
 {% block header %}{% endblock %}{% block footer %}{% endblock %}
 {% block main_wrap %}
 <main id="main" class="portal-auth"><div class="portal-auth__card" data-invite="{{ token }}">

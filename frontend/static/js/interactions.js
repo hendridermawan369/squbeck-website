@@ -98,9 +98,11 @@
     if (!dlg) {
       dlg = document.createElement("dialog"); dlg.className = "cmdk"; dlg.setAttribute("aria-label", "Search the site");
       dlg.innerHTML = `<div class="cmdk__input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-        <input type="search" placeholder="Search pages, suites, modules, demos…" aria-label="Search" aria-controls="cmdk-list" aria-autocomplete="list"></div>
-        <ul id="cmdk-list" role="listbox"></ul><div class="cmdk__foot"><span><span class="kbd">↑↓</span> move</span><span><span class="kbd">Enter</span> open</span><span><span class="kbd">Esc</span> close</span></div>`;
+        <input type="search" placeholder="Search pages, suites, demos…" aria-label="Search" aria-controls="cmdk-list" aria-autocomplete="list" enterkeyhint="go">
+        <button class="cmdk__close" type="button" aria-label="Close search">Cancel</button></div>
+        <ul id="cmdk-list" role="listbox"></ul><div class="cmdk__foot" aria-hidden="true"><span><span class="kbd">↑↓</span> move</span><span><span class="kbd">Enter</span> open</span><span><span class="kbd">Esc</span> close</span></div>`;
       document.body.append(dlg);
+      $(".cmdk__close", dlg).addEventListener("click", () => dlg.close());
       const input = $("input", dlg), list = $("ul", dlg);
       const render = () => {
         const q = input.value.trim().toLowerCase();
