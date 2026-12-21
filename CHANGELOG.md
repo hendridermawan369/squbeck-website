@@ -3,6 +3,10 @@
 Every change that reaches production is listed here, newest first. Each entry matches a pull request and a tagged
 GitHub release (`vYYYY.MM.DD-N`), so the history can be read on GitHub under *Releases* or *Pull requests*.
 
+## v2026.12.21-11 · Reimbursements in the HR desk
+
+- New HRIS module, Reimbursement Balance & Request: non-medical benefits (phone and internet, fitness, professional course, work equipment) reach the HR request inbox with their own checks: the plan that follows the employee's grade, fixed-term coverage, receipt age, the yearly balance left, and duplicates. Each request shows the employee's balance this year. Try it under "Reimbursement" in the inbox or submit one yourself. HRIS now runs 23 of its 35 modules.
+
 ## v2026.12.21-10 · Fewer words, one card shape
 
 - Every project now uses one card: a rounded frame tinted in the demo's own colour, the name, one tag, one line and an arrow. Portfolio is one grid with the four main demos first, no repeated section.

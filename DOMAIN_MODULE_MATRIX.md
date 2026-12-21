@@ -8,7 +8,7 @@ Status values: **Concept** (Scoped and documented. No working software yet.), **
 
 | Suite | Group | Modules | In Functional Demo | Capabilities | Sample entities |
 |---|---|---|---|---|---|
-| HRIS | People | 35 | 22 | Workforce360, TimeOps, PayFlow, ReportPilot | 41 |
+| HRIS | People | 35 | 23 | Workforce360, TimeOps, PayFlow, ReportPilot | 41 |
 | Purchasing | Business Operations | 9 | 5 | DocuFlow, StockIQ, FinSight | 9 |
 | Logistics | Business Operations | 7 | 3 | StockIQ, DataBridge | 8 |
 | Accounting | Revenue & Finance | 8 | 7 | FinSight, DataBridge, ReportPilot | 13 |
@@ -41,7 +41,7 @@ request → validation → role-based review/approval → execution → exceptio
 
 ## HRIS — Human Resource Information System
 
-*Group:* People · *Status:* 22 of 35 modules in a functional demo
+*Group:* People · *Status:* 23 of 35 modules in a functional demo
 
 Employee records, organization, time, leave, claims, payroll inputs, performance, training and recruitment in one system with effective-dated history.
 
@@ -69,7 +69,7 @@ Employee records, organization, time, leave, claims, payroll inputs, performance
 | Time & Attendance | Attendance Upload & Edit | Functional Demo | /portfolio/attendance-and-overtime-engine/demo#exceptions | Device or spreadsheet import with correction requests. |
 | Time & Attendance | Attendance, Overtime & Status Reports | Functional Demo | /portfolio/attendance-and-overtime-engine/demo#employees | Period reports for supervisors and payroll. |
 | Claims & Loans | Claim Form | Functional Demo | /portfolio/human-resources-information-system/demo#desk | Medical and other claims with receipts. |
-| Claims & Loans | Reimbursement Balance & Request | Concept | – | Limits per plan and position. |
+| Claims & Loans | Reimbursement Balance & Request | Functional Demo | /portfolio/human-resources-information-system/demo#desk | Limits per plan and position. |
 | Claims & Loans | Doctor / Hospital List | Concept | – | Provider reference list. |
 | Claims & Loans | Loan Request, Verification, Upload & Report | Concept | – | Installments that feed payroll deductions. |
 | Compensation & Benefits | Compensation & Benefits | Functional Demo | /portfolio/payroll-calculation-and-approval/demo#register | Components, eligibility and payroll handoff (see PayFlow). |

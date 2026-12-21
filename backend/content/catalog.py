@@ -119,7 +119,7 @@ SUITES: list[dict] = [
                 m("Attendance, Overtime & Status Reports", "Period reports for supervisors and payroll."),
             ]),
             ("Claims & Loans", [m("Claim Form", "Medical and other claims with receipts.", FD, DEMO_HR + "#desk"),
-                                m("Reimbursement Balance & Request", "Limits per plan and position."),
+                                m("Reimbursement Balance & Request", "Limits per plan and position.", FD, DEMO_HR + "#desk"),
                                 m("Doctor / Hospital List", "Provider reference list."),
                                 m("Loan Request, Verification, Upload & Report", "Installments that feed payroll deductions.")]),
             ("Compensation & Benefits", [m("Compensation & Benefits", "Components, eligibility and payroll handoff (see PayFlow).")]),

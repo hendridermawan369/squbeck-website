@@ -78,6 +78,7 @@ body.tone-desk { background: #F1F1EC; }
 .k-claim .inbox__kind, .inbox__kind.k-claim { background: #F0E9FA; color: #5B3B99; }
 .k-change .inbox__kind, .inbox__kind.k-change { background: #E3F4EF; color: #11624F; }
 .k-duty .inbox__kind, .inbox__kind.k-duty { background: #EEE8FB; color: #4B2A97; }
+.k-reimb .inbox__kind, .inbox__kind.k-reimb { background: #FDE9EF; color: #9A2148; }
 .inbox__who { display: flex; justify-content: space-between; gap: 8px; min-width: 0; }
 .inbox__who strong { font-size: .9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .inbox__who small { color: var(--text-2); font-size: .74rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -420,3 +421,12 @@ body.tone-ledger { background: #EEF0EE; }
 }
 @media (max-width: 900px) { .req { min-height: 0; } .req__empty, .trace .req__empty { min-height: 140px; } }
 @media (max-width: 700px) { .tabnav .branch-pick select { max-width: 150px; font-size: .8rem; } }
+
+.req__bal { margin-top: 10px; border: 1px solid var(--line, #E3E3DD); border-radius: 14px; padding: 10px 12px; overflow-x: auto; }
+.req__bal p { margin: 0 0 6px; font-size: .82rem; color: var(--text-2); }
+.req__bal table { width: 100%; border-collapse: collapse; font-size: .8rem; font-variant-numeric: tabular-nums; }
+.req__bal th, .req__bal td { padding: 4px 6px; text-align: right; border-top: 1px solid var(--line, #E3E3DD); white-space: nowrap; }
+.req__bal th[scope="row"], .req__bal thead th:first-child { text-align: left; font-weight: 500; }
+.req__bal thead th { border-top: 0; color: var(--text-2); font-weight: 500; }
+.req__bal td[colspan] { text-align: left; color: var(--text-2); }
+.req__bal tr.is-this { background: color-mix(in srgb, var(--brand, #2F6B4F) 10%, transparent); }

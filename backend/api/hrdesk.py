@@ -12,6 +12,7 @@ Workflow (documented in BUSINESS_RULES.md, "HR request desk"):
 
 Employee data change requests (Employee Request module) go through the same workflow with their own checks.
 On duty requests (business travel and field duty: request, declaration after the trip, cancellation) do too.
+Reimbursement requests (non-medical benefits with a yearly limit per plan and position) do too.
 """
 from __future__ import annotations
 
@@ -364,6 +365,92 @@ def duty_checks(r: dict, emp: dict) -> list[dict]:
         out.append(check("U10", "Advance recovered", "pass", f"USD {r['advance']:,.2f} advance is deducted in the next payroll unless the employee returns it first."))
     return out
 
+# --------------------------------------------------------------------------- reimbursement (benefit plans by grade, yearly limits)
+# Illustrative plans, USD a year. The plan follows the grade; fixed-term staff get the phone and internet benefit only.
+REIMB_PLANS = {"Staff": ("G1", "G2", "G3"), "Senior": ("G4", "G5", "G6"), "Manager": ("G7", "G8", "G9")}
+REIMB_LIMITS = {"Phone & internet": {"Staff": 120.0, "Senior": 180.0, "Manager": 300.0},
+                "Fitness": {"Staff": 150.0, "Senior": 200.0, "Manager": 300.0},
+                "Professional course": {"Staff": 300.0, "Senior": 600.0, "Manager": 1200.0},
+                "Work equipment": {"Staff": 100.0, "Senior": 150.0, "Manager": 250.0}}
+REIMB_FIXED_TERM = ("Phone & internet",)
+REIMB_RECEIPT_DAYS = 60          # a receipt older than this is refused
+REIMB_TYPES = list(REIMB_LIMITS)
+# (type, amount, receipt age in days, receipt attached)
+REIMB_PLAN = [("Phone & internet", 28.0, 6, True), ("Fitness", 95.0, 12, True), ("Professional course", 450.0, 20, True),
+              ("Work equipment", 64.5, 3, True), ("Phone & internet", 28.0, 9, True), ("Fitness", 60.0, 75, True),
+              ("Professional course", 260.0, 15, False), ("Work equipment", 180.0, 8, True), ("Fitness", 40.0, 4, True),
+              ("Phone & internet", 31.0, 2, True)]
+
+
+def reimb_plan(emp: dict) -> str:
+    return next((k for k, grades in REIMB_PLANS.items() if emp["grade"] in grades), "Staff")
+
+
+def reimb_used(employee_id: str, rtype: str, limit: float) -> float:
+    """Synthetic amount already paid this year for one benefit (stable per employee and type)."""
+    seed = zlib.crc32(f"{employee_id}:{rtype}".encode())
+    return round(limit * ((seed % 9) / 10), 2)
+
+
+def reimb_balance(emp: dict) -> list[dict]:
+    plan, fixed = reimb_plan(emp), emp["employment_type"] == "Fixed Term"
+    out = []
+    for t in REIMB_TYPES:
+        covered = not fixed or t in REIMB_FIXED_TERM
+        limit = REIMB_LIMITS[t][plan] if covered else 0.0
+        used = reimb_used(emp["employee_id"], t, limit) if covered else 0.0
+        out.append({"type": t, "covered": covered, "limit": limit, "used": used, "left": round(limit - used, 2)})
+    return out
+
+
+@lru_cache(maxsize=1)
+def reimb_requests() -> list[dict]:
+    """Ten synthetic reimbursement requests from the employee portal (stable)."""
+    t = today()
+    active = sorted((e for e in demos._employees() if demos.active_on(e, t)), key=lambda e: e["employee_id"])
+    perm = [e for e in active if e["employment_type"] == "Permanent"]
+    fixed = [e for e in active if e["employment_type"] == "Fixed Term"]
+    out = []
+    for i, (rtype, amount, age, receipt) in enumerate(REIMB_PLAN):
+        emp = (fixed if i == 8 else perm)[(i * 613 + 57) % len(fixed if i == 8 else perm)]
+        if i == 4:      # the same phone bill sent twice by one employee: the inbox holds one duplicate to catch
+            emp = perm[57 % len(perm)]
+        rid = f"RB-2609-{i + 1:03d}"
+        submitted = t - timedelta(days=(i * 3) % 11)
+        out.append({"request_id": rid, "employee_id": emp["employee_id"], "type": rtype, "amount": amount,
+                    "receipt_date": (submitted - timedelta(days=age)).isoformat(), "submitted_date": submitted.isoformat(), "receipt": receipt})
+    return out
+
+
+def reimb_checks(r: dict, emp: dict) -> list[dict]:
+    out = []
+    ok = demos.active_on(emp, _d(r["receipt_date"])) and demos.active_on(emp, _d(r["submitted_date"]))
+    out.append(check("R1", "Employed on the receipt date", "pass" if ok else "fail", "Checked against join and separation dates." if ok else "Not employed when the cost was made."))
+    bal = {b["type"]: b for b in reimb_balance(emp)}[r["type"]]
+    plan = reimb_plan(emp)
+    out.append(check("R2", "Covered by the employee's plan", "pass" if bal["covered"] else "fail",
+                     f"{plan} plan ({emp['grade']}) covers {r['type'].lower()} up to USD {bal['limit']:,.0f} a year." if bal["covered"]
+                     else f"Fixed-term staff are covered for {', '.join(x.lower() for x in REIMB_FIXED_TERM)} only."))
+    age = (_d(r["submitted_date"]) - _d(r["receipt_date"])).days
+    if not r["receipt"]:
+        out.append(check("R3", "Receipt attached and recent", "fail", "No receipt attached: return to the employee."))
+    else:
+        out.append(check("R3", "Receipt attached and recent", "pass" if age <= REIMB_RECEIPT_DAYS else "fail",
+                         f"Receipt dated {r['receipt_date']}, {age} day(s) before the request." +
+                         ("" if age <= REIMB_RECEIPT_DAYS else f" Older than {REIMB_RECEIPT_DAYS} days: the plan does not pay it.")))
+    if bal["covered"]:
+        left = max(bal["left"], 0)
+        out.append(check("R4", "Within the yearly balance", "pass" if r["amount"] <= left + 0.005 else "warn",
+                         f"USD {bal['used']:,.2f} of USD {bal['limit']:,.0f} used, USD {left:,.2f} left; this request is USD {r['amount']:,.2f}." +
+                         ("" if r["amount"] <= left + 0.005 else f" Only USD {left:,.2f} can be paid.")))
+    dup = [x for x in reimb_requests() if x["request_id"] != r["request_id"] and x["employee_id"] == r["employee_id"] and x["type"] == r["type"]
+           and abs(x["amount"] - r["amount"]) < 0.01 and abs((_d(x["receipt_date"]) - _d(r["receipt_date"])).days) <= 31]
+    older = [x for x in dup if (x["submitted_date"], x["request_id"]) < (r["submitted_date"], r["request_id"])]
+    out.append(check("R5", "Not a duplicate", "warn" if dup else "pass",
+                     (f"Same amount as {dup[0]['request_id']} for the same month." + (" Pay only one." if older else "")) if dup else "No similar request this month."))
+    return out
+
+
 def item(kind: str, r: dict) -> dict | None:
     emp = hris.emp_index().get(r["employee_id"])
     if not emp:
@@ -390,6 +477,12 @@ def item(kind: str, r: dict) -> dict | None:
              "summary": f"{r['destination']} · {r['start_date']} to {r['end_date']} · {money}", "stage": r["stage"], "destination": r["destination"],
              "purpose": r["purpose"], "start_date": r["start_date"], "end_date": r["end_date"], "advance": r["advance"],
              "origin": "From the travel desk"}
+    elif kind == "reimb":
+        checks = reimb_checks(r, emp)
+        x = {**base, "id": r["request_id"], "kind": "reimb", "type": f"Reimbursement: {r['type'].lower()}", "submitted": r["submitted_date"],
+             "summary": f"USD {r['amount']:,.2f} · receipt {r['receipt_date']}", "amount": r["amount"], "benefit": r["type"],
+             "plan": f"{reimb_plan(emp)} plan ({emp['grade']}, {emp['employment_type'].lower()})", "balance": reimb_balance(emp),
+             "origin": "From employee portal"}
     else:
         checks = claim_checks(r, emp)
         x = {**base, "id": r["claim_id"], "kind": "claim", "type": f"{r['category']} claim", "submitted": r["claim_date"],
@@ -410,7 +503,7 @@ def inbox_items() -> list[dict]:
                 key=lambda r: (r["work_date"], r["claim_id"]), reverse=True)[:20]
     cl = sorted((r for r in hris.table("hr_claims") if r["status"] in ("Submitted", "Needs receipt") and r["claim_date"] >= since),
                 key=lambda r: r["claim_date"], reverse=True)[:14]
-    out = [item("leave", r) for r in leave] + [item("overtime", r) for r in ot] + [item("claim", r) for r in cl] + [item("change", r) for r in change_requests()] + [item("duty", r) for r in duty_requests()]
+    out = [item("leave", r) for r in leave] + [item("overtime", r) for r in ot] + [item("claim", r) for r in cl] + [item("change", r) for r in change_requests()] + [item("duty", r) for r in duty_requests()] + [item("reimb", r) for r in reimb_requests()]
     return sorted([x for x in out if x], key=lambda x: (x["submitted"], x["id"]), reverse=True)
 
 
@@ -422,7 +515,7 @@ def backlog_counts() -> dict:
 
 
 @router.get("/inbox")
-def inbox(kind: str | None = Query(None, pattern="^(leave|overtime|claim|change|duty)$")):
+def inbox(kind: str | None = Query(None, pattern="^(leave|overtime|claim|change|duty|reimb)$")):
     items = inbox_items()
     if kind:
         items = [x for x in items if x["kind"] == kind]
@@ -520,7 +613,7 @@ def act(request_id: str, body: ActionIn):
 class NewRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     employee_id: str = Field(max_length=12)
-    kind: Literal["leave", "overtime", "claim", "change", "duty"]
+    kind: Literal["leave", "overtime", "claim", "change", "duty", "reimb"]
     leave_type: Literal["Annual leave", "Sick leave", "Marriage leave", "Bereavement leave"] = "Annual leave"
     start_date: date | None = None
     days: int = Field(1, ge=1, le=30)
@@ -531,6 +624,7 @@ class NewRequest(BaseModel):
     document: bool = True
     destination: Literal["Surabaya plant", "Medan site", "Balikpapan site", "Semarang branch", "Makassar office", "Jakarta HQ"] = "Surabaya plant"
     advance: float | None = Field(None, ge=0, le=5000)
+    benefit: Literal["Phone & internet", "Fitness", "Professional course", "Work equipment"] = "Phone & internet"
     field: Literal["Home address", "Mobile phone", "Emergency contact", "Marital status", "Dependants", "Education level", "Job title", "Department"] = "Home address"
 
 
@@ -567,6 +661,9 @@ def new_request(body: NewRequest):
         x = item("duty", {"request_id": rid, "employee_id": body.employee_id, "stage": "Request", "destination": body.destination, "purpose": "Typed in this demo",
                           "start_date": start.isoformat(), "end_date": (start + timedelta(days=body.days - 1)).isoformat(), "days": body.days,
                           "advance": round(allowed if body.advance is None else body.advance, 2), "allowed": allowed, "submitted_date": t.isoformat(), "receipts": True})
+    elif body.kind == "reimb":
+        x = item("reimb", {"request_id": rid, "employee_id": body.employee_id, "type": body.benefit, "amount": round(body.amount, 2),
+                           "receipt_date": (t - timedelta(days=2)).isoformat(), "submitted_date": t.isoformat(), "receipt": body.document})
     else:
         x = item("claim", {"claim_id": rid, "employee_id": body.employee_id, "category": body.category, "claim_date": t.isoformat(),
                            "amount": round(body.amount, 2), "approved_amount": None, "status": "Submitted" if body.document else "Needs receipt"})
@@ -592,3 +689,13 @@ def sample_employees():
             e = idx[b["employee_id"]]
             picks.append({"employee_id": e["employee_id"], "full_name": e["full_name"], "department": e["department"], "available_days": b["available_days"]})
     return {"items": picks}
+
+
+@router.get("/reimbursement-balance/{employee_id}")
+def reimbursement_balance(employee_id: str):
+    """Reimbursement Balance: the employee's plan and what is left of each yearly benefit limit."""
+    emp = hris.emp_index().get(employee_id)
+    if not emp:
+        raise HTTPException(404, "Employee not found.")
+    return {"employee_id": employee_id, "full_name": emp["full_name"], "grade": emp["grade"], "employment_type": emp["employment_type"],
+            "plan": reimb_plan(emp), "year": today().year, "items": reimb_balance(emp)}

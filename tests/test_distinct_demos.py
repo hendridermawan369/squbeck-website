@@ -10,7 +10,7 @@ HD = "/api/v1/demos/hr-desk"
 # --------------------------------------------------------------------------- HR desk
 def test_inbox_items_carry_server_checks_and_sla(client):
     d = client.get(f"{HD}/inbox").json()
-    assert d["items"] and {x["kind"] for x in d["items"]} == {"leave", "overtime", "claim", "change", "duty"}
+    assert d["items"] and {x["kind"] for x in d["items"]} == {"leave", "overtime", "claim", "change", "duty", "reimb"}
     for x in d["items"]:
         assert x["checks"] and x["blocking"] == any(c["result"] == "fail" for c in x["checks"])
         assert x["due"] in ("Overdue", "Due today") or x["due"].startswith("Due in")
@@ -234,3 +234,27 @@ def test_on_duty_trips_are_checked_before_the_travel_order(client):
     assert ok["kind"] == "duty" and ok["advance"] == 255.0 and not ok["blocking"]      # 3 x 45 + 2 nights x 60
     over = client.post(f"{HD}/requests", json={"employee_id": emp, "kind": "duty", "destination": "Medan site", "days": 3, "advance": 400}).json()
     assert {c["code"]: c["result"] for c in over["checks"]}["U5"] == "fail"
+
+
+def test_reimbursements_are_checked_against_the_plan_and_balance(client):
+    """Reimbursement Balance & Request: the plan follows the grade, each benefit has a yearly limit."""
+    items = client.get(f"{HD}/inbox", params={"kind": "reimb"}).json()["items"]
+    assert len(items) == 10
+    by = {x["id"]: {c["code"]: c["result"] for c in x["checks"]} for x in items}
+    assert by["RB-2609-009"]["R2"] == "fail"                                   # fixed-term: phone & internet only
+    assert by["RB-2609-006"]["R3"] == "fail" and by["RB-2609-007"]["R3"] == "fail"   # old receipt, no receipt
+    assert by["RB-2609-003"]["R4"] == "warn"                                   # above what is left this year
+    assert by["RB-2609-001"]["R5"] == "warn" and by["RB-2609-005"]["R5"] == "warn"   # same phone bill twice
+    for x in items:
+        assert len(x["balance"]) == 4 and x["benefit"] in {b["type"] for b in x["balance"]}
+    blocked = act(client, "RB-2609-009", action="verify", state="Submitted", actor_role="HR administrator", blocking=False)
+    assert blocked.status_code == 409
+    emp = items[0]["employee_id"]
+    bal = client.get(f"{HD}/reimbursement-balance/{emp}").json()
+    assert bal["plan"] in ("Staff", "Senior", "Manager") and {b["type"] for b in bal["items"]} == {"Phone & internet", "Fitness", "Professional course", "Work equipment"}
+    assert all(round(b["limit"] - b["used"], 2) == b["left"] for b in bal["items"])
+    assert client.get(f"{HD}/reimbursement-balance/NOPE").status_code == 404
+    ok = client.post(f"{HD}/requests", json={"employee_id": emp, "kind": "reimb", "benefit": "Phone & internet", "amount": 1}).json()
+    assert ok["kind"] == "reimb" and not ok["blocking"]
+    none = client.post(f"{HD}/requests", json={"employee_id": emp, "kind": "reimb", "benefit": "Fitness", "amount": 20, "document": False}).json()
+    assert {c["code"]: c["result"] for c in none["checks"]}["R3"] == "fail" and none["blocking"]
