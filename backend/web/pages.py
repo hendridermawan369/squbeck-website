@@ -33,8 +33,8 @@ templates.env.tests["contains"] = lambda seq, item: item in (seq or [])
 router = APIRouter(include_in_schema=False)
 
 PAGES = {  # path -> (template, title, description)
-    "/": ("pages/home.html", None, "SQUBECK builds modular B2B software that connects operations, finance and reporting. Start with one workflow and add modules as needs grow."),
-    "/about": ("pages/about.html", "About", "SQUBECK is an independent B2B software studio. How we work, what we build and what we will not claim."),
+    "/": ("pages/home.html", None, "Hendri builds small, tested systems for the work between the spreadsheet and the report. It starts with one workflow that is late today."),
+    "/about": ("pages/about.html", "About", "SQUBECK is Hendri's one-person software studio: who builds it, how the work is done, and what the site will not claim."),
     "/services": ("pages/services.html", "Services", "Discovery and paid pilots, custom applications, integration, dashboards, report automation and support."),
     "/solutions": ("pages/solutions.html", "Solutions", "Four business lines, 17 business suites and ten reusable capabilities, each with its real implementation status."),
     "/portfolio": ("pages/portfolio.html", "Portfolio", "Completed work only: independent demo projects with synthetic data, with working demos where they exist."),

@@ -1133,3 +1133,5 @@ def module_catalog() -> list[dict]:
 
 MODULE_IDS = {x["id"] for x in module_catalog()}
 MODULE_COUNT = sum(len(suite_modules(s)) for s in SUITES)
+# How many modules sit at each status today (shown on the About page, so it always matches the catalog)
+MODULE_STATUS_COUNTS = {st: sum(1 for s in SUITES for mod in suite_modules(s) if mod["status"] == st) for st in STATUSES}

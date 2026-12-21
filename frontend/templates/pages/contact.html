@@ -6,14 +6,14 @@
 <section class="page-head page-head--short"><div class="wrap">
   {{ crumbs([("Contact", None)]) }}
   <span class="eyebrow">Start a conversation</span>
-  <h1>Tell us where the work gets stuck</h1>
+  <h1>Tell me where the work gets stuck</h1>
   <p class="lead">Four fields and a few sentences are enough. You get a reference number on screen and a reply by email. No module lists, no pricing forms.</p>
 </div></section>
 <section class="section section--tight"><div class="wrap contact-grid">
   <div>
     {% if not settings.storage_ready %}<div class="alert alert--error" role="alert">Inquiry storage is not configured on this deployment, so the form cannot save submissions right now.</div>{% endif %}
     {% if ctx_project %}<div class="ctx-card"><img src="{{ ctx_project.image }}" alt="" width="144" height="90" loading="lazy">
-      <div><span class="eyebrow">You came from</span><strong>{{ ctx_project.title }}</strong><p class="small">{{ ctx_project.type }} · synthetic data. Your message will mention it, so we can reply about a system like this one.</p></div></div>{% endif %}
+      <div><span class="eyebrow">You came from</span><strong>{{ ctx_project.title }}</strong><p class="small">{{ ctx_project.type }} · synthetic data. Your message will mention it, so I can reply about a system like this one.</p></div></div>{% endif %}
     <div data-result aria-live="polite"></div>
     <form id="contact-form" class="contact-form" novalidate data-contact-form>
       <input type="hidden" name="project" value="{{ ctx_project.slug if ctx_project else '' }}">
@@ -44,7 +44,7 @@
         <li><strong>A scoped proposal.</strong> If there is a fit, a fixed-scope paid pilot on one workflow (see <a href="/how-we-work#pilot">what a pilot includes</a>).</li>
       </ol>
       {% if settings.contact_email %}<p class="small">Prefer email? <a href="mailto:{{ settings.contact_email }}">{{ settings.contact_email }}</a></p>{% endif %}
-      {% if settings.whatsapp_number %}<p class="small">Prefer WhatsApp? <a href="https://wa.me/{{ settings.whatsapp_number }}?text={{ 'Hello SQUBECK, I would like to discuss a workflow.' | urlencode }}" target="_blank" rel="noopener">Chat with us on WhatsApp</a></p>{% endif %}
+      {% if settings.whatsapp_number %}<p class="small">Prefer WhatsApp? <a href="https://wa.me/{{ settings.whatsapp_number }}?text={{ 'Hello SQUBECK, I would like to discuss a workflow.' | urlencode }}" target="_blank" rel="noopener">Chat with me on WhatsApp</a></p>{% endif %}
     </div>
   </aside>
 </div></section>
