@@ -236,3 +236,5 @@ html[data-theme="dark"] .wk__go { background: var(--lime); color: var(--on-lime,
   .wk__head h2, .wk__head h3 { font-size: 1.25rem; }
 }
 .wk > p { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.section-head > div:only-child { grid-column: 1 / -1; }
+.section-head h2 { max-width: 24ch; }
