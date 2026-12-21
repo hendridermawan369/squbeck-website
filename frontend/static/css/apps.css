@@ -77,6 +77,7 @@ body.tone-desk { background: #F1F1EC; }
 .k-overtime .inbox__kind, .inbox__kind.k-overtime { background: #FFF1DC; color: #8A4B05; }
 .k-claim .inbox__kind, .inbox__kind.k-claim { background: #F0E9FA; color: #5B3B99; }
 .k-change .inbox__kind, .inbox__kind.k-change { background: #E3F4EF; color: #11624F; }
+.k-duty .inbox__kind, .inbox__kind.k-duty { background: #EEE8FB; color: #4B2A97; }
 .inbox__who { display: flex; justify-content: space-between; gap: 8px; min-width: 0; }
 .inbox__who strong { font-size: .9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .inbox__who small { color: var(--text-2); font-size: .74rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

@@ -113,7 +113,7 @@ SUITES: list[dict] = [
                 m("Leave Request", "Requests validated against policy and balance.", FD, DEMO_HR + "#desk"),
                 m("Leave Balance Maintenance", "Entitlement, accrual, carry-forward, expiry and reserved days.", FD, DEMO_HR),
                 m("Overtime Request", "Pre-approved overtime with configurable rules.", FD, DEMO_HR + "#desk"),
-                m("On Duty Request / Declaration / Cancellation", "Business travel and field duty."),
+                m("On Duty Request / Declaration / Cancellation", "Business travel and field duty.", FD, DEMO_HR + "#desk"),
                 m("Shift Group & Schedule", "Shift patterns, cross-midnight shifts and calendars."),
                 m("Attendance Upload & Edit", "Device or spreadsheet import with correction requests."),
                 m("Attendance, Overtime & Status Reports", "Period reports for supervisors and payroll."),

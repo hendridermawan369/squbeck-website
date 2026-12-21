@@ -8,7 +8,7 @@
   if (!$("[data-app]") || !$("[data-inbox]")) return;
   const API = "/api/v1/demos/hr-desk", S = D.session("sqb-hr-desk");
   const st = { items: [], kind: "", q: "", sel: null, role: S.get().role || "HR administrator", asOf: null };
-  const KIND = { leave: "Leave", overtime: "Overtime", claim: "Claim", change: "Data" };
+  const KIND = { leave: "Leave", overtime: "Overtime", claim: "Claim", change: "Data", duty: "Duty" };
   const ICON = { pass: "✓", warn: "!", fail: "✕" };
 
   const flow = () => S.get().flow || {};                    // id -> {state, verified_by_role, events: []}
@@ -75,7 +75,9 @@
       actions = `<div class="handoff"><p>Waiting for the <strong>${who}</strong>.</p><button class="btn btn--secondary btn--small" type="button" data-switch-role="${who}">Act as ${who}</button></div>`;
     } else {
       const outcome = s === "Approved" ? (x.kind === "leave" ? "Balance updated and the calendar blocked." : x.kind === "overtime" ? "Sent to this month's payroll input."
-        : x.kind === "change" ? `${x.field} updated on the employee record from today; the old value stays in its history.` : "Queued for reimbursement with payroll.") : "The employee sees the reason in the portal.";
+        : x.kind === "change" ? `${x.field} updated on the employee record from today; the old value stays in its history.`
+        : x.kind === "duty" ? (x.stage === "Request" ? "Travel order issued; the advance goes to the next payroll run." : x.stage === "Declaration" ? "Trip settled against the advance in the next payroll." : "Trip cancelled; the advance is recovered in the next payroll.")
+        : "Queued for reimbursement with payroll.") : "The employee sees the reason in the portal.";
       actions = `<div class="handoff handoff--done"><p><strong>${esc(s)}.</strong> ${outcome}</p></div>`;
     }
     box.innerHTML = `<header class="req__head"><span class="avatar" aria-hidden="true">${esc(x.full_name.split(" ").map((w) => w[0]).slice(0, 2).join(""))}</span>
@@ -165,6 +167,7 @@
     if (f.kind === "overtime") Object.assign(body, { hours: Number(f.hours), day_type: f.day_type });
     if (f.kind === "claim") Object.assign(body, { category: f.category, amount: Number(f.amount) });
     if (f.kind === "change") Object.assign(body, { field: f.field });
+    if (f.kind === "duty") Object.assign(body, { destination: f.destination, days: Number(f.duty_days), ...(f.advance ? { advance: Number(f.advance) } : {}) });
     try {
       const x = await api(`${API}/requests`, { method: "POST", body: JSON.stringify(body) });
       x.id = `${x.id}-${Date.now().toString(36).slice(-4).toUpperCase()}`;

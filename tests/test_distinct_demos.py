@@ -10,7 +10,7 @@ HD = "/api/v1/demos/hr-desk"
 # --------------------------------------------------------------------------- HR desk
 def test_inbox_items_carry_server_checks_and_sla(client):
     d = client.get(f"{HD}/inbox").json()
-    assert d["items"] and {x["kind"] for x in d["items"]} == {"leave", "overtime", "claim", "change"}
+    assert d["items"] and {x["kind"] for x in d["items"]} == {"leave", "overtime", "claim", "change", "duty"}
     for x in d["items"]:
         assert x["checks"] and x["blocking"] == any(c["result"] == "fail" for c in x["checks"])
         assert x["due"] in ("Overdue", "Due today") or x["due"].startswith("Due in")
@@ -212,3 +212,25 @@ def test_employee_data_changes_are_checked_before_the_record_changes(client):
     assert typed["kind"] == "change" and {c["code"]: c["result"] for c in typed["checks"]}["D3"] == "fail"
     ok = client.post(f"{HD}/requests", json={"employee_id": emp, "kind": "change", "field": "Mobile phone"}).json()
     assert not ok["blocking"]
+
+
+def test_on_duty_trips_are_checked_before_the_travel_order(client):
+    """On Duty module: requests before the trip, declarations after it and cancellations, each with its own checks."""
+    items = client.get(f"{HD}/inbox", params={"kind": "duty"}).json()["items"]
+    assert len(items) == 10 and {x["stage"] for x in items} == {"Request", "Declaration", "Cancellation"}
+    by = {x["id"]: {c["code"]: c["result"] for c in x["checks"]} for x in items}
+    assert by["OD-2609-003"]["U5"] == "fail"                                   # advance above policy
+    assert by["OD-2609-004"]["U4"] == "fail" and by["OD-2609-001"]["U4"] == "warn"   # same engineer booked twice
+    assert by["OD-2609-002"]["U2"] == "warn"                                   # short notice
+    assert by["OD-2609-008"]["U7"] == "fail"                                   # declaration without receipts
+    assert by["OD-2609-007"]["U6"] == "warn"                                   # declared late
+    assert by["OD-2609-010"]["U9"] == "warn" and by["OD-2609-009"]["U9"] == "pass"
+    blocked = act(client, "OD-2609-003", action="verify", state="Submitted", actor_role="HR administrator", blocking=False)
+    assert blocked.status_code == 409
+    clean = next(x for x in items if not x["blocking"])
+    assert act(client, clean["id"], action="verify", state="Submitted", actor_role="HR administrator").json()["state"] == "Verified"
+    emp = client.get(f"{HD}/sample-employees").json()["items"][0]["employee_id"]
+    ok = client.post(f"{HD}/requests", json={"employee_id": emp, "kind": "duty", "destination": "Medan site", "days": 3}).json()
+    assert ok["kind"] == "duty" and ok["advance"] == 255.0 and not ok["blocking"]      # 3 x 45 + 2 nights x 60
+    over = client.post(f"{HD}/requests", json={"employee_id": emp, "kind": "duty", "destination": "Medan site", "days": 3, "advance": 400}).json()
+    assert {c["code"]: c["result"] for c in over["checks"]}["U5"] == "fail"
