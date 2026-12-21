@@ -21,7 +21,7 @@ BRANDS = {
     "attendance-and-overtime-engine":        ("#0369A1", "dark", "sharp", "tint", "cool"),     # sky
     "school-fee-collection":                 ("#BE185D", "tint", "round", "solid", "warm"),    # rose
     "clinic-and-pharmacy-operations":        ("#0E7490", "plain", "sharp", "outline", "white"),  # cyan
-    "finance-cash-and-budget-insight":       ("#1D4ED8", "dark", "sharp", "outline", "cool"),  # blue
+    "finance-cash-and-budget-insight":       ("#1D4ED8", "plain", "sharp", "outline", "cool"),  # blue
     "payroll-calculation-and-approval":      ("#7E22CE", "tint", "sharp", "solid", "white"),   # purple
     "field-service-sla-tracking":            ("#B42318", "dark", "round", "outline", "warm"),  # red
     "multi-warehouse-inventory-planning":    ("#B45309", "plain", "sharp", "solid", "warm"),   # amber
@@ -83,7 +83,9 @@ html[data-theme="dark"] [class*="brand-"] :is(.ed-tile__media, .ed-feature__medi
             out.append(f"body.brand-{slug} .sidebar {{ background: {soft}; border-right-color: {tint2}; }}")
             out.append(f"body.brand-{slug} .nav-item[aria-current=\"page\"] {{ background: #fff; box-shadow: inset 0 0 0 1px {tint2}; color: {deep}; }}")
         if shape == "sharp":
-            out.append(f"body.brand-{slug} :is(.tile, .card, .bill, .desk-strip, .inbox, .req, .checks li, .sidebar__user, .guide, .dropzone, .popover) {{ border-radius: 8px; }}")
+            out.append(f"body.app-body.brand-{slug} {{ --r-md: 6px; --r-lg: 8px; --r-xl: 10px; }}")
+            out.append(f"body.brand-{slug} .app-content :is(div, section, article, li, aside, form, details, figure)[class]:not(.meter):not(.liquid__blob) {{ border-radius: 6px; }}")
+            out.append(f"body.brand-{slug} :is(.tile, .card, .bill, .desk-strip, .inbox, .req, .checks li, .sidebar__user, .guide, .dropzone, .popover) {{ border-radius: 6px; }}")
             out.append(f"body.brand-{slug} :is(.btn, .date-chip, .liquid, .seg) {{ border-radius: 8px; }}")
             out.append(f"body.brand-{slug} .nav-item, body.brand-{slug} .nav-group > button {{ border-radius: 6px; }}")
         if key == "solid":

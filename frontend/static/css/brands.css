@@ -45,14 +45,18 @@ body.brand-work-order-to-cash-reconciliation .nav-item[aria-current="page"] { ba
 body.brand-work-order-to-cash-reconciliation .nav-item .count { background: #A6A0EE; color: #1A1551; }
 body.brand-work-order-to-cash-reconciliation .sidebar__user { border-color: rgba(255,255,255,.16); }
 body.brand-work-order-to-cash-reconciliation .sidebar__brand img { filter: brightness(0) invert(1); }
-body.brand-work-order-to-cash-reconciliation :is(.tile, .card, .bill, .desk-strip, .inbox, .req, .checks li, .sidebar__user, .guide, .dropzone, .popover) { border-radius: 8px; }
+body.app-body.brand-work-order-to-cash-reconciliation { --r-md: 6px; --r-lg: 8px; --r-xl: 10px; }
+body.brand-work-order-to-cash-reconciliation .app-content :is(div, section, article, li, aside, form, details, figure)[class]:not(.meter):not(.liquid__blob) { border-radius: 6px; }
+body.brand-work-order-to-cash-reconciliation :is(.tile, .card, .bill, .desk-strip, .inbox, .req, .checks li, .sidebar__user, .guide, .dropzone, .popover) { border-radius: 6px; }
 body.brand-work-order-to-cash-reconciliation :is(.btn, .date-chip, .liquid, .seg) { border-radius: 8px; }
 body.brand-work-order-to-cash-reconciliation .nav-item, body.brand-work-order-to-cash-reconciliation .nav-group > button { border-radius: 6px; }
 body.brand-work-order-to-cash-reconciliation .tile--lime { background: #4338CA; border-color: #4338CA; color: #fff; }
 body.brand-work-order-to-cash-reconciliation .tile--lime :is(.tile__label, .tile__value, .tile__sub) { color: #fff; }
 body.app-body.brand-databridge-excel-import { --forest: #395B0B; --forest-2: #4D7C0F; --lime: #CCEEA0; --lime-2: #E3F4CD; --lime-soft: #F6FBEF; --bar-lime: #CCEEA0; --bar-forest: #4D7C0F; --petrol: #4D7C0F; --petrol-tint: #F6FBEF; --brand-deep: #395B0B; --chart-main: #4D7C0F; --chart-soft: #CCEEA0; background: #F7F7F5; }
 body.app-body.brand-databridge-excel-import { --side: plain; }
-body.brand-databridge-excel-import :is(.tile, .card, .bill, .desk-strip, .inbox, .req, .checks li, .sidebar__user, .guide, .dropzone, .popover) { border-radius: 8px; }
+body.app-body.brand-databridge-excel-import { --r-md: 6px; --r-lg: 8px; --r-xl: 10px; }
+body.brand-databridge-excel-import .app-content :is(div, section, article, li, aside, form, details, figure)[class]:not(.meter):not(.liquid__blob) { border-radius: 6px; }
+body.brand-databridge-excel-import :is(.tile, .card, .bill, .desk-strip, .inbox, .req, .checks li, .sidebar__user, .guide, .dropzone, .popover) { border-radius: 6px; }
 body.brand-databridge-excel-import :is(.btn, .date-chip, .liquid, .seg) { border-radius: 8px; }
 body.brand-databridge-excel-import .nav-item, body.brand-databridge-excel-import .nav-group > button { border-radius: 6px; }
 body.brand-databridge-excel-import .tile--lime { background: #fff; border: 1px solid #4D7C0F; box-shadow: inset 0 3px 0 #4D7C0F; }
@@ -80,7 +84,9 @@ body.brand-attendance-and-overtime-engine .nav-item[aria-current="page"] { backg
 body.brand-attendance-and-overtime-engine .nav-item .count { background: #A0D2EE; color: #024164; }
 body.brand-attendance-and-overtime-engine .sidebar__user { border-color: rgba(255,255,255,.16); }
 body.brand-attendance-and-overtime-engine .sidebar__brand img { filter: brightness(0) invert(1); }
-body.brand-attendance-and-overtime-engine :is(.tile, .card, .bill, .desk-strip, .inbox, .req, .checks li, .sidebar__user, .guide, .dropzone, .popover) { border-radius: 8px; }
+body.app-body.brand-attendance-and-overtime-engine { --r-md: 6px; --r-lg: 8px; --r-xl: 10px; }
+body.brand-attendance-and-overtime-engine .app-content :is(div, section, article, li, aside, form, details, figure)[class]:not(.meter):not(.liquid__blob) { border-radius: 6px; }
+body.brand-attendance-and-overtime-engine :is(.tile, .card, .bill, .desk-strip, .inbox, .req, .checks li, .sidebar__user, .guide, .dropzone, .popover) { border-radius: 6px; }
 body.brand-attendance-and-overtime-engine :is(.btn, .date-chip, .liquid, .seg) { border-radius: 8px; }
 body.brand-attendance-and-overtime-engine .nav-item, body.brand-attendance-and-overtime-engine .nav-group > button { border-radius: 6px; }
 body.brand-attendance-and-overtime-engine .tile--lime { background: linear-gradient(160deg, #CDE6F4 0%, #EFF7FB 70%); border-color: #CDE6F4; }
@@ -92,25 +98,18 @@ body.brand-school-fee-collection .tile--lime { background: #BE185D; border-color
 body.brand-school-fee-collection .tile--lime :is(.tile__label, .tile__value, .tile__sub) { color: #fff; }
 body.app-body.brand-clinic-and-pharmacy-operations { --forest: #094B5D; --forest-2: #0E7490; --lime: #A0DDEE; --lime-2: #CDECF4; --lime-soft: #EFF8FB; --bar-lime: #A0DDEE; --bar-forest: #0E7490; --petrol: #0E7490; --petrol-tint: #EFF8FB; --brand-deep: #094B5D; --chart-main: #0E7490; --chart-soft: #A0DDEE; background: #F7F7F5; }
 body.app-body.brand-clinic-and-pharmacy-operations { --side: plain; }
-body.brand-clinic-and-pharmacy-operations :is(.tile, .card, .bill, .desk-strip, .inbox, .req, .checks li, .sidebar__user, .guide, .dropzone, .popover) { border-radius: 8px; }
+body.app-body.brand-clinic-and-pharmacy-operations { --r-md: 6px; --r-lg: 8px; --r-xl: 10px; }
+body.brand-clinic-and-pharmacy-operations .app-content :is(div, section, article, li, aside, form, details, figure)[class]:not(.meter):not(.liquid__blob) { border-radius: 6px; }
+body.brand-clinic-and-pharmacy-operations :is(.tile, .card, .bill, .desk-strip, .inbox, .req, .checks li, .sidebar__user, .guide, .dropzone, .popover) { border-radius: 6px; }
 body.brand-clinic-and-pharmacy-operations :is(.btn, .date-chip, .liquid, .seg) { border-radius: 8px; }
 body.brand-clinic-and-pharmacy-operations .nav-item, body.brand-clinic-and-pharmacy-operations .nav-group > button { border-radius: 6px; }
 body.brand-clinic-and-pharmacy-operations .tile--lime { background: #fff; border: 1px solid #0E7490; box-shadow: inset 0 3px 0 #0E7490; }
 body.brand-clinic-and-pharmacy-operations .tile--lime .tile__label { color: #0E7490; }
 body.app-body.brand-finance-cash-and-budget-insight { --forest: #0C205A; --forest-2: #1D4ED8; --lime: #A0B4EE; --lime-2: #CDD7F4; --lime-soft: #EFF2FB; --bar-lime: #A0B4EE; --bar-forest: #1D4ED8; --petrol: #1D4ED8; --petrol-tint: #EFF2FB; --brand-deep: #0C205A; --chart-main: #1D4ED8; --chart-soft: #A0B4EE; background: #EEF1F5; }
-body.app-body.brand-finance-cash-and-budget-insight { --side: dark; }
-body.brand-finance-cash-and-budget-insight .sidebar { background: #0C205A; border-right-color: #0C205A; color: #fff; }
-body.brand-finance-cash-and-budget-insight .sidebar__brand { border-bottom-color: rgba(255,255,255,.14); }
-body.brand-finance-cash-and-budget-insight .sidebar__brand small, body.brand-finance-cash-and-budget-insight .sidebar__user small, body.brand-finance-cash-and-budget-insight .nav-group svg.ic, body.brand-finance-cash-and-budget-insight .nav-group > button .chev { color: rgba(255,255,255,.66); }
-body.brand-finance-cash-and-budget-insight .nav-group > button, body.brand-finance-cash-and-budget-insight .sidebar__brand span, body.brand-finance-cash-and-budget-insight .sidebar__user strong { color: #fff; }
-body.brand-finance-cash-and-budget-insight .nav-group ul { border-left-color: rgba(255,255,255,.16); }
-body.brand-finance-cash-and-budget-insight .nav-item { color: rgba(255,255,255,.74); }
-body.brand-finance-cash-and-budget-insight .nav-item:hover, body.brand-finance-cash-and-budget-insight .nav-group > button:hover { background: rgba(255,255,255,.08); color: #fff; }
-body.brand-finance-cash-and-budget-insight .nav-item[aria-current="page"] { background: rgba(255,255,255,.14); color: #fff; box-shadow: inset 3px 0 0 #A0B4EE; }
-body.brand-finance-cash-and-budget-insight .nav-item .count { background: #A0B4EE; color: #0C205A; }
-body.brand-finance-cash-and-budget-insight .sidebar__user { border-color: rgba(255,255,255,.16); }
-body.brand-finance-cash-and-budget-insight .sidebar__brand img { filter: brightness(0) invert(1); }
-body.brand-finance-cash-and-budget-insight :is(.tile, .card, .bill, .desk-strip, .inbox, .req, .checks li, .sidebar__user, .guide, .dropzone, .popover) { border-radius: 8px; }
+body.app-body.brand-finance-cash-and-budget-insight { --side: plain; }
+body.app-body.brand-finance-cash-and-budget-insight { --r-md: 6px; --r-lg: 8px; --r-xl: 10px; }
+body.brand-finance-cash-and-budget-insight .app-content :is(div, section, article, li, aside, form, details, figure)[class]:not(.meter):not(.liquid__blob) { border-radius: 6px; }
+body.brand-finance-cash-and-budget-insight :is(.tile, .card, .bill, .desk-strip, .inbox, .req, .checks li, .sidebar__user, .guide, .dropzone, .popover) { border-radius: 6px; }
 body.brand-finance-cash-and-budget-insight :is(.btn, .date-chip, .liquid, .seg) { border-radius: 8px; }
 body.brand-finance-cash-and-budget-insight .nav-item, body.brand-finance-cash-and-budget-insight .nav-group > button { border-radius: 6px; }
 body.brand-finance-cash-and-budget-insight .tile--lime { background: #fff; border: 1px solid #1D4ED8; box-shadow: inset 0 3px 0 #1D4ED8; }
@@ -119,7 +118,9 @@ body.app-body.brand-payroll-calculation-and-approval { --forest: #360E58; --fore
 body.app-body.brand-payroll-calculation-and-approval { --side: tint; }
 body.brand-payroll-calculation-and-approval .sidebar { background: #F5EFFB; border-right-color: #E2CDF4; }
 body.brand-payroll-calculation-and-approval .nav-item[aria-current="page"] { background: #fff; box-shadow: inset 0 0 0 1px #E2CDF4; color: #360E58; }
-body.brand-payroll-calculation-and-approval :is(.tile, .card, .bill, .desk-strip, .inbox, .req, .checks li, .sidebar__user, .guide, .dropzone, .popover) { border-radius: 8px; }
+body.app-body.brand-payroll-calculation-and-approval { --r-md: 6px; --r-lg: 8px; --r-xl: 10px; }
+body.brand-payroll-calculation-and-approval .app-content :is(div, section, article, li, aside, form, details, figure)[class]:not(.meter):not(.liquid__blob) { border-radius: 6px; }
+body.brand-payroll-calculation-and-approval :is(.tile, .card, .bill, .desk-strip, .inbox, .req, .checks li, .sidebar__user, .guide, .dropzone, .popover) { border-radius: 6px; }
 body.brand-payroll-calculation-and-approval :is(.btn, .date-chip, .liquid, .seg) { border-radius: 8px; }
 body.brand-payroll-calculation-and-approval .nav-item, body.brand-payroll-calculation-and-approval .nav-group > button { border-radius: 6px; }
 body.brand-payroll-calculation-and-approval .tile--lime { background: #7E22CE; border-color: #7E22CE; color: #fff; }
@@ -141,7 +142,9 @@ body.brand-field-service-sla-tracking .tile--lime { background: #fff; border: 1p
 body.brand-field-service-sla-tracking .tile--lime .tile__label { color: #B42318; }
 body.app-body.brand-multi-warehouse-inventory-planning { --forest: #612D05; --forest-2: #B45309; --lime: #EEC2A0; --lime-2: #F4DECD; --lime-soft: #FBF4EF; --bar-lime: #EEC2A0; --bar-forest: #B45309; --petrol: #B45309; --petrol-tint: #FBF4EF; --brand-deep: #612D05; --chart-main: #B45309; --chart-soft: #EEC2A0; background: #F3F1EC; }
 body.app-body.brand-multi-warehouse-inventory-planning { --side: plain; }
-body.brand-multi-warehouse-inventory-planning :is(.tile, .card, .bill, .desk-strip, .inbox, .req, .checks li, .sidebar__user, .guide, .dropzone, .popover) { border-radius: 8px; }
+body.app-body.brand-multi-warehouse-inventory-planning { --r-md: 6px; --r-lg: 8px; --r-xl: 10px; }
+body.brand-multi-warehouse-inventory-planning .app-content :is(div, section, article, li, aside, form, details, figure)[class]:not(.meter):not(.liquid__blob) { border-radius: 6px; }
+body.brand-multi-warehouse-inventory-planning :is(.tile, .card, .bill, .desk-strip, .inbox, .req, .checks li, .sidebar__user, .guide, .dropzone, .popover) { border-radius: 6px; }
 body.brand-multi-warehouse-inventory-planning :is(.btn, .date-chip, .liquid, .seg) { border-radius: 8px; }
 body.brand-multi-warehouse-inventory-planning .nav-item, body.brand-multi-warehouse-inventory-planning .nav-group > button { border-radius: 6px; }
 body.brand-multi-warehouse-inventory-planning .tile--lime { background: #B45309; border-color: #B45309; color: #fff; }
@@ -154,7 +157,9 @@ body.brand-sales-performance-and-pipeline .tile--lime { background: #fff; border
 body.brand-sales-performance-and-pipeline .tile--lime .tile__label { color: #A21CAF; }
 body.app-body.brand-vendor-document-intake-and-approval { --forest: #29313D; --forest-2: #475569; --lime: #A0C0EE; --lime-2: #CDDDF4; --lime-soft: #EFF4FB; --bar-lime: #A0C0EE; --bar-forest: #475569; --petrol: #475569; --petrol-tint: #EFF4FB; --brand-deep: #29313D; --chart-main: #475569; --chart-soft: #A0C0EE; background: #EEF1F5; }
 body.app-body.brand-vendor-document-intake-and-approval { --side: plain; }
-body.brand-vendor-document-intake-and-approval :is(.tile, .card, .bill, .desk-strip, .inbox, .req, .checks li, .sidebar__user, .guide, .dropzone, .popover) { border-radius: 8px; }
+body.app-body.brand-vendor-document-intake-and-approval { --r-md: 6px; --r-lg: 8px; --r-xl: 10px; }
+body.brand-vendor-document-intake-and-approval .app-content :is(div, section, article, li, aside, form, details, figure)[class]:not(.meter):not(.liquid__blob) { border-radius: 6px; }
+body.brand-vendor-document-intake-and-approval :is(.tile, .card, .bill, .desk-strip, .inbox, .req, .checks li, .sidebar__user, .guide, .dropzone, .popover) { border-radius: 6px; }
 body.brand-vendor-document-intake-and-approval :is(.btn, .date-chip, .liquid, .seg) { border-radius: 8px; }
 body.brand-vendor-document-intake-and-approval .nav-item, body.brand-vendor-document-intake-and-approval .nav-group > button { border-radius: 6px; }
 body.brand-vendor-document-intake-and-approval .tile--lime { background: linear-gradient(160deg, #CDDDF4 0%, #EFF4FB 70%); border-color: #CDDDF4; }
@@ -171,7 +176,9 @@ body.brand-procure-to-pay-and-general-ledger .nav-item[aria-current="page"] { ba
 body.brand-procure-to-pay-and-general-ledger .nav-item .count { background: #EECBA0; color: #363330; }
 body.brand-procure-to-pay-and-general-ledger .sidebar__user { border-color: rgba(255,255,255,.16); }
 body.brand-procure-to-pay-and-general-ledger .sidebar__brand img { filter: brightness(0) invert(1); }
-body.brand-procure-to-pay-and-general-ledger :is(.tile, .card, .bill, .desk-strip, .inbox, .req, .checks li, .sidebar__user, .guide, .dropzone, .popover) { border-radius: 8px; }
+body.app-body.brand-procure-to-pay-and-general-ledger { --r-md: 6px; --r-lg: 8px; --r-xl: 10px; }
+body.brand-procure-to-pay-and-general-ledger .app-content :is(div, section, article, li, aside, form, details, figure)[class]:not(.meter):not(.liquid__blob) { border-radius: 6px; }
+body.brand-procure-to-pay-and-general-ledger :is(.tile, .card, .bill, .desk-strip, .inbox, .req, .checks li, .sidebar__user, .guide, .dropzone, .popover) { border-radius: 6px; }
 body.brand-procure-to-pay-and-general-ledger :is(.btn, .date-chip, .liquid, .seg) { border-radius: 8px; }
 body.brand-procure-to-pay-and-general-ledger .nav-item, body.brand-procure-to-pay-and-general-ledger .nav-group > button { border-radius: 6px; }
 body.brand-procure-to-pay-and-general-ledger .tile--lime { background: linear-gradient(160deg, #F4E3CD 0%, #FBF5EF 70%); border-color: #F4E3CD; }
