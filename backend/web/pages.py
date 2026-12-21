@@ -1,6 +1,8 @@
 """Server-rendered public pages (Jinja2). Interactivity is progressive JavaScript on top."""
 from __future__ import annotations
 
+import os
+import time
 from pathlib import Path
 
 from datetime import date
@@ -24,6 +26,8 @@ templates = Jinja2Templates(directory=str(ROOT / "frontend" / "templates"))
 templates.env.globals.update(
     catalog=c, settings=settings, CAP_GROUP_NAME=c.CAP_GROUP_NAME, year=date.today().year, GROUP_NAME=c.GROUP_NAME, suite_status=c.suite_status,
     status_class=lambda s: "status--" + s.lower().replace(" ", "-"),
+    # cache-busting for /static/css and /static/js (they are cached for a day): a new deploy means new URLs
+    asset_v=(os.environ.get("VERCEL_GIT_COMMIT_SHA") or str(int(time.time())))[:8],
 )
 templates.env.tests["contains"] = lambda seq, item: item in (seq or [])
 router = APIRouter(include_in_schema=False)

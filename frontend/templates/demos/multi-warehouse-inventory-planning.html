@@ -24,4 +24,4 @@
 {{ ds_view("counts", "/api/v1/demos/stockiq", "Count reconciliation", "Cycle counts against the system quantity. Small differences are adjusted; anything above USD 25 is investigated before posting.") }}
 {% endblock %}
 {% block footnote %}Synthetic stock ledger and costs. Planning settings are not stored; nothing is ordered or moved.{% endblock %}
-{% block scripts %}<script src="/static/vendor/d3.min.js" defer></script><script src="/static/js/charts.js" defer></script><script src="/static/js/app.js" defer></script><script src="/static/js/demos/common.js" defer></script><script src="/static/js/demos/datasets.js" defer></script><script src="/static/js/demos/stockiq.js" defer></script>{% endblock %}
+{% block scripts %}<script src="/static/vendor/d3.min.js" defer></script><script src="/static/js/charts.js?v={{ asset_v }}" defer></script><script src="/static/js/app.js?v={{ asset_v }}" defer></script><script src="/static/js/demos/common.js" defer></script><script src="/static/js/demos/datasets.js" defer></script><script src="/static/js/demos/stockiq.js" defer></script>{% endblock %}
