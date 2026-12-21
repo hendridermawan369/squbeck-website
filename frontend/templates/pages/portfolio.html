@@ -1,40 +1,33 @@
 {% extends "layouts/base.html" %}
-{% from "components/editorial.html" import ed_head, ed_cta, work_feature, work_tile %}
+{% from "components/editorial.html" import ed_head, ed_cta, work_card %}
 {% block main %}
-{% set n_demo = catalog.COUNTS.demos %}
-{% set n_own = catalog.COUNTS.own_products %}
+{% set n = catalog.COUNTS %}
 {{ ed_head("Portfolio", "Completed work, and nothing else.",
-   "This page lists projects that exist and can be shown: " ~ n_demo ~ " independent demos built on synthetic data and " ~ n_own ~ " of SQUBECK's own products. There is no client work here yet; it will appear only with the client's permission. Click any screenshot to use the application.",
-   [("Portfolio", None)], meta=[(n_demo ~ " demos", "open inside this site"), (n_own ~ " own products", "this site and the client portal"), ("Client work", "none published yet")]) }}
+   n.demos ~ " working demos on synthetic data and " ~ n.own_products ~ " of SQUBECK's own products. Open any of them. Client work appears here only with the client's permission.",
+   [("Portfolio", None)]) }}
 
-{% if not active_category %}
-<section class="ed-sec ed-sec--flush" aria-labelledby="flag-h"><div class="wrap">
-  <div class="ed-filter"><h2 id="flag-h" class="ed-h2">Start with four demos, four different jobs.</h2></div>
-  <div class="ed-feature-list">{% for slug in catalog.FLAGSHIP_PROJECTS %}{{ work_feature(catalog.PROJECT_BY_SLUG[slug], catalog.FLAGSHIP_INFO[slug]) }}{% endfor %}</div>
-</div></section>
-{% endif %}
-
-<section class="ed-sec" aria-labelledby="all-h"><div class="wrap">
+<section class="ed-sec ed-sec--flush" aria-labelledby="all-h"><div class="wrap">
+  {% set shown = catalog.PORTFOLIO_PROJECTS | selectattr("categories", "contains", active_category) | list if active_category else catalog.PORTFOLIO_PROJECTS %}
+  {% set first = [] if active_category else catalog.FLAGSHIP_PROJECTS %}
   <div class="ed-filter">
-    <div><h2 id="all-h" class="ed-h2">{{ "All projects" if not active_category else active_category }}</h2>
-      {% set shown = catalog.PORTFOLIO_PROJECTS | selectattr("categories", "contains", active_category) | list if active_category else catalog.PORTFOLIO_PROJECTS %}
-      <p class="ed-count">{{ shown | length }} {{ "project" if shown | length == 1 else "projects" }}{% if active_category %} in {{ active_category }}{% endif %}.</p>
-      {% if not active_category %}<p class="ed-count ed-count--note">{{ catalog.COUNTS_NOTE }}</p>{% endif %}</div>
-    <div class="field"><span class="label sr-only" id="cat-label">Category</span>
-      <div class="seg seg--scroll" role="group" aria-labelledby="cat-label" data-portfolio-filter>
-        <a class="btn btn--small {{ 'btn--primary' if not active_category else 'btn--ghost' }}" href="/portfolio" {% if not active_category %}aria-current="true"{% endif %}>All ({{ catalog.PORTFOLIO_PROJECTS | length }})</a>
-        {% for cat in catalog.PORTFOLIO_CATEGORIES %}{% set n = catalog.PORTFOLIO_PROJECTS | selectattr("categories", "contains", cat) | list | length %}
-        <a class="btn btn--small {{ 'btn--primary' if active_category == cat else 'btn--ghost' }}" href="/portfolio?category={{ cat | urlencode }}" {% if active_category == cat %}aria-current="true"{% endif %}>{{ cat }} ({{ n }})</a>
-        {% endfor %}
-      </div></div>
+    <h2 id="all-h" class="sr-only">{{ "All projects" if not active_category else active_category }}</h2>
+    <div class="seg seg--scroll" role="group" aria-label="Category" data-portfolio-filter>
+      <a class="btn btn--small {{ 'btn--primary' if not active_category else 'btn--ghost' }}" href="/portfolio" {% if not active_category %}aria-current="true"{% endif %}>All ({{ n.portfolio_entries }})</a>
+      {% for cat in catalog.PORTFOLIO_CATEGORIES %}{% set c = catalog.PORTFOLIO_PROJECTS | selectattr("categories", "contains", cat) | list | length %}
+      <a class="btn btn--small {{ 'btn--primary' if active_category == cat else 'btn--ghost' }}" href="/portfolio?category={{ cat | urlencode }}" {% if active_category == cat %}aria-current="true"{% endif %}>{{ cat }} ({{ c }})</a>
+      {% endfor %}
+    </div>
   </div>
   {% if shown %}
-  <div class="ed-tiles">{% for p in shown %}{{ work_tile(p, "h3") }}{% endfor %}</div>
+  <div class="wk-grid">
+    {% for slug in first %}{% set p = catalog.PROJECT_BY_SLUG[slug] %}{{ work_card(p, line=catalog.FLAGSHIP_INFO[slug].problem, heading="h3") }}{% endfor %}
+    {% for p in shown if p.slug not in first %}{{ work_card(p, heading="h3") }}{% endfor %}
+  </div>
   {% else %}
   <div class="empty"><p><strong>No published projects in {{ active_category }} yet.</strong></p>
-    <p>I do not fill categories with mock-ups. If you need this kind of system, the <a href="/solutions">Solutions</a> page shows what is planned and its status.</p>
+    <p><a href="/solutions">Solutions</a> shows what is planned.</p>
     <a class="btn btn--secondary btn--small" href="/portfolio">Show all work</a></div>
   {% endif %}
 </div></section>
-{{ ed_cta("Want one of these for your own workflow?", "I would start with a paid pilot on your data: one branch, one cycle, measured against how you work today.") }}
+{{ ed_cta("Want one of these for your own workflow?", "Start with a paid pilot on your data: one team, one cycle, measured.") }}
 {% endblock %}

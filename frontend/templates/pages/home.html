@@ -2,19 +2,19 @@
 {% from "components/ui.html" import status, section_head, project_card, flagship_card, cta_band %}
 {% from "components/icons.html" import icon %}
 {% from "components/suite_icons.html" import sicon %}
+{% from "components/editorial.html" import work_card %}
 {% block main %}
 <section class="hero-plain" aria-labelledby="hero-title">
   <div class="wrap hero-plain__grid">
     <div class="hero-plain__text">
       <p class="hero-plain__by">SQUBECK · a one-person software studio, run by Hendri</p>
       <h1 id="hero-title">I build software for the work between the spreadsheet and the report.</h1>
-      <p class="lead">My background is HR data and reports for management. The systems I build check data on the way in, send each approval to a named person and keep the trail, so a number in the monthly report can be traced back to the file it came from.</p>
-      <p class="lead">I start with one workflow that is late today, for one team and one month.</p>
+      <p class="lead">Data checked on the way in, each approval sent to a named person, and a monthly report you can trace back to the file. I start with one workflow that is late today.</p>
       <div class="btn-row">
         <a class="btn btn--primary" href="/portfolio/human-resources-information-system/demo">Open the HR desk demo<span class="disc">{{ icon("arrow-right") }}</span></a>
         <a class="btn btn--secondary" href="/contact">Tell me what is late</a>
       </div>
-      <p class="hero-plain__note">{{ catalog.COUNTS.demos }} working demos on this site, all on synthetic data. No client work is published yet.</p>
+      <p class="hero-plain__note">{{ catalog.COUNTS.demos }} working demos, all on synthetic data.</p>
     </div>
     <figure class="hero-plain__shot">
       <a href="/portfolio/human-resources-information-system/demo"><img src="{{ catalog.PROJECT_BY_SLUG['human-resources-information-system'].image }}" width="1440" height="900" alt="HR desk demo: request inbox with verification checks" fetchpriority="high"></a>
@@ -32,22 +32,19 @@
     <div class="showcase showcase--plain">
       <a class="frame" href="/portfolio/work-order-to-cash-reconciliation/demo" data-showcase-link><img data-showcase-img src="/static/img/screens/work-order-to-cash.png" width="1440" height="900" alt="Screenshot of a SQUBECK demo running with synthetic data"></a>
     </div>
-    <div class="showcase-meta"><span class="small muted">Screenshots are taken by the site's own browser test, so they match what you will see. Synthetic data.</span><a class="link-arrow" href="/portfolio">All completed work {{ icon("arrow-right") }}</a></div>
+    <div class="showcase-meta"><span></span><a class="link-arrow" href="/portfolio">All completed work {{ icon("arrow-right") }}</a></div>
   </div>
 </section>
 
 <section class="section" aria-labelledby="problems">
   <div class="wrap">
-    {{ section_head("01", "The problem", "Most of the delay is in the handoffs", "Companies usually already own accounting or HR software. The time is lost between teams and files, in places like these.", id="problems") }}
+    {{ section_head("01", "The problem", "Most of the delay is in the handoffs", id="problems") }}
     <ol class="rows rows--compact rows--plain">
       {% for t, d in [
-        ("The same employee in five files", "Each file has a slightly different value, and nobody is sure which one is right."),
-        ("The monthly report, rebuilt by hand", "Someone copies data between workbooks for days to produce a report that looks like last month's."),
-        ("Totals that depend on who exported", "Run the same export twice and the numbers can differ."),
-        ("Checking every line by eye", "Nothing rejects a bad row, so a person has to."),
+        ("The same employee in five files", "Each with a slightly different value."),
+        ("The monthly report, rebuilt by hand", "Days of copying between workbooks, every month."),
         ("Approvals in chat", "When an auditor asks who approved it, the answer is a screenshot."),
-        ("Finished work that cannot be invoiced", "Photos and customer sign-off arrive late, so the invoice waits."),
-        ("Payments with no reference", "Money arrives short, split or unlabelled, and finance matches it by hand.")] %}
+        ("Payments with no reference", "Money arrives short or unlabelled, and finance matches it by hand.")] %}
       <li><h3>{{ t }}</h3><p>{{ d }}</p></li>
       {% endfor %}
     </ol>
@@ -56,7 +53,7 @@
 
 <section class="section" aria-labelledby="solutions-h">
   <div class="wrap">
-    {{ section_head("02", "Solutions", "Where a pilot usually starts", "These four have the most work behind them. Modules from the other suites are added once a pilot has shown it helps.", id="solutions-h") }}
+    {{ section_head("02", "Solutions", "Where a pilot usually starts", id="solutions-h") }}
     <div class="lines snap" role="region" aria-label="Business lines (swipe for more)" tabindex="0">
       {% for b in catalog.BUSINESS_LINES %}
       <article class="line">
@@ -70,38 +67,14 @@
       {% endfor %}
     </div>
     <p class="swipe-hint" aria-hidden="true">Swipe for more {{ icon("arrow-right") }}</p>
-    <div class="index-list" aria-label="All business suites">
-      {% for g in catalog.GROUPS %}
-      <div><h4>{{ g.name }}</h4><ul>{% for s in catalog.SUITES if s.group == g.key %}<li><a href="/solutions/suites/{{ s.slug }}"><span class="icon-tile icon-tile--sm">{{ sicon(s.slug) }}</span>{{ s.name }}</a></li>{% endfor %}</ul></div>
-      {% endfor %}
-    </div>
-    <p class="only-sm"><a class="link-arrow" href="/solutions">Browse all {{ catalog.SUITES | length }} business suites {{ icon("arrow-right") }}</a></p>
-    <p class="small muted">Statuses are shown on every solution page. A catalog page does not mean the software is finished.</p>
+    <p><a class="link-arrow" href="/solutions">All {{ catalog.COUNTS.suites }} business suites and their status {{ icon("arrow-right") }}</a></p>
   </div>
 </section>
 
-<section class="section" aria-labelledby="auto-h">
-  <div class="wrap">
-    {{ section_head("03", "Automation", "From scattered files to a report someone can trust", "Every module is built on the same steps. The status under each one shows what runs on this site today.", id="auto-h") }}
-    <ol class="pipeline snap" role="region" aria-label="Automation pipeline (swipe for more)" tabindex="0">
-      {% for n, t, d, s in [
-        ("Input", "Spreadsheets & exports", "Excel, CSV, bank statements and system exports from each team.", "Functional Demo"),
-        ("Validate", "Check and reject", "Required fields, types, duplicates and references are checked before anything is saved.", "Functional Demo"),
-        ("Normalise", "One record per thing", "One customer, one employee, one invoice, linked across files.", "Functional Demo"),
-        ("Calculate", "KPIs in Python/SQL", "Days to invoice, unbilled value, headcount on a date. Never typed in by hand.", "Functional Demo"),
-        ("Review", "Human decisions", "Exceptions go to a named reviewer. Nothing is closed automatically.", "Functional Demo"),
-        ("Report", "Dashboard & monthly pack", "Dashboards and reports users build themselves, plus monthly PDF, PowerPoint and Excel packs with approval.", "Functional Demo")] %}
-      <li><span class="mono">{{ "%02d" | format(loop.index) }} · {{ n }}</span><strong>{{ t }}</strong><p>{{ d }}</p>{{ status(s) }}</li>
-      {% endfor %}
-    </ol>
-    <p class="swipe-hint" aria-hidden="true">Swipe for more {{ icon("arrow-right") }}</p>
-    <p class="small muted">Every step runs in the portfolio demos on synthetic data. Scheduled delivery by email needs an email provider and a cron trigger on the deployment; no client runs this in production yet.</p>
-  </div>
-</section>
 
 <section class="section" aria-labelledby="services-h">
   <div class="wrap">
-    {{ section_head("04", "Services", "What you can hire me for", "Listed by the problem you have, not by technology.", id="services-h") }}
+    {{ section_head("03", "Services", "What you can hire me for", id="services-h") }}
     <div class="accordion">
       {% for t, d, href in [
         ("Find the delay and prove a fix", "Workflow discovery and a paid pilot for one workflow, with a baseline and a go/no-go comparison.", "/services#workflow-discovery-paid-pilot"),
@@ -118,23 +91,21 @@
 
 <section class="section" aria-labelledby="work-h">
   <div class="wrap">
-    {{ section_head("05", "Selected work", "Try a demo as the person who does the job", "Each one opens as the screen one role works in every day: an HR desk, a clinic front desk, a wholesale storefront and a finance review queue. I built all of them; the data is synthetic.", id="work-h") }}
-    <div class="flagships">{% for slug in catalog.FLAGSHIP_PROJECTS %}{{ flagship_card(catalog.PROJECT_BY_SLUG[slug], catalog.FLAGSHIP_INFO[slug]) }}{% endfor %}</div>
+    {{ section_head("04", "Selected work", "Try a demo as the person who does the job", id="work-h") }}
+    <div class="wk-grid">{% for slug in catalog.FLAGSHIP_PROJECTS %}{{ work_card(catalog.PROJECT_BY_SLUG[slug], line=catalog.FLAGSHIP_INFO[slug].problem, tag=catalog.FLAGSHIP_INFO[slug].role) }}{% endfor %}</div>
     <div class="more-row"><a class="btn btn--secondary" href="/portfolio">See all {{ catalog.COUNTS.portfolio_entries }} projects and {{ catalog.COUNTS.demos }} demos<span class="disc">{{ icon("arrow-right") }}</span></a></div>
   </div>
 </section>
 
 <section class="section" aria-labelledby="process-h">
   <div class="wrap">
-    {{ section_head("06", "How a project runs", "You see it working every week or two", "No big reveal at the end. Each step below ends with something you can open and use.", id="process-h") }}
-    <ol class="process snap" role="region" aria-label="How a project runs (swipe for more)" tabindex="0">{% for t, d in catalog.PROCESS %}<li><span class="mono">{{ "%02d" | format(loop.index) }}</span><h3>{{ t }}</h3><p>{{ d }}</p></li>{% endfor %}</ol>
-    <p class="swipe-hint" aria-hidden="true">Swipe for more {{ icon("arrow-right") }}</p>
+    {{ section_head("05", "How it starts", "A paid pilot on one workflow", id="process-h") }}
     <div class="pilot-strip">
-      <div><h3>A paid pilot covers</h3><p>{{ catalog.PILOT.scope[0] }}; {{ catalog.PILOT.scope[1] | lower }}.</p></div>
-      <div><h3>You receive</h3><p>A measured baseline, a working application your team uses, and a written extend-or-stop recommendation with the source code.</p></div>
-      <div><h3>The price depends on</h3><p>Data sources, approval steps, hosting and reports. You get a fixed price in the proposal; there is no public price list.</p></div>
+      <div><h3>Scope</h3><p>One workflow, one team, one business cycle, on your data.</p></div>
+      <div><h3>You receive</h3><p>A baseline, a working application and an extend-or-stop recommendation, with the source code.</p></div>
+      <div><h3>Price</h3><p>Fixed in the proposal, before work starts.</p></div>
     </div>
-    <p><a class="link-arrow" href="/how-we-work#pilot">Pilot, implementation and subscription explained {{ icon("arrow-right") }}</a></p>
+    <p><a class="link-arrow" href="/how-we-work#pilot">How a pilot works {{ icon("arrow-right") }}</a></p>
   </div>
 </section>
 {{ cta_band() }}

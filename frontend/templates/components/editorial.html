@@ -5,10 +5,8 @@
 {% macro ed_head(kicker, title, lede, trail, meta=None, actions=None) -%}
 <section class="ed-head"><div class="wrap">
   {{ crumbs_(trail) }}
-  <span class="ed-kicker">{{ kicker }}</span>
   <h1>{{ title }}</h1>
   <div class="ed-grid ed-head__row">
-    {% if meta %}<ul class="ed-head__meta">{% for k, v in meta %}<li><strong>{{ k }}</strong> · {{ v }}</li>{% endfor %}</ul>{% endif %}
     <div class="ed-head__lede-wrap"><p class="ed-head__lede">{{ lede }}</p>
       {% if actions %}<div class="btn-row ed-head__actions">{% for label, href, primary in actions %}<a class="btn {{ 'btn--primary' if primary else 'btn--secondary' }}" href="{{ href }}">{{ label }}{% if primary %}<span class="disc">{{ icon("arrow-right") }}</span>{% endif %}</a>{% endfor %}</div>{% endif %}</div>
   </div>
@@ -43,5 +41,20 @@
   <{{ heading }}><a href="/portfolio/{{ p.slug }}">{{ p.title }}</a></{{ heading }}>
   <p>{{ p.subtitle }}.</p>
   {% if p.parts %}<ul class="ed-parts" aria-label="Modules of this system">{% for slug in p.parts %}{% set x = catalog.PROJECT_BY_SLUG[slug] %}<li><a href="/portfolio/{{ x.slug }}/demo">{{ x.short }}</a></li>{% endfor %}</ul>{% endif %}
+</article>
+{%- endmacro %}
+
+{# One card for every project: a tinted frame in the demo's own colour, the name, one tag, one line, one arrow. #}
+{% macro work_card(p, line=None, tag=None, heading="h3") -%}
+{% set href = "/portfolio/" ~ p.slug ~ ("/demo" if p.demo else "") %}
+<article class="wk brand-{{ p.slug }}">
+  <a class="wk__frame" href="{{ href }}" tabindex="-1" aria-hidden="true"><img src="{{ p.image }}" alt="" width="1440" height="900" loading="lazy"></a>
+  <div class="wk__head">
+    <{{ heading }}><a href="/portfolio/{{ p.slug }}">{{ p.short }}</a></{{ heading }}>
+    <span class="wk__tag">{{ tag or ("Demo" if p.demo else p.type) }}</span>
+    <a class="wk__go" href="{{ href }}" aria-label="{{ 'Open the ' ~ p.short ~ ' demo' if p.demo else 'Read about ' ~ p.short }}">{{ icon("arrow-up-right") }}</a>
+  </div>
+  <p>{{ line or p.subtitle ~ "." }}</p>
+  {% if p.parts %}<ul class="ed-parts" aria-label="Also inside {{ p.short }}">{% for slug in p.parts %}{% set x = catalog.PROJECT_BY_SLUG[slug] %}<li><a href="/portfolio/{{ x.slug }}/demo">{{ x.short }}</a></li>{% endfor %}</ul>{% endif %}
 </article>
 {%- endmacro %}

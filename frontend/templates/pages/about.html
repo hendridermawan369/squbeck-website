@@ -1,11 +1,11 @@
 {% extends "layouts/base.html" %}
-{% from "components/editorial.html" import ed_head, ed_cta %}
+{% from "components/editorial.html" import ed_head, ed_cta, work_card %}
 {% from "components/icons.html" import icon %}
 {% set n = catalog.COUNTS %}
 {% block main %}
 {{ ed_head("About SQUBECK", "One person, building the systems behind the reports.",
-   "SQUBECK helps HR, operations and finance teams turn spreadsheet handoffs into working web workflows: data checked on the way in, each approval sent to a named person, and a report that leads back to the file it came from. Each project starts with one delayed process, measured before anything is extended.",
-   [("About", None)], meta=[("Founder-led", "you talk to the person who builds"), ("Independent", "no resellers, no offices abroad"), ("Honest status", "concept, demo or deployed")],
+   "SQUBECK helps HR, operations and finance teams turn spreadsheet handoffs into web workflows: checked data, named approvals and reports you can trace to the source file. It starts with one delayed process, measured before anything grows.",
+   [("About", None)],
    actions=[("Explore a working demo", "/portfolio/human-resources-information-system/demo", True), ("Discuss your workflow", "/contact", False)]) }}
 
 <section class="ed-sec" aria-labelledby="founder-h"><div class="wrap ed-grid">
@@ -13,73 +13,49 @@
   <div class="ed-body">
     <p class="ed-statement">Every number in a management report should lead back to the file it came from.</p>
     <div class="ed-cols">
-      <div><p>{{ catalog.FOUNDER.bio }}</p>
-        <p>That background shapes how SQUBECK works: start from the report someone has to defend in a meeting, trace each number back to its source, and remove the manual steps in between.</p></div>
+      <div><p>{{ catalog.FOUNDER.bio }}</p></div>
       <dl class="ed-facts">
-        <div><dt>Founder</dt><dd>{{ catalog.FOUNDER.name }}</dd></div>
-        <div><dt>Background</dt><dd>Human capital data, benefits administration, reports for executive management</dd></div>
-        <div><dt>Role in your project</dt><dd>Your contact from the first conversation to handover; designs and writes the software himself</dd></div>
-        <div><dt>Specialists</dt><dd>Brought in for a specific project only, and named before they start</dd></div>
+        <div><dt>Role in your project</dt><dd>Your contact from the first conversation to handover</dd></div>
+        <div><dt>Background</dt><dd>HR data, benefits administration, management reporting</dd></div>
+        <div><dt>Builds with</dt><dd>Python, FastAPI, PostgreSQL; Excel, PDF and PowerPoint reports</dd></div>
       </dl>
     </div>
   </div>
 </div></section>
 
-<section class="ed-sec" id="try" aria-labelledby="try-h"><div class="wrap ed-grid">
-  <header class="ed-label"><span class="ed-num">02</span><h2 id="try-h">Try the work</h2></header>
-  <div class="ed-body">
-    <h3 class="ed-h2">Three jobs you can do yourself, right now.</h3>
-    <p>Each demo opens on one person's job and runs on this site with synthetic data. Make a decision and watch the checks, the status and the audit trail change.</p>
+<section class="ed-sec" id="try" aria-labelledby="try-h"><div class="wrap">
+  <div class="ed-filter"><h2 id="try-h" class="ed-h2">Three jobs to try yourself.</h2>
+    <p class="ab-note">All {{ n.demos }} demos are in the <a href="/portfolio">Portfolio</a>.</p></div>
+  <div class="wk-grid wk-grid--3">
+    {% for slug in catalog.ABOUT_PROOF %}{% set f = catalog.FLAGSHIP_INFO[slug] %}{{ work_card(catalog.PROJECT_BY_SLUG[slug], line=f.try, tag=f.role, heading="h3") }}{% endfor %}
   </div>
-  <div class="ed-wide ab-proof">
-    {% for slug in catalog.ABOUT_PROOF %}{% set p = catalog.PROJECT_BY_SLUG[slug] %}{% set f = catalog.FLAGSHIP_INFO[slug] %}
-    <article class="brand-{{ p.slug }}">
-      <a class="ab-proof__media" href="/portfolio/{{ p.slug }}/demo" aria-label="Open the {{ p.short }} demo"><img src="{{ p.image }}" alt="Screenshot: {{ f.screen | lower }}" width="1440" height="900" loading="lazy"></a>
-      <p class="ab-proof__team">You play: {{ f.role }}</p>
-      <h3>{{ p.short }}</h3>
-      <p>{{ f.problem }}</p>
-      <p><strong>Try:</strong> {{ f.try }}</p>
-      <div class="ed-links"><a class="btn btn--primary btn--small" href="/portfolio/{{ p.slug }}/demo">{{ icon("play") }} Open the demo</a><a class="link-arrow" href="/portfolio/{{ p.slug }}">Case study {{ icon("arrow-right") }}</a></div>
-    </article>{% endfor %}
-  </div>
-  <p class="ed-wide ab-note">These three are a sample. The <a href="/portfolio">Portfolio</a> has all {{ n.demos }} demos and SQUBECK's {{ n.own_products }} own products; <a href="/solutions#status">Solutions</a> shows the status of every module.</p>
 </div></section>
 
 <section class="ed-sec" aria-labelledby="work-h"><div class="wrap ed-grid">
-  <header class="ed-label"><span class="ed-num">03</span><h2 id="work-h">Working together</h2></header>
+  <header class="ed-label"><span class="ed-num">02</span><h2 id="work-h">Working together</h2></header>
   <div class="ed-body">
     <dl class="ab-qa">
       <div><dt>Who will I work with?</dt>
-        <dd>Hendri, from the first conversation to handover. He designs and writes the software himself. If a project needs a specialist, that person is named before they start.</dd></div>
+        <dd>Hendri, who also writes the software. A specialist joins only if a project needs one, named before they start.</dd></div>
       <div><dt>What does a pilot give me?</dt>
-        <dd>One workflow, for one team and one cycle, on your own data. You receive:
-          <ul>{% for x in catalog.PILOT.deliverables %}<li>{{ x }}</li>{% endfor %}</ul>
-          <a class="link-arrow" href="/how-we-work#pilot">What a pilot includes and what decides the cost {{ icon("arrow-right") }}</a></dd></div>
-      <div><dt>Who decides, and what happens at handover?</dt>
-        <dd>Your people approve; the software prepares. After the pilot we compare the result with the baseline and decide together to extend, change or stop. Every deployment comes with source code, documentation and a rollback plan. Support after go-live covers fixes, small changes and monitoring under a service level agreed with you.</dd></div>
-      <div><dt>What do the demos prove, and what not?</dt>
-        <dd>That the workflows, checks and audit trails run: you can operate them here. They are independent demos on synthetic data, not client deployments. No client work, logos or testimonials are published{% if n.client_work == 0 %} yet{% endif %}; they will appear only with a client's permission.</dd></div>
+        <dd>One workflow on your own data, a measured baseline, a working application and a written extend-or-stop recommendation, with the source code. <a class="link-arrow" href="/how-we-work#pilot">Details {{ icon("arrow-right") }}</a></dd></div>
+      <div><dt>What happens at handover?</dt>
+        <dd>You get source code, documentation and a rollback plan. Support covers fixes, small changes and monitoring under a service level agreed with you.</dd></div>
+      <div><dt>What do the demos prove?</dt>
+        <dd>That the workflows, checks and audit trails run. They use synthetic data; no client work is published{% if n.client_work == 0 %} yet{% endif %}.</dd></div>
     </dl>
   </div>
 </div></section>
 
 <section class="ed-sec" aria-labelledby="principles-h"><div class="wrap ed-grid">
-  <header class="ed-label"><span class="ed-num">04</span><h2 id="principles-h">How the studio works</h2></header>
+  <header class="ed-label"><span class="ed-num">03</span><h2 id="principles-h">Principles</h2></header>
   <div class="ed-body">
     <ol class="ed-steps">
-      <li><span class="n">01</span><div><h3>Measure before and after</h3><p>Every pilot has a baseline agreed in advance, so the result is a comparison, not an opinion.</p></div></li>
-      <li><span class="n">02</span><div><h3>People approve, software prepares</h3><p>Payments, tax treatment, payroll release, clinical and legal decisions stay with the people accountable for them.</p></div></li>
-      <li><span class="n">03</span><div><h3>Numbers come from code</h3><p>KPIs are calculated in Python or SQL from validated data and documented. AI may explain a number; it never produces one.</p></div></li>
-      <li><span class="n">04</span><div><h3>Honest status</h3><p>Every module shows whether it is a concept, a demo or deployed. Nothing is presented as client work without permission.</p></div></li>
+      <li><span class="n">01</span><div><h3>Measure before and after</h3><p>Every pilot has an agreed baseline.</p></div></li>
+      <li><span class="n">02</span><div><h3>People approve</h3><p>Payments, payroll, tax, clinical and legal decisions stay with people.</p></div></li>
+      <li><span class="n">03</span><div><h3>Numbers come from code</h3><p>KPIs are calculated in Python or SQL, never typed in.</p></div></li>
+      <li><span class="n">04</span><div><h3>Honest status</h3><p>Every module shows whether it is a concept, a demo or deployed.</p></div></li>
     </ol>
-  </div>
-</div></section>
-
-<section class="ed-sec" aria-labelledby="exp-h"><div class="wrap ed-grid">
-  <header class="ed-label"><span class="ed-num">05</span><h2 id="exp-h">Expertise</h2></header>
-  <div class="ed-body ed-cols">
-    <div><h3 class="ed-h3">Business processes</h3><ul class="ed-list"><li>HR data, leave, attendance and benefits administration</li><li>Work-to-invoice and payment reconciliation</li><li>Management reporting and KPI definitions</li><li>Approval flows and audit trails</li></ul></div>
-    <div><h3 class="ed-h3">Technical</h3><ul class="ed-list"><li>Python, FastAPI, SQLAlchemy, PostgreSQL</li><li>HTML, CSS and JavaScript without heavy frameworks</li><li>Excel and data pipelines (pandas, openpyxl)</li><li>PDF, PowerPoint and Excel report generation</li></ul></div>
   </div>
 </div></section>
 {{ ed_cta() }}
