@@ -3,6 +3,11 @@
 Every change that reaches production is listed here, newest first. Each entry matches a pull request and a tagged
 GitHub release (`vYYYY.MM.DD-N`), so the history can be read on GitHub under *Releases* or *Pull requests*.
 
+## v2026.12.21-5 · HRIS: employee data change requests
+
+- The HR desk in the HRIS demo now receives personal data changes from the employee portal (address, phone, emergency contact, marital status, dependants, education). Each is checked before HR verifies it: the field must be open to employees, the right document must be attached, only one open change per field, and the payroll cut-off for tax-related changes. The HR manager approves, and the audit trail records each step. Visitors can submit one themselves from "Submit a request".
+- The Employee Request module moves from Concept to Functional Demo (HRIS: 21 of 35).
+
 ## v2026.12.21-4 · One entry for the HR system
 
 - The portfolio lists the Human Resources Information System once. TimeOps (attendance and overtime), PayFlow (payroll) and Training & events now show as modules inside that entry, with links to their demos, instead of as three separate projects. Their demos and case studies stay online, and each case study links back to the HR system.

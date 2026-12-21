@@ -8,7 +8,7 @@
   if (!$("[data-app]") || !$("[data-inbox]")) return;
   const API = "/api/v1/demos/hr-desk", S = D.session("sqb-hr-desk");
   const st = { items: [], kind: "", q: "", sel: null, role: S.get().role || "HR administrator", asOf: null };
-  const KIND = { leave: "Leave", overtime: "Overtime", claim: "Claim" };
+  const KIND = { leave: "Leave", overtime: "Overtime", claim: "Claim", change: "Data" };
   const ICON = { pass: "✓", warn: "!", fail: "✕" };
 
   const flow = () => S.get().flow || {};                    // id -> {state, verified_by_role, events: []}
@@ -74,7 +74,8 @@
       const who = s === "Submitted" ? "HR administrator" : "HR manager";
       actions = `<div class="handoff"><p>Waiting for the <strong>${who}</strong>.</p><button class="btn btn--secondary btn--small" type="button" data-switch-role="${who}">Act as ${who}</button></div>`;
     } else {
-      const outcome = s === "Approved" ? (x.kind === "leave" ? "Balance updated and the calendar blocked." : x.kind === "overtime" ? "Sent to this month's payroll input." : "Queued for reimbursement with payroll.") : "The employee sees the reason in the portal.";
+      const outcome = s === "Approved" ? (x.kind === "leave" ? "Balance updated and the calendar blocked." : x.kind === "overtime" ? "Sent to this month's payroll input."
+        : x.kind === "change" ? `${x.field} updated on the employee record from today; the old value stays in its history.` : "Queued for reimbursement with payroll.") : "The employee sees the reason in the portal.";
       actions = `<div class="handoff handoff--done"><p><strong>${esc(s)}.</strong> ${outcome}</p></div>`;
     }
     box.innerHTML = `<header class="req__head"><span class="avatar" aria-hidden="true">${esc(x.full_name.split(" ").map((w) => w[0]).slice(0, 2).join(""))}</span>
@@ -87,7 +88,7 @@
       <ul class="checks">${x.checks.map((c) => `<li class="c-${c.result}"><span class="checks__i" aria-hidden="true">${ICON[c.result]}</span><div><strong>${esc(c.label)}</strong><span class="sr-only"> (${c.result})</span><p>${esc(c.detail)}</p></div></li>`).join("")}</ul>
       <div class="req__act" data-act-box>${actions}<div data-act-err></div></div>
       <h3>Audit trail</h3>
-      <ol class="audit">${[{ at: x.submitted + "T08:00:00", actor: x.kind === "leave" ? "Employee" : "System", action: "Submitted", note: x.origin }, ...rec.events].reverse()
+      <ol class="audit">${[{ at: x.submitted + "T08:00:00", actor: x.kind === "leave" || x.kind === "change" ? "Employee" : "System", action: "Submitted", note: x.origin }, ...rec.events].reverse()
         .map((e) => `<li><time datetime="${esc(e.at)}">${esc(e.at.length > 10 ? new Date(e.at).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : date(e.at))}</time>
           <div><strong>${esc(e.action)}</strong> · ${esc(e.actor)}${e.note ? `<p>“${esc(e.note)}”</p>` : ""}</div></li>`).join("")}</ol>`;
   }
@@ -163,6 +164,7 @@
     if (f.kind === "leave") Object.assign(body, { leave_type: f.leave_type, days: Number(f.days) });
     if (f.kind === "overtime") Object.assign(body, { hours: Number(f.hours), day_type: f.day_type });
     if (f.kind === "claim") Object.assign(body, { category: f.category, amount: Number(f.amount) });
+    if (f.kind === "change") Object.assign(body, { field: f.field });
     try {
       const x = await api(`${API}/requests`, { method: "POST", body: JSON.stringify(body) });
       x.id = `${x.id}-${Date.now().toString(36).slice(-4).toUpperCase()}`;

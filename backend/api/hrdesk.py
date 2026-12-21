@@ -9,6 +9,8 @@ Workflow (documented in BUSINESS_RULES.md, "HR request desk"):
     Verified --reject--> Rejected (reason required)
     Verify is refused while a blocking check fails, unless the administrator records an override reason (>= 15 chars).
     Approve needs the approver role (HR manager); the administrator who verified cannot also approve (maker-checker).
+
+Employee data change requests (Employee Request module) go through the same workflow with their own checks.
 """
 from __future__ import annotations
 
@@ -176,6 +178,94 @@ def claim_checks(r: dict, emp: dict) -> list[dict]:
     return out
 
 
+# --------------------------------------------------------------------------- employee data change requests
+# Fields an employee may change in the portal, and the document HR needs before the record changes (None = no document).
+SELF_SERVICE = {"Home address": None, "Mobile phone": None, "Emergency contact": None,
+                "Marital status": "marriage or divorce certificate", "Dependants": "family card", "Education level": "diploma or transcript"}
+HR_ONLY = {"Job title": "a career transition request", "Department": "a career transition request"}
+TAX_FIELDS = ("Marital status", "Dependants")   # change the tax status, so payroll timing matters
+PAYROLL_CUTOFF_DAY = 20
+EDU = ["Secondary School", "Diploma", "Bachelor", "Master", "Doctorate"]
+CITIES = ["Sidoarjo", "Bekasi", "Depok", "Tangerang", "Bogor", "Gresik", "Medan", "Semarang"]
+CHANGE_PLAN = ["Home address", "Marital status", "Mobile phone", "Dependants", "Education level", "Emergency contact",
+               "Job title", "Marital status", "Home address", "Dependants", "Mobile phone", "Education level"]
+
+
+def change_values(field: str, emp: dict, seed: int) -> tuple[str, str]:
+    """Synthetic before and after values for one field (stable per seed)."""
+    if field == "Home address":
+        return CITIES[seed % 8], CITIES[(seed + 3) % 8]
+    if field == "Mobile phone":
+        old = zlib.crc32(emp["employee_id"].encode()) % 10000   # the number on record is the same for every request
+        return f"number ending {old:04d}", f"number ending {(seed // 7) % 10000:04d}"
+    if field == "Emergency contact":
+        return "Parent", "Spouse"
+    if field == "Marital status":
+        return ("Single", "Married") if seed % 4 else ("Married", "Divorced")
+    if field == "Dependants":
+        n = seed % 3
+        return str(n), str(n + 1)
+    if field == "Education level":
+        i = EDU.index(emp["education_level"]) if emp["education_level"] in EDU else 0
+        return emp["education_level"], EDU[max(i - 1, 0)] if seed % 5 == 0 else EDU[min(i + 1, len(EDU) - 1)]
+    if field in ("Job title", "Department"):
+        return emp[field.lower().replace(" ", "_")], ("Senior " + emp["job_title"]) if field == "Job title" else "Finance"
+    return "", ""
+
+
+@lru_cache(maxsize=1)
+def change_requests() -> list[dict]:
+    """Twelve synthetic data change requests from the employee portal in the last 14 days (stable)."""
+    t = today()
+    active = sorted((e for e in demos._employees() if demos.active_on(e, t)), key=lambda e: e["employee_id"])
+    out = []
+    for i, field in enumerate(CHANGE_PLAN):
+        # the last mobile phone change repeats the first one's employee, so the inbox holds one duplicate to catch
+        emp = active[(2 * 389 + 17) % len(active)] if i == 10 else active[(i * 389 + 17) % len(active)]
+        seed = zlib.crc32(f"{emp['employee_id']}|{field}|{i}".encode())
+        old, new = change_values(field, emp, seed)
+        out.append({"request_id": f"DC-2609-{i + 1:03d}", "employee_id": emp["employee_id"], "field": field, "old_value": old, "new_value": new,
+                    "submitted_date": (t - timedelta(days=(i * 5) % 13)).isoformat(),
+                    "document": has_document(f"DC-2609-{i + 1:03d}") and i != 7})   # one marriage change arrives without its certificate
+    return out
+
+
+def change_checks(r: dict, emp: dict) -> list[dict]:
+    out = []
+    t = today()
+    active = demos.active_on(emp, t)
+    out.append(check("D1", "Still employed", "pass" if active else "fail", "Active today." if active else f"Separated on {emp['terminate_date']}."))
+    field = r["field"]
+    if field in HR_ONLY:
+        out.append(check("D2", "Employee may change this field", "fail",
+                         f"{field} changes through {HR_ONLY[field]} with its own approvals, not through the employee portal. Return it."))
+    else:
+        out.append(check("D2", "Employee may change this field", "pass", f"{field} is open to employee self-service."))
+        need = SELF_SERVICE.get(field)
+        if need:
+            out.append(check("D3", "Supporting document", "pass" if r["document"] else "fail",
+                             f"Copy of the {need} attached and readable." if r["document"] else f"{field} needs a copy of the {need}; none attached."))
+        else:
+            out.append(check("D3", "Supporting document", "pass", f"No document needed for {field.lower()}."))
+    other = [x for x in change_requests() if x["request_id"] != r["request_id"] and x["employee_id"] == r["employee_id"] and x["field"] == field]
+    older = [x for x in other if (x["submitted_date"], x["request_id"]) < (r["submitted_date"], r["request_id"])]
+    if older:   # the newer request waits for the older one
+        out.append(check("D4", "No other open change to this field", "fail",
+                         f"{older[0]['request_id']} already changes {field.lower()} (submitted {older[0]['submitted_date']}). Settle that one first."))
+    elif other:
+        out.append(check("D4", "No other open change to this field", "warn",
+                         f"{other[0]['request_id']}, submitted later, changes the same field. Settle this one first."))
+    else:
+        out.append(check("D4", "No other open change to this field", "pass", "Only open change to this field."))
+    if field in TAX_FIELDS:
+        late = _d(r["submitted_date"]).day > PAYROLL_CUTOFF_DAY
+        out.append(check("D5", f"Payroll cut-off (day {PAYROLL_CUTOFF_DAY})", "warn" if late else "pass",
+                         "Submitted after the cut-off: the tax status changes in next month's payroll." if late else "In time for this month's payroll."))
+    if field == "Education level" and r["old_value"] in EDU and r["new_value"] in EDU and EDU.index(r["new_value"]) < EDU.index(r["old_value"]):
+        out.append(check("D5", "Higher than the level on record", "warn", f"{r['new_value']} is below {r['old_value']}. Confirm it is a correction, not a typing slip."))
+    return out
+
+
 def item(kind: str, r: dict) -> dict | None:
     emp = hris.emp_index().get(r["employee_id"])
     if not emp:
@@ -190,6 +280,11 @@ def item(kind: str, r: dict) -> dict | None:
         checks = overtime_checks(r, emp)
         x = {**base, "id": r["claim_id"], "kind": "overtime", "type": "Overtime", "submitted": r["work_date"],
              "summary": f"{r['hours']:g} h on {r['work_date']} ({r['day_type'].lower()})", "hours": r["hours"], "day_type": r["day_type"], "origin": "From time clock"}
+    elif kind == "change":
+        checks = change_checks(r, emp)
+        x = {**base, "id": r["request_id"], "kind": "change", "type": f"Data change: {r['field']}", "submitted": r["submitted_date"],
+             "summary": f"{r['old_value']} → {r['new_value']}", "field": r["field"], "old_value": r["old_value"], "new_value": r["new_value"],
+             "origin": "From employee portal"}
     else:
         checks = claim_checks(r, emp)
         x = {**base, "id": r["claim_id"], "kind": "claim", "type": f"{r['category']} claim", "submitted": r["claim_date"],
@@ -202,7 +297,7 @@ def item(kind: str, r: dict) -> dict | None:
 
 @lru_cache(maxsize=1)
 def inbox_items() -> list[dict]:
-    """The 60 most recent requests that need HR: pending leave, pending overtime, submitted or receipt-less claims."""
+    """The 60 most recent requests that need HR (pending leave, pending overtime, submitted or receipt-less claims), plus open data changes."""
     since = (today() - timedelta(days=14)).isoformat()
     leave = sorted((r for r in hris.table("hr_leave_requests") if r["status"].startswith("Waiting") and r["submitted_date"] >= since),
                    key=lambda r: r["submitted_date"], reverse=True)[:26]
@@ -210,7 +305,7 @@ def inbox_items() -> list[dict]:
                 key=lambda r: (r["work_date"], r["claim_id"]), reverse=True)[:20]
     cl = sorted((r for r in hris.table("hr_claims") if r["status"] in ("Submitted", "Needs receipt") and r["claim_date"] >= since),
                 key=lambda r: r["claim_date"], reverse=True)[:14]
-    out = [item("leave", r) for r in leave] + [item("overtime", r) for r in ot] + [item("claim", r) for r in cl]
+    out = [item("leave", r) for r in leave] + [item("overtime", r) for r in ot] + [item("claim", r) for r in cl] + [item("change", r) for r in change_requests()]
     return sorted([x for x in out if x], key=lambda x: (x["submitted"], x["id"]), reverse=True)
 
 
@@ -222,7 +317,7 @@ def backlog_counts() -> dict:
 
 
 @router.get("/inbox")
-def inbox(kind: str | None = Query(None, pattern="^(leave|overtime|claim)$")):
+def inbox(kind: str | None = Query(None, pattern="^(leave|overtime|claim|change)$")):
     items = inbox_items()
     if kind:
         items = [x for x in items if x["kind"] == kind]
@@ -320,7 +415,7 @@ def act(request_id: str, body: ActionIn):
 class NewRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     employee_id: str = Field(max_length=12)
-    kind: Literal["leave", "overtime", "claim"]
+    kind: Literal["leave", "overtime", "claim", "change"]
     leave_type: Literal["Annual leave", "Sick leave", "Marriage leave", "Bereavement leave"] = "Annual leave"
     start_date: date | None = None
     days: int = Field(1, ge=1, le=30)
@@ -329,6 +424,7 @@ class NewRequest(BaseModel):
     category: Literal["Outpatient", "Dental", "Optical"] = "Outpatient"
     amount: float = Field(25, gt=0, le=5000)
     document: bool = True
+    field: Literal["Home address", "Mobile phone", "Emergency contact", "Marital status", "Dependants", "Education level", "Job title", "Department"] = "Home address"
 
 
 @router.post("/requests")
@@ -353,6 +449,11 @@ def new_request(body: NewRequest):
     elif body.kind == "overtime":
         wd = body.start_date or t
         x = item("overtime", {"claim_id": rid, "employee_id": body.employee_id, "work_date": wd.isoformat(), "day_type": body.day_type, "hours": body.hours, "status": "Pending"})
+    elif body.kind == "change":
+        emp = hris.emp_index()[body.employee_id]
+        old_v, new_v = change_values(body.field, emp, zlib.crc32(rid.encode()))
+        x = item("change", {"request_id": rid, "employee_id": body.employee_id, "field": body.field, "old_value": old_v, "new_value": new_v,
+                            "submitted_date": t.isoformat(), "document": body.document})
     else:
         x = item("claim", {"claim_id": rid, "employee_id": body.employee_id, "category": body.category, "claim_date": t.isoformat(),
                            "amount": round(body.amount, 2), "approved_amount": None, "status": "Submitted" if body.document else "Needs receipt"})

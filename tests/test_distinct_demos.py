@@ -10,7 +10,7 @@ HD = "/api/v1/demos/hr-desk"
 # --------------------------------------------------------------------------- HR desk
 def test_inbox_items_carry_server_checks_and_sla(client):
     d = client.get(f"{HD}/inbox").json()
-    assert d["items"] and {x["kind"] for x in d["items"]} == {"leave", "overtime", "claim"}
+    assert d["items"] and {x["kind"] for x in d["items"]} == {"leave", "overtime", "claim", "change"}
     for x in d["items"]:
         assert x["checks"] and x["blocking"] == any(c["result"] == "fail" for c in x["checks"])
         assert x["due"] in ("Overdue", "Due today") or x["due"].startswith("Due in")
@@ -189,3 +189,26 @@ def test_vercel_build_never_migrates_from_a_preview_by_default(tmp_path):
     env.update(VERCEL_ENV="production")
     r = subprocess.run([sys.executable, str(script)], env=env, capture_output=True, text=True, cwd=tmp_path)
     assert r.returncode != 0 and "SECRET_KEY" in r.stderr
+
+
+def test_employee_data_changes_are_checked_before_the_record_changes(client):
+    """Employee Request module: data changes from the portal, with self-service, document, duplicate and payroll cut-off checks."""
+    items = client.get(f"{HD}/inbox", params={"kind": "change"}).json()["items"]
+    assert len(items) == 12 and all(x["kind"] == "change" for x in items)
+    by = {x["id"]: {c["code"]: c["result"] for c in x["checks"]} for x in items}
+    assert by["DC-2609-007"]["D2"] == "fail"           # job title is not self-service
+    assert by["DC-2609-008"]["D3"] == "fail"           # marriage change without its certificate
+    assert by["DC-2609-003"]["D4"] == "fail" and by["DC-2609-011"]["D4"] == "warn"   # newer duplicate waits for the older one
+    assert by["DC-2609-002"]["D5"] == "warn"           # tax field after the 20th
+    clean = next(x for x in items if not x["blocking"])
+    v = act(client, clean["id"], action="verify", state="Submitted", actor_role="HR administrator")
+    assert v.status_code == 200 and v.json()["state"] == "Verified"
+    a = act(client, clean["id"], action="approve", state="Verified", actor_role="HR manager", verified_by_role="HR administrator")
+    assert a.json()["state"] == "Approved"
+    blocked = act(client, "DC-2609-007", action="verify", state="Submitted", actor_role="HR administrator", blocking=False)
+    assert blocked.status_code == 409                    # the server uses its own failed check, not the browser's claim
+    emp = client.get(f"{HD}/sample-employees").json()["items"][0]["employee_id"]
+    typed = client.post(f"{HD}/requests", json={"employee_id": emp, "kind": "change", "field": "Dependants", "document": False}).json()
+    assert typed["kind"] == "change" and {c["code"]: c["result"] for c in typed["checks"]}["D3"] == "fail"
+    ok = client.post(f"{HD}/requests", json={"employee_id": emp, "kind": "change", "field": "Mobile phone"}).json()
+    assert not ok["blocking"]
