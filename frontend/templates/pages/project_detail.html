@@ -1,12 +1,15 @@
 {% extends "layouts/base.html" %}
 {% from "components/ui.html" import status, crumbs, cta_band %}
 {% from "components/icons.html" import icon %}
+{% from "components/editorial.html" import work_tile %}
 {% block main %}
 <section class="page-head"><div class="wrap">
-  {{ crumbs([("Portfolio", "/portfolio"), (project.title, None)]) }}
+  {% set parent = catalog.PROJECT_BY_SLUG[project.part_of] if project.part_of else None %}
+  {% if parent %}{{ crumbs([("Portfolio", "/portfolio"), (parent.short, "/portfolio/" ~ parent.slug), (project.short, None)]) }}{% else %}{{ crumbs([("Portfolio", "/portfolio"), (project.title, None)]) }}{% endif %}
   <span class="eyebrow">Case study · {{ project.type }} · {{ project.year }}</span>
   <h1>{{ project.title }}</h1>
   <p class="lead">{{ project.subtitle }}.</p>
+  {% if parent %}<p class="part-of">Part of the <a href="/portfolio/{{ parent.slug }}">{{ parent.title }}</a>, which lists it as one of its modules.</p>{% endif %}
   <div class="btn-row">{% for c in project.categories %}<a class="tag" href="/portfolio?category={{ c | urlencode }}">{{ c }}</a>{% endfor %}</div>
 </div></section>
 <section class="section section--tight"><div class="wrap">
@@ -17,6 +20,13 @@
   </figure>
   {% if project.demo %}<div class="btn-row"><a class="btn btn--primary" href="/portfolio/{{ project.slug }}/demo">{{ icon("play") }} Open the working demo</a><span class="small muted">Runs inside this site. Synthetic data, resettable.</span></div>{% else %}<div class="btn-row"><a class="btn btn--primary" href="/solutions">{{ icon("arrow-right") }} Browse the site you are on</a><a class="btn btn--secondary" href="/solution-builder">Try the Solution Builder</a></div>{% endif %}
 </div></section>
+{% if project.parts %}
+<section class="section section--tight" aria-labelledby="parts-h"><div class="wrap">
+  <span class="eyebrow">Same system</span><h2 id="parts-h">More modules of this system</h2>
+  <p class="lead">Each one opens as its own working app with the same synthetic employees.</p>
+  <div class="ed-tiles">{% for slug in project.parts %}{{ work_tile(catalog.PROJECT_BY_SLUG[slug], "h3") }}{% endfor %}</div>
+</div></section>
+{% endif %}
 {% if project.gallery %}
 <section class="section section--tight" aria-labelledby="gal-h"><div class="wrap">
   <span class="eyebrow">{% if project.demo %}Inside the app{% else %}Inside the site{% endif %}</span><h2 id="gal-h">{% if project.demo %}Screens from the working demo{% else %}Screens from this website{% endif %}</h2>

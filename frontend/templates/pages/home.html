@@ -127,7 +127,7 @@
   <div class="wrap">
     {{ section_head("05", "Selected work", "Four demos, four different jobs", "Each one opens as the working application for one role: an HR desk, a clinic front desk, a wholesale storefront and a finance review queue. All built by SQUBECK with synthetic data.", id="work-h") }}
     <div class="flagships">{% for slug in catalog.FLAGSHIP_PROJECTS %}{{ flagship_card(catalog.PROJECT_BY_SLUG[slug], catalog.FLAGSHIP_INFO[slug]) }}{% endfor %}</div>
-    <div class="more-row"><a class="btn btn--secondary" href="/portfolio">See all {{ catalog.PROJECTS | length }} projects and {{ catalog.PROJECTS | selectattr("demo") | list | length }} demos<span class="disc">{{ icon("arrow-right") }}</span></a></div>
+    <div class="more-row"><a class="btn btn--secondary" href="/portfolio">See all {{ catalog.PORTFOLIO_PROJECTS | length }} projects and {{ catalog.PROJECTS | selectattr("demo") | list | length }} demos<span class="disc">{{ icon("arrow-right") }}</span></a></div>
   </div>
 </section>
 

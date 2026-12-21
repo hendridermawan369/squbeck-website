@@ -47,7 +47,7 @@ def services():
 
 @router.get("/projects")
 def projects(category: str | None = None):
-    items = [p for p in c.PROJECTS if not category or category in p["categories"]]
+    items = [p for p in c.PORTFOLIO_PROJECTS if not category or category in p["categories"]]
     return {"categories": c.PORTFOLIO_CATEGORIES, "projects": items}
 
 
