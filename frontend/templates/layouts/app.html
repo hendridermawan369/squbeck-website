@@ -10,7 +10,7 @@
     shell = "store"    a buyer browsing and ordering (B2B storefront)          -> {% block storenav %}
 #}
 {% set shell = shell | default("sidebar") %}
-{% block body_class %}app-body app-body--{{ shell }}{% if app_tone %} tone-{{ app_tone }}{% endif %}{% endblock %}
+{% block body_class %}app-body app-body--{{ shell }}{% if app_tone %} tone-{{ app_tone }}{% endif %} brand-{{ project.slug }}{% endblock %}
 {% block head %}<meta name="robots" content="noindex"><link rel="stylesheet" href="/static/css/apps.css?v={{ asset_v }}">{% endblock %}
 {% block header %}<a class="skip" href="#app-content">Skip to content</a>{% endblock %}
 {% block footer %}{% endblock %}

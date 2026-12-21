@@ -3,7 +3,9 @@
 (() => {
   "use strict";
   const d3 = window.d3;
-  const C = { lime: "#A9DD4F", forest: "#2F6B45", ink: "#0F1E17", warn: "#D98A2B", bad: "#C2413A", grey: "#C9CFC6" };
+  // Each demo has its own accent (static/css/brands.css); charts follow it, with the SQUBECK greens as fallback.
+  const css = (name, fallback) => (getComputedStyle(document.body).getPropertyValue(name) || "").trim() || fallback;
+  const C = { lime: css("--chart-soft", "#A9DD4F"), forest: css("--chart-main", "#2F6B45"), ink: "#0F1E17", warn: "#D98A2B", bad: "#C2413A", grey: "#C9CFC6" };
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const fmtShort = (v) => Math.abs(v) >= 1e6 ? d3.format(".2~s")(v).replace("M", " M") : Math.abs(v) >= 1e3 ? d3.format(".3~s")(v).replace("k", " k") : d3.format(",.4~g")(v);
 

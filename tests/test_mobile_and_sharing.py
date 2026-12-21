@@ -37,16 +37,16 @@ def test_every_project_shares_its_own_screenshot(client):
 def test_home_and_portfolio_lead_with_four_flagships(client):
     html = client.get("/").text
     work = html.split('id="work-h"')[1].split("</section>")[0]
-    assert work.count('class="flag-card"') == len(catalog.FLAGSHIP_PROJECTS) == 4
+    assert work.count('class="flag-card ') == len(catalog.FLAGSHIP_PROJECTS) == 4
     assert f"See all {len(catalog.PORTFOLIO_PROJECTS)} projects" in work
     for slug in catalog.FLAGSHIP_PROJECTS:
         info = catalog.FLAGSHIP_INFO[slug]
         assert info["problem"] and info["role"] and info["try"]
         assert f"/portfolio/{slug}/demo" in work
     portfolio = client.get("/portfolio").text
-    assert portfolio.count('class="flag-card ed-feature"') == 4
-    assert portfolio.count('class="project-card ed-tile"') == len(catalog.PORTFOLIO_PROJECTS)
-    assert client.get("/portfolio?category=Events").text.count('class="flag-card ed-feature"') == 0
+    assert portfolio.count('class="flag-card ed-feature ') == 4
+    assert portfolio.count('class="project-card ed-tile ') == len(catalog.PORTFOLIO_PROJECTS)
+    assert client.get("/portfolio?category=Events").text.count('class="flag-card ed-feature ') == 0
 
 
 def test_whatsapp_button_only_appears_when_a_number_is_configured(client, monkeypatch):
@@ -91,7 +91,7 @@ def test_hris_is_one_portfolio_entry(client):
     """The HR demos are listed as modules of one HRIS entry, and every one of them still opens."""
     hris = catalog.PROJECT_BY_SLUG["human-resources-information-system"]
     listed = client.get("/portfolio?category=Human Capital Information System").text
-    assert listed.count('class="project-card ed-tile"') == 1
+    assert listed.count('class="project-card ed-tile ') == 1
     for slug in catalog.HRIS_PARTS:
         assert slug in hris["parts"] and catalog.PROJECT_BY_SLUG[slug]["part_of"] == hris["slug"]
         assert f"/portfolio/{slug}/demo" in listed

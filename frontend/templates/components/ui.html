@@ -66,7 +66,7 @@
 
 {% macro flagship_card(p, f, heading="h3") -%}
 {% from "components/icons.html" import icon %}
-<article class="flag-card">
+<article class="flag-card brand-{{ p.slug }}">
   <a class="flag-card__media" href="/portfolio/{{ p.slug }}/demo" aria-label="Open the {{ p.short }} demo"><img src="{{ p.image }}" alt="Screenshot: {{ f.screen | lower }}" width="1440" height="900" loading="lazy"><span class="open-hint">{{ icon("play") }} Open demo</span></a>
   <div class="flag-card__body">
     <div class="flag-card__tags"><span class="tag tag--status">{{ p.type }}</span><span class="tag">Synthetic data</span></div>

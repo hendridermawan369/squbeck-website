@@ -24,7 +24,7 @@
 {%- endmacro %}
 
 {% macro work_feature(p, f, heading="h3") -%}
-<article class="flag-card ed-feature">
+<article class="flag-card ed-feature brand-{{ p.slug }}">
   <a class="ed-feature__media" href="/portfolio/{{ p.slug }}/demo" aria-label="Open the {{ p.short }} demo"><img src="{{ p.image }}" alt="Screenshot: {{ f.screen | lower }}" width="1440" height="900" loading="lazy"><span class="open-hint">{{ icon("play") }} Open demo</span></a>
   <div class="ed-meta"><span class="is-status">{{ p.type }}</span><span>Synthetic data</span><span>You play: {{ f.role }}</span></div>
   <{{ heading }}><a href="/portfolio/{{ p.slug }}">{{ p.title }}</a></{{ heading }}>
@@ -35,7 +35,7 @@
 {%- endmacro %}
 
 {% macro work_tile(p, heading="h3") -%}
-<article class="project-card ed-tile">
+<article class="project-card ed-tile brand-{{ p.slug }}">
   {% if p.demo %}<a class="project-card__media ed-tile__media" href="/portfolio/{{ p.slug }}/demo" aria-label="Open the {{ p.short }} demo"><img src="{{ p.image }}" alt="Screenshot of {{ p.title | lower }}" width="1440" height="900" loading="lazy"><span class="open-hint">{{ icon("play") }} Open demo</span></a>
   {% else %}<a class="ed-tile__media" href="/portfolio/{{ p.slug }}" aria-label="{{ p.title }} case study"><img src="{{ p.image }}" alt="Screenshot of {{ p.title | lower }}" width="1440" height="900" loading="lazy"></a>{% endif %}
   <div class="ed-meta"><span class="is-status">{{ p.type }}</span><span>{{ p.categories[0] }}</span></div>

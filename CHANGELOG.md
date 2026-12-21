@@ -3,6 +3,12 @@
 Every change that reaches production is listed here, newest first. Each entry matches a pull request and a tagged
 GitHub release (`vYYYY.MM.DD-N`), so the history can be read on GitHub under *Releases* or *Pull requests*.
 
+## v2026.12.21-7 · Each demo has its own colour and style
+
+- Owner request: the demos all looked like one green template. Each demo now has its own accent colour and its own style: canvas tone, a light, tinted or dark sidebar, rounded or square corners, and how the key figure is shown (tinted, solid or outlined). Charts follow the demo's colour. Colours are set in one table in `scripts/gen_brands.py`, which writes `static/css/brands.css`.
+- Portfolio and featured cards carry the same colour as their demo (status label and a thin bar under the screenshot), in day and night mode. Portfolio card screenshots are retaken in the new colours; the case-study galleries follow.
+- Fix: status dots on chips inside the demos came back (yesterday's change to public chips had removed them).
+
 ## v2026.12.21-6 · Own voice, own look
 
 - Owner request: the site should not read as AI-made. The home page now opens with Hendri in his own words and a real screen from the HR desk demo, instead of a stock landscape photo, a glass card and a slogan.
