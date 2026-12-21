@@ -3,6 +3,10 @@
 Every change that reaches production is listed here, newest first. Each entry matches a pull request and a tagged
 GitHub release (`vYYYY.MM.DD-N`), so the history can be read on GitHub under *Releases* or *Pull requests*.
 
+## v2026.12.21-2 · Fresh styles after every deploy
+
+- Stylesheets and scripts now carry a version in their address, so phones that kept yesterday's copy (cached for a day) load the new one straight after a deploy instead of mixing old styles with new pages.
+
 ## v2026.12.21-1 · Phone menu, search and day/night mode
 
 - Phone menu: the Solutions and Portfolio arrows are small again (they filled the screen), links are grouped with labels and chips, and the page behind stays still while the menu is open.
