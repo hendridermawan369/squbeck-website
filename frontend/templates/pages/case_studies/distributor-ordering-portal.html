@@ -1,0 +1,20 @@
+{% extends "pages/project_detail.html" %}
+{# Distributor case study: the storefront first, then the order rules the server enforces. Edit here only for this project. #}
+{% block case %}
+{{ self.cs_head() }}
+{{ self.cs_shot() }}
+{% set demo = "/portfolio/" ~ project.slug ~ "/demo" %}
+<section class="section section--tight" aria-labelledby="rules-h"><div class="wrap">
+  <span class="eyebrow">Order rules</span><h2 id="rules-h">What the server checks before an order is accepted</h2>
+  <div class="cs-rules">
+    <div class="cs-rules__row"><h3>Case size</h3><p>Quantities move in full cases only; the stepper will not leave half a case in the cart.</p></div>
+    <div class="cs-rules__row"><h3>Stock</h3><p>Each line is checked against what the warehouse can release.</p></div>
+    <div class="cs-rules__row"><h3>Credit limit</h3><p>The order panel shows the credit left; an order that would pass the limit is stopped at checkout.</p></div>
+    <div class="cs-rules__row"><h3>Delivery date</h3><p>The panel shows when the order can be delivered before the buyer places it.</p></div>
+  </div>
+  <p class="small muted">At checkout the demo shows which rule passed or stopped the order. <a href="{{ demo }}#cart">Try it in the cart</a>.</p>
+</div></section>
+{{ self.cs_story() }}
+{{ self.cs_gallery() }}
+{{ self.cs_facts() }}
+{% endblock %}

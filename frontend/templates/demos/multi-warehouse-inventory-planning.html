@@ -1,7 +1,7 @@
 {% extends "layouts/app.html" %}
 {% from "components/icons.html" import icon, ic %}
 {% from "components/ds_view.html" import ds_view, nav %}
-{% set app_title = "StockIQ" %}{% set app_role = "Inventory planner" %}{% set app_initials = "IP" %}
+{% set app_title = "Inventory planning" %}{% set app_role = "Inventory planner" %}{% set app_initials = "IP" %}
 {% block sidenav %}{{ nav([("grid", "Inventory", [("overview", "Stock position"), ("classes", "ABC / XYZ")]),
   ("receipt", "Planning", [("plan", "Reorder & transfers")]), ("history", "Control", [("ageing", "Stock ageing"), ("counts", "Count reconciliation")])]) }}{% endblock %}
 {% block topbar_tools %}<span class="chip chip--info hide-sm">3 DCs · 26 weeks of demand · data to 30 Sep 2026</span>{% endblock %}

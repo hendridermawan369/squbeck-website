@@ -8,23 +8,23 @@ Status values: **Concept** (Scoped and documented. No working software yet.), **
 
 | Suite | Group | Modules | In Functional Demo | Capabilities | Sample entities |
 |---|---|---|---|---|---|
-| HRIS | People | 35 | 23 | Workforce360, TimeOps, PayFlow, ReportPilot | 41 |
-| Purchasing | Business Operations | 9 | 5 | DocuFlow, StockIQ, FinSight | 9 |
-| Logistics | Business Operations | 7 | 3 | StockIQ, DataBridge | 8 |
-| Accounting | Revenue & Finance | 8 | 7 | FinSight, DataBridge, ReportPilot | 13 |
-| Tax | Revenue & Finance | 7 | 1 | DocuFlow, ReportPilot | 10 |
-| Engineering | Business Operations | 9 | 5 | ServiceTrack, DocuFlow, DataBridge | 9 |
-| Commercial | Revenue & Finance | 6 | 1 | SalesPulse, ReportPilot | 7 |
-| Finance | Revenue & Finance | 7 | 6 | FinSight, ReportPilot, DataBridge | 10 |
-| Operations | Business Operations | 6 | 1 | ServiceTrack, ReportPilot | 6 |
-| Document & License | Governance | 5 | 2 | DocuFlow | 6 |
-| Legal | Governance | 5 | 0 | DocuFlow | 6 |
-| Clinic | Sector Solutions | 6 | 1 | ReportPilot | 8 |
-| Pharmacy | Sector Solutions | 7 | 2 | StockIQ | 8 |
-| Education | Sector Solutions | 7 | 1 | DataBridge, ReportPilot | 11 |
-| Project Management | Business Operations | 8 | 0 | ReportPilot, FinSight | 9 |
-| F&B | Sector Solutions | 7 | 0 | StockIQ, SalesPulse | 10 |
-| FMCG | Sector Solutions | 8 | 0 | StockIQ, SalesPulse | 11 |
+| HRIS | People | 35 | 23 | Workforce Analytics, Attendance & Overtime, Payroll, Monthly Reporting | 41 |
+| Purchasing | Business Operations | 9 | 5 | Documents & Approvals, Inventory, Finance Dashboard | 9 |
+| Logistics | Business Operations | 7 | 3 | Inventory, Data Import & Validation | 8 |
+| Accounting | Revenue & Finance | 8 | 7 | Finance Dashboard, Data Import & Validation, Monthly Reporting | 13 |
+| Tax | Revenue & Finance | 7 | 1 | Documents & Approvals, Monthly Reporting | 10 |
+| Engineering | Business Operations | 14 | 5 | Field Service, Documents & Approvals, Data Import & Validation | 9 |
+| Commercial | Revenue & Finance | 6 | 1 | Sales Dashboard, Monthly Reporting | 7 |
+| Finance | Revenue & Finance | 7 | 6 | Finance Dashboard, Monthly Reporting, Data Import & Validation | 10 |
+| Operations | Business Operations | 6 | 1 | Field Service, Monthly Reporting | 6 |
+| Document & License | Governance | 5 | 2 | Documents & Approvals | 6 |
+| Legal | Governance | 5 | 0 | Documents & Approvals | 6 |
+| Clinic | Sector Solutions | 6 | 1 | Monthly Reporting | 8 |
+| Pharmacy | Sector Solutions | 7 | 2 | Inventory | 8 |
+| Education | Sector Solutions | 7 | 1 | Data Import & Validation, Monthly Reporting | 11 |
+| Project Management | Business Operations | 8 | 0 | Monthly Reporting, Finance Dashboard | 9 |
+| F&B | Sector Solutions | 7 | 0 | Inventory, Sales Dashboard | 10 |
+| FMCG | Sector Solutions | 8 | 0 | Inventory, Sales Dashboard | 11 |
 
 ## Cross-domain flows
 
@@ -72,7 +72,7 @@ Employee records, organization, time, leave, claims, payroll inputs, performance
 | Claims & Loans | Reimbursement Balance & Request | Functional Demo | /portfolio/human-resources-information-system/demo#desk | Limits per plan and position. |
 | Claims & Loans | Doctor / Hospital List | Concept | – | Provider reference list. |
 | Claims & Loans | Loan Request, Verification, Upload & Report | Concept | – | Installments that feed payroll deductions. |
-| Compensation & Benefits | Compensation & Benefits | Functional Demo | /portfolio/payroll-calculation-and-approval/demo#register | Components, eligibility and payroll handoff (see PayFlow). |
+| Compensation & Benefits | Compensation & Benefits | Functional Demo | /portfolio/payroll-calculation-and-approval/demo#register | Components, eligibility and payroll handoff (see the payroll demo). |
 | Performance | Performance Plan, Planning & Evaluation | Concept | – | Goals, reviews and calibration. |
 | Performance | Performance Report | Functional Demo | /portfolio/human-resources-information-system/demo#performance | Rating distribution by unit. |
 | Training | My Training, Training Request & E-Learning | Concept | – | Requests, attendance and completion. |
@@ -101,7 +101,7 @@ Employee records, organization, time, leave, claims, payroll inputs, performance
 
 **Channels:** web: Primary system; mobile: PWA for requests and approvals when field staff need it; whatsapp: Request status and reminders only; no salary or medical data; mcp: Read-only headcount and policy tools for an approved AI host
 
-**Integrations / dependencies:** Attendance devices (CSV export); Payroll engine or PayFlow; Accounting journal export
+**Integrations / dependencies:** Attendance devices (CSV export); Existing payroll software or SQUBECK payroll; Accounting journal export
 
 **Smallest pilot:** One legal entity: employee master, organization and annual-leave balances with a monthly workforce report.
 
@@ -260,11 +260,11 @@ Tax documents, withholding certificates, workpapers, reconciliation to the ledge
 
 **Smallest pilot:** Withholding-evidence tracking for one entity and one month.
 
-## Engineering — Field engineering and maintenance
+## Engineering — Building AC monitoring and maintenance
 
-*Group:* Business Operations · *Status:* 5 of 9 modules in a functional demo
+*Group:* Business Operations · *Status:* 5 of 14 modules in a functional demo
 
-Service contracts, client assets, work orders, technician assignment, inspection checklists, parts, completion evidence and SLA.
+Building AC monitoring (run status, electricity use and estimated cost, unusual patterns, inspection guide) alongside work orders, technician assignment, inspection checklists, parts, completion evidence and SLA.
 
 **Problem.** Completed jobs wait for photos and signatures sent by chat, so billing is late and approved work is forgotten.
 
@@ -272,6 +272,11 @@ Service contracts, client assets, work orders, technician assignment, inspection
 
 | Menu group | Module | Status | Evidence | Notes |
 |---|---|---|---|---|
+| Building AC monitoring | Building & AC Unit Register | Concept | – | Buildings, floors and cassette units with model, capacity and service history. |
+| Building AC monitoring | Run Status & Electricity Use | Concept | – | Which units are running, for how long, and how much electricity each uses (from a compatible controller or meter). |
+| Building AC monitoring | Estimated Energy Cost | Concept | – | Electricity use turned into an estimated cost per unit, floor and building at the agreed tariff. |
+| Building AC monitoring | Unusual Pattern Alerts | Concept | – | Units that run outside agreed hours or use more than similar units, with the reading that triggered the alert. |
+| Building AC monitoring | Inspection Guide & Maintenance Record | Concept | – | Usual causes and checks for each alert, and what the technician found and did. |
 | Work execution | Service Contracts & Rate Cards | Concept | – | Scope, SLA hours and rates. |
 | Work execution | Client Assets & Maintenance Plans | Concept | – | Assets by site with service frequency. |
 | Work execution | Work Orders | Functional Demo | /portfolio/work-order-to-cash-reconciliation/demo | Requests through completion with full history. |
@@ -294,7 +299,7 @@ Service contracts, client assets, work orders, technician assignment, inspection
 
 **Agentic action (Concept):** Builds invoice drafts for accepted work and queues them for billing review.
 
-**Channels:** web: Coordinator and billing; mobile: Technician evidence capture (PWA) after pilot validation; whatsapp: Customer acceptance link and reminders; mcp: Read work order status
+**Channels:** web: Coordinator and billing; mobile: Technician evidence capture (PWA) after the first project; whatsapp: Customer acceptance link and reminders; mcp: Read work order status
 
 **Integrations / dependencies:** Accounting AR; Customer portal (later); Purchasing for parts
 
@@ -717,22 +722,22 @@ Demand plan, bill of materials, production orders, QC release, finished goods, d
 
 | Capability | Group | Status | Note | Used by |
 |---|---|---|---|---|
-| DataBridge | Data & Reporting | Functional Demo | Upload, header detection, mapping templates, validation, commit and rollback run in the import demo for three target schemas: work orders, employees and bank statements. Imported bank lines feed receipt matching in the work-to-cash demo. Scheduled synchronisation, SQL/API sources and transformation rules are Concept. | HRIS, Accounting, Finance, Education, Logistics |
-| ReportPilot | Data & Reporting | Functional Demo | Monthly snapshots, a template-based summary, approval that locks the version, and downloads run in the work-to-cash and HRIS demos, in two formats: a portrait monthly report and a landscape annual leave audit register, with PDF, Excel and PowerPoint (native, editable charts) downloads. Monthly schedules per organization and email distribution of drafts run in the private admin area and need an email provider and a cron trigger on the deployment. | HRIS, Accounting, Finance, Operations, Commercial |
-| FinSight | Data & Reporting | Functional Demo | Cash position, a 13-week forecast with scenarios, receivables and payables aging, budget vs actual and the close checklist run in the FinSight demo on one synthetic company. Ledger integration, driver-based planning and cost allocation are Concept. | Finance, Accounting, Project Management |
-| Workforce360 | People & Operations | Functional Demo | Headcount at any reporting date, movement, turnover, leave balances, organization, recruitment funnel, the manpower plan (approved vs actual headcount and payroll budget) and the monthly HR report run in the HRIS demo. Workforce cost forecasting is Concept. | HRIS |
-| PayFlow | People & Operations | Functional Demo | Configurable components, proration, overtime from TimeOps, loans, checks, maker-checker approval with a signed register, bank file, payslips and cost summary run in the PayFlow demo with illustrative rates. Statutory tax and social-security tables, retro pay and year-end are Concept. | HRIS, Finance |
-| TimeOps | People & Operations | Functional Demo | Punch consolidation from different terminals, editable shift rules, night shifts, overtime approval, exceptions with corrections and a payroll input file run in the TimeOps demo on synthetic data. Live device connections and leave integration are Concept. | HRIS, Operations |
-| DocuFlow | Business Workflows | Functional Demo | Intake with file-name classification, human verification, completeness checklists, approvals with SLA timers and expiry tracking run in the DocuFlow demo. OCR of document contents, storage of the files and e-signature are Concept. | Document & License, Legal, Engineering, Tax, Purchasing |
-| StockIQ | Business Workflows | Functional Demo | FIFO valuation and ageing, ABC/XYZ, demand-based safety stock and reorder points, transfers between warehouses and count reconciliation run in the StockIQ demo on synthetic data; the clinic demo adds FEFO picking. Posting adjustments and purchase orders to an ERP is Concept. | Logistics, Pharmacy, FMCG, F&B |
-| SalesPulse | Business Workflows | Functional Demo | Target vs actual, rep, product and regional performance, weighted pipeline forecast and retention run in the SalesPulse demo on synthetic data. CRM integration and commission calculation are Concept. | Commercial, FMCG, F&B |
-| ServiceTrack | Business Workflows | Functional Demo | SLA clocks on a business calendar with customer pauses, at-risk and breach escalation, dispatch suggestions and monthly compliance run in the ServiceTrack demo. A technician mobile app and notifications are Concept. | Operations, Engineering |
+| Data Import & Validation | Data & Reporting | Functional Demo | Upload, header detection, mapping templates, validation, commit and rollback run in the import demo for three target schemas: work orders, employees and bank statements. Imported bank lines feed receipt matching in the job billing demo. Scheduled synchronisation, SQL/API sources and transformation rules are Concept. | HRIS, Accounting, Finance, Education, Logistics |
+| Monthly Reporting | Data & Reporting | Functional Demo | Monthly snapshots, a template-based summary, approval that locks the version, and downloads run in the job billing and HRIS demos, in two formats: a portrait monthly report and a landscape annual leave audit register, with PDF, Excel and PowerPoint (native, editable charts) downloads. Monthly schedules per organization and email distribution of drafts run in the private admin area and need an email provider and a cron trigger on the deployment. | HRIS, Accounting, Finance, Operations, Commercial |
+| Finance Dashboard | Data & Reporting | Functional Demo | Cash position, a 13-week forecast with scenarios, receivables and payables aging, budget vs actual and the close checklist run in the cash and budget dashboard demo on one synthetic company. Ledger integration, driver-based planning and cost allocation are Concept. | Finance, Accounting, Project Management |
+| Workforce Analytics | People & Operations | Functional Demo | Headcount at any reporting date, movement, turnover, leave balances, organization, recruitment funnel, the manpower plan (approved vs actual headcount and payroll budget) and the monthly HR report run in the HRIS demo. Workforce cost forecasting is Concept. | HRIS |
+| Payroll | People & Operations | Functional Demo | Configurable components, proration, overtime from the attendance module, loans, checks, maker-checker approval with a signed register, bank file, payslips and cost summary run in the payroll demo with illustrative rates. Statutory tax and social-security tables, retro pay and year-end are Concept. | HRIS, Finance |
+| Attendance & Overtime | People & Operations | Functional Demo | Punch consolidation from different terminals, editable shift rules, night shifts, overtime approval, exceptions with corrections and a payroll input file run in the attendance and overtime demo on synthetic data. Live device connections and leave integration are Concept. | HRIS, Operations |
+| Documents & Approvals | Business Workflows | Functional Demo | Intake with file-name classification, human verification, completeness checklists, approvals with SLA timers and expiry tracking run in the vendor documents demo. OCR of document contents, storage of the files and e-signature are Concept. | Document & License, Legal, Engineering, Tax, Purchasing |
+| Inventory | Business Workflows | Functional Demo | FIFO valuation and ageing, ABC/XYZ, demand-based safety stock and reorder points, transfers between warehouses and count reconciliation run in the inventory planning demo on synthetic data; the clinic demo adds FEFO picking. Posting adjustments and purchase orders to an ERP is Concept. | Logistics, Pharmacy, FMCG, F&B |
+| Sales Dashboard | Business Workflows | Functional Demo | Target vs actual, rep, product and regional performance, weighted pipeline forecast and retention run in the sales dashboard demo on synthetic data. CRM integration and commission calculation are Concept. | Commercial, FMCG, F&B |
+| Field Service | Business Workflows | Functional Demo | SLA clocks on a business calendar with customer pauses, at-risk and breach escalation, dispatch suggestions and monthly compliance run in the field service demo. A technician mobile app and notifications are Concept. | Operations, Engineering |
 
 ## Cross-cutting layers
 
 | Layer | Status | Note |
 |---|---|---|
-| Workflow | Functional Demo | Fixed stages run in every demo. A configurable workflow builder (conditions, response times, escalation, simulation on sample records) runs in the Studio demo, and its requisition route drives the ERP demo. |
+| Workflow | Functional Demo | Fixed stages run in every demo. A configurable workflow builder (conditions, response times, escalation, simulation on sample records) runs in the report and dashboard builder demo, and its requisition route drives the ERP demo. |
 | Automation | Functional Demo | Rule-based matching, posting, import validation, scheduled reports, subscription renewals and email retries run; scheduled jobs need a cron trigger on the deployment. |
 | AI Agent | Concept | Management summaries are written by rules from the figures. An optional AI rewrite is built with a check that rejects any number not in the figures; it is switched off on this site, so no AI model is called here. |
 | Agentic AI | Concept | Not built. |

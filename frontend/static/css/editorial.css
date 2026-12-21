@@ -240,3 +240,23 @@ html[data-theme="dark"] .wk__go { background: var(--lime); color: var(--on-lime,
 .section-head h2 { max-width: 24ch; }
 .wk-grid--3 .wk__tag { display: none; }
 .wk__head h2, .wk__head h3 { overflow-wrap: anywhere; }
+.line .line__headline { margin: -4px 0 0; font-weight: 600; color: var(--brand-700, var(--ink)); }
+
+/* ---------------------------------------------------------------- case studies with their own layout (pages/case_studies/*) */
+.cs-roles__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 20px; }
+.cs-role { border: 1px solid var(--border); border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 8px; background: var(--paper); }
+.cs-role h3 { margin: 0; font-size: 1.1rem; } .cs-role p { margin: 0; color: var(--ink); flex: 1; }
+.cs-steps { list-style: none; margin: 20px 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; counter-reset: none; }
+.cs-steps li { border: 1px solid var(--border); border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 6px; }
+.cs-steps__n { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: var(--paper); font-weight: 600; font-size: .9rem; }
+.cs-steps h3 { margin: 4px 0 0; font-size: 1.02rem; } .cs-steps p { margin: 0; flex: 1; font-size: .94rem; }
+.cs-rules { margin-top: 20px; border-top: 1px solid var(--border); }
+.cs-rules__row { display: grid; grid-template-columns: minmax(140px, 1fr) 3fr; gap: 20px; padding: 16px 0; border-bottom: 1px solid var(--border); }
+.cs-rules__row h3, .cs-rules__row p { margin: 0; } .cs-rules__row h3 { font-size: 1.05rem; }
+.cs-trace { list-style: none; margin: 20px 0 0; padding: 0 0 0 28px; position: relative; display: grid; gap: 14px; max-width: 760px; }
+.cs-trace::before { content: ""; position: absolute; left: 9px; top: 8px; bottom: 8px; width: 2px; background: var(--border); }
+.cs-trace li { position: relative; } .cs-trace li::before { content: ""; position: absolute; left: -24px; top: 6px; width: 12px; height: 12px; border-radius: 50%; background: var(--ink); }
+.cs-trace h3 { margin: 0; font-size: 1.05rem; } .cs-trace p { margin: 2px 0 0; }
+@media (max-width: 1100px) { .cs-roles__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cs-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .cs-roles__grid, .cs-steps { grid-template-columns: 1fr; } .cs-rules__row { grid-template-columns: 1fr; gap: 4px; } }
+.cs-trace + .btn-row, .cs-steps + .btn-row, .cs-roles__grid + .btn-row { margin-top: 28px; }

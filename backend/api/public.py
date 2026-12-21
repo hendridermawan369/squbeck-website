@@ -55,7 +55,7 @@ def projects(category: str | None = None):
 def search_index():
     """Entries for the command palette (⌘K). Public content only."""
     items = [{"t": t, "u": u, "k": "Page"} for u, t in [("/", "Home"), ("/solutions", "Solutions"), ("/portfolio", "Portfolio"), ("/services", "Services"),
-             ("/about", "About"), ("/how-we-work", "How We Work"), ("/contact", "Contact"), ("/solution-builder", "Solution Builder"),
+             ("/about", "About"), ("/how-we-work", "How We Work"), ("/contact", "Contact"), ("/solution-builder", "Describe your project"),
              ("/privacy", "Privacy Policy"), ("/terms", "Terms of Use")]]
     items += [{"t": b["name"], "u": f"/solutions/lines/{b['slug']}", "k": "Business line"} for b in c.BUSINESS_LINES]
     items += [{"t": f"{s['name']} suite", "u": f"/solutions/suites/{s['slug']}", "k": "Suite"} for s in c.SUITES]

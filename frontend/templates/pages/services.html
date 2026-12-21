@@ -3,7 +3,7 @@
 {% from "components/icons.html" import icon %}
 {% block main %}
 {{ ed_head("Services", (catalog.SERVICES | length) ~ " kinds of work, one way of doing it.",
-   "Every engagement starts the same way: a conversation, a fixed-price proposal, then a paid pilot on one workflow.",
+   "Every engagement starts the same way: a conversation, a fixed-price proposal, then a first paid project on one process.",
    [("Services", None)]) }}
 
 <section class="ed-sec" id="start" aria-labelledby="start-h"><div class="wrap ed-grid">
@@ -12,11 +12,11 @@
     <ol class="ed-steps ed-steps--5">
       <li><span class="n">1</span><div><h3>A first conversation</h3><p>You describe the workflow that is late.</p></div></li>
       <li><span class="n">2</span><div><h3>A scoped proposal</h3><p>Scope, baseline and a fixed price, in writing.</p></div></li>
-      <li><span class="n">3</span><div><h3>A paid pilot</h3><p>One workflow, one team, one cycle, your data.</p></div></li>
+      <li><span class="n">3</span><div><h3>A first paid project</h3><p>One process, one team, one cycle, your data.</p></div></li>
       <li><span class="n">4</span><div><h3>Measure</h3><p>Compare the result with the baseline.</p></div></li>
-      <li><span class="n">5</span><div><h3>Extend or stop</h3><p>Extend, change or stop. The source code is part of the pilot.</p></div></li>
+      <li><span class="n">5</span><div><h3>Extend or stop</h3><p>Extend, change or stop. The source code is part of the first project.</p></div></li>
     </ol>
-    <div class="btn-row"><a class="btn btn--primary" href="/contact?topic={{ catalog.SERVICES[0].name | urlencode }}">Start with a conversation<span class="disc">{{ icon("arrow-right") }}</span></a><a class="link-arrow" href="/how-we-work#pilot">What a pilot includes and what decides the cost {{ icon("arrow-right") }}</a></div>
+    <div class="btn-row"><a class="btn btn--primary" href="/contact?topic={{ catalog.SERVICES[0].name | urlencode }}">Start with a conversation<span class="disc">{{ icon("arrow-right") }}</span></a><a class="link-arrow" href="/how-we-work#pilot">What a first project includes and what decides the cost {{ icon("arrow-right") }}</a></div>
   </div>
 </div></section>
 
@@ -36,7 +36,7 @@
     <dl class="ed-facts">
       <div><dt>You get</dt><dd>{{ s.deliverable }}</dd></div>
       <div><dt>Related</dt><dd>{% if s.solutions %}{% for l in s.solutions %}<a href="/solutions/lines/{{ l }}">{{ catalog.LINE_BY_SLUG[l].name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}{% else %}<a href="/solutions">Any suite</a>{% endif %}
-        {% if s.slug in ("workflow-discovery-paid-pilot", "document-evidence-management") %} · Demo: <a href="/portfolio/work-order-to-cash-reconciliation">work order to cash</a>{% elif s.slug == "dashboards-business-intelligence" %} · Demo: <a href="/portfolio/human-resources-information-system">HRIS dashboards and reports</a>{% endif %}</dd></div>
+        {% if s.slug in ("workflow-discovery-paid-pilot", "document-evidence-management") %} · Demo: <a href="/portfolio/work-order-to-cash-reconciliation">job billing and payments</a>{% elif s.slug == "dashboards-business-intelligence" %} · Demo: <a href="/portfolio/human-resources-information-system">HRIS dashboards and reports</a>{% endif %}</dd></div>
       {% if s.availability %}<div><dt>Availability</dt><dd>{{ s.availability }}</dd></div>{% endif %}
     </dl>
     <a class="link-arrow" href="/contact?topic={{ s.name | urlencode }}">Ask about this service {{ icon("arrow-right") }}</a>

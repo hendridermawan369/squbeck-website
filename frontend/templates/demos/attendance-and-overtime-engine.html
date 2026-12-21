@@ -1,7 +1,7 @@
 {% extends "layouts/app.html" %}
 {% from "components/icons.html" import icon, ic %}
 {% from "components/ds_view.html" import ds_view, nav %}
-{% set app_title = "TimeOps" %}{% set app_role = "Time & attendance admin" %}{% set app_initials = "TA" %}
+{% set app_title = "Attendance & overtime" %}{% set app_role = "Time & attendance admin" %}{% set app_initials = "TA" %}
 {% block sidenav %}{{ nav([("grid", "Pay period", [("overview", "Overview"), ("exceptions", "Exceptions"), ("employees", "Employee totals")]),
   ("calendar", "Timecards", [("timecard", "Daily timecard"), ("raw", "Raw punches")]),
   ("wrench", "Setup", [("rules", "Shift rules"), ("export", "Payroll input")])]) }}{% endblock %}

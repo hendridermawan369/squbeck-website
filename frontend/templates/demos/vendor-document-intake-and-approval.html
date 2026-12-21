@@ -1,7 +1,7 @@
 {% extends "layouts/app.html" %}
 {% from "components/icons.html" import icon, ic %}
 {% from "components/ds_view.html" import ds_view, nav %}
-{% set app_title = "DocuFlow" %}{% set app_role = "Procurement admin" %}{% set app_initials = "PA" %}
+{% set app_title = "Vendor documents & approvals" %}{% set app_role = "Procurement admin" %}{% set app_initials = "PA" %}
 {% block sidenav %}{{ nav([("upload", "Intake", [("intake", "Incoming documents")]),
   ("file-text", "Vendors", [("completeness", "Completeness"), ("approvals", "Approvals & SLA"), ("expiry", "Expiry calendar")])]) }}{% endblock %}
 {% block topbar_tools %}<span class="chip chip--info hide-sm">Now: 30 Sep 2026, 15:00</span>{% endblock %}

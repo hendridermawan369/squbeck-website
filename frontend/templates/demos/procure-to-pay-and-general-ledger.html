@@ -1,7 +1,7 @@
 {% extends "layouts/app.html" %}
 {% from "components/icons.html" import icon, ic %}
 {% from "components/ds_view.html" import nav %}
-{% set app_title = "Ledger & procurement" %}{% set app_role = "Finance controller" %}{% set app_initials = "FC" %}
+{% set app_title = "Purchasing & general ledger" %}{% set app_role = "Finance controller" %}{% set app_initials = "FC" %}
 {% block sidenav %}{{ nav([("receipt", "Procure to pay", [("requisitions", "Requisitions to invoice"), ("match", "Three-way match"), ("payments", "Payment proposal")]),
   ("wallet", "Receivables", [("receivables", "Open receivables")]),
   ("book", "General ledger", [("journal", "Journal"), ("trial", "Trial balance"), ("statements", "Statements")]),
@@ -50,7 +50,7 @@
 
 <section class="view" id="v-close" aria-labelledby="h-cl" hidden><div class="view-head"><div><h1 id="h-cl">Close September</h1><p>The period closes only when every blocking check passes. Each control account must equal its subledger to the cent. The server signs the exact state that passed; any later change needs a new close.</p></div></div>
   <div class="card table-card"><div class="card__head"><h2>Control accounts vs subledgers</h2></div><div data-cl-recon></div></div>
-  <div class="card table-card"><div class="card__head"><h2>Close checks</h2><label class="check-inline"><input type="checkbox" data-cl-payroll checked> Post September payroll from PayFlow</label></div><div data-cl-checks></div></div>
+  <div class="card table-card"><div class="card__head"><h2>Close checks</h2><label class="check-inline"><input type="checkbox" data-cl-payroll checked> Post September payroll from the payroll demo</label></div><div data-cl-checks></div></div>
   <div class="grid-even"><div class="card"><div class="card__head"><h2>Close the period</h2></div>
       <div class="field"><label for="cl-by">Closed by</label><input id="cl-by" type="text" value="Maya Kusuma, Finance controller" maxlength="60"></div>
       <div data-cl-slot></div><div data-cl-msg aria-live="polite"></div></div>

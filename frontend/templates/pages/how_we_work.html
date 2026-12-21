@@ -7,31 +7,31 @@
   {{ crumbs([("How We Work", None)]) }}
   <span class="eyebrow">How we work</span>
   <h1>Start small, measure, then grow</h1>
-  <p class="lead">A conversation, a fixed-price proposal, then a paid pilot on one workflow. We measure the result and decide together whether to extend or stop.</p>
-  <div class="btn-row"><a class="btn btn--primary" href="/contact">Discuss your workflow<span class="disc">{{ icon("arrow-right") }}</span></a><a class="btn btn--secondary" href="#pilot">What a pilot includes</a></div>
+  <p class="lead">A conversation, a fixed-price proposal, then a first paid project on one process. We measure the result and decide together whether to extend or stop.</p>
+  <div class="btn-row"><a class="btn btn--primary" href="/contact">Discuss your project<span class="disc">{{ icon("arrow-right") }}</span></a><a class="btn btn--secondary" href="#pilot">What a first project includes</a></div>
 </div>
-  {{ page_visual("mist.jpg", "Illustrative 90-day outline", "Understand, pilot, decide", "An example, not a promised schedule. Your proposal sets the real dates.", stats=[("30","understand"),("60","pilot"),("90","decide")], icon=sicon("route")) }}
+  {{ page_visual("mist.jpg", "Illustrative 90-day outline", "Understand, first project, decide", "An example, not a promised schedule. Your proposal sets the real dates.", stats=[("30","understand"),("60","build"),("90","decide")], icon=sicon("route")) }}
 </div></section>
 <section class="section section--tight"><div class="wrap split"><div class="section-head__num" aria-hidden="true"></div><div>
   <h2>Delivery steps</h2>
   <ol class="rows">{% for t, d in catalog.PROCESS %}<li><span class="mono">{{ "%02d" | format(loop.index) }}</span><h3>{{ t }}</h3><p>{{ d }}</p></li>{% endfor %}</ol>
 </div></div></section>
 <section class="section section--tight" id="pilot" aria-labelledby="pilot-h"><div class="wrap split"><div class="section-head__num" aria-hidden="true"></div><div>
-  <h2 id="pilot-h">What a paid pilot includes</h2>
+  <h2 id="pilot-h">What a first paid project includes</h2>
   <p class="muted">No public price list: the proposal states a fixed price before work starts. <a href="/portfolio/work-order-to-cash-reconciliation/demo">See a pilot-sized flow running</a>.</p>
   <div class="pilot-cols">
     <div class="panel"><h3 class="h3-size">Scope</h3><ul class="checklist">{% for x in catalog.PILOT.scope %}<li>{{ x }}</li>{% endfor %}</ul></div>
     <div class="panel"><h3 class="h3-size">You receive</h3><ul class="checklist">{% for x in catalog.PILOT.deliverables %}<li>{{ x }}</li>{% endfor %}</ul></div>
     <div class="panel panel--quiet"><h3 class="h3-size">What decides the cost</h3><ul class="checklist">{% for x in catalog.PILOT.cost_factors %}<li>{{ x }}</li>{% endfor %}</ul></div>
   </div>
-  <div class="btn-row"><a class="btn btn--primary" href="/contact">Ask about a pilot<span class="disc">{{ icon("arrow-right") }}</span></a><a class="btn btn--secondary" href="/solution-builder">Build a detailed brief</a></div>
+  <div class="btn-row"><a class="btn btn--primary" href="/contact">Ask about a first project<span class="disc">{{ icon("arrow-right") }}</span></a><a class="btn btn--secondary" href="/solution-builder">Build a detailed brief</a></div>
 </div></div></section>
 <section class="section section--tight"><div class="wrap split"><div class="section-head__num" aria-hidden="true"></div><div>
   <h2>The first 90 days, as an example</h2>
   <p class="muted">An illustrative outline, not a promised schedule.</p>
   <ol class="rows">
     <li><span class="mono">1-30</span><h3>Understand</h3><p>Trace one delayed transaction and agree scope and baseline.</p></li>
-    <li><span class="mono">31-60</span><h3>Pilot</h3><p>Run one workflow with your team, with weekly check-ins.</p></li>
+    <li><span class="mono">31-60</span><h3>First project</h3><p>Run one process with your team, with weekly check-ins.</p></li>
     <li><span class="mono">61-90</span><h3>Decide</h3><p>Compare with the baseline, then extend, change or stop.</p></li>
   </ol>
 </div></div></section>

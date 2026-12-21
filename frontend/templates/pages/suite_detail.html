@@ -14,7 +14,7 @@
 <section class="section section--tight"><div class="wrap split"><div class="section-head__num" aria-hidden="true"></div><div>
   <h2>The problem it addresses</h2><p class="lead">{{ suite.problem }}</p>
   <dl class="def"><dt>Typical users</dt><dd>{{ suite.roles | join(", ") }}</dd>
-    <dt>Smallest pilot</dt><dd>{{ suite.pilot }}</dd>
+    <dt>Smallest first project</dt><dd>{{ suite.pilot }}</dd>
     <dt>Integrations</dt><dd>{{ suite.integrations | join("; ") }}</dd>
     <dt>Capabilities</dt><dd>{% for c in suite.capabilities %}<a href="/solutions/capabilities/{{ c }}">{{ catalog.CAP_BY_SLUG[c].name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</dd></dl>
 </div></div></section>

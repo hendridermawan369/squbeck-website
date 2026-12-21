@@ -1,0 +1,24 @@
+{% extends "pages/project_detail.html" %}
+{# HRIS case study: leads with what each role does in the demo, then the modules of the same system. Edit here only for HRIS. #}
+{% block case %}
+{{ self.cs_head() }}
+{% set demo = "/portfolio/" ~ project.slug ~ "/demo" %}
+<section class="section section--tight cs-roles" aria-labelledby="roles-h"><div class="wrap">
+  <span class="eyebrow">Tasks by role</span><h2 id="roles-h">Who does what in this demo</h2>
+  <div class="cs-roles__grid">
+    <article class="cs-role"><h3>Employee</h3><p>Sends leave, overtime, claims, reimbursements, on duty trips and personal data changes.</p>
+      <a class="link-arrow" href="{{ demo }}#desk">Submit a request {{ icon("arrow-right") }}</a></article>
+    <article class="cs-role"><h3>HR administrator</h3><p>Reads the checks the server ran on each request, returns it or verifies it. A failed check needs a written reason to override.</p>
+      <a class="link-arrow" href="{{ demo }}#desk">Open the request inbox {{ icon("arrow-right") }}</a></article>
+    <article class="cs-role"><h3>HR manager</h3><p>Approves or rejects verified requests. The person who verified cannot also approve.</p>
+      <a class="link-arrow" href="{{ demo }}#desk">Approve as the manager {{ icon("arrow-right") }}</a></article>
+    <article class="cs-role"><h3>HR director</h3><p>Looks at headcount on any date, turnover, leave balances, the manpower plan and the monthly HR report.</p>
+      <a class="link-arrow" href="{{ demo }}#overview">See the workforce view {{ icon("arrow-right") }}</a></article>
+  </div>
+</div></section>
+{{ self.cs_parts() }}
+{{ self.cs_shot() }}
+{{ self.cs_gallery() }}
+{{ self.cs_story() }}
+{{ self.cs_facts() }}
+{% endblock %}

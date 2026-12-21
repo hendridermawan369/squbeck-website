@@ -136,11 +136,11 @@ def payslips(body: ReleaseIn):
     buf = io.BytesIO()
     W, H = landscape(A5)
     c = canvas.Canvas(buf, pagesize=(W, H))
-    c.setTitle("PayFlow payslips September 2026")
+    c.setTitle("Payslips September 2026")
     for ln in r["lines"]:
         c.setFillColorRGB(0.18, 0.42, 0.27); c.rect(0, H - 18 * mm, W, 18 * mm, fill=1, stroke=0)
         c.setFillColorRGB(1, 1, 1); c.setFont("Helvetica-Bold", 13); c.drawString(12 * mm, H - 11 * mm, "Payslip · September 2026")
-        c.setFont("Helvetica", 8); c.drawRightString(W - 12 * mm, H - 11 * mm, "Synthetic demo data · SQUBECK PayFlow")
+        c.setFont("Helvetica", 8); c.drawRightString(W - 12 * mm, H - 11 * mm, "Synthetic demo data · SQUBECK Payroll")
         c.setFillColorRGB(0.06, 0.12, 0.09); c.setFont("Helvetica-Bold", 11)
         c.drawString(12 * mm, H - 28 * mm, f"{ln['full_name']} ({ln['employee_id']})")
         c.setFont("Helvetica", 9)

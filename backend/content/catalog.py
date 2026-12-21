@@ -32,7 +32,7 @@ def m(name: str, desc: str, status: str = "Concept", evidence: str | None = None
 BUSINESS_LINES = [
     {
         "slug": "accounting-tax-automation", "icon": "accounting-tax-automation", "flow": ["Invoices", "Bank lines", "Match", "Review", "Export"], "name": "Accounting & Tax Automation", "scope": "Cross-industry",
-        "status": "Functional Demo", "status_note": "Payment matching and withholding-evidence flags run in the work-order-to-cash demo. Tax treatment, filing and posting to a ledger are Concept.",
+        "status": "Functional Demo", "status_note": "Payment matching and withholding-evidence flags run in the job billing demo. Tax treatment, filing and posting to a ledger are Concept.",
         "buyer": "Finance managers and tax leads in companies that already run accounting software but reconcile in spreadsheets.",
         "handoff": "Invoices, bank statements and withholding slips live in different files, so closing a month means matching them by hand.",
         "pilot": "One entity, one bank account, one month: import invoices and the bank statement, review proposed matches, export the approved summary.",
@@ -43,16 +43,17 @@ BUSINESS_LINES = [
         "demo": DEMO_ENG,
     },
     {
-        "slug": "engineering-support-services", "icon": "engineering-support-services", "flow": ["Work order", "Evidence", "Acceptance", "Invoice", "Payment"], "name": "Engineering Support Services", "scope": "Field service and maintenance firms",
-        "status": "Functional Demo", "status_note": "Work order to invoice to payment runs end to end in the demo with synthetic data. Technician mobile capture and accounting export are Concept.",
-        "buyer": "Operations and finance owners at maintenance, installation and inspection contractors.",
-        "handoff": "Technicians finish jobs, but completion evidence and customer approval arrive by chat, so invoices go out days or weeks late.",
-        "pilot": "One branch, one job type, one billing cycle: work order, completion evidence, approval, invoice draft, payment matching.",
-        "measure": ["Median days from completion to invoice", "Value of approved work not yet billed", "Payment exceptions open at cycle end"],
-        "integrations": ["Accounting software for invoice export", "Bank statement import", "Optional WhatsApp reminders"],
-        "suites": ["engineering", "operations", "accounting", "finance"], "capabilities": ["servicetrack", "docuflow", "databridge"],
-        "caveat": "Design consultancies can adapt the flow to drawing revisions and milestone billing; that variant is not built.",
-        "demo": DEMO_ENG,
+        "slug": "engineering-support-services", "icon": "engineering-support-services", "flow": ["AC units", "Run status", "Energy & cost", "Abnormal pattern", "Inspection"],
+        "name": "Engineering Support & Services", "headline": "Building AC Monitoring", "scope": "Building owners, facility managers and maintenance contractors with cassette AC units",
+        "status": "Concept", "status_note": "Concept. No monitoring dashboard is built yet, no AC hardware is connected, and no readings on this site come from a real building.",
+        "buyer": "Facility and engineering managers who look after many cassette AC units across floors or buildings and pay the electricity bill for them.",
+        "handoff": "Nobody sees which units are running, how much electricity each uses, or which one is drifting, until a tenant complains or a unit stops.",
+        "pilot": "One building, one floor or one group of cassette units: list the units, read run status and electricity use, show the estimated cost per unit, and flag unusual patterns for a technician to inspect.",
+        "measure": ["Units running outside the agreed hours", "Electricity use and estimated cost per unit and per floor", "Unusual patterns found before a complaint, and what the inspection found"],
+        "integrations": ["Compatible AC controllers or electricity meters, connected through a gateway or PLC (to be confirmed per site)", "Additional temperature or current sensors where the unit gives no reading", "Maintenance records in a spreadsheet or the work order register"],
+        "suites": ["engineering"], "capabilities": ["reportpilot"],
+        "caveat": "Electricity readings alone cannot prove which part has failed. The system would show the reading that looks wrong, the usual causes for that pattern and the check a technician should do; it names a component only where the data and a clear rule support it.",
+        "demo": None,
     },
     {
         "slug": "health-services-pharmacy", "icon": "health-services-pharmacy", "flow": ["Appointment", "Visit", "Bill", "Daily close", "Stock"], "name": "Health Services & Pharmacy", "scope": "Clinics and pharmacies (administrative scope)",
@@ -122,7 +123,7 @@ SUITES: list[dict] = [
                                 m("Reimbursement Balance & Request", "Limits per plan and position.", FD, DEMO_HR + "#desk"),
                                 m("Doctor / Hospital List", "Provider reference list."),
                                 m("Loan Request, Verification, Upload & Report", "Installments that feed payroll deductions.")]),
-            ("Compensation & Benefits", [m("Compensation & Benefits", "Components, eligibility and payroll handoff (see PayFlow).")]),
+            ("Compensation & Benefits", [m("Compensation & Benefits", "Components, eligibility and payroll handoff (see the payroll demo).")]),
             ("Performance", [m("Performance Plan, Planning & Evaluation", "Goals, reviews and calibration."), m("Performance Report", "Rating distribution by unit.")]),
             ("Training", [m("My Training, Training Request & E-Learning", "Requests, attendance and completion."), m("Training Report", "Hours and cost by unit.")]),
             ("Recruitment", [m("Manpower Planning & Request", "Approved versus filled headcount.", FD, DEMO_HR + "#manpower"), m("Vacancy", "Open positions and priority.", FD, DEMO_HR + "#recruitment"), m("Recruitment Report", "Applicants, offers and time to fill.")]),
@@ -137,7 +138,7 @@ SUITES: list[dict] = [
         "ai_agent": "Answers employee policy questions from approved handbook text and the employee's own balance, with the source shown.",
         "agentic": "Prepares a leave or overtime request draft from a chat message; the employee submits and the supervisor approves in the app.",
         "channels": {"web": "Primary system", "mobile": "PWA for requests and approvals when field staff need it", "whatsapp": "Request status and reminders only; no salary or medical data", "mcp": "Read-only headcount and policy tools for an approved AI host"},
-        "integrations": ["Attendance devices (CSV export)", "Payroll engine or PayFlow", "Accounting journal export"],
+        "integrations": ["Attendance devices (CSV export)", "Existing payroll software or SQUBECK payroll", "Accounting journal export"],
         "capabilities": ["workforce360", "timeops", "payflow", "reportpilot"],
         "pilot": "One legal entity: employee master, organization and annual-leave balances with a monthly workforce report.",
         "sample": "hris",
@@ -221,11 +222,17 @@ SUITES: list[dict] = [
         "capabilities": ["docuflow", "reportpilot"], "pilot": "Withholding-evidence tracking for one entity and one month.", "sample": "tax",
     },
     {
-        "slug": "engineering", "name": "Engineering", "full": "Field engineering and maintenance", "group": "operations",
-        "summary": "Service contracts, client assets, work orders, technician assignment, inspection checklists, parts, completion evidence and SLA.",
+        "slug": "engineering", "name": "Engineering", "full": "Building AC monitoring and maintenance", "group": "operations",
+        "summary": "Building AC monitoring (run status, electricity use and estimated cost, unusual patterns, inspection guide) alongside work orders, technician assignment, inspection checklists, parts, completion evidence and SLA.",
         "roles": ["Service coordinator", "Technician", "Customer approver", "Billing officer"],
         "problem": "Completed jobs wait for photos and signatures sent by chat, so billing is late and approved work is forgotten.",
-        "module_groups": [("Work execution", [
+        "module_groups": [("Building AC monitoring", [
+            m("Building & AC Unit Register", "Buildings, floors and cassette units with model, capacity and service history."),
+            m("Run Status & Electricity Use", "Which units are running, for how long, and how much electricity each uses (from a compatible controller or meter)."),
+            m("Estimated Energy Cost", "Electricity use turned into an estimated cost per unit, floor and building at the agreed tariff."),
+            m("Unusual Pattern Alerts", "Units that run outside agreed hours or use more than similar units, with the reading that triggered the alert."),
+            m("Inspection Guide & Maintenance Record", "Usual causes and checks for each alert, and what the technician found and did.")]),
+            ("Work execution", [
             m("Service Contracts & Rate Cards", "Scope, SLA hours and rates."), m("Client Assets & Maintenance Plans", "Assets by site with service frequency."),
             m("Work Orders", "Requests through completion with full history.", FD, DEMO_ENG),
             m("Technician Assignment", "Skill-based scheduling and hours."), m("Inspection Checklists", "Safety and functional checks with photos."),
@@ -237,7 +244,7 @@ SUITES: list[dict] = [
         "reports": ["Completion-to-invoice days", "Unbilled approved work", "SLA achievement"],
         "controls": ["Invoice only after evidence and acceptance", "Parts cost traced to lots"],
         "ai_agent": "Checks a completion pack for missing items before review.", "agentic": "Builds invoice drafts for accepted work and queues them for billing review.",
-        "channels": {"web": "Coordinator and billing", "mobile": "Technician evidence capture (PWA) after pilot validation", "whatsapp": "Customer acceptance link and reminders", "mcp": "Read work order status"},
+        "channels": {"web": "Coordinator and billing", "mobile": "Technician evidence capture (PWA) after the first project", "whatsapp": "Customer acceptance link and reminders", "mcp": "Read work order status"},
         "integrations": ["Accounting AR", "Customer portal (later)", "Purchasing for parts"],
         "capabilities": ["servicetrack", "docuflow", "databridge"], "pilot": "One branch, one job type, one billing cycle.", "sample": "engineering",
     },
@@ -413,40 +420,40 @@ SUITES: list[dict] = [
 CAPABILITY_GROUPS = [("data-reporting", "Data & Reporting"), ("people-operations", "People & Operations"), ("business-workflows", "Business Workflows")]
 
 CAPABILITIES = [
-    {"slug": "databridge", "name": "DataBridge", "tagline": "Data integration & Excel automation", "group": "data-reporting", "status": "Concept",
-     "status_note": "The demo data on this site was prepared with an offline script, not with DataBridge. The user-facing import tool is not built.",
+    {"slug": "databridge", "name": "Data Import & Validation", "tagline": "Bring spreadsheet and CSV data in, with checks before it is saved", "group": "data-reporting", "status": "Concept",
+     "status_note": "The demo data on this site was prepared with an offline script, not with the import tool. The user-facing import tool is not built.",
      "does": "Upload Excel or CSV, map columns, validate, preview, commit with rollback, and keep mapping templates in the database.",
      "inputs": "Excel, CSV, SQL views, API exports", "outputs": "Validated tables, import history, error lists, data quality report",
      "suites": ["hris", "accounting", "finance", "education", "logistics"]},
-    {"slug": "reportpilot", "name": "ReportPilot", "tagline": "Automated business reporting", "group": "data-reporting", "status": "Concept",
+    {"slug": "reportpilot", "name": "Monthly Reporting", "tagline": "Monthly management reports from checked figures, approved before they go out", "group": "data-reporting", "status": "Concept",
      "status_note": "Not built. The demos offer CSV export of tables only.",
      "does": "Turn validated data into scheduled PDF, PowerPoint and Excel management reports with approval and archived snapshots.",
      "inputs": "Validated tables, KPI definitions, templates", "outputs": "Monthly reports, execution logs, reproducible snapshots",
      "suites": ["hris", "accounting", "finance", "operations", "commercial"]},
-    {"slug": "finsight", "name": "FinSight", "tagline": "Financial planning & cost intelligence", "group": "data-reporting", "status": "Concept",
+    {"slug": "finsight", "name": "Finance Dashboard", "tagline": "Cash, receivables, payables and budget against actual", "group": "data-reporting", "status": "Concept",
      "status_note": "Not built.", "does": "Budget versus actual by cost centre, versioned budgets, rolling forecast and what-if scenarios kept separate from actuals.",
      "inputs": "GL journals, budget lines, cost centres", "outputs": "Variance analysis, forecast, executive financial report", "suites": ["finance", "accounting", "project-management"]},
-    {"slug": "workforce360", "name": "Workforce360", "tagline": "Human capital intelligence", "group": "people-operations", "status": "Functional Demo",
+    {"slug": "workforce360", "name": "Workforce Analytics", "tagline": "Headcount, movements, turnover and the manpower plan", "group": "people-operations", "status": "Functional Demo",
      "status_note": "Headcount at any reporting date, movement, turnover, leave balances, organization, recruitment funnel and the monthly HR report run in the HRIS demo. Approved-versus-actual manpower planning is Concept.",
      "does": "Headcount and composition at any reporting date, hires and separations, turnover, tenure, and approved versus actual manpower.",
      "inputs": "Employee master, career history, org units", "outputs": "Executive dashboard, employee database, monthly workforce report", "suites": ["hris"], "demo": DEMO_HR},
-    {"slug": "payflow", "name": "PayFlow", "tagline": "Payroll & compensation automation", "group": "people-operations", "status": "Concept",
+    {"slug": "payflow", "name": "Payroll", "tagline": "Monthly pay calculation, checks and approval", "group": "people-operations", "status": "Concept",
      "status_note": "Not built. The HRIS demo shows a read-only payroll register with illustrative amounts; the calculation engine, period locking and reconciliation are not built. Payroll rules would come from a validated policy configuration, not hard-coded country rules.",
      "does": "Configurable components, proration, loans, maker-checker approval, reconciliation and period locking.",
      "inputs": "Compensation, attendance, loans", "outputs": "Payroll register, reconciliation, payroll report", "suites": ["hris", "finance"]},
-    {"slug": "timeops", "name": "TimeOps", "tagline": "Attendance & overtime automation", "group": "people-operations", "status": "Concept",
+    {"slug": "timeops", "name": "Attendance & Overtime", "tagline": "Punches, shifts and overtime turned into payroll input", "group": "people-operations", "status": "Concept",
      "status_note": "Not built. The HRIS demo shows read-only attendance and overtime registers; device-file consolidation and shift rules are not built.", "does": "Consolidate attendance files, map columns, apply shift, break and overtime rules including cross-midnight shifts.",
      "inputs": "Device exports, schedules, holiday calendars", "outputs": "Timesheets, exceptions, overtime cost", "suites": ["hris", "operations"]},
-    {"slug": "docuflow", "name": "DocuFlow", "tagline": "Document & workflow automation", "group": "business-workflows", "status": "Concept",
+    {"slug": "docuflow", "name": "Documents & Approvals", "tagline": "Collect, check and approve supporting documents", "group": "business-workflows", "status": "Concept",
      "status_note": "Not built.", "does": "Bulk PDF intake, classification, completeness checklists, human verification, approvals and SLA tracking.",
      "inputs": "PDFs, scans, metadata", "outputs": "Verified document sets, archive, SLA report", "suites": ["document-license", "legal", "engineering", "tax", "purchasing"]},
-    {"slug": "stockiq", "name": "StockIQ", "tagline": "Inventory & supply chain intelligence", "group": "business-workflows", "status": "Concept",
+    {"slug": "stockiq", "name": "Inventory", "tagline": "Stock value, reorder points and transfers between warehouses", "group": "business-workflows", "status": "Concept",
      "status_note": "Not built.", "does": "Multi-warehouse stock history, valuation, ageing, ABC analysis, reorder planning and count reconciliation.",
      "inputs": "Stock ledger, receipts, issues", "outputs": "Inventory report, reorder proposals", "suites": ["logistics", "pharmacy", "fmcg", "fnb"]},
-    {"slug": "salespulse", "name": "SalesPulse", "tagline": "Sales & revenue intelligence", "group": "business-workflows", "status": "Concept",
+    {"slug": "salespulse", "name": "Sales Dashboard", "tagline": "Targets, pipeline forecast and customer retention", "group": "business-workflows", "status": "Concept",
      "status_note": "Not built.", "does": "Target versus actual, pipeline funnel, product and regional performance, retention.",
      "inputs": "Orders, quotations, pipeline", "outputs": "Commercial performance report", "suites": ["commercial", "fmcg", "fnb"]},
-    {"slug": "servicetrack", "name": "ServiceTrack", "tagline": "SLA & operational performance", "group": "business-workflows", "status": "Concept",
+    {"slug": "servicetrack", "name": "Field Service", "tagline": "Service tickets with response and fix-time targets", "group": "business-workflows", "status": "Concept",
      "status_note": "Not built. The engineering demo tracks billing stages, not SLA clocks.",
      "does": "Queues, SLA targets on business calendars with approved pauses, ageing, escalation and breach detection.",
      "inputs": "Tickets, work orders, calendars", "outputs": "Service level report", "suites": ["operations", "engineering"]},
@@ -471,11 +478,11 @@ LAYERS = [
 ]
 
 # --------------------------------------------------------------------------- services
-# What a paid pilot is, what the client receives, and what moves the price. No prices are published: they depend on these factors.
+# What a first paid project is, what the client receives, and what moves the price. No prices are published: they depend on these factors.
 PILOT = {
     "scope": ["One workflow that is late or error-prone today, chosen with you", "One branch, entity or team, and one business cycle (usually a month)",
               "Your real data, imported from the files and systems you already use", "Two named owners on your side: one from operations, one from finance or HR"],
-    "deliverables": ["A baseline: how long the workflow takes today, measured on your samples", "A working application for that workflow, used by your team during the pilot",
+    "deliverables": ["A baseline: how long the workflow takes today, measured on your samples", "A working application for that process, used by your team during the first project",
                      "Import templates, validation rules and the exception queue, documented", "A comparison against the baseline and a written recommendation: extend, change or stop",
                      "Source code, data export and a rollback plan"],
     "cost_factors": ["How many data sources must be imported or connected", "How many approval steps and user roles the workflow has",
@@ -484,9 +491,9 @@ PILOT = {
 }
 
 SERVICES = [
-    {"slug": "workflow-discovery-paid-pilot", "name": "Workflow Discovery and Paid Pilot", "problem": "You know a process is slow but not which step loses the time or money.",
+    {"slug": "workflow-discovery-paid-pilot", "name": "Process Review and First Project", "problem": "You know a process is slow but not which step loses the time or money.",
      "input": "Anonymised samples of one delayed transaction, current files, the people involved.", "solution": "Map the handoff, agree a baseline, run one workflow for one branch and one cycle.",
-     "deliverable": "Baseline measurements, a working pilot, and a go/no-go comparison.", "solutions": ["engineering-support-services", "accounting-tax-automation"]},
+     "deliverable": "Baseline measurements, a working first version, and a go/no-go comparison.", "solutions": ["engineering-support-services", "accounting-tax-automation"]},
     {"slug": "custom-web-applications-modular-erp", "name": "Custom Web Applications and Modular ERP", "problem": "Off-the-shelf software forces your process to change, or a spreadsheet has become a system.",
      "input": "Process maps, current files, roles and approval rules.", "solution": "Build the modules you need on a shared core: users, roles, audit, imports, reports.",
      "deliverable": "Deployed web application with documentation and tests.", "solutions": []},
@@ -507,7 +514,7 @@ SERVICES = [
      "deliverable": "Report templates, schedule, archived snapshots.", "solutions": []},
     {"slug": "document-evidence-management", "name": "Document Processing and Evidence Management", "problem": "Supporting documents are missing when an invoice, claim or audit needs them.",
      "input": "Document types, checklists, retention rules.", "solution": "Intake, completeness checks, human verification and archive linked to transactions.",
-     "deliverable": "Evidence register linked to each transaction.", "solutions": ["engineering-support-services"]},
+     "deliverable": "Evidence register linked to each transaction.", "solutions": ["accounting-tax-automation"]},
     {"slug": "implementation-training", "name": "System Implementation, Configuration, and Training", "problem": "A system was bought but the team still works around it.",
      "input": "Current configuration, user roles, pain points.", "solution": "Configure, migrate opening data, train by role, and support go-live.",
      "deliverable": "Configured system, training materials, go-live checklist.", "solutions": []},
@@ -527,15 +534,19 @@ PROCESS = [
 ]
 
 # --------------------------------------------------------------------------- portfolio
-PORTFOLIO_CATEGORIES = ["Human Capital Information System", "Finance", "Education", "Healthcare", "E-Commerce", "Events", "ERP", "SaaS", "Company Website", "Dashboard"]
+# Portfolio filters are business areas only (owner review, 21 Dec 2026): a buyer looks for their own department, not a technology.
+PORTFOLIO_CATEGORIES = ["HR", "Finance", "Operations", "Sales & distribution", "Healthcare", "Education", "Data & reporting", "SQUBECK products"]
+# Old filter links keep working: /portfolio?category=<old> opens the matching business area.
+CATEGORY_ALIASES = {"Human Capital Information System": "HR", "Events": "HR", "ERP": "Finance", "Dashboard": "Data & reporting", "SaaS": "SQUBECK products",
+                    "Company Website": "SQUBECK products", "E-Commerce": "Sales & distribution"}
 
 PROJECTS = [
     {
-        "slug": "work-order-to-cash-reconciliation", "short": "Work order to cash",
+        "slug": "work-order-to-cash-reconciliation", "short": "Job billing & payments",
         "title": "From completed field work to a matched payment",
         "subtitle": "Work order, evidence, invoice and bank matching in one traceable flow",
         "type": "Independent Demo", "year": 2026, "categories": ["Finance", "ERP", "Dashboard"],
-        "suites": ["engineering", "accounting", "finance", "tax"], "lines": ["engineering-support-services", "accounting-tax-automation"],
+        "suites": ["engineering", "accounting", "finance", "tax"], "lines": ["accounting-tax-automation"],
         "capabilities": [], "demo": True, "image": "/static/img/screens/work-order-to-cash.png",
         "problem": "A maintenance contractor finishes jobs on time but invoices days or weeks later, because completion photos and customer sign-off arrive by chat. When payments come in, customers deduct bank charges or withholding, and finance matches lines by hand.",
         "built": [
@@ -545,12 +556,12 @@ PROJECTS = [
             "Exception queue for short payments, partial payments and missing withholding evidence, with a reviewer decision.",
             "Trace view showing one job from request to cash on a single timeline.",
             "Export of invoice drafts as an accounting-import CSV (labour and parts lines), limited to work that is ready to bill.",
-            "Monthly management report (ReportPilot): frozen snapshot, factual summary, approval, PDF, Excel and PowerPoint.",
+            "Monthly management report: frozen snapshot, factual summary, approval, PDF, Excel and PowerPoint.",
         ],
         "constraints": "Synthetic data only. Reviewer decisions are kept in your browser session and reset when you click Reset. No accounting system is connected; invoice export is shown as a file, not posted to a ledger. Withholding uses a 2% sample rate to illustrate evidence tracking, not a tax rule.",
         "role": "SQUBECK designed the data model, the matching rules, the interface and the tests.",
         "tech": ["FastAPI", "SQLite (read-only demo store)", "Chart.js", "Vanilla JavaScript", "pytest"],
-        "outcome": "Not a client project, so there are no business results to report. The demo shows the measurements a pilot would track: median days from completion to invoice, value of approved work not billed, and open payment exceptions.",
+        "outcome": "Not a client project, so there are no business results to report. The demo shows the measurements a first project would track: median days from completion to invoice, value of approved work not billed, and open payment exceptions.",
     },
     {
         "slug": "human-resources-information-system", "short": "HRIS",
@@ -589,7 +600,7 @@ FOUNDER = {
 }
 
 PROJECTS.append({
-    "slug": "databridge-excel-import", "short": "Excel import",
+    "slug": "databridge-excel-import", "short": "Data import & validation",
     "title": "Messy spreadsheet in, validated records out, with rollback",
     "subtitle": "Upload, header detection, column mapping, validation, commit and rollback for Excel and CSV files",
     "type": "Independent Demo", "year": 2026, "categories": ["ERP", "SaaS"],
@@ -602,7 +613,7 @@ PROJECTS.append({
         "Type conversion for dates (ISO, DD/MM/YYYY, Excel serials) and amounts (USD and Rupiah formats), allowed-value checks with aliases, duplicate and cross-import key checks, formula detection.",
         "Validation report with a defined quality score (valid rows / total rows) and errors by field and row.",
         "Commit of valid rows in one transaction, import history, and rollback that removes exactly the rows of that import.",
-        "Bank statement target: an internet-banking export (Indonesian headers, title rows, debit lines) becomes receipts that the work-to-cash demo ranks against open invoices.",
+        "Bank statement target: an internet-banking export (Indonesian headers, title rows, debit lines) becomes receipts that the job billing demo ranks against open invoices.",
     ],
     "constraints": "Public demo: imports belong to an anonymous browser session and are deleted after 24 hours. Three target schemas (work orders, employee master, bank statement). Three deliberately messy sample files are provided; do not upload real personal or client data.",
     "role": "SQUBECK designed the import engine, validation rules, interface and tests.",
@@ -628,7 +639,7 @@ PROJECTS.extend([
         "constraints": "Synthetic catalogue, prices and distributors. The cart and placed orders stay in your browser tab; nothing is shipped, invoiced or stored on the server. Discount thresholds are illustrative.",
         "role": "SQUBECK designed the order rules, the interface and the tests.",
         "tech": ["FastAPI", "SQLite (read-only demo store)", "Vanilla JavaScript", "pytest"],
-        "outcome": "Not a client project, so there are no business results to report. A pilot would measure orders rejected before entry, re-keying time and credit-limit breaches caught before dispatch.",
+        "outcome": "Not a client project, so there are no business results to report. A first project would measure orders rejected before entry, re-keying time and credit-limit breaches caught before dispatch.",
     },
     {
         "slug": "training-and-events-hub", "short": "Training & events",
@@ -647,12 +658,12 @@ PROJECTS.extend([
         "constraints": "Synthetic sessions. Registrations and check-ins stay in your browser tab; no emails are sent and no personal data is stored. QR scanning is represented by typing the ticket code.",
         "role": "SQUBECK designed the flow, the interface and the tests.",
         "tech": ["FastAPI", "SQLite (read-only demo store)", "D3.js", "Vanilla JavaScript", "pytest"],
-        "outcome": "Not a client project, so there are no business results to report. A pilot would measure no-show rate, seats filled per session and time spent compiling attendance.",
+        "outcome": "Not a client project, so there are no business results to report. A first project would measure no-show rate, seats filled per session and time spent compiling attendance.",
     },
     {
         "slug": "squbeck-company-website", "short": "Company website",
         "title": "SQUBECK company website with built-in demos and lead intake",
-        "subtitle": "Server-rendered business website with solution catalogue, portfolio, solution builder and admin inbox",
+        "subtitle": "Server-rendered business website with solution catalogue, portfolio, project description form and admin inbox",
         "type": "Own Product", "year": 2026, "categories": ["Company Website", "SaaS"],
         "suites": [], "lines": [], "capabilities": ["databridge", "reportpilot"], "demo": False,
         "image": "/static/img/screens/squbeck-company-website.png",
@@ -660,7 +671,7 @@ PROJECTS.extend([
         "built": [
             "Solutions catalogue of 17 suites and 10 capabilities with honest delivery statuses, generated from one content source.",
             "Portfolio limited to real, runnable work; every demo opens inside the site.",
-            "Contact form and an 8-step Solution Builder that produces a PDF brief, including AI-access (MCP) options with human approval for write actions.",
+            "Contact form and an 8-step project description form that produces a PDF brief, including AI-access (MCP) options with human approval for write actions.",
             "Admin inbox with search, status changes, notes, audit log and CSV export.",
             "Security: signed sessions, scrypt passwords, CSRF and origin checks, rate limits, strict Content Security Policy with no inline scripts.",
             "Search across pages, suites and modules; responsive layout tested at four widths.",
@@ -675,7 +686,7 @@ PROJECTS.extend([
 # --------------------------------------------------------------------------- Phase 5 demos (sector expansion; synthetic data, not validated with a buyer)
 PROJECTS.extend([
     {
-        "slug": "attendance-and-overtime-engine", "short": "TimeOps",
+        "slug": "attendance-and-overtime-engine", "short": "Attendance & overtime",
         "title": "Attendance and overtime engine for shift and office staff",
         "subtitle": "Raw punches from different terminals become timecards, exceptions and payroll input under editable shift rules",
         "type": "Independent Demo", "year": 2026, "categories": ["Human Capital Information System", "SaaS"],
@@ -689,10 +700,10 @@ PROJECTS.extend([
             "Exception queue (missing punch, absence, late arrival, early leave, overtime without approval, unlinked device user) with corrections that are applied on recalculation and can be undone.",
             "Daily timecard per employee next to the raw punches it came from, and a payroll input file per employee.",
         ],
-        "constraints": "Synthetic punches for 180 employees from the HRIS demo over one two-week pay period. Corrections stay in your browser tab. Overtime multipliers and pay calculation are out of scope (that is PayFlow, still Concept).",
+        "constraints": "Synthetic punches for 180 employees from the HRIS demo over one two-week pay period. Corrections stay in your browser tab. Overtime multipliers and pay calculation are out of scope here; they run in the payroll demo.",
         "role": "SQUBECK designed the rules engine, the interface and the tests.",
         "tech": ["FastAPI", "Python rules engine", "SQLite (read-only demo store)", "D3.js", "Vanilla JavaScript", "pytest"],
-        "outcome": "Not a client project, so there are no business results to report. A pilot would measure hours spent preparing attendance per pay period and unapproved overtime caught before payroll.",
+        "outcome": "Not a client project, so there are no business results to report. A first project would measure hours spent preparing attendance per pay period and unapproved overtime caught before payroll.",
     },
     {
         "slug": "school-fee-collection", "short": "School fees",
@@ -712,7 +723,7 @@ PROJECTS.extend([
         "constraints": "Synthetic students, guardians and payments; amounts in USD. No birth dates, contact details or grades. Assignments and the reminder log stay in your browser tab.",
         "role": "SQUBECK designed the allocation rules, the interface and the tests.",
         "tech": ["FastAPI", "SQLite (read-only demo store)", "D3.js", "Vanilla JavaScript", "pytest"],
-        "outcome": "Not a client project, so there are no business results to report. A pilot would measure hours to reconcile fee payments per month, unidentified payments and the share of families paying by the due date.",
+        "outcome": "Not a client project, so there are no business results to report. A first project would measure hours to reconcile fee payments per month, unidentified payments and the share of families paying by the due date.",
     },
     {
         "slug": "clinic-and-pharmacy-operations", "short": "Clinic & pharmacy",
@@ -732,10 +743,10 @@ PROJECTS.extend([
         "constraints": "Administrative data only: no patient names, diagnoses, clinical notes or prescribing logic. Medicine names are generic examples; nothing here is clinical guidance. Synthetic data, read-only.",
         "role": "SQUBECK designed the stock rules, the interface and the tests.",
         "tech": ["FastAPI", "SQLite (read-only demo store)", "D3.js", "Vanilla JavaScript", "pytest"],
-        "outcome": "Not a client project, so there are no business results to report. A pilot would measure rejected claim value, expired stock written off and stock-outs per month.",
+        "outcome": "Not a client project, so there are no business results to report. A first project would measure rejected claim value, expired stock written off and stock-outs per month.",
     },
     {
-        "slug": "finance-cash-and-budget-insight", "short": "FinSight",
+        "slug": "finance-cash-and-budget-insight", "short": "Cash & budget dashboard",
         "title": "Cash position, 13-week forecast and budget control",
         "subtitle": "Bank balances, scenario forecast, receivables and payables aging, budget vs actual and month-end close",
         "type": "Independent Demo", "year": 2026, "categories": ["Finance", "Dashboard"],
@@ -752,7 +763,7 @@ PROJECTS.extend([
         "constraints": "One synthetic company; balances, ledgers and budgets are generated. Bank names identify account types only. Read-only; scenario settings are not stored.",
         "role": "SQUBECK designed the forecast logic, the interface and the tests.",
         "tech": ["FastAPI", "SQLite (read-only demo store)", "D3.js", "Vanilla JavaScript", "pytest"],
-        "outcome": "Not a client project, so there are no business results to report. A pilot would measure time to produce the weekly cash forecast and its error against actual balances.",
+        "outcome": "Not a client project, so there are no business results to report. A first project would measure time to produce the weekly cash forecast and its error against actual balances.",
     },
 ])
 GALLERIES_P5 = {
@@ -808,19 +819,19 @@ def _p6(slug, short, title, subtitle, cats, suites, caps, problem, built, constr
 
 
 PROJECTS.extend([
-    _p6("payroll-calculation-and-approval", "PayFlow", "Payroll calculation with maker-checker approval",
-        "Pay components, proration, overtime from TimeOps, loans, checks, signed approval, bank file and payslips",
+    _p6("payroll-calculation-and-approval", "Payroll & approvals", "Payroll calculation with maker-checker approval",
+        "Pay components, proration, overtime from the attendance module, loans, checks, signed approval, bank file and payslips",
         ["Human Capital Information System", "Finance"], ["hris", "finance"], ["payflow", "timeops"],
         "Payroll is rebuilt in a spreadsheet every month from attendance, overtime and loan files. Mid-month joiners are prorated by hand, nobody compares the result with last month, and the bank file can still be changed after the manager has signed.",
-        ["Register for 180 employees: base pay, transport, shift and meal allowances, overtime from the approved TimeOps timecards, social security, withholding and loan installments.",
+        ["Register for 180 employees: base pay, transport, shift and meal allowances, overtime from the approved attendance timecards, social security, withholding and loan installments.",
          "Proration for joiners and leavers by calendar or working days; overtime with first-hour and following-hour multipliers and rest-day rates.",
          "Checks before approval: missing bank account (blocking, can be held), zero or negative net, loan installment too high, net pay change above a threshold versus August.",
          "Maker-checker approval: the server signs the exact register; any later change to policy, holds or inputs voids the approval.",
          "Release only after approval: bank transfer file that reconciles to the register, payslips as PDF, and a cost summary per department with the employer's share."],
         "Synthetic pay data in USD. Every rate (overtime, social security, withholding table) is an illustrative default, not a statement of any country's law; a client's validated policy replaces it. Approvals stay in your browser tab.",
-        "Not a client project, so there are no business results to report. A pilot would measure payroll preparation time, corrections after payment and differences between register and bank file.",
+        "Not a client project, so there are no business results to report. A first project would measure payroll preparation time, corrections after payment and differences between register and bank file.",
         ["FastAPI", "Python payroll engine", "HMAC-signed approvals", "ReportLab", "SQLite (read-only demo store)", "D3.js", "pytest"]),
-    _p6("field-service-sla-tracking", "ServiceTrack", "Field service desk with SLA clocks, escalation and dispatch",
+    _p6("field-service-sla-tracking", "Field service desk", "Field service desk with SLA clocks, escalation and dispatch",
         "Business-hours SLA clocks with customer pauses, at-risk and breach escalation, dispatch suggestions and monthly compliance",
         ["ERP", "Dashboard"], ["operations", "engineering"], ["servicetrack"],
         "Facility-maintenance teams promise response and resolution times per contract, then measure them in calendar hours, forget the time spent waiting for the customer, and learn about a breach only when the customer complains.",
@@ -830,9 +841,9 @@ PROJECTS.extend([
          "Dispatch suggestions for new tickets by skill, home area and current workload; the coordinator assigns and can undo.",
          "September compliance by priority, contract tier and skill, with response and resolution hours against target."],
         "Synthetic tickets, sites and technicians; 'now' is fixed at 30 September 2026, 15:00. Calendar settings and assignments stay in your browser tab.",
-        "Not a client project, so there are no business results to report. A pilot would measure SLA compliance, breaches caught before they happen and time from call to dispatch."),
-    _p6("multi-warehouse-inventory-planning", "StockIQ", "Multi-warehouse inventory planning: ABC/XYZ, reorder points and transfers",
-        "FIFO valuation and ageing, demand-based safety stock, transfers between DCs before purchasing, cycle-count reconciliation",
+        "Not a client project, so there are no business results to report. A first project would measure SLA compliance, breaches caught before they happen and time from call to dispatch."),
+    _p6("multi-warehouse-inventory-planning", "Inventory planning", "Multi-warehouse inventory planning: ABC/XYZ, reorder points and transfers",
+        "FIFO valuation and ageing, demand-based safety stock, transfers between warehouses before purchasing, cycle-count reconciliation",
         ["ERP", "Dashboard"], ["logistics", "fmcg"], ["stockiq"],
         "Distributors with several warehouses reorder by feel: one DC runs out while another holds months of the same product, old stock is found at year-end, and count differences are adjusted without anyone asking why.",
         ["Stock position for 150 SKUs in three distribution centers, valued from FIFO receipt layers, with weeks of cover and dead stock.",
@@ -841,8 +852,8 @@ PROJECTS.extend([
          "Transfers from DCs above their maximum to DCs below their reorder point, before any purchase is proposed.",
          "Stock ageing by receipt layer and cycle-count reconciliation with tolerance and investigation thresholds."],
         "Synthetic stock ledger and costs. Planning settings are not stored; nothing is ordered, moved or adjusted.",
-        "Not a client project, so there are no business results to report. A pilot would measure stock-outs, stock value and write-offs of old stock."),
-    _p6("sales-performance-and-pipeline", "SalesPulse", "Sales performance, pipeline forecast and customer retention",
+        "Not a client project, so there are no business results to report. A first project would measure stock-outs, stock value and write-offs of old stock."),
+    _p6("sales-performance-and-pipeline", "Sales dashboard", "Sales performance, pipeline forecast and customer retention",
         "Target vs actual, rep leaderboard, product and regional trends, weighted forecast with stage probabilities, stale deals and at-risk customers",
         ["Dashboard", "SaaS"], ["commercial"], ["salespulse"],
         "Sales managers collect each rep's spreadsheet on Monday, argue about which deals are real, and notice that a good customer stopped ordering only months later.",
@@ -852,8 +863,8 @@ PROJECTS.extend([
          "Quarter forecast from recurring revenue plus open opportunities weighted by stage probabilities that the manager can change; stale opportunities and lost value by reason.",
          "Retention: active, new, at-risk and lost customers by ordering pattern, with revenue at risk per rep."],
         "Synthetic customers, orders, targets and opportunities for a facility-services company. Probabilities are not stored.",
-        "Not a client project, so there are no business results to report. A pilot would measure forecast accuracy and revenue recovered from at-risk customers."),
-    _p6("vendor-document-intake-and-approval", "DocuFlow", "Vendor document intake, verification and approval with SLA",
+        "Not a client project, so there are no business results to report. A first project would measure forecast accuracy and revenue recovered from at-risk customers."),
+    _p6("vendor-document-intake-and-approval", "Vendor documents & approvals", "Vendor document intake, verification and approval with SLA",
         "File-name classification, human verification, completeness checklists, approvals on a business calendar and licence expiry",
         ["ERP", "SaaS"], ["purchasing", "document-license"], ["docuflow"],
         "Procurement receives vendor documents by email with names like scan0012.pdf, files them by hand, approves vendors whose bank letter or licence has expired, and has no idea how long a pack has been waiting.",
@@ -863,7 +874,7 @@ PROJECTS.extend([
          "Completeness checklist per vendor (NIB, NPWP, deed, bank letter, code of conduct, plus ISO and K3 where required), including expired documents.",
          "Approval queue with business-hours SLA timers; incomplete packs cannot be approved. Expiry calendar for documents with a validity period."],
         "Synthetic vendors and file names. Classification uses file names only (no OCR in this demo). Decisions stay in your browser tab.",
-        "Not a client project, so there are no business results to report. A pilot would measure time from document receipt to vendor approval and payments blocked by expired documents."),
+        "Not a client project, so there are no business results to report. A first project would measure time from document receipt to vendor approval and payments blocked by expired documents."),
 ])
 GALLERIES_P6 = {
     "payroll-calculation-and-approval": [("register", "Payroll register with checks"), ("checks", "Checks and payment holds"), ("approval", "Maker-checker approval and release"), ("policy", "Configurable pay policy")],
@@ -895,25 +906,25 @@ for _cap in CAPABILITIES:
     if _cap["slug"] == "reportpilot":
         _cap["status"] = "Functional Demo"
         _cap["status_note"] = ("Monthly snapshots, a template-based summary, approval that locks the version, and downloads run in the "
-                               "work-to-cash and HRIS demos, in two formats: a portrait monthly report and a landscape annual leave audit register, with PDF, "
+                               "job billing and HRIS demos, in two formats: a portrait monthly report and a landscape annual leave audit register, with PDF, "
                                "Excel and PowerPoint (native, editable charts) downloads. Monthly schedules per organization and email distribution of "
                                "drafts run in the private admin area and need an email provider and a cron trigger on the deployment.")
         _cap["demo"] = DEMO_ENG + "#reports"
     if _cap["slug"] == "databridge":
         _cap["status"] = "Functional Demo"
         _cap["status_note"] = ("Upload, header detection, mapping templates, validation, commit and rollback run in the import demo for three target schemas: "
-                               "work orders, employees and bank statements. Imported bank lines feed receipt matching in the work-to-cash demo. "
+                               "work orders, employees and bank statements. Imported bank lines feed receipt matching in the job billing demo. "
                                "Scheduled synchronisation, SQL/API sources and transformation rules are Concept.")
         _cap["demo"] = "/portfolio/databridge-excel-import/demo"
     if _cap["slug"] == "timeops":
         _cap["status"] = FD
         _cap["status_note"] = ("Punch consolidation from different terminals, editable shift rules, night shifts, overtime approval, exceptions with corrections "
-                               "and a payroll input file run in the TimeOps demo on synthetic data. Live device connections and leave integration are Concept.")
+                               "and a payroll input file run in the attendance and overtime demo on synthetic data. Live device connections and leave integration are Concept.")
         _cap["demo"] = "/portfolio/attendance-and-overtime-engine/demo"
     if _cap["slug"] == "finsight":
         _cap["status"] = FD
         _cap["status_note"] = ("Cash position, a 13-week forecast with scenarios, receivables and payables aging, budget vs actual and the close checklist run in "
-                               "the FinSight demo on one synthetic company. Ledger integration, driver-based planning and cost allocation are Concept.")
+                               "the cash and budget dashboard demo on one synthetic company. Ledger integration, driver-based planning and cost allocation are Concept.")
         _cap["demo"] = "/portfolio/finance-cash-and-budget-insight/demo"
     if _cap["slug"] == "workforce360":
         _cap["status_note"] = ("Headcount at any reporting date, movement, turnover, leave balances, organization, recruitment funnel, the manpower plan "
@@ -921,44 +932,44 @@ for _cap in CAPABILITIES:
     if _cap["slug"] == "stockiq":
         _cap.update(status=FD, demo="/portfolio/multi-warehouse-inventory-planning/demo", status_note=(
             "FIFO valuation and ageing, ABC/XYZ, demand-based safety stock and reorder points, transfers between warehouses and count reconciliation "
-            "run in the StockIQ demo on synthetic data; the clinic demo adds FEFO picking. Posting adjustments and purchase orders to an ERP is Concept."))
+            "run in the inventory planning demo on synthetic data; the clinic demo adds FEFO picking. Posting adjustments and purchase orders to an ERP is Concept."))
     if _cap["slug"] == "payflow":
         _cap.update(status=FD, demo="/portfolio/payroll-calculation-and-approval/demo", status_note=(
-            "Configurable components, proration, overtime from TimeOps, loans, checks, maker-checker approval with a signed register, bank file, payslips and "
-            "cost summary run in the PayFlow demo with illustrative rates. Statutory tax and social-security tables, retro pay and year-end are Concept."))
+            "Configurable components, proration, overtime from the attendance module, loans, checks, maker-checker approval with a signed register, bank file, payslips and "
+            "cost summary run in the payroll demo with illustrative rates. Statutory tax and social-security tables, retro pay and year-end are Concept."))
     if _cap["slug"] == "salespulse":
         _cap.update(status=FD, demo="/portfolio/sales-performance-and-pipeline/demo", status_note=(
-            "Target vs actual, rep, product and regional performance, weighted pipeline forecast and retention run in the SalesPulse demo on synthetic data. "
+            "Target vs actual, rep, product and regional performance, weighted pipeline forecast and retention run in the sales dashboard demo on synthetic data. "
             "CRM integration and commission calculation are Concept."))
     if _cap["slug"] == "docuflow":
         _cap.update(status=FD, demo="/portfolio/vendor-document-intake-and-approval/demo", status_note=(
             "Intake with file-name classification, human verification, completeness checklists, approvals with SLA timers and expiry tracking run in the "
-            "DocuFlow demo. OCR of document contents, storage of the files and e-signature are Concept."))
+            "vendor documents demo. OCR of document contents, storage of the files and e-signature are Concept."))
     if _cap["slug"] == "servicetrack":
         _cap.update(status=FD, demo="/portfolio/field-service-sla-tracking/demo", status_note=(
             "SLA clocks on a business calendar with customer pauses, at-risk and breach escalation, dispatch suggestions and monthly compliance run in the "
-            "ServiceTrack demo. A technician mobile app and notifications are Concept."))
+            "field service demo. A technician mobile app and notifications are Concept."))
 
 # --------------------------------------------------------------------------- Phase 7 (owner request 12 Dec 2026; demos and platform, not validated)
 DEMO_ERP = "/portfolio/procure-to-pay-and-general-ledger/demo"
 DEMO_STUDIO = "/portfolio/dashboard-report-and-workflow-builder/demo"
 PROJECTS.extend([
-    _p6("procure-to-pay-and-general-ledger", "Ledger & procurement", "Procure-to-pay and general ledger with period close",
+    _p6("procure-to-pay-and-general-ledger", "Purchasing & general ledger", "Purchasing, payables and general ledger with month-end close",
         "Requisitions with an approval matrix, three-way match, payment proposal, receivables, automatic journals, statements and a signed close",
         ["ERP", "Finance"], ["purchasing", "accounting", "finance"], [],
         "A distributor runs purchasing in email, keys supplier invoices into accounting without checking them against what arrived, and "
         "closes the month by reconciling spreadsheets. Nobody can say whether payables, receivables or stock in the ledger agree with the detail.",
         ["Purchase requisitions routed by amount and budget status through an approval matrix that can be redesigned in the workflow builder.",
          "Three-way match of every supplier invoice against the PO price and the quantity received, with a price tolerance; holds need a decision.",
-         "Automatic journals from goods receipts, supplier invoices, payments, sales invoices, stock issues, customer receipts and the PayFlow payroll, "
+         "Automatic journals from goods receipts, supplier invoices, payments, sales invoices, stock issues, customer receipts and the payroll demo, "
          "with inventory at standard cost and purchase price variance.",
          "Trial balance, profit and loss and balance sheet; control accounts reconciled to the payables, receivables, received-not-invoiced and stock subledgers.",
          "Payment proposal with the approvers each payment needs, holding back suppliers whose bank details changed; a period close that signs the exact state that passed its checks."],
         "Synthetic books of a fictitious distributor for September 2026, amounts in USD; VAT at 11% is for illustration. Decisions and the close stay in your browser tab.",
-        "Not a client project, so there are no business results to report. A pilot would measure days to close, invoices posted without a check and unreconciled differences at month end.",
+        "Not a client project, so there are no business results to report. A first project would measure days to close, invoices posted without a check and unreconciled differences at month end.",
         ["FastAPI", "Python posting engine", "HMAC-signed close", "SQLite (read-only demo store)", "D3.js", "pytest"]),
-    _p6("dashboard-report-and-workflow-builder", "Studio", "Dashboard, report and workflow builder",
-        "Dashboards and reports defined by users over whitelisted sources, approval routes tested on sample records, rules-based summaries",
+    _p6("dashboard-report-and-workflow-builder", "Report & dashboard builder", "Dashboard, report and workflow builder",
+        "Dashboards and reports that users build from approved data sources, approval routes tested on sample records, rules-based summaries",
         ["Dashboard", "SaaS"], ["hris", "purchasing"], ["reportpilot"],
         "Every new chart, report column or approval rule becomes a change request to a developer, so managers wait weeks for small changes "
         "and approval rules live in people's heads.",
@@ -969,7 +980,7 @@ PROJECTS.extend([
          "Rules-based dashboard summaries in plain English, built only from the widget figures.",
          "Definitions are JSON: they can be exported, imported, saved per organization in the Client Portal and read by an approved AI client over MCP."],
         "Synthetic data from the other demos. Queries run over whitelisted sources and fields only; a definition cannot reach any other table. Definitions stay in your browser tab.",
-        "Not a client project, so there are no business results to report. A pilot would measure how many report and approval changes users make without a developer.",
+        "Not a client project, so there are no business results to report. A first project would measure how many report and approval changes users make without a developer.",
         ["FastAPI", "Python query engine (no SQL from users)", "openpyxl", "D3.js", "Vanilla JavaScript", "pytest"]),
 ])
 PROJECTS.append({
@@ -986,7 +997,7 @@ PROJECTS.append({
               "Tenant export with checksum and signature, and restore into a new inactive workspace; health page for database, email, scheduled jobs, errors and backups.",
               "MCP endpoint: workspace owners issue keys; an approved AI client can read dashboards, reports, tickets and the subscription, and only draft a ticket for a person to submit."],
     "constraints": "Runs in this deployment's private admin area and for invited workspaces only, so there is no public live demo; the screenshots show a test "
-                   "workspace with synthetic data. Plans carry no prices: prices are agreed per contract. Data views use the synthetic demo sources until a pilot connects a client's systems.",
+                   "workspace with synthetic data. Plans carry no prices: prices are agreed per contract. Data views use the synthetic demo sources until a first project connects a client's systems.",
     "role": "SQUBECK designed the platform, the security model and the tests.",
     "tech": ["FastAPI", "SQLAlchemy + Alembic", "PostgreSQL", "Signed sessions + CSRF", "Tenant guard", "Model Context Protocol (JSON-RPC)", "pytest", "Playwright"],
     "outcome": "No client workspace exists yet. The platform is tested end to end on SQLite and PostgreSQL; it has not run a paying customer.",
@@ -1012,7 +1023,7 @@ for _s in SUITES:
                 _m["status"], _m["evidence"] = FD, _ev
 _LAYER_NOTES = {
     "Workflow": ("Functional Demo", "Fixed stages run in every demo. A configurable workflow builder (conditions, response times, escalation, simulation on sample records) "
-                                    "runs in the Studio demo, and its requisition route drives the ERP demo."),
+                                    "runs in the report and dashboard builder demo, and its requisition route drives the ERP demo."),
     "Automation": ("Functional Demo", "Rule-based matching, posting, import validation, scheduled reports, subscription renewals and email retries run; scheduled jobs need a cron trigger on the deployment."),
     "AI Agent": ("Concept", "Management summaries are written by rules from the figures. An optional AI rewrite is built with a check that rejects any number "
                             "not in the figures; it is switched off on this site, so no AI model is called here."),
@@ -1037,7 +1048,7 @@ GALLERIES = {
     "distributor-ordering-portal": [("catalog", "Catalogue with category tabs, stock and case quantities"), ("cart", "Cart with server-checked order rules"),
         ("orders", "Order history per distributor")],
     "training-and-events-hub": [("upcoming", "Upcoming sessions with seats left"), ("past", "Attendance rate by session type"), ("checkin", "Check-in desk")],
-    "squbeck-company-website": [("home", "Home page"), ("solutions", "Solutions catalogue"), ("builder", "Solution Builder"), ("admin", "Admin inbox")],
+    "squbeck-company-website": [("home", "Home page"), ("solutions", "Solutions catalogue"), ("builder", "Describe your project"), ("admin", "Admin inbox")],
 }
 GALLERIES.update(GALLERIES_P5)
 GALLERIES.update(GALLERIES_P6)
@@ -1056,13 +1067,26 @@ SUITE_BY_SLUG = {s["slug"]: s for s in SUITES}
 CAP_BY_SLUG = {c["slug"]: c for c in CAPABILITIES}
 LINE_BY_SLUG = {b["slug"]: b for b in BUSINESS_LINES}
 PROJECT_BY_SLUG = {p["slug"]: p for p in PROJECTS}
+PROJECT_AREAS = {
+    "work-order-to-cash-reconciliation": ["Finance", "Operations"], "human-resources-information-system": ["HR"],
+    "databridge-excel-import": ["Data & reporting"], "distributor-ordering-portal": ["Sales & distribution"],
+    "training-and-events-hub": ["HR"], "squbeck-company-website": ["SQUBECK products"], "attendance-and-overtime-engine": ["HR"],
+    "school-fee-collection": ["Education", "Finance"], "clinic-and-pharmacy-operations": ["Healthcare"],
+    "finance-cash-and-budget-insight": ["Finance", "Data & reporting"], "field-service-sla-tracking": ["Operations"],
+    "multi-warehouse-inventory-planning": ["Operations"], "sales-performance-and-pipeline": ["Sales & distribution", "Data & reporting"],
+    "vendor-document-intake-and-approval": ["Operations", "Finance"], "procure-to-pay-and-general-ledger": ["Finance"],
+    "dashboard-report-and-workflow-builder": ["Data & reporting"], "client-portal-and-saas-operations": ["SQUBECK products"],
+    "payroll-calculation-and-approval": ["HR", "Finance"],
+}
+for _p in PROJECTS:
+    _p["categories"] = list(PROJECT_AREAS[_p["slug"]])
 # One portfolio entry for the HR system (owner request, 21 Dec 2026). These demos stay online and keep their own case
 # studies, but the portfolio lists them as modules of the HRIS entry instead of as separate projects.
 HRIS_PARTS = ["attendance-and-overtime-engine", "payroll-calculation-and-approval", "training-and-events-hub"]
 _hr = PROJECT_BY_SLUG["human-resources-information-system"]
 _hr["parts"] = HRIS_PARTS
-_hr["built"].append("Three more modules of the same system open as their own working apps: the attendance and overtime engine (TimeOps), "
-                    "payroll with maker-checker approval (PayFlow), and training and company events with seats, tickets and check-in.")
+_hr["built"].append("Three more modules of the same system open as their own working apps: attendance and overtime, "
+                    "payroll with approval, and training and company events with seats, tickets and check-in.")
 for _slug in HRIS_PARTS:
     PROJECT_BY_SLUG[_slug]["part_of"] = _hr["slug"]
     _hr["categories"] += [x for x in PROJECT_BY_SLUG[_slug]["categories"] if x not in _hr["categories"]]

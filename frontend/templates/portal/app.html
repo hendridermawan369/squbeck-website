@@ -38,7 +38,7 @@
         <div class="grid-even"><div class="card table-card"><div class="card__head"><h2>Recent tickets</h2><a class="link-arrow" href="#support">All tickets</a></div><div data-ov-tickets></div></div>
           <div class="card"><div class="card__head"><h2>Your plan</h2></div><div data-ov-plan></div></div></div></section>
 
-      <section class="view" id="v-reports-monthly" aria-labelledby="h-rm" hidden><div class="view-head"><div><h1 id="h-rm">Monthly reports</h1><p>ReportPilot reports prepared for your organization. Approved versions are locked and can be downloaded; drafts appear once SQUBECK has reviewed them.</p></div></div>
+      <section class="view" id="v-reports-monthly" aria-labelledby="h-rm" hidden><div class="view-head"><div><h1 id="h-rm">Monthly reports</h1><p>Monthly reports prepared for your organization. Approved versions are locked and can be downloaded; drafts appear once SQUBECK has reviewed them.</p></div></div>
         <div class="card table-card"><div data-rm-table></div></div></section>
 
       <section class="view" id="v-support" aria-labelledby="h-sp" hidden><div class="view-head"><div><h1 id="h-sp">Support</h1><p>Response targets are business hours (Monday–Friday, 08:00–17:00 in your time zone) and depend on your plan. Drafts created by an AI client through MCP wait here until a manager submits them.</p></div></div>
@@ -55,7 +55,7 @@
                 <div class="btn-row"><button class="btn btn--secondary btn--small" type="submit">Send reply</button></div></form></div></div></div></section>
 
       <div data-studio data-studio-api="/api/v1/portal/studio" data-studio-store="server" data-can-edit="{{ 'true' if can_edit else 'false' }}">
-      {{ studio_views("Data sources are synthetic sample data until a pilot connects your own systems.") }}
+      {{ studio_views("Data sources are synthetic sample data until a first project connects your own systems.") }}
       </div>
 
       {% if is_owner %}

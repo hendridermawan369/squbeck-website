@@ -1,7 +1,7 @@
 {% extends "layouts/app.html" %}
 {% from "components/icons.html" import icon, ic %}
 {% from "components/report_view.html" import report_view %}
-{% set app_title = "Work order to cash" %}{% set app_role = "Finance reviewer" %}{% set app_initials = "FR" %}{% set app_tone = "ledger" %}
+{% set app_title = "Job billing & payments" %}{% set app_role = "Finance reviewer" %}{% set app_initials = "FR" %}{% set app_tone = "ledger" %}
 {% block sidenav %}
 <div class="nav-group"><button type="button" aria-expanded="true">{{ ic("check") }}<span>My review</span>{{ ic("chev", "chev") }}</button>
   <ul><li><button class="nav-item" type="button" data-view="review" data-title="Review queue">Review queue</button></li></ul></div>
@@ -84,7 +84,7 @@
 </section>
 
 <section class="view" id="v-receipts" aria-labelledby="h-receipts" hidden>
-  <div class="view-head"><div><h1 id="h-receipts">Unidentified receipts</h1><p>Receipts without an invoice reference. Pick one to see candidates ranked by the server's matching rules, then slide to confirm. To add your own lines, import a bank statement in <a href="/portfolio/databridge-excel-import/demo">DataBridge</a> (target: Bank statement).</p></div></div>
+  <div class="view-head"><div><h1 id="h-receipts">Unidentified receipts</h1><p>Receipts without an invoice reference. Pick one to see candidates ranked by the server's matching rules, then slide to confirm. To add your own lines, import a bank statement in <a href="/portfolio/databridge-excel-import/demo">the data import demo</a> (target: Bank statement).</p></div></div>
   <div class="split-pane">
     <div class="card"><div class="card__head"><h2>Bank lines</h2><span class="small muted" data-lines-sub></span></div><ul class="list-select" data-lines></ul></div>
     <div class="card" aria-live="polite"><div class="card__head"><h2>Candidates</h2></div><div data-candidates><p class="sub">Select a bank line.</p></div></div>
@@ -107,7 +107,7 @@
 </section>
 <dialog data-dialog aria-labelledby="dlg-title"><div class="dialog__head"><h2 id="dlg-title">Work order</h2>
   <button class="icon-btn" type="button" data-close aria-label="Close">{{ icon("x") }}</button></div><div class="dialog__body" data-dialog-body></div></dialog>
-{{ report_view("reports", "work_to_cash", "Monthly management report", "ReportPilot freezes the month's figures in a snapshot, writes a factual summary from them, and renders PDF, Excel and PowerPoint from that snapshot. Approval locks the version.",
+{{ report_view("reports", "work_to_cash", "Monthly management report", "The report freezes the month's figures in a snapshot, writes a factual summary from them, and renders PDF, Excel and PowerPoint from that snapshot. Approval locks the version.",
    ["Generating creates a new Draft version; earlier versions are kept.", "Drafts download with a DRAFT watermark.", "The reviewer slides to approve; the version is then locked and the name and time are printed in the report.", "No AI writes numbers: the summary is a template filled from computed values."]) }}
 {% endblock %}
 {% block footnote %}Synthetic data; customers and amounts are invented. Withholding uses a 2% sample rate to show evidence tracking and is not a tax rule.{% endblock %}

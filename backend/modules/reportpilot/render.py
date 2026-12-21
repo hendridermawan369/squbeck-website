@@ -47,7 +47,7 @@ def to_pdf(run) -> bytes:
         t.setStyle(TableStyle(st))
         return t
 
-    story = [Spacer(1, 30 * mm), Paragraph("SQUBECK · ReportPilot", small), Spacer(1, 4), Paragraph(s["title"], h1),
+    story = [Spacer(1, 30 * mm), Paragraph("SQUBECK · Monthly Reporting", small), Spacer(1, 4), Paragraph(s["title"], h1),
              Paragraph(f"Reporting period: <b>{_label(s['period'])}</b> (data to {s['as_of']})", body),
              Paragraph(f"Report #{run.id} · version {run.version} · <b>{status}</b>", body), Paragraph(approved, small), Spacer(1, 10 * mm),
              Paragraph("Synthetic demo data. Calculated in Python from a frozen snapshot; reprinting this report reproduces the same figures.", small),
@@ -94,7 +94,7 @@ def to_pdf(run) -> bytes:
         canvas.saveState()
         canvas.setFont("Helvetica", 7.5)
         canvas.setFillColor(grey)
-        canvas.drawString(18 * mm, 10 * mm, f"SQUBECK ReportPilot · {s['title']} · {_label(s['period'])}")
+        canvas.drawString(18 * mm, 10 * mm, f"SQUBECK Monthly Reporting · {s['title']} · {_label(s['period'])}")
         canvas.drawRightString(A4[0] - 18 * mm, 10 * mm, f"Page {doc.page}")
         if run.status != "Approved":
             canvas.setFont("Helvetica-Bold", 64)
@@ -105,7 +105,7 @@ def to_pdf(run) -> bytes:
         canvas.restoreState()
 
     SimpleDocTemplate(buf, pagesize=A4, leftMargin=18 * mm, rightMargin=18 * mm, topMargin=18 * mm, bottomMargin=18 * mm,
-                      title=s["title"], author="SQUBECK ReportPilot").build(story, onFirstPage=deco, onLaterPages=deco)
+                      title=s["title"], author="SQUBECK Monthly Reporting").build(story, onFirstPage=deco, onLaterPages=deco)
     return buf.getvalue()
 
 
@@ -226,7 +226,7 @@ def audit_pdf(run) -> bytes:
         canvas.saveState()
         canvas.setFont("Helvetica", 7)
         canvas.setFillColor(grey)
-        canvas.drawString(18 * mm, 8 * mm, f"SQUBECK ReportPilot · {s['title']} · confidential HR working paper (synthetic demo data)")
+        canvas.drawString(18 * mm, 8 * mm, f"SQUBECK Monthly Reporting · {s['title']} · confidential HR working paper (synthetic demo data)")
         canvas.drawRightString(W - 18 * mm, 8 * mm, f"Page {doc.page}")
         if run.status != "Approved":
             canvas.setFont("Helvetica-Bold", 70)
@@ -237,7 +237,7 @@ def audit_pdf(run) -> bytes:
         canvas.restoreState()
 
     SimpleDocTemplate(buf, pagesize=(W, H), leftMargin=18 * mm, rightMargin=18 * mm, topMargin=14 * mm, bottomMargin=14 * mm,
-                      title=s["title"], author="SQUBECK ReportPilot").build(story, onFirstPage=deco, onLaterPages=deco)
+                      title=s["title"], author="SQUBECK Monthly Reporting").build(story, onFirstPage=deco, onLaterPages=deco)
     return buf.getvalue()
 
 

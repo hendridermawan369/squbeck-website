@@ -1,7 +1,7 @@
 {% extends "layouts/app.html" %}
 {% from "components/icons.html" import icon, ic %}
 {% from "components/ds_view.html" import ds_view, nav %}
-{% set app_title = "SalesPulse" %}{% set app_role = "Sales manager" %}{% set app_initials = "SM" %}
+{% set app_title = "Sales dashboard" %}{% set app_role = "Sales manager" %}{% set app_initials = "SM" %}
 {% block sidenav %}{{ nav([("grid", "Performance", [("overview", "Target vs actual"), ("reps", "Rep leaderboard"), ("products", "Products & regions")]),
   ("history", "Pipeline", [("pipeline", "Pipeline & forecast")]), ("users", "Customers", [("customers", "Retention")])]) }}{% endblock %}
 {% block topbar_tools %}<span class="chip chip--info hide-sm">12 reps · 4 regions · data to 30 Sep 2026</span>{% endblock %}

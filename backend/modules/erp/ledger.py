@@ -165,7 +165,7 @@ def run(data: dict, s: Settings) -> dict:
         gross, social, tax, loan, er = c2(t["gross"]), c2(t["social"]), c2(t["tax"]), c2(t["loan"]), c2(t["employer_social"])
         net = c2(gross - social - tax - loan)
         when = s.as_of.replace(day=25).isoformat()
-        j.post("PR-" + s.as_of.strftime("%Y%m"), when, "Payroll", "PayFlow register", f"{t['employees']} employees, {s.as_of:%B %Y}",
+        j.post("PR-" + s.as_of.strftime("%Y%m"), when, "Payroll", "Payroll register", f"{t['employees']} employees, {s.as_of:%B %Y}",
                [("6000", gross, 0), ("6010", er, 0), ("2220", 0, social + er), ("2210", 0, tax), ("1350", 0, loan), ("2200", 0, net)])
         j.post("PP-" + s.as_of.strftime("%Y%m"), when, "Payroll payment", "Bank file", "Net pay transferred (held payments stay payable)",
                [("2200", c2(t["bank_total"]), 0), ("1000", 0, c2(t["bank_total"]))])
@@ -318,7 +318,7 @@ def run(data: dict, s: Settings) -> dict:
         {"check": "No vendor invoice left on hold", "ok": not held, "blocking": True,
          "detail": f"{len(held)} invoice(s) need a decision: approve a price variance or reject" if held else "All invoices posted or rejected"},
         {"check": f"Payroll for {s.as_of:%B} posted", "ok": bool(s.include_payroll and payroll), "blocking": True,
-         "detail": "Posted from the PayFlow register" if s.include_payroll and payroll else "Payroll journal not included"},
+         "detail": "Posted from the payroll register" if s.include_payroll and payroll else "Payroll journal not included"},
         {"check": "Receipts not invoiced within 30 days", "ok": not old_grni, "blocking": False,
          "detail": f"{len(old_grni)} line(s), USD {sum(x['value'] for x in old_grni):,.2f}: chase supplier invoices" if old_grni else "None"},
     ]

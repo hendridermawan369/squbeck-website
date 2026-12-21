@@ -13,8 +13,8 @@
 {% from "components/suite_icons.html" import sicon %}
 {% block main %}
 <section class="page-head"><div class="wrap has-visual"><div>
-  {{ crumbs([("Solution Builder", None)]) }}
-  <span class="eyebrow" data-kind-label>Solution Builder · project brief</span>
+  {{ crumbs([("Describe your project", None)]) }}
+  <span class="eyebrow" data-kind-label>Describe your project · brief</span>
   <h1>Build a detailed brief</h1>
   <p class="short-way">Just want to ask a question? <a href="/contact{{ '?project=' ~ ctx_project.slug if ctx_project else '' }}">Send a short message</a> instead; it takes two minutes.</p>
   {% if ctx_project %}<p class="ctx-line">Starting from the <strong>{{ ctx_project.title }}</strong> demo: its suite is opened for you below.</p>{% endif %}
@@ -113,8 +113,8 @@
         {{ select("deployment", "deployment", "Deployment preference", opts.deployments) }}
         <div class="field full"><label for="additional">Additional requirements</label><textarea id="additional" name="additional" maxlength="3000"></textarea></div>
       </div>
-      <fieldset><legend>Paid pilot scope (optional)</legend><div class="form-grid">
-        <div class="field full"><label for="p_workflow">Workflow to pilot</label><input id="p_workflow" name="p_workflow" type="text" maxlength="300" placeholder="e.g. completed work order to invoice and payment matching"></div>
+      <fieldset><legend>First paid project scope (optional)</legend><div class="form-grid">
+        <div class="field full"><label for="p_workflow">Process for the first project</label><input id="p_workflow" name="p_workflow" type="text" maxlength="300" placeholder="e.g. completed work order to invoice and payment matching"></div>
         <div class="field"><label for="p_branch">Branch</label><input id="p_branch" name="p_branch" type="text" maxlength="160"></div>
         <div class="field"><label for="p_job_type">Job type</label><input id="p_job_type" name="p_job_type" type="text" maxlength="160"></div>
         <div class="field"><label for="p_billing_cycle">Billing cycle</label><input id="p_billing_cycle" name="p_billing_cycle" type="text" maxlength="160"></div>
