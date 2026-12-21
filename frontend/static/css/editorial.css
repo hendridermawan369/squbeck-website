@@ -187,7 +187,7 @@
 @media (max-width: 760px) { .ab-proof, .ab-qa { grid-template-columns: minmax(0, 1fr); } .ed-head__actions .btn { flex: 1 1 auto; justify-content: center; } }
 .ed-count--note { max-width: 62ch; margin-top: 6px; color: var(--text-2); font-size: .92rem; }
 .ed-steps--5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-.ed-steps--5 > li { grid-template-columns: minmax(0, 1fr); row-gap: 10px; }
+.ed-steps--5 > li { grid-template-columns: minmax(0, 1fr); row-gap: 10px; align-content: start; }
 .ed-sec .ed-steps + .btn-row { margin-top: 18px; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
 @media (max-width: 1100px) { .ed-steps--5 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 760px) { .ed-steps--5 { grid-template-columns: minmax(0, 1fr); } .ed-steps--5 > li { grid-template-columns: 3.2rem minmax(0, 1fr); } }
