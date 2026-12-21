@@ -663,7 +663,7 @@ PROJECTS.extend([
     {
         "slug": "squbeck-company-website", "short": "Company website",
         "title": "SQUBECK company website with built-in demos and lead intake",
-        "subtitle": "Server-rendered business website with solution catalogue, portfolio, solution builder and admin inbox",
+        "subtitle": "Server-rendered business website with solution catalogue, portfolio, project description form and admin inbox",
         "type": "Own Product", "year": 2026, "categories": ["Company Website", "SaaS"],
         "suites": [], "lines": [], "capabilities": ["databridge", "reportpilot"], "demo": False,
         "image": "/static/img/screens/squbeck-company-website.png",
@@ -843,7 +843,7 @@ PROJECTS.extend([
         "Synthetic tickets, sites and technicians; 'now' is fixed at 30 September 2026, 15:00. Calendar settings and assignments stay in your browser tab.",
         "Not a client project, so there are no business results to report. A first project would measure SLA compliance, breaches caught before they happen and time from call to dispatch."),
     _p6("multi-warehouse-inventory-planning", "Inventory planning", "Multi-warehouse inventory planning: ABC/XYZ, reorder points and transfers",
-        "FIFO valuation and ageing, demand-based safety stock, transfers between DCs before purchasing, cycle-count reconciliation",
+        "FIFO valuation and ageing, demand-based safety stock, transfers between warehouses before purchasing, cycle-count reconciliation",
         ["ERP", "Dashboard"], ["logistics", "fmcg"], ["stockiq"],
         "Distributors with several warehouses reorder by feel: one DC runs out while another holds months of the same product, old stock is found at year-end, and count differences are adjusted without anyone asking why.",
         ["Stock position for 150 SKUs in three distribution centers, valued from FIFO receipt layers, with weeks of cover and dead stock.",
@@ -969,7 +969,7 @@ PROJECTS.extend([
         "Not a client project, so there are no business results to report. A first project would measure days to close, invoices posted without a check and unreconciled differences at month end.",
         ["FastAPI", "Python posting engine", "HMAC-signed close", "SQLite (read-only demo store)", "D3.js", "pytest"]),
     _p6("dashboard-report-and-workflow-builder", "Report & dashboard builder", "Dashboard, report and workflow builder",
-        "Dashboards and reports defined by users over whitelisted sources, approval routes tested on sample records, rules-based summaries",
+        "Dashboards and reports that users build from approved data sources, approval routes tested on sample records, rules-based summaries",
         ["Dashboard", "SaaS"], ["hris", "purchasing"], ["reportpilot"],
         "Every new chart, report column or approval rule becomes a change request to a developer, so managers wait weeks for small changes "
         "and approval rules live in people's heads.",
