@@ -27,7 +27,7 @@ def test_every_internal_link_resolves(client):
 
 
 def test_counts_and_honest_statuses(client):
-    assert len(c.SUITES) == 17 and len(c.CAPABILITIES) == 10 and len(c.BUSINESS_LINES) == 4
+    assert len(c.SUITES) == 18 and len(c.CAPABILITIES) == 10 and len(c.BUSINESS_LINES) == 4
     html = client.get("/solutions").text
     for s in c.SUITES:
         assert f'/solutions/suites/{s["slug"]}' in html

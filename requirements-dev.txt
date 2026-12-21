@@ -2,6 +2,8 @@
 pytest==9.1.1
 httpx2==2.13.1
 playwright==1.63.0
+# tests/browser/portal_setup.py (portal flow and capture --admin)
+requests==2.34.2
 # Only for scripts/build_demo_data.py (not needed at runtime)
 pandas==3.0.5
 numpy

@@ -5,7 +5,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from .content.catalog import LINE_BY_SLUG, MODULE_IDS
+from .content.catalog import LINE_BY_SLUG, MODULE_ALIASES, MODULE_IDS
 from .models import LEAD_STATUSES
 
 EMAIL_RE = re.compile(r"^[^@\s]{1,64}@[^@\s]+\.[A-Za-z]{2,24}$")
@@ -106,6 +106,7 @@ class Selection(_Base):
     @field_validator("modules")
     @classmethod
     def modules_ok(cls, v):
+        v = [MODULE_ALIASES.get(x, x) for x in v]
         bad = [x for x in v if x not in MODULE_IDS]
         if bad:
             raise ValueError(f"Unknown module: {bad[0]}")

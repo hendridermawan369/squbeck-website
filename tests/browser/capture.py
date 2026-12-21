@@ -26,6 +26,8 @@ AUTH_PAGES = {
 PAGES = {
     "home": "/", "about": "/about", "services": "/services", "solutions": "/solutions",
     "line-engineering": "/solutions/lines/engineering-support-services", "suite-hris": "/solutions/suites/hris",
+    "suite-ac-monitoring": "/solutions/suites/building-ac-monitoring", "suite-field-service": "/solutions/suites/engineering",
+    "project-hris": "/portfolio/human-resources-information-system",
     "suite-finance": "/solutions/suites/finance", "capability-workforce360": "/solutions/capabilities/workforce360",
     "portfolio": "/portfolio", "portfolio-events": "/portfolio?category=Events",
     "project-work-to-cash": "/portfolio/work-order-to-cash-reconciliation",

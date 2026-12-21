@@ -51,7 +51,11 @@ BUSINESS_LINES = [
         "pilot": "One building, one floor or one group of cassette units: list the units, read run status and electricity use, show the estimated cost per unit, and flag unusual patterns for a technician to inspect.",
         "measure": ["Units running outside the agreed hours", "Electricity use and estimated cost per unit and per floor", "Unusual patterns found before a complaint, and what the inspection found"],
         "integrations": ["Compatible AC controllers or electricity meters, connected through a gateway or PLC (to be confirmed per site)", "Additional temperature or current sensors where the unit gives no reading", "Maintenance records in a spreadsheet or the work order register"],
-        "suites": ["engineering"], "capabilities": ["reportpilot"],
+        "suites": ["building-ac-monitoring"], "capabilities": ["reportpilot"],
+        "meta": "Building AC Monitoring is a Concept: run status, electricity use, estimated cost and unusual patterns for cassette AC units. No dashboard is built and no hardware is connected yet.",
+        "cta": ("Tell me what you need to monitor across your AC units.",
+                "Which buildings or floors, roughly how many cassette units, and what you can read from them today. A few sentences are enough; I reply by email myself."),
+        "related": "The field service and billing demos in the Portfolio (work orders, SLA clocks, invoices and payments) are separate projects. They do not read AC units and are not a working example of this monitoring.",
         "caveat": "Electricity readings alone cannot prove which part has failed. The system would show the reading that looks wrong, the usual causes for that pattern and the check a technician should do; it names a component only where the data and a clear rule support it.",
         "demo": None,
     },
@@ -222,17 +226,42 @@ SUITES: list[dict] = [
         "capabilities": ["docuflow", "reportpilot"], "pilot": "Withholding-evidence tracking for one entity and one month.", "sample": "tax",
     },
     {
-        "slug": "engineering", "name": "Engineering", "full": "Building AC monitoring and maintenance", "group": "operations",
-        "summary": "Building AC monitoring (run status, electricity use and estimated cost, unusual patterns, inspection guide) alongside work orders, technician assignment, inspection checklists, parts, completion evidence and SLA.",
-        "roles": ["Service coordinator", "Technician", "Customer approver", "Billing officer"],
-        "problem": "Completed jobs wait for photos and signatures sent by chat, so billing is late and approved work is forgotten.",
+        # Owner clarification (issue #19, 21 Dec 2026): Engineering Support & Services means building AC monitoring. It has its own
+        # suite below; the work-order-to-invoice modules and their demos stay here under their own name and are not AC proof.
+        "slug": "building-ac-monitoring", "name": "Building AC Monitoring", "full": "Cassette AC run status, electricity use and inspection", "group": "operations",
+        "summary": "Run status, electricity use and estimated cost per cassette AC unit, unusual patterns, and an inspection guide that shows a technician which reading looked wrong and what to check.",
+        "roles": ["Facility manager", "Building engineer", "Maintenance technician", "Finance (electricity cost)"],
+        "problem": "Nobody sees which cassette units are running, how much electricity each uses, or which one is drifting, until a tenant complains or a unit stops.",
+        "note": "Concept only. No monitoring dashboard is built, no AC hardware is connected and no readings on this site come from a real building. "
+                "The field service and billing demos in the Portfolio are separate projects and do not monitor AC units.",
         "module_groups": [("Building AC monitoring", [
             m("Building & AC Unit Register", "Buildings, floors and cassette units with model, capacity and service history."),
             m("Run Status & Electricity Use", "Which units are running, for how long, and how much electricity each uses (from a compatible controller or meter)."),
             m("Estimated Energy Cost", "Electricity use turned into an estimated cost per unit, floor and building at the agreed tariff."),
             m("Unusual Pattern Alerts", "Units that run outside agreed hours or use more than similar units, with the reading that triggered the alert."),
-            m("Inspection Guide & Maintenance Record", "Usual causes and checks for each alert, and what the technician found and did.")]),
-            ("Work execution", [
+            m("Inspection Guide & Maintenance Record", "Usual causes and checks for each alert, and what the technician found and did.")])],
+        "flows": ["AC unit register → run status and electricity readings from a compatible controller or meter → estimated cost per unit and floor → "
+                  "unusual-pattern alert with the reading that triggered it → technician inspection → finding recorded against the unit"],
+        "reports": ["Electricity use and estimated cost per unit, floor and building", "Units running outside the agreed hours", "Alerts raised, inspected, and what the inspection found"],
+        "controls": ["Every alert shows the reading and the rule that raised it",
+                     "A component is named only where the data and a documented rule support it; otherwise the alert lists the usual causes and the check to do",
+                     "Estimated cost uses the tariff agreed with the client; it is not a utility bill"],
+        "ai_agent": "Explains an alert in plain words from the readings and the inspection guide, without naming a failed part the data cannot show.",
+        "agentic": "Drafts an inspection task for the flagged unit; the facility manager decides whether a technician goes.",
+        "channels": {"web": "Facility manager dashboard", "mobile": "Technician inspection notes (PWA) after the first project",
+                     "whatsapp": "Alert notice with a link; no readings or costs in the message", "mcp": "Read unit status and open alerts for an approved AI host"},
+        "integrations": ["Compatible AC controllers or electricity meters, connected through a gateway or PLC (to be confirmed per site)",
+                         "Additional temperature or current sensors where the unit gives no reading", "Maintenance records in a spreadsheet or the work order register"],
+        "capabilities": ["reportpilot"], "pilot": "One building, one floor or one group of cassette units, for one month of readings.", "sample": None,
+    },
+    {
+        "slug": "engineering", "name": "Field Service & Billing", "full": "Work orders to invoice for service contractors", "group": "operations",
+        "summary": "Work orders, technician assignment, inspection checklists, parts, completion evidence, customer acceptance, SLA and the queue of accepted work waiting to be invoiced.",
+        "roles": ["Service coordinator", "Technician", "Customer approver", "Billing officer"],
+        "problem": "Completed jobs wait for photos and signatures sent by chat, so billing is late and approved work is forgotten.",
+        "note": "These modules and their demos cover field work and billing for a service contractor. They do not monitor AC units; "
+                "Building AC Monitoring is a separate suite and is still a Concept.",
+        "module_groups": [("Work execution", [
             m("Service Contracts & Rate Cards", "Scope, SLA hours and rates."), m("Client Assets & Maintenance Plans", "Assets by site with service frequency."),
             m("Work Orders", "Requests through completion with full history.", FD, DEMO_ENG),
             m("Technician Assignment", "Skill-based scheduling and hours."), m("Inspection Checklists", "Safety and functional checks with photos."),
@@ -295,7 +324,7 @@ SUITES: list[dict] = [
         "reports": ["Backlog and ageing", "Incident trend", "CAPA overdue"], "controls": ["CAPA closure needs verification evidence"],
         "ai_agent": "Summarises a shift's open issues for handover.", "agentic": "Opens a CAPA draft from a high-severity incident for a manager to assign.",
         "channels": {"web": "Primary system", "mobile": "Shift handover and audits", "whatsapp": "Escalation alerts with links", "mcp": "Read backlog"},
-        "integrations": ["Engineering work orders"], "capabilities": ["servicetrack", "reportpilot"], "pilot": "Shift handover and CAPA for one site.", "sample": "operations",
+        "integrations": ["Field service work orders"], "capabilities": ["servicetrack", "reportpilot"], "pilot": "Shift handover and CAPA for one site.", "sample": "operations",
     },
     {
         "slug": "document-license", "name": "Document & License", "full": "Controlled documents and permits", "group": "governance",
@@ -382,7 +411,7 @@ SUITES: list[dict] = [
         "reports": ["Budget burn", "Milestones accepted not billed", "Risk register"], "controls": ["Baseline changes need sponsor approval"],
         "ai_agent": "Summarises project status from tasks, risks and budget.", "agentic": "Drafts a change request from a scope email for the PM to complete.",
         "channels": {"web": "Primary system", "mobile": "Timesheets", "whatsapp": "Approval reminders", "mcp": "Read project status"},
-        "integrations": ["Engineering work orders", "Accounting AR"], "capabilities": ["reportpilot", "finsight"], "pilot": "Milestone-to-invoice for one project portfolio.", "sample": "project-management",
+        "integrations": ["Field service work orders", "Accounting AR"], "capabilities": ["reportpilot", "finsight"], "pilot": "Milestone-to-invoice for one project portfolio.", "sample": "project-management",
     },
     {
         "slug": "fnb", "name": "F&B", "full": "Food and beverage outlets", "group": "sector",
@@ -429,7 +458,7 @@ CAPABILITIES = [
      "status_note": "Not built. The demos offer CSV export of tables only.",
      "does": "Turn validated data into scheduled PDF, PowerPoint and Excel management reports with approval and archived snapshots.",
      "inputs": "Validated tables, KPI definitions, templates", "outputs": "Monthly reports, execution logs, reproducible snapshots",
-     "suites": ["hris", "accounting", "finance", "operations", "commercial"]},
+     "suites": ["hris", "accounting", "finance", "operations", "commercial", "building-ac-monitoring"]},
     {"slug": "finsight", "name": "Finance Dashboard", "tagline": "Cash, receivables, payables and budget against actual", "group": "data-reporting", "status": "Concept",
      "status_note": "Not built.", "does": "Budget versus actual by cost centre, versioned budgets, rolling forecast and what-if scenarios kept separate from actuals.",
      "inputs": "GL journals, budget lines, cost centres", "outputs": "Variance analysis, forecast, executive financial report", "suites": ["finance", "accounting", "project-management"]},
@@ -584,7 +613,12 @@ PROJECTS = [
             "Annual leave balances with carry-forward days at risk of expiry.",
             "Monthly HR report with approval and PDF, Excel and PowerPoint downloads.",
         ],
-        "constraints": "5,000 synthetic employees. Personal identifiers, birth dates, bank and medical fields from the source workbook are excluded from the demo. Payroll uses illustrative grade-based amounts in USD, not any country's statutory rules. Read-only except report approval.",
+        "constraints": "5,000 synthetic employees. Personal identifiers, birth dates, bank and medical fields from the source workbook are excluded from the demo. Payroll uses illustrative grade-based amounts in USD, not any country's statutory rules. "
+                       "What you can try: submit a request as an employee, then return, verify, reject or approve it in the HR desk, switching between the "
+                       "HR administrator and HR manager roles (a switch in the demo, not a sign-in). The server runs the checks and refuses a step the rules do not allow, "
+                       "but the request, its status and the audit trail are kept only in your browser tab and are cleared by Reset or when the tab closes. "
+                       "You can also generate and approve a monthly HR report or the leave audit; that version is kept on the server for your browser only, for up to 24 hours. "
+                       "Employee records, leave balances, attendance and payroll figures never change.",
         "role": "SQUBECK designed the effective-date logic, the dashboard and the tests.",
         "tech": ["FastAPI", "SQLite (read-only demo store)", "Chart.js", "Vanilla JavaScript", "pytest"],
         "outcome": "Not a client project, so there are no business results to report.",
@@ -669,7 +703,7 @@ PROJECTS.extend([
         "image": "/static/img/screens/squbeck-company-website.png",
         "problem": "A new software studio needs a website that proves its work instead of describing it: buyers should be able to open real demos, see what is built and what is only planned, and send a structured brief.",
         "built": [
-            "Solutions catalogue of 17 suites and 10 capabilities with honest delivery statuses, generated from one content source.",
+            f"Solutions catalogue of {len(SUITES)} suites and {len(CAPABILITIES)} capabilities with honest delivery statuses, generated from one content source.",
             "Portfolio limited to real, runnable work; every demo opens inside the site.",
             "Contact form and an 8-step project description form that produces a PDF brief, including AI-access (MCP) options with human approval for write actions.",
             "Admin inbox with search, status changes, notes, audit log and CSV export.",
@@ -1156,6 +1190,10 @@ def module_catalog() -> list[dict]:
 
 
 MODULE_IDS = {x["id"] for x in module_catalog()}
+# Module ids that moved (issue #19: the AC monitoring modules left the old Engineering suite). A brief saved in a browser
+# before the move still submits the old id, so it is translated instead of rejected.
+MODULE_ALIASES = {f"engineering:{mod['key']}": f"building-ac-monitoring:{mod['key']}" for mod in suite_modules(SUITE_BY_SLUG["building-ac-monitoring"])}
+assert set(MODULE_ALIASES.values()) <= MODULE_IDS and not set(MODULE_ALIASES) & MODULE_IDS
 MODULE_COUNT = sum(len(suite_modules(s)) for s in SUITES)
 # How many modules sit at each status today (shown on the About page, so it always matches the catalog)
 MODULE_STATUS_COUNTS = {st: sum(1 for s in SUITES for mod in suite_modules(s) if mod["status"] == st) for st in STATUSES}

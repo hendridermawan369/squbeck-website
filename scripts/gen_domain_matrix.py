@@ -17,11 +17,12 @@ for s in c.SUITES:
                f"{', '.join(c.CAP_BY_SLUG[x]['name'] for x in s['capabilities'])} | {ents} |")
 out += ["", "## Cross-domain flows", "",
         "- Purchasing → Logistics → Accounting → Tax → Finance: requisition → PO → receipt → three-way match → AP bill → tax evidence → payment.",
-        "- Engineering → Accounting → Finance → Tax: work order → completion evidence → acceptance → AR invoice → bank receipt → match/exception → withholding evidence. **Runs in the work-to-cash demo.**",
+        "- Field Service & Billing → Accounting → Finance → Tax: work order → completion evidence → acceptance → AR invoice → bank receipt → match/exception → withholding evidence. **Runs in the work-to-cash demo.**",
         "- Commercial → Logistics → Accounting: quotation → sales order → shipment/POD → AR invoice.",
-        "- Project Management → Engineering → Accounting: milestone acceptance → invoice trigger.",
+        "- Project Management → Field Service & Billing → Accounting: milestone acceptance → invoice trigger.",
         "- HRIS → PayFlow/TimeOps → Finance/Accounting: attendance and leave → payroll inputs → journal.",
         "- Clinic ↔ Pharmacy: visit → dispensing reference → stock movement → daily close.",
+        "- Building AC Monitoring (Concept, no flow runs): AC unit → run status and electricity reading → estimated cost → unusual-pattern alert → technician inspection. Separate from Field Service & Billing.",
         "", "## Shared workflow model", "",
         "request → validation → role-based review/approval → execution → exception/reconciliation → report & audit. "
         "Rule-based automation is deterministic; AI Agent prepares answers/drafts from cited sources; Agentic AI orchestrates tool calls within "

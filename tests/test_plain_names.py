@@ -27,7 +27,7 @@ def test_engineering_line_is_building_ac_monitoring_and_honest(client):
     assert "Building AC Monitoring" in page and "no AC hardware is connected" in page
     main = page.split('id="main"', 1)[1].split("</main>", 1)[0]                   # the site menu lists every flagship; check the page itself
     assert "/portfolio/work-order-to-cash-reconciliation" not in main            # the billing demo is not presented as the AC example
-    ac = [m for g, mods in c.SUITE_BY_SLUG["engineering"]["module_groups"] if g == "Building AC monitoring" for m in mods]
+    ac = c.suite_modules(c.SUITE_BY_SLUG["building-ac-monitoring"])           # its own suite since issue #19
     assert ac and all(m["status"] == "Concept" for m in ac)
 
 

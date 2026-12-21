@@ -36,7 +36,7 @@ PAGES = {  # path -> (template, title, description)
     "/": ("pages/home.html", None, "Hendri builds small, tested systems for the work between the spreadsheet and the report. It starts with one workflow that is late today."),
     "/about": ("pages/about.html", "About", "SQUBECK is Hendri's one-person software studio: who builds it, how the work is done, and what the site will not claim."),
     "/services": ("pages/services.html", "Services", "Discovery and paid pilots, custom applications, integration, dashboards, report automation and support."),
-    "/solutions": ("pages/solutions.html", "Solutions", "Four business lines, 17 business suites and ten reusable capabilities, each with its real implementation status."),
+    "/solutions": ("pages/solutions.html", "Solutions", f"Four business lines, {len(c.SUITES)} business suites and ten reusable capabilities, each with its real implementation status."),
     "/portfolio": ("pages/portfolio.html", "Portfolio", "Completed work only: independent demo projects with synthetic data, with working demos where they exist."),
     "/how-we-work": ("pages/how_we_work.html", "How We Work", "From one delayed workflow to a paid pilot, implementation and optional subscription."),
     "/contact": ("pages/contact.html", "Contact", "Describe the workflow you want to fix. You get a reference number and a copy of your message."),
@@ -81,7 +81,9 @@ for _path in PAGES:
 @router.get("/solutions/lines/{slug}", response_class=HTMLResponse)
 def line_detail(request: Request, slug: str):
     line = c.LINE_BY_SLUG.get(slug) or _404()
-    return render(request, "pages/line_detail.html", title=line["name"], description=line["handoff"], line=line)
+    # A line with a headline is known by it (Engineering Support & Services = Building AC Monitoring); keep both in the title.
+    title = f"{line['headline']} · {line['name']}" if line.get("headline") else line["name"]
+    return render(request, "pages/line_detail.html", title=title, description=line.get("meta") or line["handoff"], line=line)
 
 
 @router.get("/solutions/suites/{slug}", response_class=HTMLResponse)

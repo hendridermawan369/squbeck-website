@@ -79,7 +79,7 @@ def contact(page):
     page.fill("#c-name", "Browser Test")
     page.fill("#c-email", "browser.test@example.com")
     page.fill("#c-company", "Flow Test Ltd")
-    page.select_option("#c-topic", label="Engineering Support Services")
+    page.select_option("#c-topic", label="Engineering Support & Services")
     page.fill("#c-message", "Completed jobs wait about two weeks before invoicing. We want to test a pilot.")
     page.check("input[name=consent]")
     page.get_by_role("button", name="Send message").click()
@@ -238,7 +238,7 @@ def bank_import(page):
 @flow("portfolio-to-demo-and-matching")
 def demo(page):
     page.goto(BASE + "/portfolio")
-    page.locator('a.project-card__media[href$="work-order-to-cash-reconciliation/demo"]').click()
+    page.locator('a.wk__go[href$="work-order-to-cash-reconciliation/demo"]').click()  # one card shape since v2026.12.21-10
     expect(page).to_have_url(__import__("re").compile(r".*/portfolio/work-order-to-cash-reconciliation/demo(#review)?$"))
     expect(page.locator(".qrow").first).to_be_visible()
     page.locator(".nav-item", has_text="Billing summary").click()

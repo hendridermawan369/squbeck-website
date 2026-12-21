@@ -26,7 +26,7 @@ Admin password hash: `python scripts/hash_password.py`.
 | URL | What |
 |---|---|
 | `/` `/about` `/services` `/how-we-work` | Marketing pages |
-| `/solutions` | 4 business lines, 17 suites, 10 capabilities, AI/channel layers, statuses |
+| `/solutions` | 4 business lines, 18 suites, 10 capabilities, AI/channel layers, statuses (Building AC Monitoring is a Concept suite of its own) |
 | `/portfolio` | Completed work (16 independent demos, the Client Portal case study and this website), category filter |
 | `/portfolio/work-order-to-cash-reconciliation/demo` | Working demo: work order → invoice → payment matching |
 | `/portfolio/human-resources-information-system/demo` | Working demo: HRIS modules, employee profile, monthly HR report and leave audit |

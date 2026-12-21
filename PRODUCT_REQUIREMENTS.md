@@ -20,7 +20,7 @@ Fragmented spreadsheets; repetitive monthly reporting; inconsistent data; manual
 
 ## 3. Main flows
 
-1. **Evaluate** — Home → Solutions (4 lines, 17 suites, 10 capabilities, filter/search) → suite detail (modules with individual status, flows, controls, AI/channels, synthetic data preview).
+1. **Evaluate** — Home → Solutions (4 lines, 18 suites, 10 capabilities, filter/search) → suite detail (modules with individual status, flows, controls, AI/channels, synthetic data preview).
 2. **See proof** — Portfolio (category filter, honest empty state) → click screenshot → `/portfolio/{slug}/demo` inside the SQUBECK shell (back, case study, reset, consult CTA) → case study.
 3. **Contact** — `/contact`, validated, stored, reference number, downloadable copy.
 4. **Build a brief / request a proposal** — 8-step builder, cross-suite module picker, MCP options, review, download (.md/.pdf), save draft, submit → stored with reference.
@@ -32,7 +32,7 @@ Fragmented spreadsheets; repetitive monthly reporting; inconsistent data; manual
 |---|---|---|---|---|
 | F1 | Public pages: Home, About, Services, Solutions, line/suite/capability details, Portfolio, project detail, How We Work, Contact, Solution Builder, Privacy, Terms, 404/500 | P0 | Done | `tests/test_pages.py::test_every_internal_link_resolves` crawls >45 pages with zero broken links |
 | F2 | Navigation separates Solutions (grouped submenu) / Services / Portfolio (category submenu); keyboard-operable, Esc closes; mobile accordion menu | P0 | Done | `tests/browser/flows.py` keyboard-navigation, mobile-menu |
-| F3 | Catalog of 4 business lines, 17 suites in 5 groups, 10 capabilities in 3 groups, each with status; search and group/status filters | P0 | Done | `test_counts_and_honest_statuses`; manual check on `/solutions` |
+| F3 | Catalog of 4 business lines, 18 suites in 5 groups, 10 capabilities in 3 groups, each with status; search and group/status filters | P0 | Done | `test_counts_and_honest_statuses`; manual check on `/solutions` |
 | F4 | Each suite page lists its menu/modules with per-module status; Functional Demo only when a running demo route exists | P0 | Done | `test_counts_and_honest_statuses` asserts evidence route returns 200 |
 | F5 | Portfolio lists only completed work (Client Work with permission, or Independent Demo); category filter; honest empty state; card image is a real screenshot | P0 | Done | `test_portfolio_only_lists_projects_with_real_demos_and_images`; images from `tests/browser/capture.py` |
 | F6 | Clicking a card image with a working demo opens `/portfolio/{slug}/demo` in the SQUBECK shell with Back, Case study, Reset, CTA; no Live Demo link without a demo | P0 | Done | flows: portfolio-to-demo-and-matching; 404 for demo of unknown slug |
