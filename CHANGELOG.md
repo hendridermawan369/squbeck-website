@@ -3,6 +3,12 @@
 Every change that reaches production is listed here, newest first. Each entry matches a pull request and a tagged
 GitHub release (`vYYYY.MM.DD-N`), so the history can be read on GitHub under *Releases* or *Pull requests*.
 
+## v2026.12.21-10 · Fewer words, one card shape
+
+- Every project now uses one card: a rounded frame tinted in the demo's own colour, the name, one tag, one line and an arrow. Portfolio is one grid with the four main demos first, no repeated section.
+- Home, About, Services, How We Work and Contact lose the paragraphs a visitor does not need: header labels and side lists, the automation pipeline and suite index on Home, the worked example on How We Work, input and approach rows on each service.
+- Public pages share one shape scale, so cards, frames and screenshots no longer mix square and round corners.
+
 ## v2026.12.21-9 · A clearer path for a prospective client
 
 - About opens with what SQUBECK solves for HR, operations and finance teams, with two actions right under the introduction: explore a working demo, or discuss your workflow. Three demos (HR desk, distributor ordering, work order to cash) each say which job a visitor can try. "What SQUBECK is, and is not" is replaced by four buyer questions: who you work with, what a pilot gives you, who decides and what happens at handover, and what the demos prove.

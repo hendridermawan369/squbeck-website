@@ -29,11 +29,11 @@ def test_pages_show_the_same_counts(client):
     assert f"See all {n['portfolio_entries']} projects and {n['demos']} demos" in home
     assert f"All {n['portfolio_entries']} projects and {n['demos']} working demos" in home  # menu
     port = _get(client, "/portfolio")
-    assert c.COUNTS_NOTE in port and f"All ({n['portfolio_entries']})" in port
+    assert f"{n['demos']} working demos" in port and f"All ({n['portfolio_entries']})" in port
     sol = _get(client, "/solutions")
     assert f"{n['modules_demo']} of {n['modules']} modules" in sol and 'id="status"' in sol
     about = _get(client, "/about")
-    assert f"all {n['demos']} demos" in about
+    assert f"All {n['demos']} demos" in about
     assert f"{n['modules_demo']} of {n['modules']} modules" not in about  # the module count lives on Solutions
 
 

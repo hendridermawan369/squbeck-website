@@ -3,18 +3,18 @@
 {% from "components/icons.html" import icon %}
 {% block main %}
 {{ ed_head("Services", (catalog.SERVICES | length) ~ " kinds of work, one way of doing it.",
-   "Services are the work I do with you: discovery, building, integrating, training and support. The software they produce is described under Solutions. Every engagement starts the same way: a conversation, a fixed-price proposal, then a paid pilot on one workflow.",
-   [("Services", None)], meta=[(catalog.SERVICES | length ~ " services", "listed below"), ("Start", "a paid pilot on one workflow"), ("Prices", "fixed per proposal, not published")]) }}
+   "Every engagement starts the same way: a conversation, a fixed-price proposal, then a paid pilot on one workflow.",
+   [("Services", None)]) }}
 
 <section class="ed-sec" id="start" aria-labelledby="start-h"><div class="wrap ed-grid">
   <header class="ed-label"><span class="ed-num">Start</span><h2 id="start-h">How a project starts</h2></header>
   <div class="ed-body">
     <ol class="ed-steps ed-steps--5">
-      <li><span class="n">1</span><div><h3>A first conversation</h3><p>You describe the workflow that is late or error-prone. I ask how it runs today, who owns it and which files it lives in.</p></div></li>
-      <li><span class="n">2</span><div><h3>A scoped proposal</h3><p>Scope, owners, baseline measures and a fixed price, written down before any work starts. You decide whether to go ahead.</p></div></li>
-      <li><span class="n">3</span><div><h3>A paid pilot</h3><p>One workflow, for one team or branch and one business cycle, on your own data.</p></div></li>
-      <li><span class="n">4</span><div><h3>Measure</h3><p>Compare the pilot with the baseline measured before it started.</p></div></li>
-      <li><span class="n">5</span><div><h3>Extend or stop</h3><p>Decide together to extend, change direction or stop. The pilot's deliverables include the source code, a data export and a rollback plan.</p></div></li>
+      <li><span class="n">1</span><div><h3>A first conversation</h3><p>You describe the workflow that is late.</p></div></li>
+      <li><span class="n">2</span><div><h3>A scoped proposal</h3><p>Scope, baseline and a fixed price, in writing.</p></div></li>
+      <li><span class="n">3</span><div><h3>A paid pilot</h3><p>One workflow, one team, one cycle, your data.</p></div></li>
+      <li><span class="n">4</span><div><h3>Measure</h3><p>Compare the result with the baseline.</p></div></li>
+      <li><span class="n">5</span><div><h3>Extend or stop</h3><p>Extend, change or stop. The source code is part of the pilot.</p></div></li>
     </ol>
     <div class="btn-row"><a class="btn btn--primary" href="/contact?topic={{ catalog.SERVICES[0].name | urlencode }}">Start with a conversation<span class="disc">{{ icon("arrow-right") }}</span></a><a class="link-arrow" href="/how-we-work#pilot">What a pilot includes and what decides the cost {{ icon("arrow-right") }}</a></div>
   </div>
@@ -26,17 +26,6 @@
     <li><a href="#{{ s.slug }}"><span class="n">{{ "%02d" | format(loop.index) }}</span><strong>{{ s.name }}</strong><span>{{ s.problem }}</span></a></li>{% endfor %}</ol></div>
 </div></section>
 
-<section class="ed-sec" aria-labelledby="model-h"><div class="wrap ed-grid">
-  <header class="ed-label"><span class="ed-num">Model</span><h2 id="model-h">How the commercial model fits together</h2></header>
-  <div class="ed-body">
-    <ol class="ed-steps ed-steps--3">
-      <li><span class="n">1</span><div><h3>Paid pilot</h3><p>One defined workflow for one branch and one cycle, with a baseline measured before work starts. Fixed scope, agreed after discovery.</p></div></li>
-      <li><span class="n">2</span><div><h3>Implementation</h3><p>Configuration, integration and data migration for your organisation, scoped and billed per client.</p></div></li>
-      <li><span class="n">3</span><div><h3>Subscription, optional</h3><p>A recurring fee for active modules and support, offered only once hosting, backups, monitoring and tenant controls are ready for you.</p></div></li>
-    </ol>
-    <p class="small muted">ERP describes how much of your business the system covers; SaaS describes how it is delivered and paid for. A system can be both. <a href="/how-we-work#pilot">What a pilot includes and what decides the cost</a>.</p>
-  </div>
-</div></section>
 
 {% for s in catalog.SERVICES %}
 <section class="ed-sec ed-svc" id="{{ s.slug }}" aria-labelledby="{{ s.slug }}-h"><div class="wrap ed-grid">
@@ -45,9 +34,7 @@
     <h2 class="ed-svc__name" id="{{ s.slug }}-h">{{ s.name }}</h2>
     <p class="ed-svc__problem">{{ s.problem }}</p>
     <dl class="ed-facts">
-      <div><dt>Typical input</dt><dd>{{ s.input }}</dd></div>
-      <div><dt>Approach</dt><dd>{{ s.solution }}</dd></div>
-      <div><dt>Deliverable</dt><dd>{{ s.deliverable }}</dd></div>
+      <div><dt>You get</dt><dd>{{ s.deliverable }}</dd></div>
       <div><dt>Related</dt><dd>{% if s.solutions %}{% for l in s.solutions %}<a href="/solutions/lines/{{ l }}">{{ catalog.LINE_BY_SLUG[l].name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}{% else %}<a href="/solutions">Any suite</a>{% endif %}
         {% if s.slug in ("workflow-discovery-paid-pilot", "document-evidence-management") %} · Demo: <a href="/portfolio/work-order-to-cash-reconciliation">work order to cash</a>{% elif s.slug == "dashboards-business-intelligence" %} · Demo: <a href="/portfolio/human-resources-information-system">HRIS dashboards and reports</a>{% endif %}</dd></div>
       {% if s.availability %}<div><dt>Availability</dt><dd>{{ s.availability }}</dd></div>{% endif %}
