@@ -7,7 +7,7 @@
   {{ crumbs([("Contact", None)]) }}
   <span class="eyebrow">Start a conversation</span>
   <h1>Tell me where the work gets stuck</h1>
-  <p class="lead">Four fields and a few sentences are enough. You get a reference number on screen and a reply by email. No module lists, no pricing forms.</p>
+  <p class="lead">Your name, your email and a few sentences about the workflow are enough; company and topic are optional. You get a reference number on screen, and I reply by email. No module lists, no pricing forms.</p>
 </div></section>
 <section class="section section--tight"><div class="wrap contact-grid">
   <div>
@@ -23,8 +23,8 @@
         <div class="field"><label for="c-company">Company <span class="muted">(optional)</span></label><input id="c-company" name="company" type="text" autocomplete="organization" maxlength="160"></div>
         <div class="field"><label for="c-topic">About</label>
           <select id="c-topic" name="topic"><option value="">{{ "A system like " ~ ctx_project.short if ctx_project else "Not sure yet" }}</option>
-            {% for b in catalog.BUSINESS_LINES %}<option>{{ b.name }}</option>{% endfor %}
-            {% for s in catalog.SERVICES %}<option>{{ s.name }}</option>{% endfor %}</select></div>
+            {% for b in catalog.BUSINESS_LINES %}<option{{ ' selected' if ctx_topic == b.name else '' }}>{{ b.name }}</option>{% endfor %}
+            {% for s in catalog.SERVICES %}<option{{ ' selected' if ctx_topic == s.name else '' }}>{{ s.name }}</option>{% endfor %}</select></div>
         <div class="field full"><label for="c-message">What happens today, and where does it get stuck? *</label>
           <textarea id="c-message" name="message" required minlength="20" maxlength="4000" rows="5" aria-describedby="c-message-hint" placeholder="For example: technicians send photos by chat, finance invoices from a spreadsheet every Friday, so completed jobs wait two weeks."></textarea>
           <span class="hint" id="c-message-hint">At least 20 characters. Please leave out passwords, bank details and other people's personal data.</span></div>

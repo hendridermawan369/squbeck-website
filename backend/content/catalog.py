@@ -1135,3 +1135,36 @@ MODULE_IDS = {x["id"] for x in module_catalog()}
 MODULE_COUNT = sum(len(suite_modules(s)) for s in SUITES)
 # How many modules sit at each status today (shown on the About page, so it always matches the catalog)
 MODULE_STATUS_COUNTS = {st: sum(1 for s in SUITES for mod in suite_modules(s) if mod["status"] == st) for st in STATUSES}
+
+# Public counts. Every page reads these, so the numbers on Home, About, Portfolio and Solutions cannot drift apart.
+# They count different things on purpose:
+#   demos              every working demo route on this site (project records with a demo)
+#   portfolio_entries  cards in the Portfolio; demos that also live inside a larger system (HRIS) are not listed twice
+#   own_products       SQUBECK's own products (this website and the client portal); they have no demo route
+#   modules_*          rows in the Solutions catalog, each with its own status
+_DEMOS = [p for p in PROJECTS if p.get("demo")]
+_BUNDLED = [p for p in _DEMOS if p.get("part_of")]
+COUNTS = {
+    "demos": len(_DEMOS),
+    "portfolio_entries": len(PORTFOLIO_PROJECTS),
+    "portfolio_demo_entries": sum(1 for p in PORTFOLIO_PROJECTS if p.get("demo")),
+    "bundled_demos": len(_BUNDLED),
+    "bundle_hosts": sorted({p["part_of"] for p in _BUNDLED}),
+    "own_products": sum(1 for p in PROJECTS if p["type"] == "Own Product"),
+    "client_work": sum(1 for p in PROJECTS if p["type"] not in ("Independent Demo", "Own Product")),
+    "suites": len(SUITES),
+    "capabilities": len(CAPABILITIES),
+    "modules": MODULE_COUNT,
+    "modules_demo": MODULE_STATUS_COUNTS.get(FD, 0),
+    "modules_concept": MODULE_STATUS_COUNTS.get("Concept", 0),
+}
+assert COUNTS["portfolio_demo_entries"] + COUNTS["bundled_demos"] == COUNTS["demos"]
+assert COUNTS["portfolio_demo_entries"] + COUNTS["own_products"] + COUNTS["client_work"] == COUNTS["portfolio_entries"]
+_hosts = ", ".join(PROJECT_BY_SLUG[h]["short"] for h in COUNTS["bundle_hosts"])
+COUNTS_NOTE = (f"That is {COUNTS['portfolio_demo_entries']} demos and {COUNTS['own_products']} own products. "
+               f"{_hosts} also holds {COUNTS['bundled_demos']} more demos that open on their own, so the site runs {COUNTS['demos']} demos in all. "
+               f"Modules are counted separately, on Solutions.")
+
+# Three demos for the About page: one each for an HR, an operations and a finance team.
+ABOUT_PROOF = ["human-resources-information-system", "distributor-ordering-portal", "work-order-to-cash-reconciliation"]
+assert all(s in FLAGSHIP_INFO for s in ABOUT_PROOF)

@@ -3,6 +3,14 @@
 Every change that reaches production is listed here, newest first. Each entry matches a pull request and a tagged
 GitHub release (`vYYYY.MM.DD-N`), so the history can be read on GitHub under *Releases* or *Pull requests*.
 
+## v2026.12.21-9 · A clearer path for a prospective client
+
+- About opens with what SQUBECK solves for HR, operations and finance teams, with two actions right under the introduction: explore a working demo, or discuss your workflow. Three demos (HR desk, distributor ordering, work order to cash) each say which job a visitor can try. "What SQUBECK is, and is not" is replaced by four buyer questions: who you work with, what a pilot gives you, who decides and what happens at handover, and what the demos prove.
+- The module progress count moves from About to Solutions ("Where things stand").
+- Every public count (demos, portfolio entries, own products, suites, modules) is read from one place in the catalog. Portfolio says in one line why 15 entries and 16 demos differ: the HRIS entry holds three demos that also open on their own.
+- Services starts with how a project starts: conversation, fixed-price proposal, paid pilot, measurement, then extend or stop. How We Work says the same in its introduction and marks the 90-day outline as an example where it first appears.
+- Contact describes the form as it is (name, email and a message; company and topic optional). A service link now preselects its topic on the server too, and project context is kept as before.
+
 ## v2026.12.21-8 · On duty trips in the HR desk, gallery screenshots in each demo's colours
 
 - New HRIS module, On Duty Request / Declaration / Cancellation: business travel and field duty reach the HR request inbox from the travel desk, with their own checks (notice, leave and double bookings, advance within policy, late or receipt-less declarations, cancellations after departure). Try it under "On duty" in the inbox or submit a trip yourself. HRIS now runs 22 of its 35 modules.

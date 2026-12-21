@@ -2,14 +2,15 @@
 {% from "components/icons.html" import icon %}
 {% from "components/ui.html" import crumbs as crumbs_ %}
 
-{% macro ed_head(kicker, title, lede, trail, meta=None) -%}
+{% macro ed_head(kicker, title, lede, trail, meta=None, actions=None) -%}
 <section class="ed-head"><div class="wrap">
   {{ crumbs_(trail) }}
   <span class="ed-kicker">{{ kicker }}</span>
   <h1>{{ title }}</h1>
   <div class="ed-grid ed-head__row">
     {% if meta %}<ul class="ed-head__meta">{% for k, v in meta %}<li><strong>{{ k }}</strong> · {{ v }}</li>{% endfor %}</ul>{% endif %}
-    <p class="ed-head__lede">{{ lede }}</p>
+    <div class="ed-head__lede-wrap"><p class="ed-head__lede">{{ lede }}</p>
+      {% if actions %}<div class="btn-row ed-head__actions">{% for label, href, primary in actions %}<a class="btn {{ 'btn--primary' if primary else 'btn--secondary' }}" href="{{ href }}">{{ label }}{% if primary %}<span class="disc">{{ icon("arrow-right") }}</span>{% endif %}</a>{% endfor %}</div>{% endif %}</div>
   </div>
 </div></section>
 {%- endmacro %}

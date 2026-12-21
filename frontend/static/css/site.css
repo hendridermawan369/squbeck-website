@@ -477,3 +477,6 @@ dialog::backdrop { background: rgba(20, 33, 43, .45); }
 [data-counts] { grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); }
 .modules { display: block; columns: 2; column-gap: var(--s6); }
 @media (max-width: 760px) { .modules { columns: 1; } }
+
+/* Solutions: module status count */
+.status-line { font: 600 clamp(1.25rem, 2.2vw, 1.6rem)/1.35 var(--font-display); letter-spacing: -0.015em; margin: 0 0 12px; max-width: 40ch; }

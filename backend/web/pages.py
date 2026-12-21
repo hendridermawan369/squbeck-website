@@ -67,6 +67,8 @@ def _page(path: str):
             extra = {"active_category": cat if cat in c.PORTFOLIO_CATEGORIES else None}
         if path in ("/contact", "/solution-builder"):
             extra["ctx_project"] = c.PROJECT_BY_SLUG.get(request.query_params.get("project") or "")
+            topic = request.query_params.get("topic") or ""
+            extra["ctx_topic"] = topic if topic in {x["name"] for x in (*c.BUSINESS_LINES, *c.SERVICES)} else None
         return render(request, template, title=title, description=desc, **extra)
     return view
 
