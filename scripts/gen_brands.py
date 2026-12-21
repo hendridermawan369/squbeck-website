@@ -17,7 +17,7 @@ BRANDS = {
     "work-order-to-cash-reconciliation":     ("#4338CA", "dark", "sharp", "solid", "cool"),    # indigo
     "databridge-excel-import":               ("#4D7C0F", "plain", "sharp", "outline", "white"),  # olive
     "distributor-ordering-portal":           ("#C2410C", "plain", "round", "solid", "warm"),   # burnt orange
-    "training-and-events-hub":               ("#6D28D9", "tint", "round", "solid", "white"),   # violet
+    "training-and-events-hub":               ("#6D28D9", "plain", "round", "solid", "white"),   # violet
     "attendance-and-overtime-engine":        ("#0369A1", "dark", "sharp", "tint", "cool"),     # sky
     "school-fee-collection":                 ("#BE185D", "tint", "round", "solid", "warm"),    # rose
     "clinic-and-pharmacy-operations":        ("#0E7490", "plain", "sharp", "outline", "white"),  # cyan
@@ -25,7 +25,7 @@ BRANDS = {
     "payroll-calculation-and-approval":      ("#7E22CE", "tint", "sharp", "solid", "white"),   # purple
     "field-service-sla-tracking":            ("#B42318", "dark", "round", "outline", "warm"),  # red
     "multi-warehouse-inventory-planning":    ("#B45309", "plain", "sharp", "solid", "warm"),   # amber
-    "sales-performance-and-pipeline":        ("#A21CAF", "tint", "round", "outline", "white"),  # fuchsia
+    "sales-performance-and-pipeline":        ("#A21CAF", "dark", "round", "outline", "white"),  # fuchsia
     "vendor-document-intake-and-approval":   ("#475569", "plain", "sharp", "tint", "cool"),    # slate
     "procure-to-pay-and-general-ledger":     ("#57534E", "dark", "sharp", "tint", "warm"),     # stone
     "dashboard-report-and-workflow-builder": ("#2F6B45", "plain", "round", "tint", "tinted"),  # SQUBECK green (own product)
@@ -33,6 +33,14 @@ BRANDS = {
     "client-portal-and-saas-operations":     ("#1E3D2E", "plain", "round", "tint", "tinted"),
 }
 CANVAS = {"warm": "#F3F1EC", "cool": "#EEF1F5", "white": "#F7F7F5"}
+
+
+# Accents that sit too close to the status colours (red = breached, amber = at risk)
+# draw their charts in a neutral ink instead, so "on track" never looks like a warning.
+CHART_INK = {
+    "field-service-sla-tracking": ("#3F3F46", "#C9C9CF"),
+    "multi-warehouse-inventory-planning": ("#334155", "#BCC7D6"),
+}
 
 
 def hx(rgb):
@@ -61,10 +69,11 @@ html[data-theme="dark"] [class*="brand-"] :is(.ed-tile__media, .ed-feature__medi
 /* Inside a demo: the accent tokens follow the demo's own colour. */""")
     for slug, (base, side, shape, key, canvas) in BRANDS.items():
         deep, soft, tint2, light = shade(base, .2), shade(base, .96, .6), shade(base, .88, .65), shade(base, .78, .7)
+        ink = CHART_INK.get(slug, (base, light))
         bg = CANVAS.get(canvas) or shade(base, .945, .25)
         out.append(f"body.app-body.brand-{slug} {{ --forest: {deep}; --forest-2: {base}; --lime: {light}; --lime-2: {tint2}; --lime-soft: {soft}; "
-                   f"--bar-lime: {light}; --bar-forest: {base}; --petrol: {base}; --petrol-tint: {soft}; --brand-deep: {deep}; --chart-main: {base}; "
-                   f"--chart-soft: {light}; background: {bg}; }}")
+                   f"--bar-lime: {light}; --bar-forest: {base}; --petrol: {base}; --petrol-tint: {soft}; --brand-deep: {deep}; --chart-main: {ink[0]}; "
+                   f"--chart-soft: {ink[1]}; background: {bg}; }}")
         out.append(f"body.app-body.brand-{slug} {{ --side: {side}; }}")
         if side == "dark":
             out.append(f"body.brand-{slug} .sidebar {{ background: {deep}; border-right-color: {deep}; color: #fff; }}")

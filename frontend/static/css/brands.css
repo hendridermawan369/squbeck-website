@@ -66,9 +66,7 @@ body.app-body.brand-distributor-ordering-portal { --side: plain; }
 body.brand-distributor-ordering-portal .tile--lime { background: #C2410C; border-color: #C2410C; color: #fff; }
 body.brand-distributor-ordering-portal .tile--lime :is(.tile__label, .tile__value, .tile__sub) { color: #fff; }
 body.app-body.brand-training-and-events-hub { --forest: #2B0F57; --forest-2: #6D28D9; --lime: #BEA0EE; --lime-2: #DCCDF4; --lime-soft: #F3EFFB; --bar-lime: #BEA0EE; --bar-forest: #6D28D9; --petrol: #6D28D9; --petrol-tint: #F3EFFB; --brand-deep: #2B0F57; --chart-main: #6D28D9; --chart-soft: #BEA0EE; background: #F7F7F5; }
-body.app-body.brand-training-and-events-hub { --side: tint; }
-body.brand-training-and-events-hub .sidebar { background: #F3EFFB; border-right-color: #DCCDF4; }
-body.brand-training-and-events-hub .nav-item[aria-current="page"] { background: #fff; box-shadow: inset 0 0 0 1px #DCCDF4; color: #2B0F57; }
+body.app-body.brand-training-and-events-hub { --side: plain; }
 body.brand-training-and-events-hub .tile--lime { background: #6D28D9; border-color: #6D28D9; color: #fff; }
 body.brand-training-and-events-hub .tile--lime :is(.tile__label, .tile__value, .tile__sub) { color: #fff; }
 body.app-body.brand-attendance-and-overtime-engine { --forest: #024164; --forest-2: #0369A1; --lime: #A0D2EE; --lime-2: #CDE6F4; --lime-soft: #EFF7FB; --bar-lime: #A0D2EE; --bar-forest: #0369A1; --petrol: #0369A1; --petrol-tint: #EFF7FB; --brand-deep: #024164; --chart-main: #0369A1; --chart-soft: #A0D2EE; background: #EEF1F5; }
@@ -125,7 +123,7 @@ body.brand-payroll-calculation-and-approval :is(.btn, .date-chip, .liquid, .seg)
 body.brand-payroll-calculation-and-approval .nav-item, body.brand-payroll-calculation-and-approval .nav-group > button { border-radius: 6px; }
 body.brand-payroll-calculation-and-approval .tile--lime { background: #7E22CE; border-color: #7E22CE; color: #fff; }
 body.brand-payroll-calculation-and-approval .tile--lime :is(.tile__label, .tile__value, .tile__sub) { color: #fff; }
-body.app-body.brand-field-service-sla-tracking { --forest: #5A120C; --forest-2: #B42318; --lime: #EEA5A0; --lime-2: #F4CFCD; --lime-soft: #FBF0EF; --bar-lime: #EEA5A0; --bar-forest: #B42318; --petrol: #B42318; --petrol-tint: #FBF0EF; --brand-deep: #5A120C; --chart-main: #B42318; --chart-soft: #EEA5A0; background: #F3F1EC; }
+body.app-body.brand-field-service-sla-tracking { --forest: #5A120C; --forest-2: #B42318; --lime: #EEA5A0; --lime-2: #F4CFCD; --lime-soft: #FBF0EF; --bar-lime: #EEA5A0; --bar-forest: #B42318; --petrol: #B42318; --petrol-tint: #FBF0EF; --brand-deep: #5A120C; --chart-main: #3F3F46; --chart-soft: #C9C9CF; background: #F3F1EC; }
 body.app-body.brand-field-service-sla-tracking { --side: dark; }
 body.brand-field-service-sla-tracking .sidebar { background: #5A120C; border-right-color: #5A120C; color: #fff; }
 body.brand-field-service-sla-tracking .sidebar__brand { border-bottom-color: rgba(255,255,255,.14); }
@@ -140,7 +138,7 @@ body.brand-field-service-sla-tracking .sidebar__user { border-color: rgba(255,25
 body.brand-field-service-sla-tracking .sidebar__brand img { filter: brightness(0) invert(1); }
 body.brand-field-service-sla-tracking .tile--lime { background: #fff; border: 1px solid #B42318; box-shadow: inset 0 3px 0 #B42318; }
 body.brand-field-service-sla-tracking .tile--lime .tile__label { color: #B42318; }
-body.app-body.brand-multi-warehouse-inventory-planning { --forest: #612D05; --forest-2: #B45309; --lime: #EEC2A0; --lime-2: #F4DECD; --lime-soft: #FBF4EF; --bar-lime: #EEC2A0; --bar-forest: #B45309; --petrol: #B45309; --petrol-tint: #FBF4EF; --brand-deep: #612D05; --chart-main: #B45309; --chart-soft: #EEC2A0; background: #F3F1EC; }
+body.app-body.brand-multi-warehouse-inventory-planning { --forest: #612D05; --forest-2: #B45309; --lime: #EEC2A0; --lime-2: #F4DECD; --lime-soft: #FBF4EF; --bar-lime: #EEC2A0; --bar-forest: #B45309; --petrol: #B45309; --petrol-tint: #FBF4EF; --brand-deep: #612D05; --chart-main: #334155; --chart-soft: #BCC7D6; background: #F3F1EC; }
 body.app-body.brand-multi-warehouse-inventory-planning { --side: plain; }
 body.app-body.brand-multi-warehouse-inventory-planning { --r-md: 6px; --r-lg: 8px; --r-xl: 10px; }
 body.brand-multi-warehouse-inventory-planning .app-content :is(div, section, article, li, aside, form, details, figure)[class]:not(.meter):not(.liquid__blob) { border-radius: 6px; }
@@ -150,9 +148,18 @@ body.brand-multi-warehouse-inventory-planning .nav-item, body.brand-multi-wareho
 body.brand-multi-warehouse-inventory-planning .tile--lime { background: #B45309; border-color: #B45309; color: #fff; }
 body.brand-multi-warehouse-inventory-planning .tile--lime :is(.tile__label, .tile__value, .tile__sub) { color: #fff; }
 body.app-body.brand-sales-performance-and-pipeline { --forest: #510E58; --forest-2: #A21CAF; --lime: #E7A0EE; --lime-2: #F1CDF4; --lime-soft: #FAEFFB; --bar-lime: #E7A0EE; --bar-forest: #A21CAF; --petrol: #A21CAF; --petrol-tint: #FAEFFB; --brand-deep: #510E58; --chart-main: #A21CAF; --chart-soft: #E7A0EE; background: #F7F7F5; }
-body.app-body.brand-sales-performance-and-pipeline { --side: tint; }
-body.brand-sales-performance-and-pipeline .sidebar { background: #FAEFFB; border-right-color: #F1CDF4; }
-body.brand-sales-performance-and-pipeline .nav-item[aria-current="page"] { background: #fff; box-shadow: inset 0 0 0 1px #F1CDF4; color: #510E58; }
+body.app-body.brand-sales-performance-and-pipeline { --side: dark; }
+body.brand-sales-performance-and-pipeline .sidebar { background: #510E58; border-right-color: #510E58; color: #fff; }
+body.brand-sales-performance-and-pipeline .sidebar__brand { border-bottom-color: rgba(255,255,255,.14); }
+body.brand-sales-performance-and-pipeline .sidebar__brand small, body.brand-sales-performance-and-pipeline .sidebar__user small, body.brand-sales-performance-and-pipeline .nav-group svg.ic, body.brand-sales-performance-and-pipeline .nav-group > button .chev { color: rgba(255,255,255,.66); }
+body.brand-sales-performance-and-pipeline .nav-group > button, body.brand-sales-performance-and-pipeline .sidebar__brand span, body.brand-sales-performance-and-pipeline .sidebar__user strong { color: #fff; }
+body.brand-sales-performance-and-pipeline .nav-group ul { border-left-color: rgba(255,255,255,.16); }
+body.brand-sales-performance-and-pipeline .nav-item { color: rgba(255,255,255,.74); }
+body.brand-sales-performance-and-pipeline .nav-item:hover, body.brand-sales-performance-and-pipeline .nav-group > button:hover { background: rgba(255,255,255,.08); color: #fff; }
+body.brand-sales-performance-and-pipeline .nav-item[aria-current="page"] { background: rgba(255,255,255,.14); color: #fff; box-shadow: inset 3px 0 0 #E7A0EE; }
+body.brand-sales-performance-and-pipeline .nav-item .count { background: #E7A0EE; color: #510E58; }
+body.brand-sales-performance-and-pipeline .sidebar__user { border-color: rgba(255,255,255,.16); }
+body.brand-sales-performance-and-pipeline .sidebar__brand img { filter: brightness(0) invert(1); }
 body.brand-sales-performance-and-pipeline .tile--lime { background: #fff; border: 1px solid #A21CAF; box-shadow: inset 0 3px 0 #A21CAF; }
 body.brand-sales-performance-and-pipeline .tile--lime .tile__label { color: #A21CAF; }
 body.app-body.brand-vendor-document-intake-and-approval { --forest: #29313D; --forest-2: #475569; --lime: #A0C0EE; --lime-2: #CDDDF4; --lime-soft: #EFF4FB; --bar-lime: #A0C0EE; --bar-forest: #475569; --petrol: #475569; --petrol-tint: #EFF4FB; --brand-deep: #29313D; --chart-main: #475569; --chart-soft: #A0C0EE; background: #EEF1F5; }
