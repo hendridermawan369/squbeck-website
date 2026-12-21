@@ -48,10 +48,43 @@
     document.addEventListener("click", (e) => { if (!header.contains(e.target)) close(); });
     header.addEventListener("focusout", (e) => { if (e.relatedTarget && !header.contains(e.relatedTarget)) close(); });
     const mt = SQB.$("[data-mobile-toggle]", header), mn = SQB.$("#mobile-nav");
-    if (mt && mn) mt.addEventListener("click", () => {
-      const open = mt.getAttribute("aria-expanded") === "true";
-      mt.setAttribute("aria-expanded", String(!open)); mn.hidden = open; SQB.$("[data-label]", mt).textContent = open ? "Menu" : "Close";
-    });
+    if (mt && mn) {
+      const setMobile = (open) => {
+        mt.setAttribute("aria-expanded", String(open)); mn.hidden = !open;
+        SQB.$("[data-label]", mt).textContent = open ? "Close menu" : "Menu";
+        document.documentElement.classList.toggle("menu-open", open);
+      };
+      mt.addEventListener("click", () => setMobile(mt.getAttribute("aria-expanded") !== "true"));
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !mn.hidden) { setMobile(false); mt.focus(); } });
+      matchMedia("(min-width: 1081px)").addEventListener("change", (e) => { if (e.matches) setMobile(false); });
+      // one open group at a time keeps the menu short on a phone
+      SQB.$$("details", mn).forEach((d) => d.addEventListener("toggle", () => { if (d.open) SQB.$$("details", mn).forEach((x) => { if (x !== d) x.open = false; }); }));
+    }
+  }
+
+  /* ---------- light / dark theme (initial value is set by theme-init.js before paint) */
+  const root = document.documentElement, toggles = SQB.$$("[data-theme-toggle]");
+  if (toggles.length && root.hasAttribute("data-theme")) {
+    const KEY = "sqb-theme", meta = SQB.$('meta[name="theme-color"]');
+    const saved = () => { try { return localStorage.getItem(KEY); } catch (e) { return null; } };
+    const paint = (theme) => {
+      root.setAttribute("data-theme", theme);
+      if (meta) meta.setAttribute("content", theme === "dark" ? "#0B1310" : "#F4F3EE");
+      const label = theme === "dark" ? "Switch to light mode" : "Switch to dark mode";
+      toggles.forEach((b) => { b.setAttribute("aria-label", label); b.setAttribute("title", label); b.setAttribute("aria-pressed", String(theme === "dark")); });
+    };
+    paint(root.getAttribute("data-theme"));
+    toggles.forEach((b) => b.addEventListener("click", () => {
+      const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        root.classList.add("theme-anim"); clearTimeout(paint.t); paint.t = setTimeout(() => root.classList.remove("theme-anim"), 400);
+      }
+      paint(next);
+      try { localStorage.setItem(KEY, next); } catch (e) { /* private mode: the choice lasts for this page only */ }
+    }));
+    // follow the device setting until the visitor picks a theme themselves
+    const mq = matchMedia("(prefers-color-scheme: dark)");
+    mq.addEventListener("change", (e) => { if (!saved()) paint(e.matches ? "dark" : "light"); });
   }
 
   /* ---------- solutions catalog filter */

@@ -1,4 +1,6 @@
 {% extends "layouts/base.html" %}
+{# Demo apps, admin and client portal stay in the light theme (dark mode covers the public site). #}
+{% block theme %}{% endblock %}
 {% from "components/icons.html" import icon, ic %}
 {#
   App shell for the portfolio demos. Shared: brand, topbar tools, reset, case-study link, CTA, synthetic-data footer.

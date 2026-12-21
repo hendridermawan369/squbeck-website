@@ -57,3 +57,9 @@ ink/paper 15.24 · text-2/paper 6.77 · petrol/paper 6.95 · white/ink 16.38 · 
 ## Performance (not a benchmark)
 
 Local dev server, warm: demo summary endpoints and page renders respond in tens of milliseconds; first demo request loads 5,000 work orders / 5,000 employees into memory once per process. Formal benchmarks per spec §25 are NOT TESTED.
+
+## 21 Dec 2026 · Phone menu, search and dark theme
+
+- CI on the branch: pytest (SQLite) and migrations (PostgreSQL 16) green.
+- Vercel preview checked in a 500px-wide browser (narrowest the review browser allows): home, services, solutions, contact, solution builder in both themes; phone menu with Solutions open; search on a touch-size screen (no key hints, Cancel closes it); theme choice carried to the next page with no flash; HRIS demo stays light while the site is dark.
+- Not run: `tests/browser/capture.py` (Playwright browsers are not installed in this workspace), so `docs/screenshots/` were not regenerated.
