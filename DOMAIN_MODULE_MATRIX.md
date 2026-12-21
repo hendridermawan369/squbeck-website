@@ -8,7 +8,7 @@ Status values: **Concept** (Scoped and documented. No working software yet.), **
 
 | Suite | Group | Modules | In Functional Demo | Capabilities | Sample entities |
 |---|---|---|---|---|---|
-| HRIS | People | 35 | 20 | Workforce360, TimeOps, PayFlow, ReportPilot | 41 |
+| HRIS | People | 35 | 21 | Workforce360, TimeOps, PayFlow, ReportPilot | 41 |
 | Purchasing | Business Operations | 9 | 5 | DocuFlow, StockIQ, FinSight | 9 |
 | Logistics | Business Operations | 7 | 3 | StockIQ, DataBridge | 8 |
 | Accounting | Revenue & Finance | 8 | 7 | FinSight, DataBridge, ReportPilot | 13 |
@@ -41,7 +41,7 @@ request → validation → role-based review/approval → execution → exceptio
 
 ## HRIS — Human Resource Information System
 
-*Group:* People · *Status:* 20 of 35 modules in a functional demo
+*Group:* People · *Status:* 21 of 35 modules in a functional demo
 
 Employee records, organization, time, leave, claims, payroll inputs, performance, training and recruitment in one system with effective-dated history.
 
@@ -53,7 +53,7 @@ Employee records, organization, time, leave, claims, payroll inputs, performance
 |---|---|---|---|---|
 | Organization | Organization Structure | Functional Demo | /portfolio/human-resources-information-system/demo#organization | Groups, departments, sections, positions and reporting lines with effective dates. |
 | Employee | Employee Information | Functional Demo | /portfolio/human-resources-information-system/demo | Personal, employment and assignment records with history. |
-| Employee | Employee Request | Concept | – | Employee-initiated data changes routed for HR approval. |
+| Employee | Employee Request | Functional Demo | /portfolio/human-resources-information-system/demo#desk | Employee-initiated data changes routed for HR approval. |
 | Employee | Employee Report | Functional Demo | /portfolio/human-resources-information-system/demo | Headcount, composition and detail reports by any reporting date. |
 | Employee | Turnover Report | Functional Demo | /portfolio/human-resources-information-system/demo | Hires, separations and turnover rate by period and unit. |
 | Employee | Custom Fields & Criteria | Concept | – | Company-specific attributes without code changes. |

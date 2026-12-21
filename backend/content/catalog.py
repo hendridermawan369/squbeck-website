@@ -101,7 +101,7 @@ SUITES: list[dict] = [
             ("Organization", [m("Organization Structure", "Groups, departments, sections, positions and reporting lines with effective dates.")]),
             ("Employee", [
                 m("Employee Information", "Personal, employment and assignment records with history.", FD, DEMO_HR),
-                m("Employee Request", "Employee-initiated data changes routed for HR approval."),
+                m("Employee Request", "Employee-initiated data changes routed for HR approval.", FD, DEMO_HR + "#desk"),
                 m("Employee Report", "Headcount, composition and detail reports by any reporting date.", FD, DEMO_HR),
                 m("Turnover Report", "Hires, separations and turnover rate by period and unit.", FD, DEMO_HR),
                 m("Custom Fields & Criteria", "Company-specific attributes without code changes."),

@@ -24,7 +24,7 @@
 <section class="view desk" id="v-desk" aria-labelledby="h-desk">
   <div class="desk-head">
     <div><p class="desk-date" data-desk-date>HR administrator</p><h1 id="h-desk" data-desk-title>Request inbox</h1>
-      <p class="desk-lead">Requests from the employee portal, the time clock and the claims app land here. Check them, verify, and pass them to the HR manager for approval. Every step is written to the audit trail.</p></div>
+      <p class="desk-lead">Requests and personal data changes from the employee portal, the time clock and the claims app land here. Check them, verify, and pass them to the HR manager for approval. Every step is written to the audit trail.</p></div>
     <div class="role-pick"><span class="label" id="role-l">Acting as</span>
       <div class="liquid" role="group" aria-labelledby="role-l" data-role><button type="button" aria-pressed="true" data-r="HR administrator">HR administrator</button><button type="button" aria-pressed="false" data-r="HR manager">HR manager</button></div></div>
   </div>
@@ -34,7 +34,7 @@
     <section class="inbox" aria-labelledby="h-inbox">
       <div class="inbox__head"><h2 id="h-inbox">Inbox</h2>
         <div class="seg seg--scroll inbox__filter" role="group" aria-label="Request type" data-inbox-filter>
-          <button type="button" aria-pressed="true" data-k="">All</button><button type="button" aria-pressed="false" data-k="leave">Leave</button><button type="button" aria-pressed="false" data-k="overtime">Overtime</button><button type="button" aria-pressed="false" data-k="claim">Claims</button></div></div>
+          <button type="button" aria-pressed="true" data-k="">All</button><button type="button" aria-pressed="false" data-k="leave">Leave</button><button type="button" aria-pressed="false" data-k="overtime">Overtime</button><button type="button" aria-pressed="false" data-k="claim">Claims</button><button type="button" aria-pressed="false" data-k="change">Data changes</button></div></div>
       <div class="field inbox__q"><label class="sr-only" for="inbox-q">Search the inbox</label><input id="inbox-q" type="search" placeholder="Search name, ID or type" data-inbox-q></div>
       <ul class="inbox__list" data-inbox aria-label="Requests"><li class="loading">Loading…</li></ul>
       <p class="small muted" data-inbox-foot></p>
@@ -56,13 +56,15 @@
 <dialog class="new-req" data-new-dialog aria-labelledby="nr-title"><div class="dialog__head"><h2 id="nr-title">Submit a request as an employee</h2><button class="icon-btn" type="button" data-nr-close aria-label="Close">{{ icon("x") }}</button></div>
   <form class="dialog__body stack-form" data-new-form>
     <div class="field"><label for="nr-emp">Employee</label><select id="nr-emp" name="employee_id" data-nr-emp required></select><span class="hint">A few synthetic employees with different balances.</span></div>
-    <div class="field"><label for="nr-kind">Request</label><select id="nr-kind" name="kind" data-nr-kind><option value="leave">Leave</option><option value="overtime">Overtime</option><option value="claim">Medical claim</option></select></div>
+    <div class="field"><label for="nr-kind">Request</label><select id="nr-kind" name="kind" data-nr-kind><option value="leave">Leave</option><option value="overtime">Overtime</option><option value="claim">Medical claim</option><option value="change">Personal data change</option></select></div>
     <div data-nr-for="leave" class="form-row"><div class="field"><label for="nr-lt">Leave type</label><select id="nr-lt" name="leave_type"><option>Annual leave</option><option>Sick leave</option><option>Marriage leave</option><option>Bereavement leave</option></select></div>
       <div class="field"><label for="nr-days">Working days</label><input id="nr-days" name="days" type="number" min="1" max="30" value="3"></div></div>
     <div data-nr-for="overtime" class="form-row" hidden><div class="field"><label for="nr-h">Hours</label><input id="nr-h" name="hours" type="number" min="0.5" max="16" step="0.5" value="3"></div>
       <div class="field"><label for="nr-dt">Day type</label><select id="nr-dt" name="day_type"><option>Workday</option><option>Rest day</option><option>Public holiday</option></select></div></div>
     <div data-nr-for="claim" class="form-row" hidden><div class="field"><label for="nr-cat">Category</label><select id="nr-cat" name="category"><option>Outpatient</option><option>Dental</option><option>Optical</option></select></div>
       <div class="field"><label for="nr-amt">Amount (USD)</label><input id="nr-amt" name="amount" type="number" min="1" max="5000" step="0.01" value="45"></div></div>
+    <div data-nr-for="change" class="field" hidden><label for="nr-field">Field to change</label><select id="nr-field" name="field"><option>Home address</option><option>Mobile phone</option><option>Emergency contact</option><option>Marital status</option><option>Dependants</option><option>Education level</option><option>Job title</option></select>
+      <span class="hint">Marital status, dependants and education need a document. Job title is not open to employees.</span></div>
     <label class="check"><input type="checkbox" name="document" checked> Supporting document or receipt attached</label>
     <div class="btn-row"><button class="btn btn--primary btn--small" type="submit">Submit to HR</button></div>
   </form></dialog>
