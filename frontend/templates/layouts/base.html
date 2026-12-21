@@ -4,13 +4,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% if title %}{{ title }} · SQUBECK{% else %}SQUBECK · Business systems built around the way you work{% endif %}</title>
+  <title>{% if title %}{{ title }} · SQUBECK{% else %}SQUBECK · Software for the work between the spreadsheet and the report{% endif %}</title>
   {% if description %}<meta name="description" content="{{ description }}">{% endif %}
   {% if noindex %}<meta name="robots" content="noindex">{% endif %}
   <link rel="canonical" href="{{ settings.site_url.rstrip('/') }}{{ path }}">
   {% set site = settings.site_url.rstrip('/') %}
-  {% set share_title = (title ~ " · SQUBECK") if title else "SQUBECK · Business systems built around the way you work" %}
-  {% set share_desc = description or "SQUBECK builds modular B2B software that connects operations, finance and reporting." %}
+  {% set share_title = (title ~ " · SQUBECK") if title else "SQUBECK · Software for the work between the spreadsheet and the report" %}
+  {% set share_desc = description or "Hendri builds small, tested systems for operations, finance and reporting, starting with one workflow that is late today." %}
   <meta property="og:site_name" content="SQUBECK">
   <meta property="og:locale" content="en_US">
   <meta property="og:type" content="website">
@@ -20,7 +20,7 @@
   <meta property="og:image" content="{{ site }}{{ og_image or '/static/img/og/og-default.jpg' }}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="{{ og_image_alt or 'SQUBECK: business systems built around the way you work' }}">
+  <meta property="og:image:alt" content="{{ og_image_alt or 'SQUBECK: software for the work between the spreadsheet and the report' }}">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="{{ share_title }}">
   <meta name="twitter:description" content="{{ share_desc }}">
@@ -138,7 +138,7 @@
     <div class="footer-grid">
       <div>
         <img src="/static/img/logo/squbeck-logo-horizontal-dark.svg" alt="SQUBECK" width="140" height="32">
-        <p class="small">Independent B2B software studio. Modular systems for operations, finance and reporting.</p>
+        <p class="small">Hendri's software studio. Small systems for operations, finance and reporting, built and tested one workflow at a time.</p>
         {% if settings.contact_email %}<p class="small"><a href="mailto:{{ settings.contact_email }}">{{ settings.contact_email }}</a></p>{% endif %}
         {% if settings.whatsapp_number %}<p class="small"><a href="https://wa.me/{{ settings.whatsapp_number }}" target="_blank" rel="noopener">WhatsApp +{{ settings.whatsapp_number }}</a></p>{% endif %}
       </div>

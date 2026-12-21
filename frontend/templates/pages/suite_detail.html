@@ -11,7 +11,7 @@
   <div class="btn-row">{{ badge(status.label) }}<span class="small muted">{{ status.text }}.</span></div>
 </div></section>
 
-<section class="section section--tight"><div class="wrap split"><div class="section-head__num">(01)</div><div>
+<section class="section section--tight"><div class="wrap split"><div class="section-head__num" aria-hidden="true"></div><div>
   <h2>The problem it addresses</h2><p class="lead">{{ suite.problem }}</p>
   <dl class="def"><dt>Typical users</dt><dd>{{ suite.roles | join(", ") }}</dd>
     <dt>Smallest pilot</dt><dd>{{ suite.pilot }}</dd>
@@ -19,7 +19,7 @@
     <dt>Capabilities</dt><dd>{% for c in suite.capabilities %}<a href="/solutions/capabilities/{{ c }}">{{ catalog.CAP_BY_SLUG[c].name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</dd></dl>
 </div></div></section>
 
-<section class="section section--tight" aria-labelledby="mods"><div class="wrap split"><div class="section-head__num">(02)</div><div>
+<section class="section section--tight" aria-labelledby="mods"><div class="wrap split"><div class="section-head__num" aria-hidden="true"></div><div>
   <h2 id="mods">Modules and their status</h2>
   <div class="modules">{% for grp, mods in suite.module_groups %}
     <section><h3>{{ grp }}</h3><ul>{% for mo in mods %}
@@ -29,7 +29,7 @@
     <a class="btn btn--ghost" href="/solution-builder?suite={{ suite.slug }}">Combine with other suites</a></div>
 </div></div></section>
 
-<section class="section section--tight"><div class="wrap split"><div class="section-head__num">(03)</div><div>
+<section class="section section--tight"><div class="wrap split"><div class="section-head__num" aria-hidden="true"></div><div>
   <h2>Workflow, reports and controls</h2>
   <h3>Main flows</h3><ul class="checklist">{% for f in suite.flows %}<li>{{ f }}</li>{% endfor %}</ul>
   <div class="grid-2">
@@ -38,7 +38,7 @@
   </div>
 </div></div></section>
 
-<section class="section section--tight"><div class="wrap split"><div class="section-head__num">(04)</div><div>
+<section class="section section--tight"><div class="wrap split"><div class="section-head__num" aria-hidden="true"></div><div>
   <h2>AI and channels</h2>
   <p class="muted">Planned design. None of these are running yet {{ badge("Concept") }}</p>
   <dl class="def"><dt>AI Agent</dt><dd>{{ suite.ai_agent }}</dd><dt>Agentic AI</dt><dd>{{ suite.agentic }} Consequential actions always wait for a person with authority.</dd></dl>
@@ -46,7 +46,7 @@
 </div></div></section>
 
 {% if sample %}
-<section class="section section--tight" aria-labelledby="data"><div class="wrap split"><div class="section-head__num">(05)</div><div>
+<section class="section section--tight" aria-labelledby="data"><div class="wrap split"><div class="section-head__num" aria-hidden="true"></div><div>
   <h2 id="data">Data model preview</h2>
   <p class="muted">Entities from the synthetic workbook <span class="mono small">{{ sample.workbook }}</span>. Columns that look like personal, health, bank or government identifiers are hidden even though the values are invented.</p>
   <div class="field"><label for="entity">Entity</label>

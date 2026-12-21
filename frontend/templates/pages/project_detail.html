@@ -33,14 +33,14 @@
   <div class="gallery">{% for g in project.gallery %}<figure><button type="button" data-zoom="{{ g.src }}" data-caption="{{ g.caption }}" aria-label="Enlarge: {{ g.caption }}"><img src="{{ g.src }}" alt="{{ g.caption }}" width="1440" height="900" loading="lazy"></button><figcaption>{{ g.caption }}</figcaption></figure>{% endfor %}</div>
 </div></section>
 {% endif %}
-<section class="section section--tight"><div class="wrap split"><div class="section-head__num">(01)</div><div class="prose">
+<section class="section section--tight"><div class="wrap split"><div class="section-head__num" aria-hidden="true"></div><div class="prose">
   <h2>Context and problem</h2><p>{{ project.problem }}</p>
   <h2>What was built</h2><ul class="checklist">{% for b in project.built %}<li>{{ b }}</li>{% endfor %}</ul>
   <h2>Inputs and limits</h2><p>{{ project.constraints }}</p>
   <h2>SQUBECK's role</h2><p>{{ project.role }}</p>
   <h2>Results</h2><p>{{ project.outcome }}</p>
 </div></div></section>
-<section class="section section--tight"><div class="wrap split"><div class="section-head__num">(02)</div><div>
+<section class="section section--tight"><div class="wrap split"><div class="section-head__num" aria-hidden="true"></div><div>
   <dl class="def">
     <dt>Project type</dt><dd>{{ project.type }} (not client work)</dd>
     <dt>Technology</dt><dd>{{ project.tech | join(", ") }}</dd>
@@ -49,5 +49,5 @@
     {% if project.capabilities %}<dt>Capabilities</dt><dd>{% for s in project.capabilities %}<a href="/solutions/capabilities/{{ s }}">{{ catalog.CAP_BY_SLUG[s].name }}</a>{% endfor %}</dd>{% endif %}
   </dl>
 </div></div></section>
-{{ cta_band("Want this for your own workflow?", "We would start with a paid pilot on your data: one branch, one cycle, measured against your current process.", project=project) }}
+{{ cta_band("Want this for your own workflow?", "I would start with a paid pilot on your data: one branch, one cycle, measured against how you work today.", project=project) }}
 {% endblock %}

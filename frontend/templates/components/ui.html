@@ -3,7 +3,6 @@
 
 {% macro section_head(num, eyebrow, title, lead=None, id=None) -%}
 <div class="section-head">
-  <div class="section-head__num">({{ num }})</div>
   <div>
     <span class="eyebrow">{{ eyebrow }}</span>
     <h2{% if id %} id="{{ id }}"{% endif %}>{{ title }}</h2>
@@ -41,11 +40,10 @@
 </article>
 {%- endmacro %}
 
-{% macro cta_band(title="Start with one delayed workflow.", text="Tell us where work, documents or payments get stuck. A few sentences are enough; you get a reference number and a reply by email.", project=None) -%}
+{% macro cta_band(title="Tell me which workflow is late.", text="A few sentences are enough. You get a reference number straight away, and I reply by email myself.", project=None) -%}
 <section class="section section--tight" aria-labelledby="cta-title"><div class="wrap">
-  <div class="cta-panel cta-band">
-    <img class="bg" src="/static/img/photos/fields.jpg" alt="" width="1600" height="900" loading="lazy">
-    <div><span class="chip">Next step</span><h2 id="cta-title">{{ title }}</h2></div>
+  <div class="cta-panel cta-band cta-panel--solid">
+    <div><p class="cta-panel__kicker">Next step</p><h2 id="cta-title">{{ title }}</h2></div>
     <div>
       <p class="lead">{{ text }}</p>
       <div class="btn-row">
@@ -58,14 +56,10 @@
 {%- endmacro %}
 
 {% macro page_visual(img, chip, title, text, stats=None, icon=None) -%}
-<figure class="page-visual" aria-label="{{ title }}">
-  <img class="bg" src="/static/img/photos/{{ img }}" alt="" width="1600" height="1280">
-  {% if icon %}<span class="float-icon">{{ icon }}</span>{% endif %}
-  <figcaption class="glass">
-    <div class="glass__top"><span class="pill-open">{{ chip }}</span></div>
-    <h2>{{ title }}</h2><p>{{ text }}</p>
-    {% if stats %}<div class="stat-row">{% for v, l in stats %}<div><b>{{ v }}</b><span>{{ l }}</span></div>{% endfor %}</div>{% endif %}
-  </figcaption>
+<figure class="page-facts" aria-label="{{ title }}">
+  <figcaption><p class="page-facts__kicker">{{ chip }}</p>
+    <h2>{{ title }}</h2><p>{{ text }}</p></figcaption>
+  {% if stats %}<div class="page-facts__stats">{% for v, l in stats %}<div><b>{{ v }}</b><span>{{ l }}</span></div>{% endfor %}</div>{% endif %}
 </figure>
 {%- endmacro %}
 

@@ -1,8 +1,8 @@
 {% extends "layouts/base.html" %}
 {% from "components/editorial.html" import ed_head, ed_cta %}
 {% block main %}
-{{ ed_head("About SQUBECK", "One founder, building the systems behind the reports.",
-   "SQUBECK is a one-founder software studio. It builds business systems for operations, finance and reporting, for international SMEs, startups, professional services firms and departments of larger companies.",
+{{ ed_head("About SQUBECK", "One person, building the systems behind the reports.",
+   "I'm Hendri, and SQUBECK is my software studio. I build systems for operations, finance and reporting, for SMEs, startups, professional services firms and departments of larger companies, in any country.",
    [("About", None)], meta=[("Founder-led", "you talk to the person who builds"), ("Independent", "no resellers, no offices abroad"), ("Honest status", "concept, demo or deployed")]) }}
 
 <section class="ed-sec" aria-labelledby="founder-h"><div class="wrap ed-grid">
@@ -69,11 +69,12 @@
   </div>
 </div></section>
 
-<section class="ed-sec" aria-labelledby="mv-h"><div class="wrap ed-grid">
-  <header class="ed-label"><span class="ed-num">06</span><h2 id="mv-h">Mission and vision</h2></header>
-  <div class="ed-body ed-cols">
-    <div><h3 class="ed-h3">Mission</h3><p class="ed-statement">Help growing companies replace fragile spreadsheet handoffs with small, well-tested systems they understand and own.</p></div>
-    <div><h3 class="ed-h3">Vision</h3><p>A library of configurable modules where each client project improves the product for the next, while configuration and data stay private to each client.</p></div>
+<section class="ed-sec" aria-labelledby="now-h"><div class="wrap ed-grid">
+  <header class="ed-label"><span class="ed-num">06</span><h2 id="now-h">Where things stand</h2></header>
+  <div class="ed-body">
+    {% set sc = catalog.MODULE_STATUS_COUNTS %}
+    <p class="ed-statement">{{ sc.get("Functional Demo", 0) }} of {{ catalog.MODULE_COUNT }} modules run as working demos on this site, and {{ sc.get("Concept", 0) }} are still concepts.</p>
+    <p>I build the remaining modules one at a time. A module only moves from Concept to Functional Demo when it works on this site and its tests pass, and the status on every solution page changes with it. This count is read from the same catalog, so it is never edited by hand.</p>
   </div>
 </div></section>
 {{ ed_cta() }}

@@ -6,14 +6,14 @@
 <section class="page-head"><div class="wrap has-visual"><div>
   {{ crumbs([("Solutions", None)]) }}
   <span class="eyebrow">Solutions</span>
-  <h1>What we build, and how far each part has got</h1>
+  <h1>What I build, and how far each part has got</h1>
   <p class="lead">Four business lines are the commercial entry points. They draw on 17 business suites and ten reusable capabilities. Pick across areas freely: a finance module and an engineering module can share one core.</p>
 </div>
   {{ page_visual("fields.jpg", "Live status", "Know what runs today", "Every suite, module and capability shows its real status. Demos run inside this site on synthetic data.", stats=[(catalog.SUITES|length,"suites"),(catalog.MODULE_COUNT,"modules"),((catalog.PROJECTS|selectattr("demo")|list|length),"working demos")], icon=sicon("layers")) }}
 </div></section>
 
 <section class="section section--tight"><div class="wrap">
-  <div class="split"><div class="section-head__num">(01)</div><div>
+  <div class="split"><div class="section-head__num" aria-hidden="true"></div><div>
     <h2>Business lines</h2>
     <div class="lines">{% for b in catalog.BUSINESS_LINES %}
       <article class="line"><div class="line__meta"><span class="tag">{{ b.scope }}</span>{{ status(b.status) }}</div>
@@ -27,7 +27,7 @@
 </div></section>
 
 <section class="section section--tight" aria-labelledby="suites"><div class="wrap">
-  <div class="split"><div class="section-head__num">(02)</div><div>
+  <div class="split"><div class="section-head__num" aria-hidden="true"></div><div>
     <h2 id="suites">17 business suites</h2>
     <p class="muted">Each suite lists its modules with an individual status. Sample entities come from the synthetic demo workbooks.</p>
     <div class="toolbar" data-catalog-filter>
@@ -63,7 +63,7 @@
 </div></section>
 
 <section class="section section--tight" aria-labelledby="caps"><div class="wrap">
-  <div class="split"><div class="section-head__num">(03)</div><div>
+  <div class="split"><div class="section-head__num" aria-hidden="true"></div><div>
     <h2 id="caps">Ten reusable capabilities</h2>
     <p class="muted">Building blocks that serve several suites. Each is a product line, not a portfolio project.</p>
     {% for key, name in catalog.CAPABILITY_GROUPS %}
@@ -77,7 +77,7 @@
 </div></section>
 
 <section class="section section--tight" aria-labelledby="layers"><div class="wrap">
-  <div class="split"><div class="section-head__num">(04)</div><div>
+  <div class="split"><div class="section-head__num" aria-hidden="true"></div><div>
     <h2 id="layers">Workflow, automation, AI and channels</h2>
     <p class="muted">These layers apply across suites. Automation is rule-based and deterministic. AI agents prepare answers and drafts from approved sources; agentic AI acts across tools only within permissions and with human approval for anything consequential.</p>
     <table class="suite-table"><thead><tr><th scope="col">Layer</th><th scope="col">What it means at SQUBECK</th><th scope="col">Status today</th></tr></thead><tbody>
@@ -86,7 +86,7 @@
   </div></div>
 </div></section>
 
-<section class="section section--tight"><div class="wrap"><div class="split"><div class="section-head__num">(05)</div><div>
+<section class="section section--tight"><div class="wrap"><div class="split"><div class="section-head__num" aria-hidden="true"></div><div>
   <h2>Status definitions</h2>
   <dl class="def">{% for k, v in catalog.STATUSES.items() %}<dt>{{ k }}</dt><dd>{{ v }}</dd>{% endfor %}</dl>
 </div></div></div></section>

@@ -16,7 +16,7 @@
     <dl class="def">
       <dt>Who buys it</dt><dd>{{ line.buyer }}</dd>
       <dt>Smallest paid pilot</dt><dd>{{ line.pilot }}</dd>
-      <dt>What we measure</dt><dd><ul class="checklist">{% for x in line.measure %}<li>{{ x }}</li>{% endfor %}</ul></dd>
+      <dt>What gets measured</dt><dd><ul class="checklist">{% for x in line.measure %}<li>{{ x }}</li>{% endfor %}</ul></dd>
       <dt>Integrations</dt><dd>{{ line.integrations | join("; ") }}</dd>
     </dl>
     <p class="note note--warn">{{ line.caveat }}</p>

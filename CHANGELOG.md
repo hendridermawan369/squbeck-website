@@ -3,6 +3,13 @@
 Every change that reaches production is listed here, newest first. Each entry matches a pull request and a tagged
 GitHub release (`vYYYY.MM.DD-N`), so the history can be read on GitHub under *Releases* or *Pull requests*.
 
+## v2026.12.21-6 · Own voice, own look
+
+- Owner request: the site should not read as AI-made. The home page now opens with Hendri in his own words and a real screen from the HR desk demo, instead of a stock landscape photo, a glass card and a slogan.
+- Copy across the main pages is in the first person ("I build", "tell me"), since SQUBECK is one person. Generic headings ("Four entry points, one shared core", "Seven steps, small working slices", "Mission and vision") are replaced with plain, specific ones. The problem list is rewritten in everyday terms.
+- About: "Mission and vision" is replaced by "Where things stand", which counts working and concept modules straight from the catalog.
+- Design: no more stock photos behind the call-to-action, the demo showcase or the page fact panels (plain colour instead), and no "(01)" section markers. Works in day and night mode.
+
 ## v2026.12.21-5 · HRIS: employee data change requests
 
 - The HR desk in the HRIS demo now receives personal data changes from the employee portal (address, phone, emergency contact, marital status, dependants, education). Each is checked before HR verifies it: the field must be open to employees, the right document must be attached, only one open change per field, and the payroll cut-off for tax-related changes. The HR manager approves, and the audit trail records each step. Visitors can submit one themselves from "Submit a request".
