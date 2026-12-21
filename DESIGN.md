@@ -69,7 +69,7 @@ Only interaction feedback: hover transitions (200ms), chevron rotation, 300ms ch
 
 - Review the eight blocked references when browsing is available; record findings here.
 - Decide whether the logo's lime accent should enter the UI palette (currently logo-only).
-- Dark theme: not offered. The spec allows it only if complete on every page.
+- Dark theme: offered on the public pages since 21 Dec 2026 (see §13). Demo applications, admin and client portal stay light.
 
 ## 10. Theme v2 (current)
 
@@ -111,3 +111,15 @@ Public pages move to an editorial layout, page by page (About, Services and Port
 - Pictures: real screenshots of the demos; stock photos are not used on these pages. No founder photo is shown because none has been provided.
 - Motion may move content but never hides it (no opacity in `rise` or `.reveal`).
 - Demo applications keep their own job-specific layouts (`apps.css`).
+
+## 13. Mobile header and dark theme (owner feedback, 21 Dec 2026)
+
+| Feedback | Change |
+|---|---|
+| Huge chevrons under Solutions and Portfolio in the phone menu | The `summary` icons had no size; now 18px and they rotate when a group opens. One group open at a time. |
+| Phone menu looked like a raw link list | Groups with small labels (Business lines, Business suites, Reusable capabilities, Browse by category), chips for the long suite and capability lists, 54px top-level rows, CTAs at the bottom. The page behind does not scroll while the menu is open. |
+| "↑↓ move · Enter open · Esc close" in search on a phone | Hidden on touch screens and below 761px. A Cancel button closes search there. The input no longer draws a second bordered box inside the search row. |
+| Day and night mode like other sites | `static/css/dark.css` + `static/js/theme-init.js`. Sun/moon button in the header. Order: the visitor's saved choice, then the device setting, then light. The theme is set in `<head>` before paint, so there is no flash; no inline script (CSP). |
+| Look professional on phones | Header on phones: logo, then search, theme and menu as round 40px buttons; hamburger that turns into a close mark. |
+
+Dark tokens remap the shared ones: `--white` is the surface, `--ink` the text, so components follow without their own rules. Text on lime uses `--on-lime` and text on photographs stays `#fff`. Contrast: text 15.9:1, secondary text 8.6:1, links 11:1 on the dark page colour.

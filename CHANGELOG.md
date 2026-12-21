@@ -3,6 +3,13 @@
 Every change that reaches production is listed here, newest first. Each entry matches a pull request and a tagged
 GitHub release (`vYYYY.MM.DD-N`), so the history can be read on GitHub under *Releases* or *Pull requests*.
 
+## v2026.12.21-1 · Phone menu, search and day/night mode
+
+- Phone menu: the Solutions and Portfolio arrows are small again (they filled the screen), links are grouped with labels and chips, and the page behind stays still while the menu is open.
+- Phone header: search, day/night and menu sit together on the right as round buttons; the menu button is an icon that turns into a close mark.
+- Search: the keyboard hints (↑↓, Enter, Esc) are gone on phones and touch screens; a Cancel button closes search there.
+- Day/night mode on every public page, with a sun/moon button in the header. It follows the device setting until the visitor picks one, remembers the choice, and never flashes on load. Demos, admin and the client portal stay light.
+
 ## v2026.12.13-4 · Editorial layout for About, Services and Portfolio
 
 - New editorial layer (`static/css/editorial.css`, `components/editorial.html`): one 12-column grid, one type scale, 64ch paragraphs, one section rhythm with rules instead of boxes.

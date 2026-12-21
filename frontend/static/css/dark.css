@@ -124,3 +124,7 @@ html[data-theme="dark"] .lightbox { background: transparent; }
 /* ---------- screenshots are light by nature: frame them so they do not glare */
 html[data-theme="dark"] .project-card__media img, html[data-theme="dark"] .flag-card__media img, html[data-theme="dark"] .gallery img,
 html[data-theme="dark"] .ed-shot img, html[data-theme="dark"] .mega__flag img { filter: brightness(.94); }
+
+/* ---------- landscape photographs: a little darker so they sit in the page */
+html[data-theme="dark"] .hero__panel > img.bg, html[data-theme="dark"] .cta-panel > img.bg,
+html[data-theme="dark"] .page-visual > img.bg, html[data-theme="dark"] .showcase > img.bg { filter: brightness(.8) saturate(.95); }
