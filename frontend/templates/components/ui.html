@@ -40,15 +40,15 @@
 </article>
 {%- endmacro %}
 
-{% macro cta_band(title="Tell me which part of the work is late.", text="A few sentences are enough. You get a reference number straight away, and I reply by email myself.", project=None) -%}
+{% macro cta_band(title="Tell me which part of the work is late.", text="A few sentences are enough. You get a reference number straight away, and I reply by email myself.", project=None, topic=None, line=None) -%}
 <section class="section section--tight" aria-labelledby="cta-title"><div class="wrap">
   <div class="cta-panel cta-band cta-panel--solid">
     <div><p class="cta-panel__kicker">Next step</p><h2 id="cta-title">{{ title }}</h2></div>
     <div>
       <p class="lead">{{ text }}</p>
       <div class="btn-row">
-        <a class="btn btn--lime" href="/contact{{ '?project=' ~ project.slug if project else '' }}">Discuss your project<span class="disc">{{ icon("arrow-right") }}</span></a>
-        <a class="btn btn--glass" href="/solution-builder{{ ('?project=' ~ project.slug ~ (('&suite=' ~ project.suites[0]) if project.suites else '')) if project else '' }}">Build a detailed brief</a>
+        <a class="btn btn--lime" href="/contact{{ ('?project=' ~ project.slug) if project else (('?topic=' ~ (topic | urlencode)) if topic else '') }}">Discuss your project<span class="disc">{{ icon("arrow-right") }}</span></a>
+        <a class="btn btn--glass" href="/solution-builder{{ ('?project=' ~ project.slug ~ (('&suite=' ~ project.suites[0]) if project.suites else '')) if project else (('?line=' ~ line) if line else '') }}">Build a detailed brief</a>
       </div>
     </div>
   </div>

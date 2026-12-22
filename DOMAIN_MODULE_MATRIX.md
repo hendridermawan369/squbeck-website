@@ -13,7 +13,8 @@ Status values: **Concept** (Scoped and documented. No working software yet.), **
 | Logistics | Business Operations | 7 | 3 | Inventory, Data Import & Validation | 8 |
 | Accounting | Revenue & Finance | 8 | 7 | Finance Dashboard, Data Import & Validation, Monthly Reporting | 13 |
 | Tax | Revenue & Finance | 7 | 1 | Documents & Approvals, Monthly Reporting | 10 |
-| Engineering | Business Operations | 14 | 5 | Field Service, Documents & Approvals, Data Import & Validation | 9 |
+| Building AC Monitoring | Business Operations | 5 | 0 | Monthly Reporting | 0 |
+| Field Service & Billing | Business Operations | 9 | 5 | Field Service, Documents & Approvals, Data Import & Validation | 9 |
 | Commercial | Revenue & Finance | 6 | 1 | Sales Dashboard, Monthly Reporting | 7 |
 | Finance | Revenue & Finance | 7 | 6 | Finance Dashboard, Monthly Reporting, Data Import & Validation | 10 |
 | Operations | Business Operations | 6 | 1 | Field Service, Monthly Reporting | 6 |
@@ -29,11 +30,12 @@ Status values: **Concept** (Scoped and documented. No working software yet.), **
 ## Cross-domain flows
 
 - Purchasing → Logistics → Accounting → Tax → Finance: requisition → PO → receipt → three-way match → AP bill → tax evidence → payment.
-- Engineering → Accounting → Finance → Tax: work order → completion evidence → acceptance → AR invoice → bank receipt → match/exception → withholding evidence. **Runs in the work-to-cash demo.**
+- Field Service & Billing → Accounting → Finance → Tax: work order → completion evidence → acceptance → AR invoice → bank receipt → match/exception → withholding evidence. **Runs in the work-to-cash demo.**
 - Commercial → Logistics → Accounting: quotation → sales order → shipment/POD → AR invoice.
-- Project Management → Engineering → Accounting: milestone acceptance → invoice trigger.
+- Project Management → Field Service & Billing → Accounting: milestone acceptance → invoice trigger.
 - HRIS → PayFlow/TimeOps → Finance/Accounting: attendance and leave → payroll inputs → journal.
 - Clinic ↔ Pharmacy: visit → dispensing reference → stock movement → daily close.
+- Building AC Monitoring (Concept, no flow runs): AC unit → run status and electricity reading → estimated cost → unusual-pattern alert → technician inspection. Separate from Field Service & Billing.
 
 ## Shared workflow model
 
@@ -260,15 +262,15 @@ Tax documents, withholding certificates, workpapers, reconciliation to the ledge
 
 **Smallest pilot:** Withholding-evidence tracking for one entity and one month.
 
-## Engineering — Building AC monitoring and maintenance
+## Building AC Monitoring — Cassette AC run status, electricity use and inspection
 
-*Group:* Business Operations · *Status:* 5 of 14 modules in a functional demo
+*Group:* Business Operations · *Status:* Concept · 5 modules scoped
 
-Building AC monitoring (run status, electricity use and estimated cost, unusual patterns, inspection guide) alongside work orders, technician assignment, inspection checklists, parts, completion evidence and SLA.
+Run status, electricity use and estimated cost per cassette AC unit, unusual patterns, and an inspection guide that shows a technician which reading looked wrong and what to check.
 
-**Problem.** Completed jobs wait for photos and signatures sent by chat, so billing is late and approved work is forgotten.
+**Problem.** Nobody sees which cassette units are running, how much electricity each uses, or which one is drifting, until a tenant complains or a unit stops.
 
-**Roles.** Service coordinator, Technician, Customer approver, Billing officer
+**Roles.** Facility manager, Building engineer, Maintenance technician, Finance (electricity cost)
 
 | Menu group | Module | Status | Evidence | Notes |
 |---|---|---|---|---|
@@ -277,6 +279,37 @@ Building AC monitoring (run status, electricity use and estimated cost, unusual 
 | Building AC monitoring | Estimated Energy Cost | Concept | – | Electricity use turned into an estimated cost per unit, floor and building at the agreed tariff. |
 | Building AC monitoring | Unusual Pattern Alerts | Concept | – | Units that run outside agreed hours or use more than similar units, with the reading that triggered the alert. |
 | Building AC monitoring | Inspection Guide & Maintenance Record | Concept | – | Usual causes and checks for each alert, and what the technician found and did. |
+
+**Entities (synthetic workbook sheets):** –
+
+**Flows:** AC unit register → run status and electricity readings from a compatible controller or meter → estimated cost per unit and floor → unusual-pattern alert with the reading that triggered it → technician inspection → finding recorded against the unit
+
+**Reports:** Electricity use and estimated cost per unit, floor and building; Units running outside the agreed hours; Alerts raised, inspected, and what the inspection found
+
+**Authorisation & controls:** Every alert shows the reading and the rule that raised it; A component is named only where the data and a documented rule support it; otherwise the alert lists the usual causes and the check to do; Estimated cost uses the tariff agreed with the client; it is not a utility bill
+
+**AI Agent (Concept):** Explains an alert in plain words from the readings and the inspection guide, without naming a failed part the data cannot show.
+
+**Agentic action (Concept):** Drafts an inspection task for the flagged unit; the facility manager decides whether a technician goes.
+
+**Channels:** web: Facility manager dashboard; mobile: Technician inspection notes (PWA) after the first project; whatsapp: Alert notice with a link; no readings or costs in the message; mcp: Read unit status and open alerts for an approved AI host
+
+**Integrations / dependencies:** Compatible AC controllers or electricity meters, connected through a gateway or PLC (to be confirmed per site); Additional temperature or current sensors where the unit gives no reading; Maintenance records in a spreadsheet or the work order register
+
+**Smallest pilot:** One building, one floor or one group of cassette units, for one month of readings.
+
+## Field Service & Billing — Work orders to invoice for service contractors
+
+*Group:* Business Operations · *Status:* 5 of 9 modules in a functional demo
+
+Work orders, technician assignment, inspection checklists, parts, completion evidence, customer acceptance, SLA and the queue of accepted work waiting to be invoiced.
+
+**Problem.** Completed jobs wait for photos and signatures sent by chat, so billing is late and approved work is forgotten.
+
+**Roles.** Service coordinator, Technician, Customer approver, Billing officer
+
+| Menu group | Module | Status | Evidence | Notes |
+|---|---|---|---|---|
 | Work execution | Service Contracts & Rate Cards | Concept | – | Scope, SLA hours and rates. |
 | Work execution | Client Assets & Maintenance Plans | Concept | – | Assets by site with service frequency. |
 | Work execution | Work Orders | Functional Demo | /portfolio/work-order-to-cash-reconciliation/demo | Requests through completion with full history. |
@@ -413,7 +446,7 @@ Service requests, schedules, shift handovers, quality audits, incidents and CAPA
 
 **Channels:** web: Primary system; mobile: Shift handover and audits; whatsapp: Escalation alerts with links; mcp: Read backlog
 
-**Integrations / dependencies:** Engineering work orders
+**Integrations / dependencies:** Field service work orders
 
 **Smallest pilot:** Shift handover and CAPA for one site.
 
@@ -637,7 +670,7 @@ Projects, tasks, milestones and acceptance, resource allocation, timesheets, bud
 
 **Channels:** web: Primary system; mobile: Timesheets; whatsapp: Approval reminders; mcp: Read project status
 
-**Integrations / dependencies:** Engineering work orders; Accounting AR
+**Integrations / dependencies:** Field service work orders; Accounting AR
 
 **Smallest pilot:** Milestone-to-invoice for one project portfolio.
 
@@ -723,15 +756,15 @@ Demand plan, bill of materials, production orders, QC release, finished goods, d
 | Capability | Group | Status | Note | Used by |
 |---|---|---|---|---|
 | Data Import & Validation | Data & Reporting | Functional Demo | Upload, header detection, mapping templates, validation, commit and rollback run in the import demo for three target schemas: work orders, employees and bank statements. Imported bank lines feed receipt matching in the job billing demo. Scheduled synchronisation, SQL/API sources and transformation rules are Concept. | HRIS, Accounting, Finance, Education, Logistics |
-| Monthly Reporting | Data & Reporting | Functional Demo | Monthly snapshots, a template-based summary, approval that locks the version, and downloads run in the job billing and HRIS demos, in two formats: a portrait monthly report and a landscape annual leave audit register, with PDF, Excel and PowerPoint (native, editable charts) downloads. Monthly schedules per organization and email distribution of drafts run in the private admin area and need an email provider and a cron trigger on the deployment. | HRIS, Accounting, Finance, Operations, Commercial |
+| Monthly Reporting | Data & Reporting | Functional Demo | Monthly snapshots, a template-based summary, approval that locks the version, and downloads run in the job billing and HRIS demos, in two formats: a portrait monthly report and a landscape annual leave audit register, with PDF, Excel and PowerPoint (native, editable charts) downloads. Monthly schedules per organization and email distribution of drafts run in the private admin area and need an email provider and a cron trigger on the deployment. | HRIS, Accounting, Finance, Operations, Commercial, Building AC Monitoring |
 | Finance Dashboard | Data & Reporting | Functional Demo | Cash position, a 13-week forecast with scenarios, receivables and payables aging, budget vs actual and the close checklist run in the cash and budget dashboard demo on one synthetic company. Ledger integration, driver-based planning and cost allocation are Concept. | Finance, Accounting, Project Management |
 | Workforce Analytics | People & Operations | Functional Demo | Headcount at any reporting date, movement, turnover, leave balances, organization, recruitment funnel, the manpower plan (approved vs actual headcount and payroll budget) and the monthly HR report run in the HRIS demo. Workforce cost forecasting is Concept. | HRIS |
 | Payroll | People & Operations | Functional Demo | Configurable components, proration, overtime from the attendance module, loans, checks, maker-checker approval with a signed register, bank file, payslips and cost summary run in the payroll demo with illustrative rates. Statutory tax and social-security tables, retro pay and year-end are Concept. | HRIS, Finance |
 | Attendance & Overtime | People & Operations | Functional Demo | Punch consolidation from different terminals, editable shift rules, night shifts, overtime approval, exceptions with corrections and a payroll input file run in the attendance and overtime demo on synthetic data. Live device connections and leave integration are Concept. | HRIS, Operations |
-| Documents & Approvals | Business Workflows | Functional Demo | Intake with file-name classification, human verification, completeness checklists, approvals with SLA timers and expiry tracking run in the vendor documents demo. OCR of document contents, storage of the files and e-signature are Concept. | Document & License, Legal, Engineering, Tax, Purchasing |
+| Documents & Approvals | Business Workflows | Functional Demo | Intake with file-name classification, human verification, completeness checklists, approvals with SLA timers and expiry tracking run in the vendor documents demo. OCR of document contents, storage of the files and e-signature are Concept. | Document & License, Legal, Field Service & Billing, Tax, Purchasing |
 | Inventory | Business Workflows | Functional Demo | FIFO valuation and ageing, ABC/XYZ, demand-based safety stock and reorder points, transfers between warehouses and count reconciliation run in the inventory planning demo on synthetic data; the clinic demo adds FEFO picking. Posting adjustments and purchase orders to an ERP is Concept. | Logistics, Pharmacy, FMCG, F&B |
 | Sales Dashboard | Business Workflows | Functional Demo | Target vs actual, rep, product and regional performance, weighted pipeline forecast and retention run in the sales dashboard demo on synthetic data. CRM integration and commission calculation are Concept. | Commercial, FMCG, F&B |
-| Field Service | Business Workflows | Functional Demo | SLA clocks on a business calendar with customer pauses, at-risk and breach escalation, dispatch suggestions and monthly compliance run in the field service demo. A technician mobile app and notifications are Concept. | Operations, Engineering |
+| Field Service | Business Workflows | Functional Demo | SLA clocks on a business calendar with customer pauses, at-risk and breach escalation, dispatch suggestions and monthly compliance run in the field service demo. A technician mobile app and notifications are Concept. | Operations, Field Service & Billing |
 
 ## Cross-cutting layers
 

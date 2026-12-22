@@ -9,6 +9,7 @@
   <div class="suite-name"><span class="icon-tile icon-tile--lg">{{ sicon(suite.slug) }}</span><h1>{{ suite.name }}</h1></div>
   <p class="lead">{{ suite.summary }}</p>
   <div class="btn-row">{{ badge(status.label) }}<span class="small muted">{{ status.text }}.</span></div>
+  {% if suite.note %}<p class="note note--warn suite-note">{{ suite.note }}</p>{% endif %}
 </div></section>
 
 <section class="section section--tight"><div class="wrap split"><div class="section-head__num" aria-hidden="true"></div><div>
@@ -60,6 +61,7 @@
   <p class="small muted">Preview only. This table is not an application.</p>
 </div></div></section>
 {% endif %}
-{{ cta_band() }}
+{% set owner = catalog.BUSINESS_LINES | selectattr("suites", "contains", suite.slug) | list %}
+{% if owner and owner[0].cta %}{{ cta_band(owner[0].cta[0], owner[0].cta[1], topic=owner[0].name, line=owner[0].slug) }}{% else %}{{ cta_band() }}{% endif %}
 {% endblock %}
 {% block scripts %}<script src="/static/js/suite.js?v={{ asset_v }}" defer></script>{% endblock %}

@@ -20,6 +20,7 @@
       <dt>Integrations</dt><dd>{{ line.integrations | join("; ") }}</dd>
     </dl>
     <p class="note note--warn">{{ line.caveat }}</p>
+    {% if line.related %}<p class="note" data-related-note>{{ line.related }}</p>{% endif %}
   </div>
   <div>
     <h2 class="h3-size">Suites involved</h2>
@@ -34,5 +35,5 @@
     </div>
   </div>
 </div></section>
-{{ cta_band() }}
+{% if line.cta %}{{ cta_band(line.cta[0], line.cta[1], topic=line.name, line=line.slug) }}{% else %}{{ cta_band(topic=line.name, line=line.slug) }}{% endif %}
 {% endblock %}

@@ -260,3 +260,20 @@ html[data-theme="dark"] .wk__go { background: var(--lime); color: var(--on-lime,
 @media (max-width: 1100px) { .cs-roles__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cs-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .cs-roles__grid, .cs-steps { grid-template-columns: 1fr; } .cs-rules__row { grid-template-columns: 1fr; gap: 4px; } }
 .cs-trace + .btn-row, .cs-steps + .btn-row, .cs-roles__grid + .btn-row { margin-top: 28px; }
+
+/* Portfolio (issue #19): on a 1366×900 screen the first demo cards, their names and their open buttons are visible
+   without scrolling. A compact page head (title and the count note side by side) and three cards per row. */
+.ed-head[data-variant="compact"] { padding: clamp(20px, 3vw, 36px) 0 clamp(16px, 2vw, 24px); }
+.ed-head[data-variant="compact"] .crumbs { margin-bottom: 12px; }
+.ed-head[data-variant="compact"] .wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 40px; align-items: end; }
+.ed-head[data-variant="compact"] .crumbs { grid-column: 1 / -1; }
+.ed-head[data-variant="compact"] h1 { grid-column: 1; font-size: clamp(2rem, 3.6vw, 3.1rem); max-width: 14ch; }
+.ed-head[data-variant="compact"] .ed-head__row { grid-column: 2; display: block; margin: 0; padding: 0; border-top: 0; }
+.ed-head[data-variant="compact"] .ed-head__lede { font-size: 1rem; line-height: 1.55; color: var(--text-2); max-width: 62ch; }
+.ed-head[data-variant="compact"] + .ed-sec .ed-filter { margin-bottom: 20px; }
+.wk-grid--portfolio { gap: 40px 24px; }
+@media (max-width: 900px) {
+  .ed-head[data-variant="compact"] .wrap { grid-template-columns: minmax(0, 1fr); row-gap: 12px; }
+  .ed-head[data-variant="compact"] h1, .ed-head[data-variant="compact"] .ed-head__row { grid-column: 1; }
+  .ed-head[data-variant="compact"] .ed-head__lede { font-size: .95rem; }
+}

@@ -4,7 +4,7 @@
 {% set n = catalog.COUNTS %}
 {{ ed_head("Portfolio", "Working demos you can open and try.",
    n.portfolio_entries ~ " entries: " ~ n.portfolio_demo_entries ~ " demos on sample data and " ~ n.own_products ~ " of SQUBECK's own products. The HR system holds " ~ n.bundled_demos ~ " more demos that open on their own, so " ~ n.demos ~ " demos run in all. None of this is client work; client projects appear only with the client's permission.",
-   [("Portfolio", None)]) }}
+   [("Portfolio", None)], variant="compact") }}
 
 <section class="ed-sec ed-sec--flush" aria-labelledby="all-h"><div class="wrap">
   {% set shown = catalog.PORTFOLIO_PROJECTS | selectattr("categories", "contains", active_category) | list if active_category else catalog.PORTFOLIO_PROJECTS %}
@@ -19,7 +19,7 @@
     </div>
   </div>
   {% if shown %}
-  <div class="wk-grid">
+  <div class="wk-grid wk-grid--3 wk-grid--portfolio">
     {% for slug in first %}{% set p = catalog.PROJECT_BY_SLUG[slug] %}{{ work_card(p, line=catalog.FLAGSHIP_INFO[slug].problem, heading="h3") }}{% endfor %}
     {% for p in shown if p.slug not in first %}{{ work_card(p, heading="h3") }}{% endfor %}
   </div>

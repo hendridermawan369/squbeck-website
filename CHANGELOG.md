@@ -3,6 +3,15 @@
 Every change that reaches production is listed here, newest first. Each entry matches a pull request and a tagged
 GitHub release (`vYYYY.MM.DD-N`), so the history can be read on GitHub under *Releases* or *Pull requests*.
 
+## v2026.12.21-13 · Building AC Monitoring on its own, a quicker Portfolio, accurate HRIS limits (issue #19)
+
+- Building AC Monitoring is now its own suite with five Concept modules, and Engineering Support & Services links only to it. The old Engineering suite keeps its address (`/solutions/suites/engineering`), its working modules and their demos under the name Field Service & Billing, and both suite pages say that the field service and billing demos do not monitor AC units. No status changed: AC monitoring stays a Concept, and the pages still say electricity readings alone cannot prove which part failed.
+- The AC line and suite pages end with "Tell me what you need to monitor across your AC units." Their contact link preselects Engineering Support & Services; other business lines now also pass their name to the contact form. The AC page title and description name the Concept.
+- Portfolio: a compact heading (title and the count note side by side) and three cards per row, so on a 1366×900 screen the first demos show their name, screenshot and open button without scrolling. The explanation of 15 entries and 16 demos is unchanged.
+- HRIS: "Read-only except report approval" is replaced by what can actually be tried and what is kept: submitted requests, decisions and the audit trail stay in the browser tab until Reset, the role switch is not a sign-in, report versions are kept for up to 24 hours, employee data never changes.
+- Briefs saved in a browser before this change still submit: the old AC module ids are translated to the new suite.
+- The Solution Builder hero now takes its suite count from the catalog (18) instead of a fixed 17 (review on PR #20).
+
 ## v2026.12.21-12 · Plain names, Building AC Monitoring, a layout per flagship case study
 
 - Owner review: visible project and module names now say what the system does. DataBridge → Data Import & Validation, ReportPilot → Monthly Reporting, FinSight → Finance Dashboard (project: Cash & budget dashboard), Workforce360 → Workforce Analytics, PayFlow → Payroll (project: Payroll & approvals), TimeOps → Attendance & Overtime, DocuFlow → Documents & Approvals (project: Vendor documents & approvals), StockIQ → Inventory (project: Inventory planning), SalesPulse → Sales Dashboard, ServiceTrack → Field Service (project: Field service desk), Studio → Report & dashboard builder, Excel import → Data import & validation, Ledger & procurement → Purchasing & general ledger, Work order to cash → Job billing & payments, Solution Builder → Describe your project. "Pilot" now reads "first project". URLs and demo routes are unchanged.

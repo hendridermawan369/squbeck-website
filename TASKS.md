@@ -62,6 +62,13 @@ Updated 9 Dec 2026, second pass: theme v2 from owner references + Phase 3 DataBr
 - [ ] Written support process (hours, escalation contacts) before the first paid workspace
 - [ ] Validate any Phase 5–7 module with a paying buyer before calling it more than a demo
 
+## Done in pass 11 (issue #19, owner review 21 Dec 2026)
+- [x] Building AC Monitoring as its own Concept suite; Engineering Support & Services links only to it; Field Service & Billing keeps the working modules and demos with a note that they do not monitor AC units
+- [x] AC-specific call to action with the line kept as contact topic; AC page title and description name the Concept
+- [x] Portfolio first screen: compact heading, three cards per row, count explanation unchanged
+- [x] HRIS case study and demo state what can be tried and what is kept
+- [ ] Building AC Monitoring stays a Concept until a real or explicitly simulated dashboard exists; first step is a site survey of which controllers or meters can be read
+
 ## Done in pass 10 (distinct flagship demos, owner request 13 Dec 2026)
 - [x] Shared app shell with three navigation shapes (sidebar, tabs, storefront); per-demo layouts in `apps.css`
 - [x] HRIS HR desk, Clinic front desk + pharmacy shelf, Distributor storefront, Work order to cash review queue

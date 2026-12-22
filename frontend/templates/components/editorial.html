@@ -2,8 +2,8 @@
 {% from "components/icons.html" import icon %}
 {% from "components/ui.html" import crumbs as crumbs_ %}
 
-{% macro ed_head(kicker, title, lede, trail, meta=None, actions=None) -%}
-<section class="ed-head"><div class="wrap">
+{% macro ed_head(kicker, title, lede, trail, meta=None, actions=None, variant=None) -%}
+<section class="ed-head"{% if variant %} data-variant="{{ variant }}"{% endif %}><div class="wrap">
   {{ crumbs_(trail) }}
   <h1>{{ title }}</h1>
   <div class="ed-grid ed-head__row">
