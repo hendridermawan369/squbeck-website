@@ -9,7 +9,7 @@ GitHub release (`vYYYY.MM.DD-N`), so the history can be read on GitHub under *Re
 - Demo sidebar on a phone: full screen height, its list scrolls between the brand and the role card so every item can be reached, a backdrop blocks the page behind, and a close button, a tap outside, Escape and Back all close it.
 - New interactive tests in Chromium (tap, swipe, Back, Escape) at 360, 390, 412 and 768 px plus desktop, run by a new CI job that also saves before and after phone pictures.
 - Badges read "Interactive demo" (filled) and "Concept" (outlined); suite lines say "7 of 8 modules can be tried" instead of repeating the badge. Project types read "Interactive demo", "SQUBECK product" or "Independent project".
-- Demos: one short "Demo with sample data" note at the top (it can be hidden for the tab) replaces the sidebar, header, chip, floating badge and footer copies. The HRIS note keeps every limit; the ordering note says orders are not real transactions.
+- Demos: one short "Demo with sample data" note at the top replaces the sidebar, header, chip, floating badge and footer copies. The HRIS note keeps every limit; the ordering note says orders are not real transactions.
 
 ## v2026.12.22-15 · HRIS: doctors and hospitals list
 

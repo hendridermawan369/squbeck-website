@@ -80,6 +80,20 @@ def swipe(page, x, y, dy):
     page.wait_for_timeout(250)
 
 
+def tap(page, selector):
+    """A finger tap at the centre of the element, without Playwright's scroll-into-view (that moves a sticky header's page)."""
+    box = page.locator(selector).first.bounding_box()
+    assert box, f"{selector} is not on screen"
+    page.touchscreen.tap(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+    page.wait_for_timeout(120)
+
+
+def scroll_info(page, selector, x, y):
+    return js(page, f"""(() => {{ const n = document.querySelector({selector!r}); const at = document.elementFromPoint({x}, {y});
+        return {{ top: n.scrollTop, sh: n.scrollHeight, ch: n.clientHeight, oy: getComputedStyle(n).overflowY,
+                 at: at ? at.tagName + '.' + at.className : null, inside: !!at && n.contains(at) }}; }})()""")
+
+
 def js(page, expr):
     return page.evaluate(expr)
 
@@ -130,7 +144,7 @@ def test_phone_menu_opens_scrolls_and_always_lets_go(browser, base_url, size):
         y0, main_top = js(page, "scrollY"), js(page, "document.querySelector('#main').getBoundingClientRect().top")
 
         # open: panel under the header, inside the screen, nothing behind it moves
-        page.tap(toggle)
+        tap(page, toggle)
         s = menu_state(page)
         assert s["open"] and s["visible"] and s["locked"] and s["scrim"] and s["inert"], s
         assert js(page, "scrollY") == y0
@@ -142,37 +156,40 @@ def test_phone_menu_opens_scrolls_and_always_lets_go(browser, base_url, size):
         no_side_scroll(page)
 
         # the menu scrolls by itself; the page behind does not
-        page.tap("#mobile-nav summary:has-text('Solutions')")
+        tap(page, "#mobile-nav summary")
         page.wait_for_timeout(300)
         assert js(page, "(m => m.scrollHeight > m.clientHeight)(document.querySelector('#mobile-nav'))"), "open group should need scrolling"
-        swipe(page, w / 2, panel["y"] + panel["height"] / 2, 500)
-        assert js(page, "document.querySelector('#mobile-nav').scrollTop") > 0, "menu did not scroll"
+        panel = page.locator("#mobile-nav").bounding_box()
+        sx, sy = w / 2, panel["y"] + panel["height"] / 2
+        swipe(page, sx, sy, 500)
+        info = scroll_info(page, "#mobile-nav", sx, sy)
+        assert info["top"] > 0, f"menu did not scroll: {info}"
         assert js(page, "scrollY") == y0, "page behind the menu scrolled"
 
         # tap outside the panel (the backdrop below or beside it) closes it and frees the page
-        bottom = panel["y"] + panel["height"]
-        page.mouse.click(4, min(h - 4, bottom + 6)) if bottom + 6 < h else page.tap("[data-menu-scrim]", position={"x": 3, "y": h - 4})
+        page.touchscreen.tap(3, h - 4)  # the backdrop shows in the gutter beside and below the panel
+        page.wait_for_timeout(120)
         assert_closed(page)
         assert js(page, "scrollY") == y0
         assert page_scrolls(page, w / 2, h / 2), "page does not scroll after closing the menu"
 
         # repeated taps leave a consistent state
         for _ in range(5):
-            page.tap(toggle)
+            tap(page, toggle)
         assert menu_state(page)["open"]
-        page.tap(toggle)
+        tap(page, toggle)
         assert_closed(page)
 
         # Escape closes and returns focus to the toggle
-        page.tap(toggle)
+        tap(page, toggle)
         page.keyboard.press("Escape")
         assert_closed(page)
         assert js(page, "document.activeElement.matches('[data-mobile-toggle]')")
 
         # choosing a route closes the menu; Back returns to a page that is not locked
-        page.tap(toggle)
+        tap(page, toggle)
         with page.expect_navigation():
-            page.tap("#mobile-nav a.mobile-nav__link:has-text('Services')")
+            tap(page, "#mobile-nav a.mobile-nav__link[href='/services']")
         assert page.url.endswith("/services")
         assert_closed(page)
         page.go_back(wait_until="load")
@@ -183,9 +200,9 @@ def test_phone_menu_opens_scrolls_and_always_lets_go(browser, base_url, size):
         assert hit(page, toggle)
 
         # reopening after Back works again
-        page.tap(toggle)
+        tap(page, toggle)
         assert menu_state(page)["open"]
-        page.tap(toggle)
+        tap(page, toggle)
         assert_closed(page)
         assert not page.errors, page.errors
     finally:
@@ -195,7 +212,7 @@ def test_phone_menu_opens_scrolls_and_always_lets_go(browser, base_url, size):
 def test_menu_closes_when_the_screen_becomes_desktop_wide(browser, base_url):
     ctx, page = open_page(browser, base_url, "/", PHONES[3])
     try:
-        page.tap("[data-mobile-toggle]")
+        tap(page, "[data-mobile-toggle]")
         assert menu_state(page)["open"]
         page.set_viewport_size({"width": 1300, "height": 900})
         page.wait_for_timeout(200)
@@ -234,7 +251,7 @@ def assert_drawer_closed(page):
 
 
 def open_drawer(page):
-    page.tap("[data-app-toggle]")
+    tap(page, "[data-app-toggle]")
     page.wait_for_timeout(350)
     s = drawer_state(page)
     assert s["open"] and s["expanded"] and s["scrim"] and s["locked"] and s["mainInert"], s
@@ -262,14 +279,14 @@ def test_demo_drawer_reaches_every_item_and_lets_go(browser, base_url, size):
                 break
             swipe(page, nav["x"] + nav["width"] / 2, nav["y"] + nav["height"] * 0.7, 500)
         last = page.locator(".sidebar nav .nav-item").last.bounding_box()
-        assert last["y"] >= nav["y"] - 1 and last["y"] + last["height"] <= card["y"] + 1, "last menu item is hidden behind the role card"
+        info = scroll_info(page, ".sidebar nav", nav["x"] + nav["width"] / 2, nav["y"] + nav["height"] * 0.7)
+        assert last["y"] >= nav["y"] - 1 and last["y"] + last["height"] <= card["y"] + 1, f"last menu item is hidden behind the role card: {info}"
         assert js(page, "scrollY") == y0, "page behind the drawer scrolled"
         assert not hit(page, "#app-content"), "content is tappable through the open drawer"
 
         # choosing an item closes the drawer and opens that view; the page scrolls and can be tapped
-        item = page.locator(".sidebar nav .nav-item").last
-        view = item.get_attribute("data-view")
-        item.tap()
+        view = page.locator(".sidebar nav .nav-item").last.get_attribute("data-view")
+        tap(page, ".sidebar nav .nav-item >> nth=-1")
         page.wait_for_timeout(350)
         assert_drawer_closed(page)
         assert page.is_visible(f"#v-{view}")
@@ -277,11 +294,11 @@ def test_demo_drawer_reaches_every_item_and_lets_go(browser, base_url, size):
 
         # backdrop tap, the close button and Escape all close it
         open_drawer(page)
-        page.mouse.click(w - 6, h / 2)
+        page.touchscreen.tap(w - 6, h / 2)
         page.wait_for_timeout(350)
         assert_drawer_closed(page)
         open_drawer(page)
-        page.tap("[data-app-close]")
+        tap(page, "[data-app-close]")
         page.wait_for_timeout(350)
         assert_drawer_closed(page)
         open_drawer(page)
@@ -310,11 +327,8 @@ def test_demo_shows_one_plain_sample_data_note(browser, base_url, size):
         assert text.count("Demo with sample data") == 1
         assert "synthetic" not in text.lower()
         assert "example records, not real people" in text
-        page.click("[data-demo-notice-hide]")
-        assert not page.is_visible("[data-demo-notice]")
-        page.reload(wait_until="networkidle")
-        assert not page.is_visible("[data-demo-notice]"), "hidden note came back in the same tab"
-        page.click("[data-demo-notice-show]")
-        assert page.is_visible("[data-demo-notice]")
+        note = page.locator("[data-demo-notice]").bounding_box()
+        assert note["x"] >= 0 and note["x"] + note["width"] <= size[0], f"note is clipped: {note}"
+        assert not page.errors, page.errors
     finally:
         ctx.close()

@@ -51,10 +51,9 @@
       <noscript><div class="alert alert--error">This demo needs JavaScript. The <a href="/portfolio/{{ project.slug }}">case study</a> describes it without.</div></noscript>
       <aside class="demo-notice" aria-label="About this demo" data-demo-notice>
         <p><strong>Demo with sample data.</strong> {% block footnote %}{% endblock %}</p>
-        <button class="demo-notice__hide" type="button" data-demo-notice-hide aria-label="Hide this note">{{ icon("x") }}</button>
       </aside>
       {% block views %}{% endblock %}
-      <p class="demo-foot"><button class="linklike" type="button" data-demo-notice-show hidden>About this demo</button> <a href="/portfolio/{{ project.slug }}">Read how it was built</a> · <a href="/portfolio">Back to Portfolio</a> · <button class="linklike show-sm" type="button" data-reset-proxy>Reset demo</button></p>
+      <p class="demo-foot"><a href="/portfolio/{{ project.slug }}">Read how it was built</a> · <a href="/portfolio">Back to Portfolio</a> · <button class="linklike show-sm" type="button" data-reset-proxy>Reset demo</button></p>
     </main>
   </div>
 </div>

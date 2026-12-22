@@ -48,14 +48,5 @@
   addEventListener("pagehide", () => setNav(false));
   addEventListener("hashchange", () => { const v = location.hash.slice(1); if (items.some((b) => b.dataset.view === v)) show(v, false); });
   setNav(false);
-  // one sample-data note per demo, at the top of the content; hiding it is remembered for this tab only
-  const note = $("[data-demo-notice]", frame), again = $("[data-demo-notice-show]", frame), KEY = "sqb-note-hidden:" + location.pathname;
-  const showNote = (on) => { if (!note) return; note.hidden = !on; if (again) again.hidden = on; try { on ? sessionStorage.removeItem(KEY) : sessionStorage.setItem(KEY, "1"); } catch (e) { /* storage off */ } };
-  if (note) {
-    let hidden = false; try { hidden = sessionStorage.getItem(KEY) === "1"; } catch (e) { /* storage off */ }
-    note.hidden = hidden; if (again) again.hidden = !hidden;
-    $("[data-demo-notice-hide]", note)?.addEventListener("click", () => { showNote(false); $("#app-content")?.focus({ preventScroll: true }); });
-    again?.addEventListener("click", () => { showNote(true); note.scrollIntoView({ block: "nearest" }); });
-  }
   window.SQBApp = { onView: (f) => listeners.push(f), show, start: () => show(location.hash.slice(1) || items[0].dataset.view, false) };
 })();

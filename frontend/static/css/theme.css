@@ -268,14 +268,10 @@ table.data td { font-size: .84rem; }
 .app-toggle { display: none; }
 .date-chip:empty { display: none; }
 /* the one sample-data note of a demo */
-.demo-notice { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px 10px 14px; border-radius: 14px; background: var(--white); border: 1px solid var(--border);
+.demo-notice { display: block; padding: 10px 14px; border-radius: 14px; background: var(--white); border: 1px solid var(--border);
   font-size: .84rem; line-height: 1.45; color: var(--text-2); }
-.demo-notice[hidden] { display: none; }
-.demo-notice p { margin: 0; flex: 1; min-width: 0; }
+.demo-notice p { margin: 0; }
 .demo-notice strong { color: var(--ink); }
-.demo-notice__hide { flex: none; display: grid; place-items: center; width: 32px; height: 32px; margin: -4px -4px -4px 0; border: 0; border-radius: 50%; background: transparent; color: var(--text-2); cursor: pointer; }
-.demo-notice__hide:hover { background: var(--paper); color: var(--ink); }
-.demo-notice__hide svg { width: 16px; height: 16px; }
 .app-scrim { display: none; }
 @media (max-width: 960px) {
   .app-frame { grid-template-columns: minmax(0, 1fr); }
