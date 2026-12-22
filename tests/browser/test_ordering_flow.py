@@ -21,17 +21,19 @@ def test_phone_order_from_usual_products_to_confirmation(browser, base_url, size
         assert page.is_hidden("[data-cart-bar]")
 
         # one tap on a usual product adds a whole case; the bar at the bottom shows it
+        usual_sku = js(page, "document.querySelector('[data-usual-list] [data-add-usual]:not([disabled])').dataset.addUsual")
         tap(page, "[data-usual-list] [data-add-usual]:not([disabled])")
         page.wait_for_selector("[data-cart-bar]:not([hidden])")
         bar = page.locator("[data-cart-bar]").bounding_box()
         assert bar["y"] + bar["height"] <= h and bar["x"] >= 0 and bar["x"] + bar["width"] <= w, f"cart bar off screen: {bar}"
         assert "1 product" in page.inner_text("[data-cart-bar-text]")
 
-        # a product from the catalogue: two cases
-        card = page.locator(".prod:has(button[data-add]:not([disabled]))").first
+        # a different product from the catalogue: two cases
+        other = f".prod:has(button[data-add]:not([disabled]):not([data-add={usual_sku!r}]))"
+        card = page.locator(other).first
         card.scroll_into_view_if_needed()
-        tap(page, ".prod:has(button[data-add]:not([disabled])) >> nth=0 >> [data-step='1']")
-        tap(page, ".prod:has(button[data-add]:not([disabled])) >> nth=0 >> button[data-add]")
+        tap(page, f"{other} >> nth=0 >> [data-step='1']")
+        tap(page, f"{other} >> nth=0 >> button[data-add]")
         for _ in range(40):  # polled from here: the page's strict CSP refuses Playwright's string predicates
             if page.inner_text("[data-cart-bar-text]").startswith("2 products"):
                 break
@@ -60,7 +62,10 @@ def test_phone_order_from_usual_products_to_confirmation(browser, base_url, size
         js(page, "document.querySelector('[data-show-orders]').scrollIntoView({ block: 'center' })")
         page.wait_for_timeout(100)
         for sel in ("[data-show-orders]", "[data-back-shop]"):
-            assert hit(page, sel), f"something covers {sel} right after the order is placed"
+            on_top = js(page, f"""(() => {{ const r = document.querySelector({sel!r}).getBoundingClientRect();
+                const t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+                return {{ y: Math.round(r.top), h: Math.round(r.height), vh: innerHeight, top: t ? t.tagName + '.' + t.className : null }}; }})()""")
+            assert hit(page, sel), f"something covers {sel} right after the order is placed: {on_top}"
         tap(page, "[data-show-orders]")
         page.wait_for_selector("#v-orders:not([hidden])")
         page.wait_for_selector(".order-card")
