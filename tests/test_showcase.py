@@ -3,7 +3,7 @@ import pytest
 
 from backend.api import showcase
 
-DATASETS = ["attendance", "overtime", "leave-requests", "payroll", "claims", "loans", "performance", "training", "career", "recruitment", "organization"]
+DATASETS = ["attendance", "overtime", "leave-requests", "payroll", "claims", "loans", "performance", "training", "career", "recruitment", "organization", "providers"]
 
 
 @pytest.mark.parametrize("name", DATASETS)
