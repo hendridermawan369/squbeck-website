@@ -9,7 +9,7 @@ from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from .api import admin, admin_ops, auth, clinic, cron, databridge, demos, docuflow, erp, finsight, hrdesk, hris, inquiries, mcp, payflow, portal, public, reportpilot, saas_admin, salespulse, school, servicetrack, showcase, stockiq, studio, timeops
+from .api import acmon, admin, admin_ops, auth, clinic, cron, databridge, demos, docuflow, erp, finsight, hrdesk, hris, inquiries, mcp, payflow, portal, public, reportpilot, saas_admin, salespulse, school, servicetrack, showcase, stockiq, studio, timeops
 from .config import ROOT, settings
 from .web import pages
 
@@ -91,7 +91,7 @@ async def unhandled(request: Request, exc: Exception):
     return JSONResponse({"detail": "Something went wrong on our side. Nothing was lost; please retry."}, status_code=500)
 
 
-for r in (mcp.router, erp.router, studio.router, portal.router, saas_admin.router, public.router, inquiries.router, auth.router, admin.router, admin_ops.router, cron.router, timeops.router, school.router, clinic.router, finsight.router, payflow.router, servicetrack.router, stockiq.router, salespulse.router, docuflow.router, demos.router, hrdesk.router, hris.router, showcase.router, databridge.router, reportpilot.router, pages.router):
+for r in (acmon.router, mcp.router, erp.router, studio.router, portal.router, saas_admin.router, public.router, inquiries.router, auth.router, admin.router, admin_ops.router, cron.router, timeops.router, school.router, clinic.router, finsight.router, payflow.router, servicetrack.router, stockiq.router, salespulse.router, docuflow.router, demos.router, hrdesk.router, hris.router, showcase.router, databridge.router, reportpilot.router, pages.router):
     app.include_router(r)
 
 app.mount("/static", StaticFiles(directory=str(ROOT / "frontend" / "static")), name="static")

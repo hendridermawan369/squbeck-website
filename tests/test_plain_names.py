@@ -21,14 +21,14 @@ def test_no_coined_names_on_public_pages(client, url):
 
 def test_engineering_line_is_building_ac_monitoring_and_honest(client):
     line = c.LINE_BY_SLUG["engineering-support-services"]
-    assert line["headline"] == "Building AC Monitoring" and line["status"] == "Concept" and line["demo"] is None
+    assert line["headline"] == "Building AC Monitoring" and line["demo"] == "/solutions/suites/building-ac-monitoring/prototype"
     assert "engineering-support-services" not in c.PROJECT_BY_SLUG["work-order-to-cash-reconciliation"]["lines"]
     page = client.get("/solutions/lines/engineering-support-services").text
-    assert "Building AC Monitoring" in page and "no AC hardware is connected" in page
+    assert "Building AC Monitoring" in page and "No AC hardware is connected" in page
     main = page.split('id="main"', 1)[1].split("</main>", 1)[0]                   # the site menu lists every flagship; check the page itself
     assert "/portfolio/work-order-to-cash-reconciliation" not in main            # the billing demo is not presented as the AC example
     ac = c.suite_modules(c.SUITE_BY_SLUG["building-ac-monitoring"])           # its own suite since issue #19
-    assert ac and all(m["status"] == "Concept" for m in ac)
+    assert ac and ac[0]["status"] == "Concept"  # the unit register; the prototype's working parts are tested in test_ac_prototype.py
 
 
 @pytest.mark.parametrize("slug,marker", [("human-resources-information-system", "cs-roles"), ("clinic-and-pharmacy-operations", "cs-steps"),

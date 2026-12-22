@@ -1,0 +1,49 @@
+{% extends "layouts/base.html" %}
+{% from "components/ui.html" import crumbs %}
+{% from "components/icons.html" import icon %}
+{# Building AC Monitoring prototype. Data and rules: backend/api/acmon.py. Script: frontend/static/js/acmon.js #}
+{% block main %}
+<section class="page-head page-head--tight"><div class="wrap">
+  {{ crumbs([("Solutions", "/solutions"), ("Building AC Monitoring", "/solutions/suites/building-ac-monitoring"), ("Prototype", None)]) }}
+  <span class="eyebrow">Prototype · one floor</span>
+  <h1>Which AC units are running, what they cost, and which one to check</h1>
+  <p class="note ac-disclosure" data-ac-disclosure><strong>Example readings, not a live building.</strong> One day of made-up readings for twelve cassette units on one floor. This prototype is not connected to any building, controller, meter, gateway or PLC.</p>
+</div></section>
+
+<section class="section section--tight ac" data-ac aria-label="AC monitoring prototype"><div class="wrap">
+  <div class="ac-bar">
+    <p class="ac-when" data-ac-when>Loading the floor…</p>
+    <form class="ac-tariff" data-ac-tariff-form>
+      <label for="ac-tariff">Electricity tariff</label>
+      <div class="ac-tariff__field"><span>Rp</span><input id="ac-tariff" type="number" inputmode="numeric" min="100" max="10000" step="1" value="1450" data-ac-tariff><span>per kWh</span></div>
+      <button class="btn btn--secondary btn--small" type="submit">Recalculate</button>
+      <p class="small muted">An example rate. Type your own to see the cost at your tariff.</p>
+    </form>
+  </div>
+  <div class="ac-tiles" data-ac-tiles aria-live="polite"></div>
+
+  <div class="ac-grid">
+    <div>
+      <h2 class="h3-size">Units on the floor</h2>
+      <div class="ac-filter" role="group" aria-label="Show units"><button type="button" aria-pressed="true" data-ac-show="all">All</button><button type="button" aria-pressed="false" data-ac-show="alerts">With an alert</button><button type="button" aria-pressed="false" data-ac-show="insufficient">Not enough data</button></div>
+      <ul class="ac-units" data-ac-units></ul>
+    </div>
+    <section class="ac-detail" data-ac-detail aria-live="polite" tabindex="-1"><p class="muted">Choose a unit to see its day, its alerts and the inspection record.</p></section>
+  </div>
+
+  <details class="ac-rules"><summary>The rules behind every alert</summary><ul data-ac-rules></ul>
+    <p class="small muted">Electricity readings alone cannot prove which part has failed. An alert shows the reading and the rule, the usual causes as possibilities, and the check a technician should do. What the technician finds is recorded below each alert.</p></details>
+</div></section>
+
+<section class="section section--tight"><div class="wrap split"><div class="section-head__num" aria-hidden="true"></div><div>
+  <h2>What this prototype does not do</h2>
+  <ul class="checklist">
+    <li>It reads no real AC unit. Connecting controllers or meters, through whatever gateway a site has, is a separate step to confirm per building.</li>
+    <li>It does not detect faults live and does not confirm a failed part. It shows patterns worth a technician's visit.</li>
+    <li>Inspection records stay in this browser tab and disappear when it closes.</li>
+  </ul>
+  <div class="btn-row"><a class="btn btn--primary" href="/contact?topic={{ 'Engineering Support & Services' | urlencode }}">Tell me about your AC units {{ icon("arrow-right") }}</a>
+    <a class="btn btn--secondary" href="/solutions/suites/building-ac-monitoring">Back to Building AC Monitoring</a></div>
+</div></div></section>
+{% endblock %}
+{% block scripts %}<script src="/static/js/acmon.js?v={{ asset_v }}" defer></script>{% endblock %}

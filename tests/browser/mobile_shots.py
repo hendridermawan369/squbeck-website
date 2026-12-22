@@ -25,6 +25,10 @@ SHOTS = [
     ("hris-demo", HRIS, None),
     ("hris-drawer", HRIS, "drawer"),
     ("hris-drawer-scrolled", HRIS, "drawer+end"),
+    ("ac-suite", "/solutions/suites/building-ac-monitoring", None),
+    ("ac-prototype", "/solutions/suites/building-ac-monitoring/prototype", None),
+    ("ac-prototype-alert", "/solutions/suites/building-ac-monitoring/prototype#AC-708", "wait"),
+    ("ordering-demo", "/portfolio/distributor-ordering-portal/demo", None),
 ]
 
 with sync_playwright() as pw:
@@ -39,6 +43,8 @@ with sync_playwright() as pw:
                 page.locator(what).scroll_into_view_if_needed()
                 page.evaluate(f"document.querySelector('{what}').scrollIntoView({{block: 'start'}})")
                 page.wait_for_timeout(300)
+            elif what == "wait":
+                page.wait_for_timeout(600)
             elif what and what.startswith("menu"):
                 page.tap("[data-mobile-toggle]")
                 if "solutions" in what:

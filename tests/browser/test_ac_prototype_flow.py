@@ -1,0 +1,47 @@
+"""AC monitoring prototype on a phone and a desktop, in Chromium: pick a unit with an alert, read the reading and rule,
+record an inspection, change the tariff. Skipped without Chromium, like test_mobile_menus.py."""
+import pytest
+
+from test_mobile_menus import js, no_side_scroll, open_page, tap
+
+PAGE = "/solutions/suites/building-ac-monitoring/prototype"
+
+
+@pytest.mark.parametrize("size", [(360, 740), (768, 1024), (1440, 900)], ids=["360px", "768px", "1440px"])
+def test_alert_inspection_and_tariff(browser, base_url, size):
+    touch = size[0] < 1000
+    ctx, page = open_page(browser, base_url, PAGE, size, touch=touch)
+    try:
+        page.wait_for_selector("[data-ac-unit='AC-708']")
+        no_side_scroll(page)
+        cost_before = page.inner_text("[data-ac-tiles] .ac-tile:nth-child(3) strong")
+        assert cost_before.startswith("Rp ")
+
+        (tap(page, "[data-ac-unit='AC-708']") if touch else page.click("[data-ac-unit='AC-708']"))
+        page.wait_for_selector(".ac-alert")
+        detail = page.inner_text("[data-ac-detail]")
+        assert "Reading:" in detail and "Possible causes, not confirmed" in detail and "Recommended check" in detail
+        assert detail.count("Reading:") == 2  # R2 and R4
+        no_side_scroll(page)
+
+        page.locator(".ac-alert").first.locator("summary").click()
+        form = page.locator(".ac-alert").first.locator("form")
+        form.locator("input[name=technician]").fill("Dewi")
+        form.locator("textarea[name=found]").fill("Filter clogged; cleaned it")
+        form.locator("select[name=outcome]").select_option("Fixed")
+        form.locator("button[type=submit]").click()
+        page.wait_for_selector(".ac-record")
+        assert "Inspection: Fixed" in page.inner_text(".ac-record")
+
+        # a unit without enough readings says so instead of raising alerts
+        (tap(page, "[data-ac-unit='AC-705']") if touch else page.click("[data-ac-unit='AC-705']"))
+        page.wait_for_selector(".ac-insufficient")
+        assert "No alert today" in page.inner_text("[data-ac-detail]")
+
+        page.fill("[data-ac-tariff]", "2900")
+        page.click("[data-ac-tariff-form] button[type=submit]")
+        page.wait_for_function(f"document.querySelector('[data-ac-tiles] .ac-tile:nth-child(3) strong').textContent !== {cost_before!r}")
+        assert "Rp 2.900" in page.inner_text("[data-ac-tiles]")
+        assert not page.errors, page.errors
+    finally:
+        ctx.close()

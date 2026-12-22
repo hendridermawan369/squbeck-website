@@ -59,19 +59,19 @@ BUSINESS_LINES = [
     {
         "slug": "engineering-support-services", "icon": "engineering-support-services", "flow": ["AC units", "Run status", "Energy & cost", "Abnormal pattern", "Inspection"],
         "name": "Engineering Support & Services", "headline": "Building AC Monitoring", "scope": "Building owners, facility managers and maintenance contractors with cassette AC units",
-        "status": "Concept", "status_note": "Concept. No monitoring dashboard is built yet, no AC hardware is connected, and no readings on this site come from a real building.",
+        "status": "Functional Demo", "status_note": "A one-floor prototype runs on this site on example readings: run status, electricity use, estimated cost at your tariff, unusual-pattern alerts and inspection records. No AC hardware is connected and no reading comes from a real building.",
         "buyer": "Facility and engineering managers who look after many cassette AC units across floors or buildings and pay the electricity bill for them.",
         "handoff": "Nobody sees which units are running, how much electricity each uses, or which one is drifting, until a tenant complains or a unit stops.",
         "pilot": "One building, one floor or one group of cassette units: list the units, read run status and electricity use, show the estimated cost per unit, and flag unusual patterns for a technician to inspect.",
         "measure": ["Units running outside the agreed hours", "Electricity use and estimated cost per unit and per floor", "Unusual patterns found before a complaint, and what the inspection found"],
         "integrations": ["Compatible AC controllers or electricity meters, connected through a gateway or PLC (to be confirmed per site)", "Additional temperature or current sensors where the unit gives no reading", "Maintenance records in a spreadsheet or the work order register"],
         "suites": ["building-ac-monitoring"], "capabilities": ["reportpilot"],
-        "meta": "Building AC Monitoring is a Concept: run status, electricity use, estimated cost and unusual patterns for cassette AC units. No dashboard is built and no hardware is connected yet.",
+        "meta": "Building AC Monitoring: a one-floor prototype on example readings shows run status, electricity use, estimated cost and unusual patterns for cassette AC units. No hardware is connected.",
         "cta": ("Tell me what you need to monitor across your AC units.",
                 "Which buildings or floors, roughly how many cassette units, and what you can read from them today. A few sentences are enough; I reply by email myself."),
         "related": "The field service and billing demos in the Portfolio (work orders, SLA clocks, invoices and payments) are separate projects. They do not read AC units and are not a working example of this monitoring.",
         "caveat": "Electricity readings alone cannot prove which part has failed. The system would show the reading that looks wrong, the usual causes for that pattern and the check a technician should do; it names a component only where the data and a clear rule support it.",
-        "demo": None,
+        "demo": "/solutions/suites/building-ac-monitoring/prototype", "demo_label": "Open the one-floor prototype",
     },
     {
         "slug": "health-services-pharmacy", "icon": "health-services-pharmacy", "flow": ["Appointment", "Visit", "Bill", "Daily close", "Stock"], "name": "Health Services & Pharmacy", "scope": "Clinics and pharmacies (administrative scope)",
@@ -247,14 +247,14 @@ SUITES: list[dict] = [
         "summary": "Run status, electricity use and estimated cost per cassette AC unit, unusual patterns, and an inspection guide that shows a technician which reading looked wrong and what to check.",
         "roles": ["Facility manager", "Building engineer", "Maintenance technician", "Finance (electricity cost)"],
         "problem": "Nobody sees which cassette units are running, how much electricity each uses, or which one is drifting, until a tenant complains or a unit stops.",
-        "note": "Concept only. No monitoring dashboard is built, no AC hardware is connected and no readings on this site come from a real building. "
+        "note": "A prototype for one floor runs on example readings. No AC hardware is connected and no reading on this site comes from a real building. "
                 "The field service and billing demos in the Portfolio are separate projects and do not monitor AC units.",
         "module_groups": [("Building AC monitoring", [
             m("Building & AC Unit Register", "Buildings, floors and cassette units with model, capacity and service history."),
-            m("Run Status & Electricity Use", "Which units are running, for how long, and how much electricity each uses (from a compatible controller or meter)."),
-            m("Estimated Energy Cost", "Electricity use turned into an estimated cost per unit, floor and building at the agreed tariff."),
-            m("Unusual Pattern Alerts", "Units that run outside agreed hours or use more than similar units, with the reading that triggered the alert."),
-            m("Inspection Guide & Maintenance Record", "Usual causes and checks for each alert, and what the technician found and did.")])],
+            m("Run Status & Electricity Use", "Which units are running, for how long, and how much electricity each uses. The prototype uses example readings; a site needs a compatible controller or meter.", FD, "/solutions/suites/building-ac-monitoring/prototype"),
+            m("Estimated Energy Cost", "Electricity use turned into an estimated cost per unit and floor at a tariff you enter.", FD, "/solutions/suites/building-ac-monitoring/prototype"),
+            m("Unusual Pattern Alerts", "Units that run outside agreed hours, draw more than similar units, start too often or cool too little, each with the reading and the rule, or marked as not enough data.", FD, "/solutions/suites/building-ac-monitoring/prototype"),
+            m("Inspection Guide & Maintenance Record", "Possible causes and the check for each alert, and what the technician found and did (kept in the browser tab in the prototype).", FD, "/solutions/suites/building-ac-monitoring/prototype")])],
         "flows": ["AC unit register → run status and electricity readings from a compatible controller or meter → estimated cost per unit and floor → "
                   "unusual-pattern alert with the reading that triggered it → technician inspection → finding recorded against the unit"],
         "reports": ["Electricity use and estimated cost per unit, floor and building", "Units running outside the agreed hours", "Alerts raised, inspected, and what the inspection found"],
