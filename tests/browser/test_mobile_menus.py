@@ -73,11 +73,22 @@ def open_page(browser, base_url, path, size, touch=True):
     return ctx, page
 
 
-def swipe(page, x, y, dy):
-    """A real touch scroll gesture at (x, y); positive dy scrolls the content down (finger moves up)."""
+def swipe(page, x, y, dy, scroller=None):
+    """Scroll by real input at (x, y); positive dy shows content further down.
+
+    First a touch scroll gesture. Headless Chromium on Linux may not turn a synthesized touch gesture into a scroll, so
+    when nothing moved, the same spot gets mouse-wheel input instead. Both are input events the page receives at that
+    point, so a scroller that is covered, inert or locked does not move either way.
+    """
+    pos = (lambda: js(page, f"document.querySelector({scroller!r}).scrollTop")) if scroller else (lambda: js(page, "scrollY"))
+    before = pos()
     cdp = page.context.new_cdp_session(page)
     cdp.send("Input.synthesizeScrollGesture", {"x": x, "y": y, "yDistance": -dy, "gestureSourceType": "touch", "speed": 1600})
     page.wait_for_timeout(250)
+    if pos() == before:
+        page.mouse.move(x, y)
+        page.mouse.wheel(0, dy)
+        page.wait_for_timeout(400)
 
 
 def tap(page, selector):
@@ -161,7 +172,7 @@ def test_phone_menu_opens_scrolls_and_always_lets_go(browser, base_url, size):
         assert js(page, "(m => m.scrollHeight > m.clientHeight)(document.querySelector('#mobile-nav'))"), "open group should need scrolling"
         panel = page.locator("#mobile-nav").bounding_box()
         sx, sy = w / 2, panel["y"] + panel["height"] / 2
-        swipe(page, sx, sy, 500)
+        swipe(page, sx, sy, 500, "#mobile-nav")
         info = scroll_info(page, "#mobile-nav", sx, sy)
         assert info["top"] > 0, f"menu did not scroll: {info}"
         assert js(page, "scrollY") == y0, "page behind the menu scrolled"
@@ -277,7 +288,7 @@ def test_demo_drawer_reaches_every_item_and_lets_go(browser, base_url, size):
             last = page.locator(".sidebar nav .nav-item").last.bounding_box()
             if last["y"] + last["height"] <= card["y"]:
                 break
-            swipe(page, nav["x"] + nav["width"] / 2, nav["y"] + nav["height"] * 0.7, 500)
+            swipe(page, nav["x"] + nav["width"] / 2, nav["y"] + nav["height"] * 0.7, 500, ".sidebar nav")
         last = page.locator(".sidebar nav .nav-item").last.bounding_box()
         info = scroll_info(page, ".sidebar nav", nav["x"] + nav["width"] / 2, nav["y"] + nav["height"] * 0.7)
         assert last["y"] >= nav["y"] - 1 and last["y"] + last["height"] <= card["y"] + 1, f"last menu item is hidden behind the role card: {info}"
