@@ -10,6 +10,7 @@ GitHub release (`vYYYY.MM.DD-N`), so the history can be read on GitHub under *Re
 - Portfolio: a compact heading (title and the count note side by side) and three cards per row, so on a 1366×900 screen the first demos show their name, screenshot and open button without scrolling. The explanation of 15 entries and 16 demos is unchanged.
 - HRIS: "Read-only except report approval" is replaced by what can actually be tried and what is kept: submitted requests, decisions and the audit trail stay in the browser tab until Reset, the role switch is not a sign-in, report versions are kept for up to 24 hours, employee data never changes.
 - Briefs saved in a browser before this change still submit: the old AC module ids are translated to the new suite.
+- The Solution Builder hero now takes its suite count from the catalog (18) instead of a fixed 17 (review on PR #20).
 
 ## v2026.12.21-12 · Plain names, Building AC Monitoring, a layout per flagship case study
 

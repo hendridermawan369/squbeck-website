@@ -93,3 +93,10 @@ def test_old_ac_module_ids_from_saved_drafts_still_work(client):
     md = r.json()["markdown"]
     assert "**Building AC Monitoring**" in md and "Unusual Pattern Alerts — current status: Concept" in md
     assert "**Field Service & Billing**" in md
+
+
+def test_builder_hero_counts_suites_from_the_catalog(client):
+    # review on PR #20: the builder still said 17 after the AC suite became the 18th
+    html = client.get("/solution-builder").text
+    assert re.search(rf">\s*{len(c.SUITES)}\s*(?:<[^>]*>\s*)+suites to mix", html), "builder hero must show the catalog suite count"
+    assert not re.search(r">\s*17\s*(?:<[^>]*>\s*)+suites to mix", html)

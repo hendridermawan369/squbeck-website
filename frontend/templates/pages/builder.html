@@ -21,7 +21,7 @@
   <p class="lead">Eight short steps. Mix modules from any area, for example cash matching from Finance with work orders from Field Service &amp; Billing. At the end you can review, download and submit a brief. It is not a quotation.</p>
   {% if not settings.storage_ready %}<div class="alert alert--error" role="alert">Inquiry storage is not configured on this deployment. You can still build and download a brief, but submitting will fail.</div>{% endif %}
 </div>
-  {{ page_visual("mist.jpg", "8 steps", "From modules to a written brief", "Mix modules from any suite, add data sources, reporting and AI access, then download the brief as Markdown or PDF.", stats=[("17","suites to mix"),("8","short steps"),(".pdf",".md download")], icon=sicon("layers")) }}
+  {{ page_visual("mist.jpg", "8 steps", "From modules to a written brief", "Mix modules from any suite, add data sources, reporting and AI access, then download the brief as Markdown or PDF.", stats=[(catalog.SUITES | length,"suites to mix"),("8","short steps"),(".pdf",".md download")], icon=sicon("layers")) }}
 </div></section>
 <section class="section section--tight"><div class="wrap builder" data-builder>
   <nav aria-label="Builder steps"><ol class="steps" data-steps>
