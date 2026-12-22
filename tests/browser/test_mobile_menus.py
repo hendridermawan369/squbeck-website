@@ -48,8 +48,14 @@ def swipe(page, x, y, dy, scroller=None):
 
 def tap(page, selector):
     """A finger tap at the centre of the element, without Playwright's scroll-into-view (that moves a sticky header's page)."""
-    box = page.locator(selector).first.bounding_box()
-    assert box, f"{selector} is not on screen"
+    loc = page.locator(selector).first
+    box = loc.bounding_box()
+    assert box, f"{selector} is not on the page"
+    vh = page.viewport_size["height"]
+    if box["y"] < 0 or box["y"] + box["height"] > vh:  # off screen: scroll it into view as a finger would, then tap
+        loc.scroll_into_view_if_needed()
+        page.wait_for_timeout(150)
+        box = loc.bounding_box()
     page.touchscreen.tap(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
     page.wait_for_timeout(120)
 
