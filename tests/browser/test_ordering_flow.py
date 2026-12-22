@@ -1,0 +1,79 @@
+"""Distributor ordering on a phone, end to end in Chromium: reorder a usual product, add cases from the catalogue,
+use the bottom cart bar, pass the server checks and place the order. Skipped without Chromium (see conftest.py)."""
+import pytest
+
+from test_mobile_menus import js, no_side_scroll, open_page, tap
+
+DEMO = "/portfolio/distributor-ordering-portal/demo"
+
+
+@pytest.mark.parametrize("size", [(360, 740), (412, 915)], ids=["360px", "412px"])
+def test_phone_order_from_usual_products_to_confirmation(browser, base_url, size):
+    ctx, page = open_page(browser, base_url, DEMO, size)
+    w, h = size
+    try:
+        page.wait_for_selector("[data-usual-list] [data-add-usual]")
+        no_side_scroll(page)
+        text = page.locator("body").inner_text()
+        assert "Rp " in text and "USD" not in text, "prices should be in rupiah only"
+        labels = js(page, "[...document.querySelectorAll('[data-dist] option')].map(o => o.textContent)")
+        assert len(labels) == len(set(labels)) == 6, labels
+        assert page.is_hidden("[data-cart-bar]")
+
+        # one tap on a usual product adds a whole case; the bar at the bottom shows it
+        tap(page, "[data-usual-list] [data-add-usual]:not([disabled])")
+        page.wait_for_selector("[data-cart-bar]:not([hidden])")
+        bar = page.locator("[data-cart-bar]").bounding_box()
+        assert bar["y"] + bar["height"] <= h and bar["x"] >= 0 and bar["x"] + bar["width"] <= w, f"cart bar off screen: {bar}"
+        assert "1 product" in page.inner_text("[data-cart-bar-text]")
+
+        # a product from the catalogue: two cases
+        card = page.locator(".prod:has(button[data-add]:not([disabled]))").first
+        card.scroll_into_view_if_needed()
+        tap(page, ".prod:has(button[data-add]:not([disabled])) >> nth=0 >> [data-step='1']")
+        tap(page, ".prod:has(button[data-add]:not([disabled])) >> nth=0 >> button[data-add]")
+        page.wait_for_function("document.querySelector('[data-cart-bar-text]').textContent.startsWith('2 products')")
+        assert not page.is_visible(".prod__err:not(:empty)")
+
+        # the bar opens the review; the server checks pass and the order is placed
+        tap(page, "[data-bar-go]")
+        page.wait_for_selector(".rule-list")
+        rules = page.inner_text(".rule-list")
+        assert rules.count("✓") == 3, rules
+        assert "Rp " in page.inner_text("[data-quote]")
+        thumb = page.locator(".slide-confirm .thumb").bounding_box()
+        track = page.locator(".slide-confirm").bounding_box()
+        page.mouse.move(thumb["x"] + thumb["width"] / 2, thumb["y"] + thumb["height"] / 2)
+        page.mouse.down()
+        page.mouse.move(track["x"] + track["width"] - 4, thumb["y"] + thumb["height"] / 2, steps=12)
+        page.mouse.up()
+        page.wait_for_selector(".confirm-card")
+        assert "cases" in page.inner_text(".confirm-card")
+        assert page.is_hidden("[data-cart-bar]"), "cart bar should go once the order is placed"
+        tap(page, "[data-show-orders]")
+        page.wait_for_selector(".order-card")
+        assert "placed in this tab" in page.inner_text(".order-card")
+        no_side_scroll(page)
+        assert not page.errors, page.errors
+    finally:
+        ctx.close()
+
+
+def test_typed_part_cases_become_whole_cases(browser, base_url):
+    ctx, page = open_page(browser, base_url, DEMO, (390, 844))
+    try:
+        page.wait_for_selector("[data-usual-list] [data-add-usual]")
+        tap(page, "[data-usual-list] [data-add-usual]:not([disabled])")
+        tap(page, "[data-bar-go]")
+        page.wait_for_selector(".rule-list")
+        sku = js(page, "document.querySelector('[data-cqty]').dataset.cqty")
+        # a buyer who types a fraction of a case is rounded to whole cases before the server sees it
+        page.fill("[data-cqty]", "1.5")
+        page.dispatch_event("[data-cqty]", "change")
+        page.wait_for_timeout(500)
+        units = js(page, f"JSON.parse(sessionStorage.getItem('sqb-ordering-idr')).cart[{sku!r}]")
+        case = js(page, f"fetch('/api/v1/demos/ordering/catalog?q={sku}').then(r => r.json()).then(d => d.items[0].case_size)")
+        assert units % case == 0, (units, case)
+        assert not page.errors, page.errors
+    finally:
+        ctx.close()

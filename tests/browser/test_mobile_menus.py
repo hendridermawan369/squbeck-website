@@ -6,10 +6,6 @@ Widths: 360, 390, 412 and 768 px with touch, plus a 1440 px desktop.
 They need Chromium from Playwright (`python -m playwright install chromium`). Without it they are skipped, unless
 REQUIRE_BROWSER=1 is set (the CI browser job sets it, so a missing browser fails there instead of passing quietly).
 """
-import os
-import socket
-import threading
-import time
 
 import pytest
 
@@ -21,47 +17,6 @@ HRIS = "/portfolio/human-resources-information-system/demo"
 
 
 # ------------------------------------------------------------------ server and browser
-
-@pytest.fixture(scope="module")
-def base_url():
-    import uvicorn
-
-    from backend.database import Base, SessionLocal, engine
-    from backend.main import app
-    from backend.tenancy import ensure_organizations, reset_cache
-    Base.metadata.create_all(engine)
-    reset_cache()
-    with SessionLocal() as db:
-        ensure_organizations(db)
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        port = s.getsockname()[1]
-    server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=port, log_level="warning"))
-    t = threading.Thread(target=server.run, daemon=True)
-    t.start()
-    for _ in range(100):
-        if server.started:
-            break
-        time.sleep(0.1)
-    yield f"http://127.0.0.1:{port}"
-    server.should_exit = True
-    t.join(timeout=10)
-
-
-@pytest.fixture(scope="module")
-def browser():
-    pw = sync_api.sync_playwright().start()
-    try:
-        b = pw.chromium.launch()
-    except Exception as e:  # noqa: BLE001
-        pw.stop()
-        if os.environ.get("REQUIRE_BROWSER") == "1":
-            raise
-        pytest.skip(f"Chromium is not installed here: {str(e).splitlines()[0]}")
-    yield b
-    b.close()
-    pw.stop()
-
 
 def open_page(browser, base_url, path, size, touch=True):
     ctx = browser.new_context(viewport={"width": size[0], "height": size[1]}, has_touch=touch, is_mobile=touch and size[0] < 700,

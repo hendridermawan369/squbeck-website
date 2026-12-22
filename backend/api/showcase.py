@@ -1,4 +1,4 @@
-"""Read-only APIs for the Events and Distributor Ordering demos. Synthetic data; nothing is stored server-side."""
+"""Read-only APIs for the Events and Distributor Ordering demos. Example data; nothing is stored server-side."""
 from __future__ import annotations
 
 import zlib
@@ -43,20 +43,10 @@ def events(kind: str | None = None, when: str = Query("upcoming", pattern="^(upc
 
 
 # --------------------------------------------------------------------------- distributor ordering (B2B e-commerce)
-@lru_cache(maxsize=1)
-def _products():
-    return {p["sku"]: p for p in demos._rows("SELECT * FROM ec_products")}
+# One market and one currency: Indonesian rupiah, whole cases, six named distributors. Data: backend/api/ordering_data.py
+from . import ordering_data as OD  # noqa: E402
 
-
-@lru_cache(maxsize=1)
-def _distributors():
-    return {d["code"]: d for d in demos._rows("SELECT * FROM ec_distributors")}
-
-
-PRODUCT_TYPES = ["Air freshener", "Baby lotion", "Bar soap", "Bathroom cleaner", "Biscuits", "Body wash", "Canned sardines", "Chili sauce", "Conditioner",
-                 "Cooking oil", "Deodorant roll-on", "Detergent powder", "Dishwashing liquid", "Fabric softener", "Face wash", "Floor cleaner", "Garbage bags",
-                 "Glass cleaner", "Hair oil", "Hand soap", "Insect spray", "Instant coffee", "Instant noodles", "Liquid detergent", "Mineral water", "Rice crackers",
-                 "Sanitary pads", "Shampoo", "Sweet soy sauce", "Sweetened condensed milk", "Tea bags", "Tissue box", "Toilet cleaner", "Toothpaste", "Wafer"]
+PRODUCT_TYPES = sorted({p["type"] for p in OD.products().values()})
 
 
 def product_type(name: str) -> str:
@@ -64,48 +54,49 @@ def product_type(name: str) -> str:
 
 
 @router.get("/ordering/catalog")
-def catalog(category: str | None = None, q: str | None = None, sort: str = Query("name", pattern="^(featured|name|price|stock)$"),
+def catalog(category: str | None = None, q: str | None = None, sort: str = Query("featured", pattern="^(featured|name|price|stock)$"),
             type: str | None = Query(None, max_length=40), in_stock: bool = False,
             page: int = Query(1, ge=1, le=100), size: int = Query(24, ge=6, le=60)):
-    rows = [{**p, "type": product_type(p["name"])} for p in _products().values()]
+    rows = list(OD.products().values())
     if category:
         rows = [p for p in rows if p["category"] == category]
     types = Counter(p["type"] for p in rows)
     if type:
         rows = [p for p in rows if p["type"] == type]
     if in_stock:
-        rows = [p for p in rows if p["available_units"] >= p["min_order"]]
+        rows = [p for p in rows if p["available_cases"] > 0]
     if q:
         ql = q.lower().strip()[:60]
-        rows = [p for p in rows if ql in (p["name"] + " " + p["brand"] + " " + p["sku"]).lower()]
-    rows.sort(key={"featured": lambda p: zlib.crc32(p["sku"].encode()), "name": lambda p: p["name"], "price": lambda p: p["price"],
-                   "stock": lambda p: -p["available_units"]}[sort])
+        rows = [p for p in rows if ql in (p["name"] + " " + p["brand"] + " " + p["sku"] + " " + p["category"]).lower()]
+    rows.sort(key={"featured": lambda p: zlib.crc32(p["sku"].encode()), "name": lambda p: p["name"], "price": lambda p: p["case_price"],
+                   "stock": lambda p: -p["available_cases"]}[sort])
     start = (page - 1) * size
-    return {"categories": sorted({p["category"] for p in _products().values()}),
-            "category_counts": dict(Counter(p["category"] for p in _products().values())),
+    allp = OD.products().values()
+    return {"market": OD.MARKET, "currency": OD.CURRENCY, "categories": OD.CATEGORIES,
+            "category_counts": dict(Counter(p["category"] for p in allp)),
             "types": [{"label": k, "count": v} for k, v in sorted(types.items())],
             "total": len(rows), "page": page, "size": size, "items": rows[start:start + size]}
 
 
 @router.get("/ordering/distributors")
 def distributors():
-    return {"items": sorted(_distributors().values(), key=lambda d: d["name"])}
+    return {"currency": OD.CURRENCY, "discounts": [{"from": t, "rate": r} for t, r in sorted(OD.DISCOUNTS)], "items": OD.ACCOUNTS}
 
 
 @router.get("/ordering/orders")
 def order_history(distributor: str):
-    if distributor not in _distributors():
+    if not OD.account(distributor):
         raise HTTPException(404, "Unknown distributor.")
-    rows = demos._rows("SELECT * FROM ec_orders WHERE distributor_code = ? ORDER BY order_date DESC LIMIT 40", (distributor,))
-    p = _products()
-    return {"items": [{**r, "name": p.get(r["sku"], {}).get("name", r["sku"])} for r in rows],
-            "open_value": round(sum(r["value"] for r in rows if r["status"] != "Delivered"), 2)}
+    rows = OD.history(distributor)
+    usual = Counter(r["sku"] for r in rows)
+    return {"currency": OD.CURRENCY, "items": rows, "open_value": OD.open_value(distributor),
+            "usual": [OD.products()[k] for k, _ in usual.most_common(4)]}
 
 
 class Line(BaseModel):
     model_config = ConfigDict(extra="forbid")
     sku: str
-    quantity: int = Field(ge=1, le=100000)
+    quantity: int = Field(ge=1, le=100000)  # units; must be whole cases
 
 
 class QuoteIn(BaseModel):
@@ -114,30 +105,32 @@ class QuoteIn(BaseModel):
     lines: list[Line] = Field(min_length=1, max_length=60)
 
 
-def price_order(dist: dict, lines: list[Line], open_value: float) -> dict:
-    """Server-side order rules: multiples of the minimum order quantity, stock, volume discount, credit limit."""
-    prods, out, problems = _products(), [], []
+def price_order(dist: dict, lines: list[Line], open_value: int) -> dict:
+    """Server-side order rules: whole cases, stock, volume discount, credit limit. Amounts in rupiah."""
+    prods, out, problems = OD.products(), [], []
     for ln in lines:
         p = prods.get(ln.sku)
         if not p:
             problems.append(f"{ln.sku}: unknown product"); continue
-        if ln.quantity % p["min_order"]:
-            problems.append(f"{p['name']}: order in multiples of {p['min_order']}")
+        if ln.quantity % p["case_size"]:
+            problems.append(f"{p['name']}: order in multiples of {p['case_size']} (one case)")
         if ln.quantity > p["available_units"]:
-            problems.append(f"{p['name']}: only {p['available_units']} units available")
-        out.append({"sku": p["sku"], "name": p["name"], "quantity": ln.quantity, "unit_price": p["price"], "amount": round(p["price"] * ln.quantity, 2)})
-    subtotal = round(sum(x["amount"] for x in out), 2)
-    discount = round(subtotal * (0.03 if subtotal >= 5000 else 0.015 if subtotal >= 2000 else 0), 2)
-    total = round(subtotal - discount, 2)
+            problems.append(f"{p['name']}: only {p['available_units']} units available" if p["available_units"] else f"{p['name']}: out of stock")
+        out.append({"sku": p["sku"], "name": p["name"], "quantity": ln.quantity, "cases": ln.quantity / p["case_size"],
+                    "unit_price": p["unit_price"], "amount": p["unit_price"] * ln.quantity})
+    subtotal = sum(x["amount"] for x in out)
+    rate = OD.discount_rate(subtotal)
+    discount = round(subtotal * rate)
+    total = subtotal - discount
     if open_value + total > dist["credit_limit"]:
-        problems.append(f"Order would exceed the credit limit (USD {dist['credit_limit']:,.0f}; open orders USD {open_value:,.0f})")
-    return {"lines": out, "subtotal": subtotal, "discount": discount, "total": total, "problems": problems,
-            "delivery_by": (demos.as_of() + timedelta(days=int(dist["lead_days"]))).isoformat(), "can_submit": not problems}
+        problems.append(f"Order would exceed the credit limit (IDR {dist['credit_limit']:,.0f}; open orders IDR {open_value:,.0f})")
+    return {"currency": OD.CURRENCY, "lines": out, "subtotal": subtotal, "discount_rate": rate, "discount": discount, "total": total,
+            "problems": problems, "delivery_by": (OD.AS_OF + timedelta(days=int(dist["lead_days"]))).isoformat(), "can_submit": not problems}
 
 
 @router.post("/ordering/quote")
 def quote(body: QuoteIn):
-    d = _distributors().get(body.distributor)
+    d = OD.account(body.distributor)
     if not d:
         raise HTTPException(404, "Unknown distributor.")
-    return price_order(d, body.lines, order_history(body.distributor)["open_value"])
+    return price_order(d, body.lines, OD.open_value(body.distributor))

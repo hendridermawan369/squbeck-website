@@ -431,3 +431,25 @@ body.tone-ledger { background: #EEF0EE; }
 .req__bal thead th { border-top: 0; color: var(--text-2); font-weight: 500; }
 .req__bal td[colspan] { text-align: left; color: var(--text-2); }
 .req__bal tr.is-this { background: color-mix(in srgb, var(--brand, #2F6B4F) 10%, transparent); }
+
+/* Distributor ordering: the account's usual products, and a cart bar that stays in reach on a phone */
+.usual { background: var(--white); border: 1px solid var(--border); border-radius: 18px; padding: 14px; display: grid; gap: 10px; }
+.usual[hidden] { display: none; }
+.usual__head h2 { margin: 0; font-size: 1rem; } .usual__head p { margin: 2px 0 0; font-size: .8rem; color: var(--text-2); }
+.usual__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 8px; }
+.usual__item { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 6px; border-radius: 14px; background: var(--paper); }
+.usual__img svg { width: 56px; height: 56px; border-radius: 10px; display: block; }
+.usual__name strong { display: block; font-size: .84rem; line-height: 1.25; } .usual__name small { font-size: .74rem; color: var(--text-2); }
+.usual__item .btn { white-space: nowrap; }
+.cart-bar { display: none; }
+.shop .prod .row .meta { font-size: .74rem; }
+@media (max-width: 960px) {
+  .cart-bar:not([hidden]) { display: flex; position: fixed; z-index: 35; left: 10px; right: 10px; bottom: max(10px, env(safe-area-inset-bottom));
+    align-items: center; justify-content: space-between; gap: 10px; padding: 8px 8px 8px 16px; border-radius: 999px; background: var(--ink); color: #fff;
+    box-shadow: 0 12px 28px -12px rgba(0, 0, 0, .45); }
+  .cart-bar__text { font-weight: 700; font-size: .88rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cart-bar .btn { flex: none; background: var(--lime); color: var(--ink); border-color: var(--lime); }
+  .shop { padding-bottom: 72px; }
+  .order-panel > section:first-child { display: none; }  /* the bar replaces the order box on a phone; checkout shows the full order */
+}
+@media (max-width: 520px) { .usual__list { grid-template-columns: minmax(0, 1fr); } }
