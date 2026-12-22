@@ -59,14 +59,14 @@ def test_phone_order_from_usual_products_to_confirmation(browser, base_url, size
         # the next step can be tapped at once: no toast is left on screen, and nothing sits over the confirmation's buttons
         assert page.locator(".toasts .toast").count() == 0, "a toast is still on screen after the order is placed"
         # a phone's sticky header and store bar cover the top of the screen, so bring the buttons to the middle
-        js(page, "document.querySelector('[data-show-orders]').scrollIntoView({ block: 'center', behavior: 'instant' })")
+        js(page, "document.querySelector('.confirm-card [data-show-orders]').scrollIntoView({ block: 'center', behavior: 'instant' })")
         page.wait_for_timeout(100)
-        for sel in ("[data-show-orders]", "[data-back-shop]"):
+        for sel in (".confirm-card [data-show-orders]", ".confirm-card [data-back-shop]"):
             on_top = js(page, f"""(() => {{ const r = document.querySelector({sel!r}).getBoundingClientRect();
                 const t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
                 return {{ y: Math.round(r.top), h: Math.round(r.height), vh: innerHeight, top: t ? t.tagName + '.' + t.className : null }}; }})()""")
             assert hit(page, sel), f"something covers {sel} right after the order is placed: {on_top}"
-        tap(page, "[data-show-orders]")
+        tap(page, ".confirm-card [data-show-orders]")
         page.wait_for_selector("#v-orders:not([hidden])")
         page.wait_for_selector(".order-card")
         assert "placed in this tab" in page.inner_text(".order-card")
