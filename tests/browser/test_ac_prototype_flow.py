@@ -40,7 +40,10 @@ def test_alert_inspection_and_tariff(browser, base_url, size):
 
         page.fill("[data-ac-tariff]", "2900")
         page.click("[data-ac-tariff-form] button[type=submit]")
-        page.wait_for_function(f"document.querySelector('[data-ac-tiles] .ac-tile:nth-child(3) strong').textContent !== {cost_before!r}")
+        for _ in range(40):  # polled from here: the page's strict CSP refuses Playwright's string predicates
+            if page.inner_text("[data-ac-tiles] .ac-tile:nth-child(3) strong") != cost_before:
+                break
+            page.wait_for_timeout(100)
         assert "Rp 2.900" in page.inner_text("[data-ac-tiles]")
         assert not page.errors, page.errors
     finally:
