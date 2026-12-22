@@ -28,7 +28,7 @@
     $('[data-count="orders"]').textContent = placed().length || "";
     // phone: the cart stays in reach at the bottom of the screen while the buyer scrolls the catalogue
     const bar = $("[data-cart-bar]");
-    if (bar) { bar.hidden = !n; $("[data-cart-bar-text]").textContent = n ? `${n} product${n === 1 ? "" : "s"} · ${money(cartValue())}` : ""; }
+    if (bar) { bar.hidden = !n || (location.hash.slice(1) || "catalog") !== "catalog"; $("[data-cart-bar-text]").textContent = n ? `${n} product${n === 1 ? "" : "s"} · ${money(cartValue())}` : ""; }
   }
 
   function stockNote(p) {
@@ -102,6 +102,9 @@
     usual(d.usual || []);
     account(); miniCart(); badge();
   }
+
+  // the phone cart bar is fixed to the screen; it lives on <body> so no transformed or sticky parent can carry it away
+  if ($("[data-cart-bar]")) document.body.append($("[data-cart-bar]"));
 
   /* the account's usual products: one tap adds another case */
   function usual(list) {
@@ -206,7 +209,7 @@
   $("[data-instock]").addEventListener("change", (e) => { st.inStock = e.target.checked; st.page = 1; catalog(); });
   $("[data-dist]").addEventListener("change", async (e) => { store.set("dist", e.target.value); st.history = null; await loadAccount(); const v = location.hash.slice(1); if (v === "cart") renderCart(); if (v === "orders") orders(); });
   $("[data-reset]").addEventListener("click", async () => { const d = dist(); store.clear(); store.set("dist", d); await loadAccount(); catalog(); const v = location.hash.slice(1); if (v === "cart") renderCart(); if (v === "orders") orders(); SQB.toast({ title: "Demo reset", body: "Cart and orders cleared." }); });
-  SQBApp.onView((v) => { if (v === "cart") renderCart(); if (v === "orders") orders(); });
+  SQBApp.onView((v) => { badge(); if (v === "cart") renderCart(); if (v === "orders") orders(); });
 
   api(`${API}/distributors`).then(async (d) => {
     st.dists = d.items;
