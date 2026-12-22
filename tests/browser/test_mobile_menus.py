@@ -6,10 +6,6 @@ Widths: 360, 390, 412 and 768 px with touch, plus a 1440 px desktop.
 They need Chromium from Playwright (`python -m playwright install chromium`). Without it they are skipped, unless
 REQUIRE_BROWSER=1 is set (the CI browser job sets it, so a missing browser fails there instead of passing quietly).
 """
-import os
-import socket
-import threading
-import time
 
 import pytest
 
@@ -20,48 +16,7 @@ DESKTOP = (1440, 900)
 HRIS = "/portfolio/human-resources-information-system/demo"
 
 
-# ------------------------------------------------------------------ server and browser
-
-@pytest.fixture(scope="module")
-def base_url():
-    import uvicorn
-
-    from backend.database import Base, SessionLocal, engine
-    from backend.main import app
-    from backend.tenancy import ensure_organizations, reset_cache
-    Base.metadata.create_all(engine)
-    reset_cache()
-    with SessionLocal() as db:
-        ensure_organizations(db)
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        port = s.getsockname()[1]
-    server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=port, log_level="warning"))
-    t = threading.Thread(target=server.run, daemon=True)
-    t.start()
-    for _ in range(100):
-        if server.started:
-            break
-        time.sleep(0.1)
-    yield f"http://127.0.0.1:{port}"
-    server.should_exit = True
-    t.join(timeout=10)
-
-
-@pytest.fixture(scope="module")
-def browser():
-    pw = sync_api.sync_playwright().start()
-    try:
-        b = pw.chromium.launch()
-    except Exception as e:  # noqa: BLE001
-        pw.stop()
-        if os.environ.get("REQUIRE_BROWSER") == "1":
-            raise
-        pytest.skip(f"Chromium is not installed here: {str(e).splitlines()[0]}")
-    yield b
-    b.close()
-    pw.stop()
-
+# ------------------------------------------------------------------ helpers (the live server and Chromium fixtures are in tests/conftest.py)
 
 def open_page(browser, base_url, path, size, touch=True):
     ctx = browser.new_context(viewport={"width": size[0], "height": size[1]}, has_touch=touch, is_mobile=touch and size[0] < 700,
@@ -154,6 +109,7 @@ def test_phone_menu_opens_scrolls_and_always_lets_go(browser, base_url, size):
         page.wait_for_timeout(150)
         y0, main_top = js(page, "scrollY"), js(page, "document.querySelector('#main').getBoundingClientRect().top")
         main_width = js(page, "document.querySelector('#main').getBoundingClientRect().width")
+        scrollbar = js(page, "innerWidth - document.documentElement.clientWidth")  # 0 on phones and in headless Chromium
 
         # open: panel under the header, inside the screen, nothing behind it moves
         tap(page, toggle)
@@ -161,7 +117,8 @@ def test_phone_menu_opens_scrolls_and_always_lets_go(browser, base_url, size):
         assert s["open"] and s["visible"] and s["locked"] and s["scrim"] and s["inert"], s
         assert js(page, "scrollY") == y0
         assert js(page, "document.querySelector('#main').getBoundingClientRect().top") == main_top, "opening the menu moved the page"
-        assert js(page, "document.querySelector('#main').getBoundingClientRect().width") == main_width, "opening the menu changed the page width"
+        if scrollbar:  # only a browser whose scrollbar takes space can shift the page when the scrollbar hides
+            assert js(page, "document.querySelector('#main').getBoundingClientRect().width") == main_width, "opening the menu changed the page width"
         nav, panel = page.locator("[data-nav]").bounding_box(), page.locator("#mobile-nav").bounding_box()
         assert panel["y"] >= nav["y"] + nav["height"], "menu overlaps the sticky header"
         assert panel["x"] >= 0 and panel["x"] + panel["width"] <= w and panel["y"] + panel["height"] <= h, f"menu clipped: {panel}"

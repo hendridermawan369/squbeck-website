@@ -61,3 +61,52 @@ def builder_payload(**over):
     for k, v in over.items():
         p[k] = v
     return p
+
+
+# --------------------------------------------------------------------------- in-browser tests (tests/browser/test_*.py)
+# A live server on a free port and Chromium from Playwright, shared by every browser test in the session. Without
+# Chromium the browser tests are skipped, unless REQUIRE_BROWSER=1 (the CI browser job sets it).
+import os  # noqa: E402
+import socket  # noqa: E402
+import threading  # noqa: E402
+import time  # noqa: E402
+
+
+@pytest.fixture(scope="session")
+def base_url():
+    import uvicorn
+
+    from backend.database import Base, SessionLocal, engine
+    from backend.tenancy import ensure_organizations, reset_cache
+    Base.metadata.create_all(engine)
+    reset_cache()
+    with SessionLocal() as db:
+        ensure_organizations(db)
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        port = s.getsockname()[1]
+    server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=port, log_level="warning"))
+    t = threading.Thread(target=server.run, daemon=True)
+    t.start()
+    for _ in range(100):
+        if server.started:
+            break
+        time.sleep(0.1)
+    yield f"http://127.0.0.1:{port}"
+    server.should_exit = True
+    t.join(timeout=10)
+
+
+@pytest.fixture(scope="session")
+def browser():
+    pw = __import__("playwright.sync_api", fromlist=["sync_playwright"]).sync_playwright().start()
+    try:
+        b = pw.chromium.launch()
+    except Exception as e:  # noqa: BLE001
+        pw.stop()
+        if os.environ.get("REQUIRE_BROWSER") == "1":
+            raise
+        pytest.skip(f"Chromium is not installed here: {str(e).splitlines()[0]}")
+    yield b
+    b.close()
+    pw.stop()
