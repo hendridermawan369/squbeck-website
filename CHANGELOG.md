@@ -9,6 +9,7 @@ GitHub release (`vYYYY.MM.DD-N`), so the history can be read on GitHub under *Re
 - Six distributors with their own names and cities (for example "CV Sinar Abadi · Bandung") replace ten copies of each name. Each has its own credit limit, open orders and delivery time.
 - First screen: "Order again" with the account's usual products, then four categories instead of 35 product-type filters. Quantities are typed and stepped in cases.
 - On a phone a cart bar stays at the bottom with the number of products and the total, and opens the review.
+- After placing an order no toast appears and earlier "Added" toasts are cleared: the confirmation card says the order is placed, so "See my orders" and "Order more" can be tapped at once.
 - The server still checks whole cases, stock, the volume discount (1.5% from Rp 25 million, 3% from Rp 60 million) and the credit limit with open orders. New tests check the data's plausibility and the whole order flow, including in Chromium on a 360 and 412 px phone.
 
 ## Unreleased · Phone menu and demo drawer that never lock, plain status labels, one sample-data note

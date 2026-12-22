@@ -2,7 +2,7 @@
 use the bottom cart bar, pass the server checks and place the order. Skipped without Chromium, like test_mobile_menus.py."""
 import pytest
 
-from test_mobile_menus import js, no_side_scroll, open_page, tap
+from test_mobile_menus import hit, js, no_side_scroll, open_page, tap
 
 DEMO = "/portfolio/distributor-ordering-portal/demo"
 
@@ -54,7 +54,9 @@ def test_phone_order_from_usual_products_to_confirmation(browser, base_url, size
         assert "cases" in page.inner_text(".confirm-card")
         assert page.is_hidden("[data-cart-bar]"), "cart bar should go once the order is placed"
         assert page.is_visible("[data-show-orders]")
-        page.wait_for_timeout(6500)  # let the "Order placed" toast leave; on a narrow phone it sits over the lower buttons
+        # the next step can be tapped at once: nothing sits over the confirmation's buttons
+        for sel in ("[data-show-orders]", "[data-back-shop]"):
+            assert hit(page, sel), f"something covers {sel} right after the order is placed"
         tap(page, "[data-show-orders]")
         page.wait_for_selector("#v-orders:not([hidden])")
         page.wait_for_selector(".order-card")

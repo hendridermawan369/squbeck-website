@@ -153,12 +153,13 @@
 
   function confirmation(o) {
     $("[data-step-confirm]").classList.add("on");
-    $("[data-cart]").innerHTML = `<div class="confirm-card"><span class="confirm-tick" aria-hidden="true">✓</span><h2>Order ${esc(o.order_id)} placed</h2>
+    $("[data-cart]").innerHTML = `<div class="confirm-card" role="status"><span class="confirm-tick" aria-hidden="true">✓</span><h2>Order ${esc(o.order_id)} placed</h2>
       <p>${o.lines} line(s), ${num(o.cases)} cases, ${money(o.value)}. Expected delivery by <strong>${date(o.delivery_by)}</strong>.</p>
       <ol class="next-steps"><li><strong>Now:</strong> the order is <em>Submitted</em> and reserves your credit.</li><li><strong>Supplier:</strong> confirms stock and picks the cases (simulated).</li><li><strong>Delivery:</strong> the driver hands over the delivery note; the invoice follows.</li></ol>
       <div class="btn-row"><button class="btn btn--primary btn--small" type="button" data-show-orders>See my orders</button><button class="btn btn--secondary btn--small" type="button" data-back-shop>Order more</button></div></div>`;
     $("[data-quote]").innerHTML = `<p class="small">Credit available now: <strong>${money(available(), 0)}</strong>.</p>`;
-    SQB.toast({ title: "Order placed", body: `${o.order_id} · ${money(o.value)}` });
+    // no toast here, and earlier "Added" toasts go: the card says the order is placed, and a toast would sit over its buttons on a phone
+    SQB.clearToasts?.();
   }
 
   async function orders() {
