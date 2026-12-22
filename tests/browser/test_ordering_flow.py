@@ -53,7 +53,10 @@ def test_phone_order_from_usual_products_to_confirmation(browser, base_url, size
         page.wait_for_selector(".confirm-card")
         assert "cases" in page.inner_text(".confirm-card")
         assert page.is_hidden("[data-cart-bar]"), "cart bar should go once the order is placed"
+        assert page.is_visible("[data-show-orders]")
+        page.wait_for_timeout(6500)  # let the "Order placed" toast leave; on a narrow phone it sits over the lower buttons
         tap(page, "[data-show-orders]")
+        page.wait_for_selector("#v-orders:not([hidden])")
         page.wait_for_selector(".order-card")
         assert "placed in this tab" in page.inner_text(".order-card")
         no_side_scroll(page)
