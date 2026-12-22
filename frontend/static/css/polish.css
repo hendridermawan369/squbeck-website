@@ -590,7 +590,7 @@ td .btn-row { flex-wrap: nowrap; }
   .mobile-nav .mobile-nav__cta { display: grid; gap: 10px; margin-top: 18px; }
   .mobile-nav .mobile-nav__cta .btn { margin: 0; width: 100%; justify-content: center; min-height: 48px; }
   .mobile-nav .mobile-nav__cta .btn--primary { justify-content: space-between; padding-left: 22px; }
-  html.menu-open { overflow: hidden; }
+  html.menu-open { overflow: hidden; scrollbar-gutter: stable; }  /* keeps the page width when the scrollbar hides */
   /* the header keeps one height on a phone, so it never shifts the page while scrolling */
   .site-header.scrolled .nav { min-height: 58px; }
 }

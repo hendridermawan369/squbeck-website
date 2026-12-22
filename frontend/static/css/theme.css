@@ -282,7 +282,7 @@ table.data td { font-size: .84rem; }
   .sidebar__close { display: inline-grid; width: 40px; height: 40px; }
   .app-scrim { display: block; position: fixed; inset: 0; z-index: 70; background: rgba(15, 30, 23, .38); animation: fade-in .2s var(--ease) both; }
   .app-scrim[hidden] { display: none; }
-  html.app-nav-open { overflow: hidden; }
+  html.app-nav-open { overflow: hidden; scrollbar-gutter: stable; }
   .app-toggle { display: inline-grid; }
   .topbar { padding: 8px 12px; }
   .topbar .hide-sm { display: none; }

@@ -153,6 +153,7 @@ def test_phone_menu_opens_scrolls_and_always_lets_go(browser, base_url, size):
         js(page, "scrollTo(0, 700)")
         page.wait_for_timeout(150)
         y0, main_top = js(page, "scrollY"), js(page, "document.querySelector('#main').getBoundingClientRect().top")
+        main_width = js(page, "document.querySelector('#main').getBoundingClientRect().width")
 
         # open: panel under the header, inside the screen, nothing behind it moves
         tap(page, toggle)
@@ -160,6 +161,7 @@ def test_phone_menu_opens_scrolls_and_always_lets_go(browser, base_url, size):
         assert s["open"] and s["visible"] and s["locked"] and s["scrim"] and s["inert"], s
         assert js(page, "scrollY") == y0
         assert js(page, "document.querySelector('#main').getBoundingClientRect().top") == main_top, "opening the menu moved the page"
+        assert js(page, "document.querySelector('#main').getBoundingClientRect().width") == main_width, "opening the menu changed the page width"
         nav, panel = page.locator("[data-nav]").bounding_box(), page.locator("#mobile-nav").bounding_box()
         assert panel["y"] >= nav["y"] + nav["height"], "menu overlaps the sticky header"
         assert panel["x"] >= 0 and panel["x"] + panel["width"] <= w and panel["y"] + panel["height"] <= h, f"menu clipped: {panel}"
