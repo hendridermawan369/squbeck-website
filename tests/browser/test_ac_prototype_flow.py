@@ -17,6 +17,24 @@ def test_alert_inspection_and_tariff(browser, base_url, size):
         cost_before = page.inner_text("[data-ac-tiles] .ac-tile:nth-child(3) strong")
         assert cost_before.startswith("Rp ")
 
+        # tile, filter and badges agree on "Not enough data"
+        tile = int(page.inner_text("[data-ac-tiles] .ac-tile:nth-child(5) strong"))
+        assert tile == page.locator("[data-ac-units] [data-ac-gap]").count() == 2
+        (tap(page, "[data-ac-show='insufficient']") if touch else page.click("[data-ac-show='insufficient']"))
+        listed = page.locator("[data-ac-units] [data-ac-unit]")
+        for _ in range(30):  # polled from here: the page's strict CSP refuses Playwright's string predicates
+            if listed.count() == tile:
+                break
+            page.wait_for_timeout(100)
+        assert listed.count() == tile and page.locator("[data-ac-units] [data-ac-gap]").count() == tile
+        assert sorted(page.locator("[data-ac-units] [data-ac-gap]").all_inner_texts()) == ["Check not run", "Missing readings"]
+        (tap(page, "[data-ac-show='all']") if touch else page.click("[data-ac-show='all']"))
+        for _ in range(30):
+            if listed.count() == 12:
+                break
+            page.wait_for_timeout(100)
+        assert listed.count() == 12
+
         (tap(page, "[data-ac-unit='AC-708']") if touch else page.click("[data-ac-unit='AC-708']"))
         page.wait_for_selector(".ac-alert")
         detail = page.inner_text("[data-ac-detail]")
@@ -37,16 +55,6 @@ def test_alert_inspection_and_tariff(browser, base_url, size):
         (tap(page, "[data-ac-unit='AC-705']") if touch else page.click("[data-ac-unit='AC-705']"))
         page.wait_for_selector(".ac-insufficient")
         assert "No alert today" in page.inner_text("[data-ac-detail]")
-
-        # tile, filter and badges agree on "Not enough data"
-        tile = int(page.inner_text("[data-ac-tiles] .ac-tile:nth-child(5) strong"))
-        assert tile == page.locator("[data-ac-units] [data-ac-gap]").count() == 2
-        (tap(page, "[data-ac-show='insufficient']") if touch else page.click("[data-ac-show='insufficient']"))
-        page.wait_for_timeout(150)
-        listed = page.locator("[data-ac-units] [data-ac-unit]")
-        assert listed.count() == tile and page.locator("[data-ac-units] [data-ac-gap]").count() == tile
-        assert sorted(page.locator("[data-ac-units] [data-ac-gap]").all_inner_texts()) == ["Check not run", "Missing readings"]
-        (tap(page, "[data-ac-show='all']") if touch else page.click("[data-ac-show='all']"))
 
         page.fill("[data-ac-tariff]", "2900")
         page.click("[data-ac-tariff-form] button[type=submit]")
