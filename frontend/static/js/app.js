@@ -17,7 +17,7 @@
     if (main) main.inert = open;
     if (sidebar && narrow.matches) sidebar.inert = !open; else if (sidebar) sidebar.inert = false;
     if (open) $("[aria-current=\"page\"]", sidebar)?.scrollIntoView({ block: "nearest" });
-    if (!open && focusToggle) toggle?.focus();
+    if (!open && focusToggle) toggle?.focus({ preventScroll: true });
   };
   const items = $$("[data-view]", frame);
   const show = (name, focus) => {

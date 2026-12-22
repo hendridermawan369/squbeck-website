@@ -44,7 +44,7 @@
       const open = t.getAttribute("aria-expanded") === "true";
       close(t); t.setAttribute("aria-expanded", String(!open)); SQB.$("#" + t.getAttribute("aria-controls")).hidden = open;
     }));
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape") { const open = triggers.find((t) => t.getAttribute("aria-expanded") === "true"); close(); if (open) open.focus(); } });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") { const open = triggers.find((t) => t.getAttribute("aria-expanded") === "true"); close(); if (open) open.focus({ preventScroll: true }); } });
     document.addEventListener("click", (e) => { if (!header.contains(e.target)) close(); });
     header.addEventListener("focusout", (e) => { if (e.relatedTarget && !header.contains(e.relatedTarget)) close(); });
     const mt = SQB.$("[data-mobile-toggle]", header), mn = SQB.$("#mobile-nav");
@@ -67,7 +67,7 @@
         root.classList.toggle("menu-open", open);
         outside().forEach((el) => { el.inert = open; });
         if (!open) SQB.$$("details[open]", mn).forEach((d) => { d.open = false; });
-        if (!open && focusToggle) mt.focus();
+        if (!open && focusToggle) mt.focus({ preventScroll: true });  // a plain focus() on a sticky header scrolls the page
       };
       SQB.closeMobileMenu = () => setMobile(false);
       mt.addEventListener("click", () => setMobile(!isOpen()));
