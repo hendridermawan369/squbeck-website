@@ -453,3 +453,5 @@ body.tone-ledger { background: #EEF0EE; }
   .order-panel > section:first-child { display: none; }  /* the bar replaces the order box on a phone; checkout shows the full order */
 }
 @media (max-width: 520px) { .usual__list { grid-template-columns: minmax(0, 1fr); } }
+/* toasts sit above the phone cart bar, so "Added to order" never covers "Review order" */
+@media (max-width: 960px) { body:has(.cart-bar:not([hidden])) .toasts { bottom: calc(76px + env(safe-area-inset-bottom)); } }

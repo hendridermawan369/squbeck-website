@@ -39,7 +39,9 @@ def test_phone_order_from_usual_products_to_confirmation(browser, base_url, size
         assert page.inner_text("[data-cart-bar-text]").startswith("2 products")
         assert not page.is_visible(".prod__err:not(:empty)")
 
-        # the bar opens the review; the server checks pass and the order is placed
+        # the bar opens the review, and the "added" toast never covers it; the server checks pass and the order is placed
+        assert js(page, """(() => { const b = document.querySelector('[data-bar-go]').getBoundingClientRect();
+            const top = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return !!top && !!top.closest('[data-bar-go]'); })()"""), "something covers Review order"
         tap(page, "[data-bar-go]")
         page.wait_for_selector(".rule-list")
         rules = page.inner_text(".rule-list")
