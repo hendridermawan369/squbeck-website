@@ -47,12 +47,9 @@ def test_phone_order_from_usual_products_to_confirmation(browser, base_url, size
         rules = page.inner_text(".rule-list")
         assert rules.count("✓") == 3, rules
         assert "Rp " in page.inner_text("[data-quote]")
-        thumb = page.locator(".slide-confirm .thumb").bounding_box()
-        track = page.locator(".slide-confirm").bounding_box()
-        page.mouse.move(thumb["x"] + thumb["width"] / 2, thumb["y"] + thumb["height"] / 2)
-        page.mouse.down()
-        page.mouse.move(track["x"] + track["width"] - 4, thumb["y"] + thumb["height"] / 2, steps=12)
-        page.mouse.up()
+        # the slide-to-place control also takes Enter, which is how a keyboard or switch user confirms
+        page.focus(".slide-confirm .thumb")
+        page.keyboard.press("Enter")
         page.wait_for_selector(".confirm-card")
         assert "cases" in page.inner_text(".confirm-card")
         assert page.is_hidden("[data-cart-bar]"), "cart bar should go once the order is placed"

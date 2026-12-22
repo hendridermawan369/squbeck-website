@@ -201,7 +201,7 @@
     if (e.target.closest("[data-show-orders]")) { SQBApp.show("orders", true); }
   });
   document.addEventListener("change", (e) => {
-    if (e.target.matches("[data-cqty]")) { const c = cart(), v = Math.max(0, Math.round(Number(e.target.value || 0))) * (st.products[e.target.dataset.cqty]?.case_size || 1); if (v > 0) c[e.target.dataset.cqty] = v; else delete c[e.target.dataset.cqty]; setCart(c); renderCart(); }
+    if (e.target.matches("[data-cqty]")) { const c = cart(), v = Math.max(0, Math.round(Number(e.target.value || 0))) * (st.products[e.target.dataset.cqty]?.case_size || 1); if (v > 0) c[e.target.dataset.cqty] = v; else delete c[e.target.dataset.cqty]; setCart(c); setTimeout(renderCart); }  // after the blur that fired this change, not inside it
   });
   let qt; $("[data-od-q]").addEventListener("input", (e) => { clearTimeout(qt); qt = setTimeout(() => { st.q = e.target.value.trim(); st.page = 1; if (location.hash.slice(1) !== "catalog") SQBApp.show("catalog"); catalog(); }, 250); });
   $("[data-store-search]").addEventListener("submit", (e) => e.preventDefault());
