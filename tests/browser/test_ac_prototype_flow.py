@@ -38,6 +38,16 @@ def test_alert_inspection_and_tariff(browser, base_url, size):
         page.wait_for_selector(".ac-insufficient")
         assert "No alert today" in page.inner_text("[data-ac-detail]")
 
+        # tile, filter and badges agree on "Not enough data"
+        tile = int(page.inner_text("[data-ac-tiles] .ac-tile:nth-child(5) strong"))
+        assert tile == page.locator("[data-ac-units] [data-ac-gap]").count() == 2
+        (tap(page, "[data-ac-show='insufficient']") if touch else page.click("[data-ac-show='insufficient']"))
+        page.wait_for_timeout(150)
+        listed = page.locator("[data-ac-units] [data-ac-unit]")
+        assert listed.count() == tile and page.locator("[data-ac-units] [data-ac-gap]").count() == tile
+        assert sorted(page.locator("[data-ac-units] [data-ac-gap]").all_inner_texts()) == ["Check not run", "Missing readings"]
+        (tap(page, "[data-ac-show='all']") if touch else page.click("[data-ac-show='all']"))
+
         page.fill("[data-ac-tariff]", "2900")
         page.click("[data-ac-tariff-form] button[type=submit]")
         for _ in range(40):  # polled from here: the page's strict CSP refuses Playwright's string predicates

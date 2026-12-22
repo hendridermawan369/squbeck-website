@@ -47,6 +47,7 @@ def test_sparse_or_missing_readings_are_not_judged(client):
     assert gap["coverage_pct"] < 90
     nosensor = units["AC-712"]
     assert any(x["rule_id"] == "R4" and "sensor" in x["reading"] for x in nosensor["insufficient"])
+    assert gap["data_gap"] == "Missing readings" and nosensor["data_gap"] == "Check not run"
     r = client.get(f"{API}/units/AC-705/readings").json()["items"]
     assert sum(x["kw"] is None for x in r) == 4 * 60 // acmon.STEP_MIN
     assert client.get(f"{API}/units/AC-999/readings").status_code == 404
@@ -72,3 +73,11 @@ def test_page_discloses_once_and_claims_no_hardware(client):
     assert "not connected to any building, controller, meter, gateway or PLC" in text
     assert not re.search(r"\b(live fault detection|real-time|connected to your|detects faults)\b", text, re.I)
     assert 'href="/contact?topic=Engineering%20Support%20%26%20Services"' in main
+
+
+def test_one_definition_of_not_enough_data(client):
+    f = client.get(f"{API}/floor").json()
+    gaps = [u["unit"] for u in f["units"] if u["data_gap"]]
+    # the tile counts exactly the units that the filter lists and that carry a badge: every unit with a check that could not run
+    assert gaps == [u["unit"] for u in f["units"] if u["insufficient"]] == ["AC-705", "AC-712"]
+    assert f["totals"]["insufficient"] == len(gaps)

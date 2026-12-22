@@ -168,6 +168,14 @@ def _alerts(a: dict, all_: dict[str, dict]) -> tuple[list[dict], list[dict]]:
     return alerts, insufficient
 
 
+def data_gap(insufficient: list[dict]) -> str | None:
+    """The one definition of "Not enough data", used by the tile, the filter and the unit badge:
+    a unit has a gap when at least one check could not run. The label says which kind of gap."""
+    if not insufficient:
+        return None
+    return "Missing readings" if any(x["rule_id"] == "R5" for x in insufficient) else "Check not run"
+
+
 def floor_view(tariff: int) -> dict:
     all_ = _analysis()
     units = []
@@ -178,14 +186,15 @@ def floor_view(tariff: int) -> dict:
         state = "No reading" if now["kw"] is None else "Running" if now["running"] else "Off"
         units.append({"unit": unit, "zone": a["zone"], "capacity_kw": a["capacity_kw"], "has_temp": a["has_temp"], "state_now": state,
                       "kwh": a["kwh"], "cost": round(a["kwh"] * tariff), "run_hours": round(a["run_min"] / 60, 1),
-                      "coverage_pct": a["coverage"], "kwh_is_partial": a["missing_min"] > 0, "alerts": alerts, "insufficient": insufficient})
+                      "coverage_pct": a["coverage"], "kwh_is_partial": a["missing_min"] > 0, "alerts": alerts, "insufficient": insufficient,
+                      "data_gap": data_gap(insufficient)})
     total_kwh = round(sum(u["kwh"] for u in units), 1)
     return {"building": BUILDING, "floor": FLOOR, "day": DAY.isoformat(), "now": readings(UNITS[0][0])[NOW]["t"],
             "hours": f"{HOURS[0]:02d}:00-{HOURS[1]:02d}:00", "tariff": tariff, "currency": "IDR",
             "disclosure": "Example readings for one day. This prototype is not connected to any building, controller, meter, gateway or PLC.",
             "totals": {"units": len(units), "running_now": sum(u["state_now"] == "Running" for u in units), "kwh": total_kwh,
                        "cost": round(total_kwh * tariff), "alerts": sum(len(u["alerts"]) for u in units),
-                       "insufficient": sum(any(x["rule_id"] == "R5" for x in u["insufficient"]) for u in units)},
+                       "insufficient": sum(u["data_gap"] is not None for u in units)},
             "rules": RULES, "units": units}
 
 

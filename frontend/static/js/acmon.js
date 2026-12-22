@@ -19,19 +19,19 @@
       ["Electricity today", `${num(t.kwh, 1)} kWh`, "all units, from example readings"],
       ["Estimated cost today", rp(t.cost), `at ${rp(f.tariff)} per kWh`],
       ["Alerts", String(t.alerts), "each with its reading and rule"],
-      ["Not enough data", String(t.insufficient), "units not judged today"],
+      ["Not enough data", String(t.insufficient), "units with a check that could not run"],
     ].map(([l, v, s]) => `<div class="ac-tile"><span>${esc(l)}</span><strong>${esc(v)}</strong><small>${esc(s)}</small></div>`).join("");
     $("[data-ac-rules]").innerHTML = f.rules.map((r) => `<li><strong>${esc(r.id)} · ${esc(r.name)}.</strong> ${esc(r.rule)}</li>`).join("");
   }
 
   function badge(u) {
-    const insuff = u.insufficient.some((x) => x.rule_id === "R5");
-    return `${u.alerts.length ? `<span class="ac-badge ac-badge--alert">${u.alerts.length} alert${u.alerts.length > 1 ? "s" : ""}</span>` : ""}${insuff ? '<span class="ac-badge ac-badge--gap">Not enough data</span>' : ""}`;
+    // data_gap is the server's one definition of "Not enough data"; the badge names which kind of gap it is
+    return `${u.alerts.length ? `<span class="ac-badge ac-badge--alert">${u.alerts.length} alert${u.alerts.length > 1 ? "s" : ""}</span>` : ""}${u.data_gap ? `<span class="ac-badge ac-badge--gap" data-ac-gap>${esc(u.data_gap)}</span>` : ""}`;
   }
 
   function list() {
     const f = st.floor;
-    const shown = f.units.filter((u) => st.show === "all" || (st.show === "alerts" ? u.alerts.length : u.insufficient.length));
+    const shown = f.units.filter((u) => st.show === "all" || (st.show === "alerts" ? u.alerts.length : u.data_gap));
     $("[data-ac-units]").innerHTML = shown.map((u) => `<li><button type="button" class="ac-unit" data-ac-unit="${esc(u.unit)}" aria-pressed="${u.unit === st.unit}">
       <span class="ac-unit__id">${esc(u.unit)}</span><span class="ac-unit__zone">${esc(u.zone)} · ${u.capacity_kw} kW</span>
       <span class="ac-state ac-state--${esc(u.state_now.toLowerCase().replace(/\s+/g, "-"))}">${esc(u.state_now)}</span>
