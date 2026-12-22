@@ -79,6 +79,7 @@ body.tone-desk { background: #F1F1EC; }
 .k-change .inbox__kind, .inbox__kind.k-change { background: #E3F4EF; color: #11624F; }
 .k-duty .inbox__kind, .inbox__kind.k-duty { background: #EEE8FB; color: #4B2A97; }
 .k-reimb .inbox__kind, .inbox__kind.k-reimb { background: #FDE9EF; color: #9A2148; }
+.k-loan .inbox__kind, .inbox__kind.k-loan { background: #E6F2F8; color: #1B5673; }
 .inbox__who { display: flex; justify-content: space-between; gap: 8px; min-width: 0; }
 .inbox__who strong { font-size: .9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .inbox__who small { color: var(--text-2); font-size: .74rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

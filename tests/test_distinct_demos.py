@@ -10,7 +10,7 @@ HD = "/api/v1/demos/hr-desk"
 # --------------------------------------------------------------------------- HR desk
 def test_inbox_items_carry_server_checks_and_sla(client):
     d = client.get(f"{HD}/inbox").json()
-    assert d["items"] and {x["kind"] for x in d["items"]} == {"leave", "overtime", "claim", "change", "duty", "reimb"}
+    assert d["items"] and {x["kind"] for x in d["items"]} == {"leave", "overtime", "claim", "change", "duty", "reimb", "loan"}
     for x in d["items"]:
         assert x["checks"] and x["blocking"] == any(c["result"] == "fail" for c in x["checks"])
         assert x["due"] in ("Overdue", "Due today") or x["due"].startswith("Due in")
@@ -258,3 +258,42 @@ def test_reimbursements_are_checked_against_the_plan_and_balance(client):
     assert ok["kind"] == "reimb" and not ok["blocking"]
     none = client.post(f"{HD}/requests", json={"employee_id": emp, "kind": "reimb", "benefit": "Fitness", "amount": 20, "document": False}).json()
     assert {c["code"]: c["result"] for c in none["checks"]}["R3"] == "fail" and none["blocking"]
+
+
+def test_loans_are_checked_against_policy_pay_and_open_loans(client):
+    """Loan Request & Verification: limit per type, affordability against last gross pay, one open loan per type, a schedule for payroll."""
+    items = client.get(f"{HD}/inbox", params={"kind": "loan"}).json()["items"]
+    assert len(items) == 8
+    by = {x["id"]: {c["code"]: c["result"] for c in x["checks"]} for x in items}
+    assert all(r == "pass" for r in by["LR-2609-001"].values())
+    assert by["LR-2609-004"]["N2"] == "fail"                                   # transport above USD 3,000
+    assert by["LR-2609-005"]["N2"] == "fail" and by["LR-2609-005"]["N3"] == "fail"   # advance above one month of pay, unaffordable
+    assert by["LR-2609-006"]["N1"] == "fail"                                   # fixed-term asks for housing support
+    assert by["LR-2609-007"]["N4"] == "fail"                                   # already repays a transport loan
+    for x in items:
+        sch = x["schedule"]
+        assert round(sch["installment"] * (sch["months"] - 1) + sch["last_installment"], 2) == x["principal"]
+        assert sch["first_period"] <= sch["last_period"]
+    assert act(client, "LR-2609-006", action="verify", state="Submitted", actor_role="HR administrator", blocking=False).status_code == 409
+    emp = next(x["employee_id"] for x in items if x["id"] == "LR-2609-001")
+    ok = client.post(f"{HD}/requests", json={"employee_id": emp, "kind": "loan", "loan_type": "Employee advance", "principal": 100, "months": 1}).json()
+    assert ok["kind"] == "loan" and not ok["blocking"] and ok["schedule"]["months"] == 1
+    long = client.post(f"{HD}/requests", json={"employee_id": emp, "kind": "loan", "loan_type": "Employee advance", "principal": 100, "months": 6}).json()
+    assert {c["code"]: c["result"] for c in long["checks"]}["N2"] == "fail" and long["blocking"]
+
+
+def test_typed_requests_are_rechecked_on_the_server_before_verify(client):
+    """A request typed in the demo cannot skip a failed check by claiming blocking=false: the server reruns the checks."""
+    emp = client.get(f"{HD}/inbox", params={"kind": "loan"}).json()["items"][0]["employee_id"]
+    req = {"employee_id": emp, "kind": "loan", "loan_type": "Housing support", "principal": 5800, "months": 48}
+    x = client.post(f"{HD}/requests", json=req).json()
+    assert x["blocking"] and {c["code"]: c["result"] for c in x["checks"]}["N2"] == "fail"
+    rid = x["id"] + "-AB12"                                                     # the browser adds a suffix
+    base = dict(action="verify", state="Submitted", actor_role="HR administrator", blocking=False)
+    assert act(client, rid, **base).status_code == 409                           # no submitted request sent
+    assert act(client, rid, **base, request=req).status_code == 409             # failed check, no override
+    assert act(client, rid, **base, request={**req, "principal": 100, "months": 2}).status_code == 409   # does not match the id
+    ok = act(client, rid, **{**base, "note": "Approved by the director as an exception"}, request=req)
+    assert ok.status_code == 200 and ok.json()["state"] == "Verified"
+    big = client.post(f"{HD}/requests", json={**req, "principal": 6000, "months": 36}).json()
+    assert {c["code"]: c["result"] for c in big["checks"]}["N2"] == "pass"   # the full housing limit can be submitted
