@@ -13,6 +13,7 @@ Workflow (documented in BUSINESS_RULES.md, "HR request desk"):
 Employee data change requests (Employee Request module) go through the same workflow with their own checks.
 On duty requests (business travel and field duty: request, declaration after the trip, cancellation) do too.
 Reimbursement requests (non-medical benefits with a yearly limit per plan and position) do too.
+Loan requests (employee advance, transport, housing support) do too, with an installment schedule that feeds payroll deductions.
 """
 from __future__ import annotations
 
@@ -451,6 +452,107 @@ def reimb_checks(r: dict, emp: dict) -> list[dict]:
     return out
 
 
+# --------------------------------------------------------------------------- loans
+# Illustrative policy (BUSINESS_RULES.md, "Loan request"): limit per type, longest term, who may apply.
+LOAN_POLICY = {
+    "Employee advance": {"max": None, "months": 3, "fixed_term": True, "service_months": 3},     # max = one month of base pay
+    "Transport": {"max": 3000.0, "months": 24, "fixed_term": False, "service_months": 12},
+    "Housing support": {"max": 6000.0, "months": 36, "fixed_term": False, "service_months": 12},
+}
+LOAN_TYPES = list(LOAN_POLICY)
+LOAN_MAX_SHARE = 30.0            # all loan installments together may take at most this share of last month's gross pay
+# (type, principal, months)
+LOAN_PLAN = [("Employee advance", 400.0, 2), ("Transport", 1800.0, 18), ("Housing support", 4800.0, 36), ("Transport", 3600.0, 24),
+             ("Employee advance", 2500.0, 3), ("Housing support", 5000.0, 12), ("Transport", 1200.0, 12), ("Employee advance", 300.0, 1)]
+
+
+@lru_cache(maxsize=1)
+def last_pay() -> dict[str, dict]:
+    period = max(r["period"] for r in hris.table("hr_payroll"))
+    return {r["employee_id"]: r for r in hris.table("hr_payroll") if r["period"] == period}
+
+
+@lru_cache(maxsize=1)
+def active_loans() -> dict[str, list[dict]]:
+    out = defaultdict(list)
+    for r in hris.table("hr_loans"):
+        if r["status"] == "Active":
+            out[r["employee_id"]].append(r)
+    return out
+
+
+def _add_months(d: date, n: int) -> date:
+    y, m = divmod(d.month - 1 + n, 12)
+    return date(d.year + y, m + 1, 1)
+
+
+def loan_schedule(principal: float, months: int, submitted: date) -> dict:
+    first = _add_months(submitted.replace(day=1), 1)
+    last = _add_months(first, months - 1)
+    inst = round(principal / months, 2)
+    return {"installment": inst, "last_installment": round(principal - inst * (months - 1), 2),
+            "first_period": first.strftime("%Y-%m"), "last_period": last.strftime("%Y-%m"), "months": months}
+
+
+@lru_cache(maxsize=1)
+def loan_requests() -> list[dict]:
+    """Eight synthetic loan requests from the employee portal (stable)."""
+    t = today()
+    pay = last_pay()
+    active = sorted((e for e in demos._employees() if demos.active_on(e, t) and e["employee_id"] in pay), key=lambda e: e["employee_id"])
+    perm = [e for e in active if e["employment_type"] == "Permanent" and (t - _d(e["join_date"])).days > 400]
+    fixed = [e for e in active if e["employment_type"] == "Fixed Term"]
+    with_transport = [e for e in perm if any(x["loan_type"] == "Transport" for x in active_loans().get(e["employee_id"], []))]
+    out = []
+    for i, (ltype, principal, months) in enumerate(LOAN_PLAN):
+        pool = fixed if i == 5 else with_transport if i == 6 else perm      # 5: fixed-term asks for housing; 6: already repays a transport loan
+        emp = pool[(i * 389 + 41) % len(pool)]
+        submitted = t - timedelta(days=(i * 2) % 7)
+        out.append({"request_id": f"LR-2609-{i + 1:03d}", "employee_id": emp["employee_id"], "type": ltype, "principal": principal,
+                    "months": months, "submitted_date": submitted.isoformat()})
+    return out
+
+
+def loan_checks(r: dict, emp: dict) -> list[dict]:
+    pol, t = LOAN_POLICY[r["type"]], _d(r["submitted_date"])
+    out = []
+    service = (t.year - _d(emp["join_date"]).year) * 12 + t.month - _d(emp["join_date"]).month
+    fixed = emp["employment_type"] == "Fixed Term"
+    if fixed and not pol["fixed_term"]:
+        out.append(check("N1", "Eligible for this loan", "fail", f"{r['type']} loans are for permanent staff; fixed-term staff can ask for an employee advance."))
+    else:
+        ok = service >= pol["service_months"]
+        out.append(check("N1", "Eligible for this loan", "pass" if ok else "fail",
+                         f"{emp['employment_type']}, {service} month(s) of service; {r['type'].lower()} needs {pol['service_months']}." if ok
+                         else f"Only {service} month(s) of service; {r['type'].lower()} needs {pol['service_months']}."))
+    pay = last_pay().get(emp["employee_id"])
+    cap = pol["max"] if pol["max"] is not None else (pay["base_pay"] if pay else 0.0)
+    within = r["principal"] <= cap + 0.005 and r["months"] <= pol["months"]
+    out.append(check("N2", "Within the limit for this type", "pass" if within else "fail",
+                     f"Up to USD {cap:,.2f} over at most {pol['months']} month(s)" + (" (one month of base pay)" if pol["max"] is None else "") +
+                     f"; requested USD {r['principal']:,.2f} over {r['months']}."))
+    sch = loan_schedule(r["principal"], r["months"], t)
+    loans = active_loans().get(emp["employee_id"], [])
+    current = round(sum(x["monthly_deduction"] for x in loans), 2)
+    if pay and pay["gross_pay"]:
+        share = (current + sch["installment"]) / pay["gross_pay"] * 100
+        out.append(check("N3", "Installments affordable", "pass" if share <= LOAN_MAX_SHARE else "fail",
+                         f"USD {current:,.2f} already deducted each month plus USD {sch['installment']:,.2f} new = {share:.0f}% of last gross pay "
+                         f"(USD {pay['gross_pay']:,.2f}); the limit is {LOAN_MAX_SHARE:.0f}%."))
+    else:
+        out.append(check("N3", "Installments affordable", "fail", "No payslip in the last period to measure against."))
+    same = [x for x in loans if x["loan_type"] == r["type"]]
+    out.append(check("N4", "No open loan of the same type", "fail" if same else "pass",
+                     f"{same[0]['loan_id']} still has USD {same[0]['outstanding']:,.2f} to repay; settle it first." if same else "None open."))
+    end = _d(emp["terminate_date"]) if emp.get("terminate_date") else None
+    last_day = _add_months(_d(sch["last_period"] + "-01"), 1) - timedelta(days=1)
+    if end and end < last_day:
+        out.append(check("N5", "Repaid before the leaving date", "fail", f"Last installment {sch['last_period']}, but employment ends {end.isoformat()}."))
+    else:
+        out.append(check("N5", "Repaid before the leaving date", "pass", f"Last installment {sch['last_period']}; no leaving date before it."))
+    return out
+
+
 def item(kind: str, r: dict) -> dict | None:
     emp = hris.emp_index().get(r["employee_id"])
     if not emp:
@@ -483,6 +585,13 @@ def item(kind: str, r: dict) -> dict | None:
              "summary": f"USD {r['amount']:,.2f} · receipt {r['receipt_date']}", "amount": r["amount"], "benefit": r["type"],
              "plan": f"{reimb_plan(emp)} plan ({emp['grade']}, {emp['employment_type'].lower()})", "balance": reimb_balance(emp),
              "origin": "From employee portal"}
+    elif kind == "loan":
+        checks = loan_checks(r, emp)
+        sch = loan_schedule(r["principal"], r["months"], _d(r["submitted_date"]))
+        x = {**base, "id": r["request_id"], "kind": "loan", "type": f"Loan: {r['type'].lower()}", "submitted": r["submitted_date"],
+             "summary": f"USD {r['principal']:,.2f} over {r['months']} month(s) · USD {sch['installment']:,.2f} a month", "principal": r["principal"],
+             "loan_type": r["type"], "schedule": sch, "current_loans": [{"loan_id": x["loan_id"], "type": x["loan_type"], "monthly": x["monthly_deduction"],
+             "outstanding": x["outstanding"]} for x in active_loans().get(emp["employee_id"], [])], "origin": "From employee portal"}
     else:
         checks = claim_checks(r, emp)
         x = {**base, "id": r["claim_id"], "kind": "claim", "type": f"{r['category']} claim", "submitted": r["claim_date"],
@@ -503,7 +612,7 @@ def inbox_items() -> list[dict]:
                 key=lambda r: (r["work_date"], r["claim_id"]), reverse=True)[:20]
     cl = sorted((r for r in hris.table("hr_claims") if r["status"] in ("Submitted", "Needs receipt") and r["claim_date"] >= since),
                 key=lambda r: r["claim_date"], reverse=True)[:14]
-    out = [item("leave", r) for r in leave] + [item("overtime", r) for r in ot] + [item("claim", r) for r in cl] + [item("change", r) for r in change_requests()] + [item("duty", r) for r in duty_requests()] + [item("reimb", r) for r in reimb_requests()]
+    out = [item("leave", r) for r in leave] + [item("overtime", r) for r in ot] + [item("claim", r) for r in cl] + [item("change", r) for r in change_requests()] + [item("duty", r) for r in duty_requests()] + [item("reimb", r) for r in reimb_requests()] + [item("loan", r) for r in loan_requests()]
     return sorted([x for x in out if x], key=lambda x: (x["submitted"], x["id"]), reverse=True)
 
 
@@ -515,7 +624,7 @@ def backlog_counts() -> dict:
 
 
 @router.get("/inbox")
-def inbox(kind: str | None = Query(None, pattern="^(leave|overtime|claim|change|duty|reimb)$")):
+def inbox(kind: str | None = Query(None, pattern="^(leave|overtime|claim|change|duty|reimb|loan)$")):
     items = inbox_items()
     if kind:
         items = [x for x in items if x["kind"] == kind]
@@ -613,7 +722,7 @@ def act(request_id: str, body: ActionIn):
 class NewRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     employee_id: str = Field(max_length=12)
-    kind: Literal["leave", "overtime", "claim", "change", "duty", "reimb"]
+    kind: Literal["leave", "overtime", "claim", "change", "duty", "reimb", "loan"]
     leave_type: Literal["Annual leave", "Sick leave", "Marriage leave", "Bereavement leave"] = "Annual leave"
     start_date: date | None = None
     days: int = Field(1, ge=1, le=30)
@@ -625,6 +734,8 @@ class NewRequest(BaseModel):
     destination: Literal["Surabaya plant", "Medan site", "Balikpapan site", "Semarang branch", "Makassar office", "Jakarta HQ"] = "Surabaya plant"
     advance: float | None = Field(None, ge=0, le=5000)
     benefit: Literal["Phone & internet", "Fitness", "Professional course", "Work equipment"] = "Phone & internet"
+    loan_type: Literal["Employee advance", "Transport", "Housing support"] = "Employee advance"
+    months: int = Field(1, ge=1, le=60)
     field: Literal["Home address", "Mobile phone", "Emergency contact", "Marital status", "Dependants", "Education level", "Job title", "Department"] = "Home address"
 
 
@@ -664,6 +775,9 @@ def new_request(body: NewRequest):
     elif body.kind == "reimb":
         x = item("reimb", {"request_id": rid, "employee_id": body.employee_id, "type": body.benefit, "amount": round(body.amount, 2),
                            "receipt_date": (t - timedelta(days=2)).isoformat(), "submitted_date": t.isoformat(), "receipt": body.document})
+    elif body.kind == "loan":
+        x = item("loan", {"request_id": rid, "employee_id": body.employee_id, "type": body.loan_type, "principal": round(body.amount, 2),
+                          "months": body.months, "submitted_date": t.isoformat()})
     else:
         x = item("claim", {"claim_id": rid, "employee_id": body.employee_id, "category": body.category, "claim_date": t.isoformat(),
                            "amount": round(body.amount, 2), "approved_amount": None, "status": "Submitted" if body.document else "Needs receipt"})
@@ -699,3 +813,4 @@ def reimbursement_balance(employee_id: str):
         raise HTTPException(404, "Employee not found.")
     return {"employee_id": employee_id, "full_name": emp["full_name"], "grade": emp["grade"], "employment_type": emp["employment_type"],
             "plan": reimb_plan(emp), "year": today().year, "items": reimb_balance(emp)}
+

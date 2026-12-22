@@ -8,7 +8,7 @@
   if (!$("[data-app]") || !$("[data-inbox]")) return;
   const API = "/api/v1/demos/hr-desk", S = D.session("sqb-hr-desk");
   const st = { items: [], kind: "", q: "", sel: null, role: S.get().role || "HR administrator", asOf: null };
-  const KIND = { leave: "Leave", overtime: "Overtime", claim: "Claim", change: "Data", duty: "Duty", reimb: "Benefit" };
+  const KIND = { leave: "Leave", overtime: "Overtime", claim: "Claim", change: "Data", duty: "Duty", reimb: "Benefit", loan: "Loan" };
   const usd = (n) => "USD " + Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const ICON = { pass: "✓", warn: "!", fail: "✕" };
 
@@ -79,6 +79,7 @@
         : x.kind === "change" ? `${x.field} updated on the employee record from today; the old value stays in its history.`
         : x.kind === "duty" ? (x.stage === "Request" ? "Travel order issued; the advance goes to the next payroll run." : x.stage === "Declaration" ? "Trip settled against the advance in the next payroll." : "Trip cancelled; the advance is recovered in the next payroll.")
         : x.kind === "reimb" ? "Paid with the next payroll and taken off the employee's yearly balance."
+        : x.kind === "loan" ? `Paid out with the next payroll; ${usd(x.schedule.installment)} is deducted each month from ${x.schedule.first_period} to ${x.schedule.last_period}.`
         : "Queued for reimbursement with payroll.") : "The employee sees the reason in the portal.";
       actions = `<div class="handoff handoff--done"><p><strong>${esc(s)}.</strong> ${outcome}</p></div>`;
     }
@@ -88,6 +89,7 @@
       <div class="req__what"><span class="inbox__kind k-${x.kind}">${KIND[x.kind]}</span><div><strong>${esc(x.type)}</strong><p>${esc(x.summary)}</p>
         <small>${esc(x.id)} · submitted ${date(x.submitted)} · ${esc(x.origin)}</small></div></div>
       ${x.balance ? `<div class="req__bal"><p><strong>${esc(x.plan)}</strong> · balance this year</p><table><thead><tr><th scope="col">Benefit</th><th scope="col">Limit</th><th scope="col">Used</th><th scope="col">Left</th></tr></thead><tbody>${x.balance.map((b) => `<tr class="${b.type === x.benefit ? "is-this" : ""}"><th scope="row">${esc(b.type)}</th>${b.covered ? `<td>${usd(b.limit)}</td><td>${usd(b.used)}</td><td>${usd(b.left)}</td>` : '<td colspan="3">Not in this plan</td>'}</tr>`).join("")}</tbody></table></div>` : ""}
+      ${x.schedule ? `<div class="req__bal"><p><strong>Repayment</strong> · ${x.schedule.months} installment(s) from ${esc(x.schedule.first_period)} to ${esc(x.schedule.last_period)}</p><table><thead><tr><th scope="col">Loan</th><th scope="col">Monthly</th><th scope="col">Outstanding</th></tr></thead><tbody><tr class="is-this"><th scope="row">This request · ${esc(x.loan_type)}</th><td>${usd(x.schedule.installment)}</td><td>${usd(x.principal)}</td></tr>${x.current_loans.map((l) => `<tr><th scope="row">${esc(l.loan_id)} · ${esc(l.type)}</th><td>${usd(l.monthly)}</td><td>${usd(l.outstanding)}</td></tr>`).join("")}</tbody></table></div>` : ""}
       <ol class="req__steps" aria-label="Status">${steps.map((k) => `<li class="${reached(k) ? "on" : ""} ${k === s ? "now" : ""}">${esc(k)}</li>`).join("")}</ol>
       <h3>Checks</h3>
       <ul class="checks">${x.checks.map((c) => `<li class="c-${c.result}"><span class="checks__i" aria-hidden="true">${ICON[c.result]}</span><div><strong>${esc(c.label)}</strong><span class="sr-only"> (${c.result})</span><p>${esc(c.detail)}</p></div></li>`).join("")}</ul>
@@ -170,6 +172,7 @@
     if (f.kind === "overtime") Object.assign(body, { hours: Number(f.hours), day_type: f.day_type });
     if (f.kind === "claim") Object.assign(body, { category: f.category, amount: Number(f.amount) });
     if (f.kind === "change") Object.assign(body, { field: f.field });
+    if (f.kind === "loan") Object.assign(body, { loan_type: f.loan_type, amount: Number(f.loan_amount), months: Number(f.loan_months) });
     if (f.kind === "reimb") Object.assign(body, { benefit: f.benefit, amount: Number(f.reimb_amount) });
     if (f.kind === "duty") Object.assign(body, { destination: f.destination, days: Number(f.duty_days), ...(f.advance ? { advance: Number(f.advance) } : {}) });
     try {
