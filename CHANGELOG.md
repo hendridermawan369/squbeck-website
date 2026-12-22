@@ -3,6 +3,11 @@
 Every change that reaches production is listed here, newest first. Each entry matches a pull request and a tagged
 GitHub release (`vYYYY.MM.DD-N`), so the history can be read on GitHub under *Releases* or *Pull requests*.
 
+## v2026.12.22-15 · HRIS: doctors and hospitals list
+
+- New HRIS view "Doctors & hospitals" under Claims & Loans: 32 placeholder panel providers in four cities with network status, direct billing, contract end and the 2026 claims each received. Searchable by name, ID, city or type; filterable by status.
+- Doctor / Hospital List is now a functional demo. HRIS runs 25 of 36 modules.
+
 ## v2026.12.22-14 · HRIS: loan request and verification
 
 - HR desk inbox gains eight loan requests (employee advance, transport, housing support). Checks: eligibility for the loan type, amount and term limits, installments against last month's gross pay (30% with existing loans), no second open loan of the same type, repaid before any leaving date. Each request shows a proposed repayment schedule (monthly installment, first and last payroll period) and the employee's open loans; approving it in the demo does not change payroll or the loan register.

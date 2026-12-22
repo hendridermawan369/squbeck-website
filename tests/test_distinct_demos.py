@@ -297,3 +297,19 @@ def test_typed_requests_are_rechecked_on_the_server_before_verify(client):
     assert ok.status_code == 200 and ok.json()["state"] == "Verified"
     big = client.post(f"{HD}/requests", json={**req, "principal": 6000, "months": 36}).json()
     assert {c["code"]: c["result"] for c in big["checks"]}["N2"] == "pass"   # the full housing limit can be submitted
+
+
+def test_provider_list_covers_each_city_and_links_claims(client):
+    """Doctor / Hospital List: placeholder panel providers per city, network status, direct billing and 2026 claims per provider."""
+    d = client.get("/api/v1/demos/hris/providers", params={"size": 100}).json()
+    rows = d["items"]
+    assert d["total"] == len(rows) == 32
+    assert {r["city"] for r in rows} == {"Jakarta", "Surabaya", "Medan", "Bandung"}
+    assert all(r["name"].startswith("Panel ") for r in rows)                      # placeholders, no real provider names
+    assert all(r["network"] == "Out of network" for r in rows if r["status"] == "Suspended")
+    assert all(r["direct_billing"] == "No" for r in rows if r["status"] != "Active" or r["type"] not in ("Clinic", "Hospital"))
+    from backend.api import hris
+    claims_2026 = sum(1 for c in hris.table("hr_claims") if c["claim_date"].startswith("2026") and c["employee_id"] in hris.emp_index())
+    assert sum(r["claims_2026"] for r in rows) == claims_2026
+    jkt = client.get("/api/v1/demos/hris/providers", params={"q": "jakarta", "size": 100}).json()
+    assert jkt["total"] == 8 and all(r["city"] == "Jakarta" for r in jkt["items"])

@@ -26,9 +26,9 @@
       if (!f.dataset.ready) {
         const depts = [...new Set((await api("/api/v1/demos/workforce/filters")).departments)];
         f.innerHTML = (d.periods ? `<div class="field"><label for="${name}-per">Period</label><select id="${name}-per" data-k="period">${d.periods.map((x) => `<option>${x}</option>`).join("")}</select></div>` : "") +
-          `<div class="field"><label for="${name}-dep">Department</label><select id="${name}-dep" data-k="department"><option value="">All departments</option>${depts.map((x) => `<option>${esc(x)}</option>`).join("")}</select></div>` +
+          (name === "providers" ? "" : `<div class="field"><label for="${name}-dep">Department</label><select id="${name}-dep" data-k="department"><option value="">All departments</option>${depts.map((x) => `<option>${esc(x)}</option>`).join("")}</select></div>`) +
           (d.statuses.length ? `<div class="field"><label for="${name}-st">Status</label><select id="${name}-st" data-k="status"><option value="">All statuses</option>${d.statuses.map((x) => `<option>${esc(x)}</option>`).join("")}</select></div>` : "") +
-          `<div class="field"><label for="${name}-q">Search</label><input id="${name}-q" type="search" placeholder="Name, ID, title…" data-k="q"></div>`;
+          `<div class="field"><label for="${name}-q">Search</label><input id="${name}-q" type="search" placeholder="${name === "providers" ? "Name, ID, city, type…" : "Name, ID, title…"}" data-k="q"></div>`;
         f.dataset.ready = "1";
         let t;
         $$("[data-k]", f).forEach((el) => el.addEventListener(el.tagName === "INPUT" ? "input" : "change", () => {

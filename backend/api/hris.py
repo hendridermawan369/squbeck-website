@@ -5,6 +5,8 @@ Each dataset returns the same shape so one front-end component can render it:
 """
 from __future__ import annotations
 
+import zlib
+
 import statistics
 from collections import Counter, defaultdict
 from datetime import date
@@ -205,6 +207,64 @@ def ds_manpower(_rows, _):
     return rows, tiles, charts
 
 
+# Doctor / Hospital List: synthetic panel providers per city. Names are placeholders, not real clinics or hospitals.
+PROVIDER_CITIES = {"Jakarta HQ": ("Jakarta", "JKT"), "Surabaya Branch": ("Surabaya", "SBY"), "Medan Site": ("Medan", "MDN"),
+                   "Bandung Office": ("Bandung", "BDG"), "Remote Hub": ("Jakarta", "JKT")}
+PROVIDER_KINDS = [("Clinic", "General practice", "Outpatient"), ("Hospital", "General hospital", "Outpatient"),
+                  ("Dental clinic", "Dentistry", "Dental"), ("Optical store", "Eye test and glasses", "Optical")]
+
+
+@lru_cache(maxsize=1)
+def providers() -> list[dict]:
+    out = []
+    for city, code in sorted(set(PROVIDER_CITIES.values())):
+        for i, (ptype, specialty, cat) in enumerate(PROVIDER_KINDS):
+            for n in (1, 2):
+                pid = f"PRV-{code}-{i * 2 + n:02d}"
+                seed = zlib.crc32(pid.encode())
+                status = "Suspended" if seed % 13 == 0 else "Contract ending" if seed % 7 == 0 else "Active"
+                out.append({"provider_id": pid, "name": f"Panel {ptype.lower()} {code}-{i * 2 + n:02d}", "type": ptype, "specialty": specialty,
+                            "category": cat, "city": city, "network": "In network" if status != "Suspended" else "Out of network",
+                            "direct_billing": "Yes" if ptype in ("Clinic", "Hospital") and status == "Active" else "No",
+                            "contract_end": f"2026-{10 + seed % 3:02d}-{1 + seed % 28:02d}" if status == "Contract ending" else "–" if status == "Suspended" else "2027-12-31",
+                            "status": status})
+    return out
+
+
+@lru_cache(maxsize=1)
+def provider_claims() -> dict[str, dict]:
+    """Claims of 2026 placed with a provider in the claimant's city and of the claim's category (synthetic, stable per claim)."""
+    idx, out = emp_index(), {}
+    pool = defaultdict(list)
+    for p in providers():
+        pool[(p["city"], p["category"])].append(p["provider_id"])
+    for c in table("hr_claims"):
+        e = idx.get(c["employee_id"])
+        if not e or not c["claim_date"].startswith("2026"):
+            continue
+        city = PROVIDER_CITIES.get(e["location"], ("Jakarta", "JKT"))[0]
+        ids = pool[(city, c["category"])]
+        pid = ids[zlib.crc32(c["claim_id"].encode()) % len(ids)]
+        o = out.setdefault(pid, {"claims": 0, "amount": 0.0})
+        o["claims"] += 1
+        o["amount"] += c["amount"]
+    return out
+
+
+def ds_providers(_rows, _):
+    pc = provider_claims()
+    rows = [{**p, "claims_2026": pc.get(p["provider_id"], {}).get("claims", 0), "amount_2026": round(pc.get(p["provider_id"], {}).get("amount", 0.0), 2)} for p in providers()]
+    active = [r for r in rows if r["status"] != "Suspended"]
+    flagged = [r for r in rows if r["status"] != "Active"]
+    tiles = [tile("In network", f"{len(active)}", f"of {len(rows)} panel providers in {len({r['city'] for r in rows})} cities", "lime"),
+             tile("Direct billing", f"{sum(r['direct_billing'] == 'Yes' for r in rows)}", "clinics and hospitals that bill the company"),
+             tile("Need attention", f"{len(flagged)}", "contract ending or suspended", "warn" if flagged else ""),
+             tile("Claims in 2026", f"{sum(r['claims_2026'] for r in rows):,}", money(sum(r["amount_2026"] for r in rows)) + " claimed")]
+    charts = [{"type": "hbars", "title": "Claimed in 2026 by provider type (USD)", "items": by(rows, "type", "amount_2026")},
+              {"type": "hbars", "title": "Providers in network by city", "items": by(active, "city")}]
+    return sorted(rows, key=lambda r: (r["status"] == "Active", r["city"], r["provider_id"])), tiles, charts
+
+
 C = lambda key, label, num=False: {"key": key, "label": label, "num": num}
 PEOPLE = [C("employee_id", "ID"), C("full_name", "Name"), C("department", "Department")]
 DATASETS = {
@@ -221,6 +281,9 @@ DATASETS = {
     "manpower": (None, False, ds_manpower, [C("department", "Department"), C("approved", "Approved Q3", 1), C("actual", "Actual", 1), C("open_vacancies", "Open requisitions", 1),
                                            C("gap", "Gap", 1), C("approved_q4", "Approved Q4", 1), C("q4_change", "Q4 change", 1), C("budget_cost", "Budget / month (USD)", 1),
                                            C("actual_cost", "Actual / month (USD)", 1), C("cost_variance", "Variance (USD)", 1), C("status", "Status")]),
+    "providers": (None, False, ds_providers, [C("provider_id", "Provider"), C("name", "Name"), C("type", "Type"), C("specialty", "Service"), C("city", "City"),
+                                             C("network", "Network"), C("direct_billing", "Direct billing"), C("contract_end", "Contract until"),
+                                             C("claims_2026", "Claims 2026", 1), C("amount_2026", "Claimed 2026 (USD)", 1), C("status", "Status")]),
     "organization": (None, False, ds_organization, [C("group_name", "Group"), C("department", "Department"), C("headcount", "Headcount", 1), C("locations", "Locations", 1), C("avg_tenure", "Avg tenure (yrs)", 1), C("permanent_pct", "Permanent %", 1), C("open_vacancies", "Open vacancies", 1)]),
 }
 
@@ -245,7 +308,7 @@ def dataset(dataset: str, period: str | None = None, q: str | None = None, depar
         rows = [r for r in rows if r.get("status") == status]
     if q:
         ql = q.lower().strip()[:60]
-        rows = [r for r in rows if any(ql in str(r.get(k, "")).lower() for k in ("employee_id", "full_name", "job_title", "title", "vacancy_id", "department"))]
+        rows = [r for r in rows if any(ql in str(r.get(k, "")).lower() for k in ("employee_id", "full_name", "job_title", "title", "vacancy_id", "department", "provider_id", "name", "city", "type"))]
     start = (page - 1) * size
     return {"period": period, "periods": periods, "tiles": tiles, "charts": charts, "columns": cols, "statuses": statuses,
             "total": len(rows), "page": page, "size": size, "items": [{c["key"]: r.get(c["key"]) for c in cols} for r in rows[start:start + size]]}
