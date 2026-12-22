@@ -14,7 +14,7 @@
         <a class="btn btn--primary" href="/portfolio/human-resources-information-system/demo">Open the HR desk demo<span class="disc">{{ icon("arrow-right") }}</span></a>
         <a class="btn btn--secondary" href="/contact">Tell me what is late</a>
       </div>
-      <p class="hero-plain__note">{{ catalog.COUNTS.demos }} working demos, all on synthetic data.</p>
+      <p class="hero-plain__note">{{ catalog.COUNTS.demos }} working demos, all on sample data.</p>
     </div>
     <figure class="hero-plain__shot">
       <a href="/portfolio/human-resources-information-system/demo"><img src="{{ catalog.PROJECT_BY_SLUG['human-resources-information-system'].image }}" width="1440" height="900" alt="HR desk demo: request inbox with verification checks" fetchpriority="high"></a>
@@ -30,7 +30,7 @@
         {% for p in catalog.PROJECTS if p.demo %}<button type="button" aria-pressed="{{ 'true' if loop.first else 'false' }}" data-shot="{{ p.image }}" data-href="/portfolio/{{ p.slug }}/demo">{{ p.short }}</button>{% endfor %}
       </div></div>
     <div class="showcase showcase--plain">
-      <a class="frame" href="/portfolio/work-order-to-cash-reconciliation/demo" data-showcase-link><img data-showcase-img src="/static/img/screens/work-order-to-cash.png" width="1440" height="900" alt="Screenshot of a SQUBECK demo running with synthetic data"></a>
+      <a class="frame" href="/portfolio/work-order-to-cash-reconciliation/demo" data-showcase-link><img data-showcase-img src="/static/img/screens/work-order-to-cash.png" width="1440" height="900" alt="Screenshot of a SQUBECK demo running with sample data"></a>
     </div>
     <div class="showcase-meta"><span></span><a class="link-arrow" href="/portfolio">All completed work {{ icon("arrow-right") }}</a></div>
   </div>

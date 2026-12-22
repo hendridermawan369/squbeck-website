@@ -49,14 +49,38 @@
     header.addEventListener("focusout", (e) => { if (e.relatedTarget && !header.contains(e.relatedTarget)) close(); });
     const mt = SQB.$("[data-mobile-toggle]", header), mn = SQB.$("#mobile-nav");
     if (mt && mn) {
-      const setMobile = (open) => {
-        mt.setAttribute("aria-expanded", String(open)); mn.hidden = !open;
+      // The phone menu is a fixed panel under the header with a backdrop. Every way of leaving it (toggle, backdrop,
+      // a link, Escape, browser Back, a page restored from the back-forward cache, a wider screen) runs the same close,
+      // so the page can never stay locked behind a closed menu.
+      const root = document.documentElement, desktop = matchMedia("(min-width: 1081px)");
+      const scrim = document.createElement("div");
+      scrim.className = "menu-scrim"; scrim.hidden = true; scrim.setAttribute("data-menu-scrim", "");
+      header.after(scrim);
+      const outside = () => SQB.$$("body > :not(.site-header):not(.menu-scrim):not(script)");
+      const place = () => { const r = SQB.$("[data-nav]", header).getBoundingClientRect(); root.style.setProperty("--menu-top", Math.round(r.bottom + 8) + "px"); };
+      const isOpen = () => mt.getAttribute("aria-expanded") === "true";
+      const setMobile = (open, focusToggle) => {
+        open = Boolean(open) && !desktop.matches;
+        if (open) place();
+        mt.setAttribute("aria-expanded", String(open)); mn.hidden = !open; scrim.hidden = !open;
         SQB.$("[data-label]", mt).textContent = open ? "Close menu" : "Menu";
-        document.documentElement.classList.toggle("menu-open", open);
+        root.classList.toggle("menu-open", open);
+        outside().forEach((el) => { el.inert = open; });
+        if (!open) SQB.$$("details[open]", mn).forEach((d) => { d.open = false; });
+        if (!open && focusToggle) mt.focus();
       };
-      mt.addEventListener("click", () => setMobile(mt.getAttribute("aria-expanded") !== "true"));
-      document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !mn.hidden) { setMobile(false); mt.focus(); } });
-      matchMedia("(min-width: 1081px)").addEventListener("change", (e) => { if (e.matches) setMobile(false); });
+      SQB.closeMobileMenu = () => setMobile(false);
+      mt.addEventListener("click", () => setMobile(!isOpen()));
+      scrim.addEventListener("click", () => setMobile(false, true));
+      // a tap on a link closes first, so a Back from the next page never finds the menu open
+      mn.addEventListener("click", (e) => { if (e.target.closest("a[href]")) setMobile(false); });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape" && isOpen()) setMobile(false, true); });
+      desktop.addEventListener("change", (e) => { if (e.matches) setMobile(false); });
+      addEventListener("pageshow", () => setMobile(false));
+      addEventListener("pagehide", () => setMobile(false));
+      addEventListener("popstate", () => setMobile(false));
+      addEventListener("resize", () => { if (isOpen()) place(); }, { passive: true });
+      setMobile(false);
       // one open group at a time keeps the menu short on a phone
       SQB.$$("details", mn).forEach((d) => d.addEventListener("toggle", () => { if (d.open) SQB.$$("details", mn).forEach((x) => { if (x !== d) x.open = false; }); }));
     }

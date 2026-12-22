@@ -49,12 +49,12 @@
 {% if sample %}
 <section class="section section--tight" aria-labelledby="data"><div class="wrap split"><div class="section-head__num" aria-hidden="true"></div><div>
   <h2 id="data">Data model preview</h2>
-  <p class="muted">Entities from the synthetic workbook <span class="mono small">{{ sample.workbook }}</span>. Columns that look like personal, health, bank or government identifiers are hidden even though the values are invented.</p>
+  <p class="muted">Records from the example workbook <span class="mono small">{{ sample.workbook }}</span>. Columns that look like personal, health, bank or government identifiers are hidden even though the values are invented.</p>
   <div class="field"><label for="entity">Entity</label>
     <select id="entity" data-entity-select>{% for e in sample.entities %}<option value="{{ loop.index0 }}">{{ e.sheet }} ({{ "{:,}".format(e.rows) }} rows)</option>{% endfor %}</select></div>
   {% for e in sample.entities %}
   <div class="table-wrap" data-entity="{{ loop.index0 }}" {% if not loop.first %}hidden{% endif %}>
-    <table class="data"><caption class="sr-only">First rows of {{ e.sheet }}, synthetic</caption>
+    <table class="data"><caption class="sr-only">First rows of {{ e.sheet }}, example data</caption>
       <thead><tr>{% for col in e.preview_columns %}<th scope="col">{{ col }}</th>{% endfor %}</tr></thead>
       <tbody>{% for row in e.preview %}<tr>{% for v in row %}<td>{{ v }}</td>{% endfor %}</tr>{% endfor %}</tbody></table>
   </div>{% endfor %}

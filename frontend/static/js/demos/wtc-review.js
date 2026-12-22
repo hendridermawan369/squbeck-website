@@ -25,7 +25,7 @@
     $("[data-rv-title]").textContent = `${num(Math.max(0, d.counts.ready - dr))} jobs to invoice, ${num(Math.max(0, d.counts.exceptions - de))} payments to classify`;
     $("[data-rv-sums]").innerHTML = `<div><span>Accepted, not invoiced</span><strong>${money(d.backlog.ready_value, 0)}</strong></div><div><span>Differences to explain</span><strong>${money(d.backlog.exceptions_value, 0)}</strong></div><div><span>Your session</span><strong>${dr} draft${dr === 1 ? "" : "s"} · ${de} decision${de === 1 ? "" : "s"}</strong></div>`;
     $('[data-qn="ready"]').textContent = num(d.counts.ready); $('[data-qn="exceptions"]').textContent = num(d.counts.exceptions);
-    $("[data-rv-why]").textContent = `The data is synthetic. The fictional contractor was generated with a deliberate billing backlog: the median job has waited ${d.backlog.median_age_days} days since customer acceptance and ${d.backlog.over_90_days} jobs more than 90 days, so the queue has realistic work to clear and the ageing chart has a story. A pilot starts by measuring your own numbers on a sample of real jobs.`;
+    $("[data-rv-why]").textContent = `The data is invented. The fictional contractor was generated with a deliberate billing backlog: the median job has waited ${d.backlog.median_age_days} days since customer acceptance and ${d.backlog.over_90_days} jobs more than 90 days, so the queue has realistic work to clear and the ageing chart has a story. A pilot starts by measuring your own numbers on a sample of real jobs.`;
   }
 
   async function queue() {

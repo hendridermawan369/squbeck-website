@@ -12,11 +12,25 @@ from pathlib import Path
 STATUSES = {
     "Concept": "Scoped and documented. No working software yet.",
     "In Development": "Code exists but is not ready to demonstrate.",
-    "Functional Demo": "Runs on this website with synthetic data. Not deployed for a client.",
-    "Tested": "Functional demo plus a recorded acceptance test with a client or reviewer.",
+    "Functional Demo": "You can try it on this website with sample data. Not deployed for a client.",
+    "Tested": "An interactive demo plus a recorded acceptance test with a client or reviewer.",
     "Production Deployment": "Running for a client in production.",
 }
 STATUS_ORDER = list(STATUSES)
+# What a visitor reads on a badge. The stored status stays the same; only the wording on the page is plainer.
+STATUS_LABEL = {"Functional Demo": "Interactive demo", "Production Deployment": "In production", "In Development": "In development"}
+# Project types as a visitor reads them: a working demo, a planned-only entry and SQUBECK's own products stay distinct.
+TYPE_LABEL = {"Own Product": "SQUBECK product", "Independent Demo": "Interactive demo", "Client Work": "Client work"}
+
+
+def status_label(status: str) -> str:
+    return STATUS_LABEL.get(status, status)
+
+
+def type_label(project: dict) -> str:
+    if project.get("type") == "Independent Demo" and not project.get("demo"):
+        return "Independent project"
+    return TYPE_LABEL.get(project.get("type"), project.get("type"))
 
 DEMO_ENG = "/portfolio/work-order-to-cash-reconciliation/demo"
 DEMO_HR = "/portfolio/human-resources-information-system/demo"
@@ -61,7 +75,7 @@ BUSINESS_LINES = [
     },
     {
         "slug": "health-services-pharmacy", "icon": "health-services-pharmacy", "flow": ["Appointment", "Visit", "Bill", "Daily close", "Stock"], "name": "Health Services & Pharmacy", "scope": "Clinics and pharmacies (administrative scope)",
-        "status": "Concept", "status_note": "Synthetic sample data exists. No working module yet.",
+        "status": "Concept", "status_note": "Sample data exists. No working module yet.",
         "buyer": "Clinic administrators and pharmacy owners running scheduling, cashier close and stock in separate tools.",
         "handoff": "Daily cash close and pharmacy stock by batch and expiry are reconciled after hours, and branch variances surface late.",
         "pilot": "One clinic branch: scheduling, cashier daily close, and pharmacy stock by batch and expiry.",
@@ -73,7 +87,7 @@ BUSINESS_LINES = [
     },
     {
         "slug": "education", "icon": "education-line", "flow": ["Enrolment", "Fee invoice", "Installment", "Bank match", "Overdue"], "name": "Education", "scope": "Schools and course centres",
-        "status": "Concept", "status_note": "Synthetic sample data exists. No working module yet.",
+        "status": "Concept", "status_note": "Sample data exists. No working module yet.",
         "buyer": "School bursars and course-centre owners who track fees, installments and attendance in spreadsheets.",
         "handoff": "Fee invoices, installment plans and bank transfers are matched manually, so overdue balances per learner are unclear.",
         "pilot": "One campus, one term: registration, fee invoices, installments, payment matching and overdue list.",
@@ -580,7 +594,7 @@ PROJECTS = [
         "capabilities": [], "demo": True, "image": "/static/img/screens/work-order-to-cash.png",
         "problem": "A maintenance contractor finishes jobs on time but invoices days or weeks later, because completion photos and customer sign-off arrive by chat. When payments come in, customers deduct bank charges or withholding, and finance matches lines by hand.",
         "built": [
-            "Work order register with stage, evidence and acceptance status for 5,000 synthetic jobs.",
+            "Work order register with stage, evidence and acceptance status for 5,000 example jobs.",
             "Billable work queue that ages accepted work not yet invoiced and totals its value.",
             "Invoice-to-bank matching that proposes candidates for unreferenced receipts by customer, amount and date.",
             "Exception queue for short payments, partial payments and missing withholding evidence, with a reviewer decision.",
@@ -588,7 +602,7 @@ PROJECTS = [
             "Export of invoice drafts as an accounting-import CSV (labour and parts lines), limited to work that is ready to bill.",
             "Monthly management report: frozen snapshot, factual summary, approval, PDF, Excel and PowerPoint.",
         ],
-        "constraints": "Synthetic data only. Reviewer decisions are kept in your browser session and reset when you click Reset. No accounting system is connected; invoice export is shown as a file, not posted to a ledger. Withholding uses a 2% sample rate to illustrate evidence tracking, not a tax rule.",
+        "constraints": "Sample data only. Reviewer decisions are kept in your browser session and reset when you click Reset. No accounting system is connected; invoice export is shown as a file, not posted to a ledger. Withholding uses a 2% sample rate to illustrate evidence tracking, not a tax rule.",
         "role": "SQUBECK designed the data model, the matching rules, the interface and the tests.",
         "tech": ["FastAPI", "SQLite (read-only demo store)", "Chart.js", "Vanilla JavaScript", "pytest"],
         "outcome": "Not a client project, so there are no business results to report. The demo shows the measurements a first project would track: median days from completion to invoice, value of approved work not billed, and open payment exceptions.",
@@ -614,7 +628,7 @@ PROJECTS = [
             "Annual leave balances with carry-forward days at risk of expiry.",
             "Monthly HR report with approval and PDF, Excel and PowerPoint downloads.",
         ],
-        "constraints": "5,000 synthetic employees. Personal identifiers, birth dates, bank and medical fields from the source workbook are excluded from the demo. Payroll uses illustrative grade-based amounts in USD, not any country's statutory rules. "
+        "constraints": "5,000 example employees. Personal identifiers, birth dates, bank and medical fields from the source workbook are excluded from the demo. Payroll uses illustrative grade-based amounts in USD, not any country's statutory rules. "
                        "What you can try: submit a request as an employee, then return, verify, reject or approve it in the HR desk, switching between the "
                        "HR administrator and HR manager roles (a switch in the demo, not a sign-in). The server runs the checks and refuses a step the rules do not allow, "
                        "but the request, its status and the audit trail are kept only in your browser tab and are cleared by Reset or when the tab closes. "
@@ -665,13 +679,13 @@ PROJECTS.extend([
         "image": "/static/img/screens/distributor-ordering-portal.png",
         "problem": "FMCG distributors send orders by chat or spreadsheet. Sales admins re-key them, then find out later that quantities break case sizes, stock is short or the distributor is over its credit limit.",
         "built": [
-            "Catalogue of 320 synthetic products in three categories with search, category tabs, sorting and paging.",
+            "Catalogue of 320 example products in three categories with search, category tabs, sorting and paging.",
             "Account switcher for distributors with their own credit limit, region and delivery lead time.",
             "Cart with quantity steppers in multiples of the minimum order quantity.",
             "Server-side order check: case multiples, available stock, volume discount (1.5% from USD 2,000, 3% from USD 5,000) and credit limit including open orders.",
             "Slide-to-confirm order placement and an order history that combines placed orders with the distributor's past orders.",
         ],
-        "constraints": "Synthetic catalogue, prices and distributors. The cart and placed orders stay in your browser tab; nothing is shipped, invoiced or stored on the server. Discount thresholds are illustrative.",
+        "constraints": "Example catalogue, prices and distributors. The cart and placed orders stay in your browser tab; nothing is shipped, invoiced or stored on the server. Discount thresholds are illustrative.",
         "role": "SQUBECK designed the order rules, the interface and the tests.",
         "tech": ["FastAPI", "SQLite (read-only demo store)", "Vanilla JavaScript", "pytest"],
         "outcome": "Not a client project, so there are no business results to report. A first project would measure orders rejected before entry, re-keying time and credit-limit breaches caught before dispatch.",
@@ -685,12 +699,12 @@ PROJECTS.extend([
         "image": "/static/img/screens/training-and-events-hub.png",
         "problem": "HR and learning teams announce trainings and town halls by email, collect names in a spreadsheet, and count attendance on paper. Nobody knows how many seats are left or who actually came.",
         "built": [
-            "Calendar of 48 synthetic sessions (classroom, webinar, workshop, town hall, offsite) with live seat counts and fill bars.",
+            "Calendar of 48 example sessions (classroom, webinar, workshop, town hall, offsite) with live seat counts and fill bars.",
             "Registration with ticket codes, waitlist when a session is full, and cancellation with undo.",
             "Check-in desk that validates a ticket code, refuses waitlisted or already-used tickets, and lists attendees.",
             "Past sessions with registered versus checked-in counts and attendance rate by session type.",
         ],
-        "constraints": "Synthetic sessions. Registrations and check-ins stay in your browser tab; no emails are sent and no personal data is stored. QR scanning is represented by typing the ticket code.",
+        "constraints": "Example sessions. Registrations and check-ins stay in your browser tab; no emails are sent and no personal data is stored. QR scanning is represented by typing the ticket code.",
         "role": "SQUBECK designed the flow, the interface and the tests.",
         "tech": ["FastAPI", "SQLite (read-only demo store)", "D3.js", "Vanilla JavaScript", "pytest"],
         "outcome": "Not a client project, so there are no business results to report. A first project would measure no-show rate, seats filled per session and time spent compiling attendance.",
@@ -735,7 +749,7 @@ PROJECTS.extend([
             "Exception queue (missing punch, absence, late arrival, early leave, overtime without approval, unlinked device user) with corrections that are applied on recalculation and can be undone.",
             "Daily timecard per employee next to the raw punches it came from, and a payroll input file per employee.",
         ],
-        "constraints": "Synthetic punches for 180 employees from the HRIS demo over one two-week pay period. Corrections stay in your browser tab. Overtime multipliers and pay calculation are out of scope here; they run in the payroll demo.",
+        "constraints": "Example punches for 180 employees from the HRIS demo over one two-week pay period. Corrections stay in your browser tab. Overtime multipliers and pay calculation are out of scope here; they run in the payroll demo.",
         "role": "SQUBECK designed the rules engine, the interface and the tests.",
         "tech": ["FastAPI", "Python rules engine", "SQLite (read-only demo store)", "D3.js", "Vanilla JavaScript", "pytest"],
         "outcome": "Not a client project, so there are no business results to report. A first project would measure hours spent preparing attendance per pay period and unapproved overtime caught before payroll.",
@@ -749,13 +763,13 @@ PROJECTS.extend([
         "image": "/static/img/screens/school-fee-collection.png",
         "problem": "School bursars match bank transfers to students by hand. Families pay several months at once, pay part of a bill, or pay to an old account number, so nobody can say quickly who is in arrears and by how much.",
         "built": [
-            "1,600 synthetic students on two campuses from kindergarten to grade 12, with scholarship and sibling discounts.",
+            "1,600 example students on two campuses from kindergarten to grade 12, with scholarship and sibling discounts.",
             "Monthly tuition and one-off fees as invoices; each family pays to its own virtual account and payments settle the oldest open invoice first, with credit for advance payments.",
             "Unidentified payments (closed or mistyped account) ranked against students by guardian name and open balances; finance assigns them and can undo.",
             "Arrears list with reminder stage by days overdue, and reminder drafts in English and Bahasa Indonesia; the demo never sends messages.",
             "Student statement with every invoice, payment and balance.",
         ],
-        "constraints": "Synthetic students, guardians and payments; amounts in USD. No birth dates, contact details or grades. Assignments and the reminder log stay in your browser tab.",
+        "constraints": "Example students, guardians and payments; amounts in USD. No birth dates, contact details or grades. Assignments and the reminder log stay in your browser tab.",
         "role": "SQUBECK designed the allocation rules, the interface and the tests.",
         "tech": ["FastAPI", "SQLite (read-only demo store)", "D3.js", "Vanilla JavaScript", "pytest"],
         "outcome": "Not a client project, so there are no business results to report. A first project would measure hours to reconcile fee payments per month, unidentified payments and the share of families paying by the due date.",
@@ -775,7 +789,7 @@ PROJECTS.extend([
             "First-expiry-first-out pick list that skips expired, quarantined and short-dated lots and reports shortages.",
             "Reorder proposal from 30-day usage, vendor lead time, safety stock and open purchase orders, rounded to pack sizes.",
         ],
-        "constraints": "Administrative data only: no patient names, diagnoses, clinical notes or prescribing logic. Medicine names are generic examples; nothing here is clinical guidance. Synthetic data, read-only.",
+        "constraints": "Administrative data only: no patient names, diagnoses, clinical notes or prescribing logic. Medicine names are generic examples; nothing here is clinical guidance. Sample data, read-only.",
         "role": "SQUBECK designed the stock rules, the interface and the tests.",
         "tech": ["FastAPI", "SQLite (read-only demo store)", "D3.js", "Vanilla JavaScript", "pytest"],
         "outcome": "Not a client project, so there are no business results to report. A first project would measure rejected claim value, expired stock written off and stock-outs per month.",
@@ -795,7 +809,7 @@ PROJECTS.extend([
             "Budget vs actual per cost center and account, with overspends flagged and open commitments deducted from what is left.",
             "Month-end close checklist with owner, due workday, evidence reference and status.",
         ],
-        "constraints": "One synthetic company; balances, ledgers and budgets are generated. Bank names identify account types only. Read-only; scenario settings are not stored.",
+        "constraints": "One example company; balances, ledgers and budgets are generated. Bank names identify account types only. Read-only; scenario settings are not stored.",
         "role": "SQUBECK designed the forecast logic, the interface and the tests.",
         "tech": ["FastAPI", "SQLite (read-only demo store)", "D3.js", "Vanilla JavaScript", "pytest"],
         "outcome": "Not a client project, so there are no business results to report. A first project would measure time to produce the weekly cash forecast and its error against actual balances.",
@@ -840,10 +854,10 @@ for _s in SUITES:
 for _line in BUSINESS_LINES:
     if _line["slug"] == "education":
         _line.update(status=FD, demo="/portfolio/school-fee-collection/demo",
-                     status_note="Fee invoices, virtual-account payment allocation, unidentified payments and arrears reminders run in the school fee demo on synthetic data. Registration, attendance and grades are Concept; not yet validated with a school.")
+                     status_note="Fee invoices, virtual-account payment allocation, unidentified payments and arrears reminders run in the school fee demo on sample data. Registration, attendance and grades are Concept; not yet validated with a school.")
     if _line["slug"] == "health-services-pharmacy":
         _line.update(status=FD, demo="/portfolio/clinic-and-pharmacy-operations/demo",
-                     status_note="Insurer claim tracking, pharmacy expiry, first-expiry-first-out picking and reorder proposals run in the clinic and pharmacy demo on synthetic, administrative data. Patient registration, cashier close and anything clinical are out of scope; not yet validated with a clinic.")
+                     status_note="Insurer claim tracking, pharmacy expiry, first-expiry-first-out picking and reorder proposals run in the clinic and pharmacy demo on administrative sample data. Patient registration, cashier close and anything clinical are out of scope; not yet validated with a clinic.")
 
 # --------------------------------------------------------------------------- Phase 6 demos (additional applications; synthetic data, not validated with a buyer)
 def _p6(slug, short, title, subtitle, cats, suites, caps, problem, built, constraints, outcome, tech=None):
@@ -863,7 +877,7 @@ PROJECTS.extend([
          "Checks before approval: missing bank account (blocking, can be held), zero or negative net, loan installment too high, net pay change above a threshold versus August.",
          "Maker-checker approval: the server signs the exact register; any later change to policy, holds or inputs voids the approval.",
          "Release only after approval: bank transfer file that reconciles to the register, payslips as PDF, and a cost summary per department with the employer's share."],
-        "Synthetic pay data in USD. Every rate (overtime, social security, withholding table) is an illustrative default, not a statement of any country's law; a client's validated policy replaces it. Approvals stay in your browser tab.",
+        "Example pay data in USD. Every rate (overtime, social security, withholding table) is an illustrative default, not a statement of any country's law; a client's validated policy replaces it. Approvals stay in your browser tab.",
         "Not a client project, so there are no business results to report. A first project would measure payroll preparation time, corrections after payment and differences between register and bank file.",
         ["FastAPI", "Python payroll engine", "HMAC-signed approvals", "ReportLab", "SQLite (read-only demo store)", "D3.js", "pytest"]),
     _p6("field-service-sla-tracking", "Field service desk", "Field service desk with SLA clocks, escalation and dispatch",
@@ -875,7 +889,7 @@ PROJECTS.extend([
          "At-risk and breach states with escalation levels (team lead, service manager, account manager).",
          "Dispatch suggestions for new tickets by skill, home area and current workload; the coordinator assigns and can undo.",
          "September compliance by priority, contract tier and skill, with response and resolution hours against target."],
-        "Synthetic tickets, sites and technicians; 'now' is fixed at 30 September 2026, 15:00. Calendar settings and assignments stay in your browser tab.",
+        "Example tickets, sites and technicians; 'now' is fixed at 30 September 2026, 15:00. Calendar settings and assignments stay in your browser tab.",
         "Not a client project, so there are no business results to report. A first project would measure SLA compliance, breaches caught before they happen and time from call to dispatch."),
     _p6("multi-warehouse-inventory-planning", "Inventory planning", "Multi-warehouse inventory planning: ABC/XYZ, reorder points and transfers",
         "FIFO valuation and ageing, demand-based safety stock, transfers between warehouses before purchasing, cycle-count reconciliation",
@@ -886,7 +900,7 @@ PROJECTS.extend([
          "Safety stock, reorder point and maximum per SKU and DC from 26 weeks of demand, lead time, review period and service level.",
          "Transfers from DCs above their maximum to DCs below their reorder point, before any purchase is proposed.",
          "Stock ageing by receipt layer and cycle-count reconciliation with tolerance and investigation thresholds."],
-        "Synthetic stock ledger and costs. Planning settings are not stored; nothing is ordered, moved or adjusted.",
+        "Example stock ledger and costs. Planning settings are not stored; nothing is ordered, moved or adjusted.",
         "Not a client project, so there are no business results to report. A first project would measure stock-outs, stock value and write-offs of old stock."),
     _p6("sales-performance-and-pipeline", "Sales dashboard", "Sales performance, pipeline forecast and customer retention",
         "Target vs actual, rep leaderboard, product and regional trends, weighted forecast with stage probabilities, stale deals and at-risk customers",
@@ -897,7 +911,7 @@ PROJECTS.extend([
          "Product line and region trends, last six months against the six before.",
          "Quarter forecast from recurring revenue plus open opportunities weighted by stage probabilities that the manager can change; stale opportunities and lost value by reason.",
          "Retention: active, new, at-risk and lost customers by ordering pattern, with revenue at risk per rep."],
-        "Synthetic customers, orders, targets and opportunities for a facility-services company. Probabilities are not stored.",
+        "Example customers, orders, targets and opportunities for a facility-services company. Probabilities are not stored.",
         "Not a client project, so there are no business results to report. A first project would measure forecast accuracy and revenue recovered from at-risk customers."),
     _p6("vendor-document-intake-and-approval", "Vendor documents & approvals", "Vendor document intake, verification and approval with SLA",
         "File-name classification, human verification, completeness checklists, approvals on a business calendar and licence expiry",
@@ -908,7 +922,7 @@ PROJECTS.extend([
          "Human verification and rejection with undo; verified documents count towards completeness immediately.",
          "Completeness checklist per vendor (NIB, NPWP, deed, bank letter, code of conduct, plus ISO and K3 where required), including expired documents.",
          "Approval queue with business-hours SLA timers; incomplete packs cannot be approved. Expiry calendar for documents with a validity period."],
-        "Synthetic vendors and file names. Classification uses file names only (no OCR in this demo). Decisions stay in your browser tab.",
+        "Example vendors and file names. Classification uses file names only (no OCR in this demo). Decisions stay in your browser tab.",
         "Not a client project, so there are no business results to report. A first project would measure time from document receipt to vendor approval and payments blocked by expired documents."),
 ])
 GALLERIES_P6 = {
@@ -954,12 +968,12 @@ for _cap in CAPABILITIES:
     if _cap["slug"] == "timeops":
         _cap["status"] = FD
         _cap["status_note"] = ("Punch consolidation from different terminals, editable shift rules, night shifts, overtime approval, exceptions with corrections "
-                               "and a payroll input file run in the attendance and overtime demo on synthetic data. Live device connections and leave integration are Concept.")
+                               "and a payroll input file run in the attendance and overtime demo on sample data. Live device connections and leave integration are Concept.")
         _cap["demo"] = "/portfolio/attendance-and-overtime-engine/demo"
     if _cap["slug"] == "finsight":
         _cap["status"] = FD
         _cap["status_note"] = ("Cash position, a 13-week forecast with scenarios, receivables and payables aging, budget vs actual and the close checklist run in "
-                               "the cash and budget dashboard demo on one synthetic company. Ledger integration, driver-based planning and cost allocation are Concept.")
+                               "the cash and budget dashboard demo on one example company. Ledger integration, driver-based planning and cost allocation are Concept.")
         _cap["demo"] = "/portfolio/finance-cash-and-budget-insight/demo"
     if _cap["slug"] == "workforce360":
         _cap["status_note"] = ("Headcount at any reporting date, movement, turnover, leave balances, organization, recruitment funnel, the manpower plan "
@@ -967,14 +981,14 @@ for _cap in CAPABILITIES:
     if _cap["slug"] == "stockiq":
         _cap.update(status=FD, demo="/portfolio/multi-warehouse-inventory-planning/demo", status_note=(
             "FIFO valuation and ageing, ABC/XYZ, demand-based safety stock and reorder points, transfers between warehouses and count reconciliation "
-            "run in the inventory planning demo on synthetic data; the clinic demo adds FEFO picking. Posting adjustments and purchase orders to an ERP is Concept."))
+            "run in the inventory planning demo on sample data; the clinic demo adds FEFO picking. Posting adjustments and purchase orders to an ERP is Concept."))
     if _cap["slug"] == "payflow":
         _cap.update(status=FD, demo="/portfolio/payroll-calculation-and-approval/demo", status_note=(
             "Configurable components, proration, overtime from the attendance module, loans, checks, maker-checker approval with a signed register, bank file, payslips and "
             "cost summary run in the payroll demo with illustrative rates. Statutory tax and social-security tables, retro pay and year-end are Concept."))
     if _cap["slug"] == "salespulse":
         _cap.update(status=FD, demo="/portfolio/sales-performance-and-pipeline/demo", status_note=(
-            "Target vs actual, rep, product and regional performance, weighted pipeline forecast and retention run in the sales dashboard demo on synthetic data. "
+            "Target vs actual, rep, product and regional performance, weighted pipeline forecast and retention run in the sales dashboard demo on sample data. "
             "CRM integration and commission calculation are Concept."))
     if _cap["slug"] == "docuflow":
         _cap.update(status=FD, demo="/portfolio/vendor-document-intake-and-approval/demo", status_note=(
@@ -1000,7 +1014,7 @@ PROJECTS.extend([
          "with inventory at standard cost and purchase price variance.",
          "Trial balance, profit and loss and balance sheet; control accounts reconciled to the payables, receivables, received-not-invoiced and stock subledgers.",
          "Payment proposal with the approvers each payment needs, holding back suppliers whose bank details changed; a period close that signs the exact state that passed its checks."],
-        "Synthetic books of a fictitious distributor for September 2026, amounts in USD; VAT at 11% is for illustration. Decisions and the close stay in your browser tab.",
+        "Example books of an invented distributor for September 2026, amounts in USD; VAT at 11% is for illustration. Decisions and the close stay in your browser tab.",
         "Not a client project, so there are no business results to report. A first project would measure days to close, invoices posted without a check and unreconciled differences at month end.",
         ["FastAPI", "Python posting engine", "HMAC-signed close", "SQLite (read-only demo store)", "D3.js", "pytest"]),
     _p6("dashboard-report-and-workflow-builder", "Report & dashboard builder", "Dashboard, report and workflow builder",
@@ -1014,7 +1028,7 @@ PROJECTS.extend([
          "tested on real sample records before use, with a warning when a record would pass without any approval.",
          "Rules-based dashboard summaries in plain English, built only from the widget figures.",
          "Definitions are JSON: they can be exported, imported, saved per organization in the Client Portal and read by an approved AI client over MCP."],
-        "Synthetic data from the other demos. Queries run over whitelisted sources and fields only; a definition cannot reach any other table. Definitions stay in your browser tab.",
+        "Sample data from the other demos. Queries run over whitelisted sources and fields only; a definition cannot reach any other table. Definitions stay in your browser tab.",
         "Not a client project, so there are no business results to report. A first project would measure how many report and approval changes users make without a developer.",
         ["FastAPI", "Python query engine (no SQL from users)", "openpyxl", "D3.js", "Vanilla JavaScript", "pytest"]),
 ])
@@ -1032,7 +1046,7 @@ PROJECTS.append({
               "Tenant export with checksum and signature, and restore into a new inactive workspace; health page for database, email, scheduled jobs, errors and backups.",
               "MCP endpoint: workspace owners issue keys; an approved AI client can read dashboards, reports, tickets and the subscription, and only draft a ticket for a person to submit."],
     "constraints": "Runs in this deployment's private admin area and for invited workspaces only, so there is no public live demo; the screenshots show a test "
-                   "workspace with synthetic data. Plans carry no prices: prices are agreed per contract. Data views use the synthetic demo sources until a first project connects a client's systems.",
+                   "workspace with sample data. Plans carry no prices: prices are agreed per contract. Data views use the sample demo sources until a first project connects a client's systems.",
     "role": "SQUBECK designed the platform, the security model and the tests.",
     "tech": ["FastAPI", "SQLAlchemy + Alembic", "PostgreSQL", "Signed sessions + CSRF", "Tenant guard", "Model Context Protocol (JSON-RPC)", "pytest", "Playwright"],
     "outcome": "No client workspace exists yet. The platform is tested end to end on SQLite and PostgreSQL; it has not run a paying customer.",
@@ -1173,7 +1187,8 @@ def suite_status(suite: dict) -> dict:
     mods = suite_modules(suite)
     demo = [x for x in mods if x["status"] == FD]
     return {"label": FD if demo else "Concept", "demo_modules": len(demo), "total_modules": len(mods),
-            "text": f"{len(demo)} of {len(mods)} modules in a functional demo" if demo else f"Concept · {len(mods)} modules scoped"}
+            "text": (f"All {len(mods)} modules can be tried" if len(demo) == len(mods) else f"{len(demo)} of {len(mods)} modules can be tried")
+            if demo else f"{len(mods)} modules planned, none built yet"}
 
 
 def module_catalog() -> list[dict]:

@@ -61,3 +61,46 @@ jobs:
           python -m uvicorn backend.main:app --port 8000 &
           for i in $(seq 1 30); do curl -fs http://127.0.0.1:8000/healthz && exit 0; sleep 1; done
           exit 1
+
+  browser:
+    name: phone menus (Chromium, interactive)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      APP_ENV: development
+      SECRET_KEY: ci-only-not-a-real-secret-0123456789abcdefghijklmnop
+      VERCEL: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python -m playwright install --with-deps chromium
+      - name: Tap, swipe, Back and Escape tests at 360, 390, 412, 768 and 1440 px
+        env:
+          REQUIRE_BROWSER: "1"
+        run: python -m pytest tests/browser -v -rA
+      - name: Before and after phone pictures (main and this commit)
+        if: always()
+        run: |
+          start() {  # dir port
+            (cd "$1" && DATABASE_URL="sqlite:///$RUNNER_TEMP/$2.db" python -c "from backend.database import Base, engine; Base.metadata.create_all(engine)" \
+              && DATABASE_URL="sqlite:///$RUNNER_TEMP/$2.db" python -m uvicorn backend.main:app --port "$2" --log-level warning &)
+            for i in $(seq 1 40); do curl -fs "http://127.0.0.1:$2/healthz" >/dev/null && return 0; sleep 1; done; return 1
+          }
+          git worktree add "$RUNNER_TEMP/base" origin/main
+          start "$RUNNER_TEMP/base" 8001
+          start "$GITHUB_WORKSPACE" 8000
+          python tests/browser/mobile_shots.py http://127.0.0.1:8001 "$RUNNER_TEMP/shots/before"
+          python tests/browser/mobile_shots.py http://127.0.0.1:8000 "$RUNNER_TEMP/shots/after"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phone-pictures
+          path: ${{ runner.temp }}/shots
+          retention-days: 14

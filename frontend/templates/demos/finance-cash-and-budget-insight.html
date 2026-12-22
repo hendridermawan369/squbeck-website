@@ -24,5 +24,5 @@
 {{ ds_view("budget", "/api/v1/demos/finsight", "Budget vs actual", "Year-to-date spend per cost center and account. Lines more than 5% over budget are flagged; committed purchase orders reduce what is left.") }}
 {{ ds_view("close", "/api/v1/demos/finsight", "Month-end close", "September 2026 close checklist with owners, due workday and evidence references.") }}
 {% endblock %}
-{% block footnote %}Synthetic company, bank balances and ledgers. Bank names identify account types only; account numbers are masked placeholders.{% endblock %}
+{% block footnote %}The company, bank balances and ledgers are invented. Bank names only show the account type, and account numbers are masked.{% endblock %}
 {% block scripts %}<script src="/static/vendor/d3.min.js" defer></script><script src="/static/js/charts.js?v={{ asset_v }}" defer></script><script src="/static/js/app.js?v={{ asset_v }}" defer></script><script src="/static/js/demos/common.js?v={{ asset_v }}" defer></script><script src="/static/js/demos/datasets.js?v={{ asset_v }}" defer></script><script src="/static/js/demos/finsight.js?v={{ asset_v }}" defer></script>{% endblock %}

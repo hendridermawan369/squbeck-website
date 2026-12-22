@@ -68,7 +68,7 @@
     <div class="mega__inner">
       <div class="mega__col">
         <h3>Business lines</h3>
-        <ul class="mega__lines">{% for b in catalog.BUSINESS_LINES %}<li><a href="/solutions/lines/{{ b.slug }}"><span class="mega__name">{{ b.name }}</span><span class="mega__scope">{{ b.scope }}</span><span class="mega__status">{{ b.status }}</span></a></li>{% endfor %}</ul>
+        <ul class="mega__lines">{% for b in catalog.BUSINESS_LINES %}<li><a href="/solutions/lines/{{ b.slug }}"><span class="mega__name">{{ b.name }}</span><span class="mega__scope">{{ b.scope }}</span><span class="mega__status">{{ status_label(b.status) }}</span></a></li>{% endfor %}</ul>
       </div>
       <div class="mega__col">
         <h3>{{ catalog.SUITES | length }} business suites</h3>
@@ -151,7 +151,7 @@
       <div><h2>Start</h2><ul>
         <li><a href="/contact">Contact</a></li><li><a href="/solution-builder">Describe your project</a></li><li><a href="/privacy">Privacy Policy</a></li><li><a href="/terms">Terms of Use</a></li></ul></div>
     </div>
-    <div class="footer-base"><span>© {{ year }} SQUBECK. All demo data on this site is synthetic.</span><a href="#main">Back to top</a></div>
+    <div class="footer-base"><span>© {{ year }} SQUBECK. Demos on this site use sample data, not client records.</span><a href="#main">Back to top</a></div>
   </div>
 </footer>
 {% endblock %}

@@ -82,8 +82,9 @@ html[data-theme="dark"] .footer-base { border-top-color: var(--border); }
 html[data-theme="dark"] .eyebrow { border-color: rgba(198, 241, 101, .2); }
 html[data-theme="dark"] .icon-tile, html[data-theme="dark"] .ev__date { box-shadow: inset 0 0 0 1px rgba(198, 241, 101, .18); }
 html[data-theme="dark"] .status { background: var(--paper-2); }
-html[data-theme="dark"] .status--functional-demo { background: var(--lime-soft); color: var(--forest-2); box-shadow: inset 0 0 0 1px rgba(198, 241, 101, .22); }
-html[data-theme="dark"] .status--concept { background: #1B2620; }
+html[data-theme="dark"] .status--functional-demo { background: #C6F165; color: #0B1310; box-shadow: none; }
+html[data-theme="dark"] .status--functional-demo::before { background: #0B1310; }
+html[data-theme="dark"] .status--concept { background: transparent; color: var(--text-2); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22); }
 html[data-theme="dark"] .status--tested { background: rgba(143, 180, 246, .13); }
 html[data-theme="dark"] .status--production-deployment { background: rgba(111, 203, 140, .13); }
 html[data-theme="dark"] .status--in-development { background: rgba(233, 167, 94, .13); }
