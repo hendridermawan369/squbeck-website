@@ -59,7 +59,7 @@ def test_phone_order_from_usual_products_to_confirmation(browser, base_url, size
         # the next step can be tapped at once: no toast is left on screen, and nothing sits over the confirmation's buttons
         assert page.locator(".toasts .toast").count() == 0, "a toast is still on screen after the order is placed"
         # a phone's sticky header and store bar cover the top of the screen, so bring the buttons to the middle
-        js(page, "document.querySelector('[data-show-orders]').scrollIntoView({ block: 'center' })")
+        js(page, "document.querySelector('[data-show-orders]').scrollIntoView({ block: 'center', behavior: 'instant' })")
         page.wait_for_timeout(100)
         for sel in ("[data-show-orders]", "[data-back-shop]"):
             on_top = js(page, f"""(() => {{ const r = document.querySelector({sel!r}).getBoundingClientRect();
