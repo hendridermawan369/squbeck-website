@@ -314,7 +314,7 @@ def test_demo_shows_one_plain_sample_data_note(browser, base_url, size):
         first = page.locator("#app-content .view:not([hidden])").first.bounding_box()
         assert first["y"] - (note["y"] + note["height"]) <= 40, "the demo does not start right under the note"
         # the named disclosure opens with a tap and shows every limit
-        tap(page, "[data-demo-limits] summary")
+        (tap(page, "[data-demo-limits] summary") if size[0] < 700 else page.click("[data-demo-limits] summary"))
         assert js(page, "document.querySelector('[data-demo-limits]').open") is True
         opened = page.locator("[data-demo-notice]").inner_text()
         for phrase in ("example records, not real people", "The role switch is part of the demo, not a sign-in",
