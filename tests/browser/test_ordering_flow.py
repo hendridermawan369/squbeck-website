@@ -2,7 +2,7 @@
 use the bottom cart bar, pass the server checks and place the order. Skipped without Chromium, like test_mobile_menus.py."""
 import pytest
 
-from test_mobile_menus import base_url, browser, js, no_side_scroll, open_page, tap  # noqa: F401  (fixtures)
+from test_mobile_menus import js, no_side_scroll, open_page, tap
 
 DEMO = "/portfolio/distributor-ordering-portal/demo"
 
