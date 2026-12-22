@@ -56,6 +56,11 @@ def tap(page, selector):
         loc.scroll_into_view_if_needed()
         page.wait_for_timeout(150)
         box = loc.bounding_box()
+    if not loc.evaluate("""el => { const r = el.getBoundingClientRect(); const t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+            return !!t && (t === el || el.contains(t)); }"""):  # under a fixed bar: scroll it to the middle, as a person would
+        loc.evaluate("el => el.scrollIntoView({ block: 'center' })")
+        page.wait_for_timeout(150)
+        box = loc.bounding_box()
     page.touchscreen.tap(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
     page.wait_for_timeout(120)
 
