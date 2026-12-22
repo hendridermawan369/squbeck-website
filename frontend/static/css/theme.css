@@ -270,8 +270,14 @@ table.data td { font-size: .84rem; }
 /* the one sample-data note of a demo */
 .demo-notice { display: block; padding: 10px 14px; border-radius: 14px; background: var(--white); border: 1px solid var(--border);
   font-size: .84rem; line-height: 1.45; color: var(--text-2); }
-.demo-notice p { margin: 0; }
+.demo-notice p { margin: 8px 0 2px; }
 .demo-notice strong { color: var(--ink); }
+.demo-notice summary { cursor: pointer; list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-height: 28px; }
+.demo-notice summary::-webkit-details-marker { display: none; }
+.demo-notice__toggle { color: var(--forest-2); text-decoration: underline; text-underline-offset: 3px; }
+.demo-notice__toggle::after { content: " +"; text-decoration: none; display: inline-block; margin-left: 2px; }
+.demo-notice details[open] .demo-notice__toggle::after { content: " \2212"; }
+.demo-notice summary:focus-visible { outline: 2px solid var(--forest-2); outline-offset: 3px; border-radius: 6px; }
 .app-scrim { display: none; }
 @media (max-width: 960px) {
   .app-frame { grid-template-columns: minmax(0, 1fr); }
@@ -282,7 +288,8 @@ table.data td { font-size: .84rem; }
   .sidebar__close { display: inline-grid; width: 40px; height: 40px; }
   .app-scrim { display: block; position: fixed; inset: 0; z-index: 70; background: rgba(15, 30, 23, .38); animation: fade-in .2s var(--ease) both; }
   .app-scrim[hidden] { display: none; }
-  html.app-nav-open { overflow: hidden; scrollbar-gutter: stable; }
+  html { scrollbar-gutter: stable; }  /* the same gutter before and after the drawer opens, so the page width stays put */
+  html.app-nav-open { overflow: hidden; }
   .app-toggle { display: inline-grid; }
   .topbar { padding: 8px 12px; }
   .topbar .hide-sm { display: none; }

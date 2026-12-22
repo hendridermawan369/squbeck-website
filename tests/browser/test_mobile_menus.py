@@ -115,7 +115,7 @@ def test_phone_menu_opens_scrolls_and_always_lets_go(browser, base_url, size):
         page.wait_for_timeout(150)
         y0, main_top = js(page, "scrollY"), js(page, "document.querySelector('#main').getBoundingClientRect().top")
         main_width = js(page, "document.querySelector('#main').getBoundingClientRect().width")
-        scrollbar = js(page, "innerWidth - document.documentElement.clientWidth")  # 0 on phones and in headless Chromium
+        gutter = js(page, "getComputedStyle(document.documentElement).scrollbarGutter")
 
         # open: panel under the header, inside the screen, nothing behind it moves
         tap(page, toggle)
@@ -123,8 +123,8 @@ def test_phone_menu_opens_scrolls_and_always_lets_go(browser, base_url, size):
         assert s["open"] and s["visible"] and s["locked"] and s["scrim"] and s["inert"], s
         assert js(page, "scrollY") == y0
         assert js(page, "document.querySelector('#main').getBoundingClientRect().top") == main_top, "opening the menu moved the page"
-        if scrollbar:  # only a browser whose scrollbar takes space can shift the page when the scrollbar hides
-            assert js(page, "document.querySelector('#main').getBoundingClientRect().width") == main_width, "opening the menu changed the page width"
+        assert js(page, "document.querySelector('#main').getBoundingClientRect().width") == main_width, "opening the menu changed the page width"
+        assert js(page, "getComputedStyle(document.documentElement).scrollbarGutter") == gutter, "opening the menu changed the scrollbar gutter"
         nav, panel = page.locator("[data-nav]").bounding_box(), page.locator("#mobile-nav").bounding_box()
         assert panel["y"] >= nav["y"] + nav["height"], "menu overlaps the sticky header"
         assert panel["x"] >= 0 and panel["x"] + panel["width"] <= w and panel["y"] + panel["height"] <= h, f"menu clipped: {panel}"
@@ -240,7 +240,11 @@ def test_demo_drawer_reaches_every_item_and_lets_go(browser, base_url, size):
     try:
         page.wait_for_selector("[data-app-toggle]", state="visible")
         no_side_scroll(page)
+        content_width = js(page, "document.querySelector('#app-content').getBoundingClientRect().width")
+        gutter = js(page, "getComputedStyle(document.documentElement).scrollbarGutter")
         open_drawer(page)
+        assert js(page, "document.querySelector('#app-content').getBoundingClientRect().width") == content_width, "opening the drawer changed the page width"
+        assert js(page, "getComputedStyle(document.documentElement).scrollbarGutter") == gutter, "opening the drawer changed the scrollbar gutter"
         side = page.locator(".sidebar").bounding_box()
         assert side["x"] >= -1 and side["x"] + side["width"] <= w and side["height"] <= h + 1, f"drawer does not fit: {side}"
         card = page.locator(".sidebar__user").bounding_box()
@@ -302,9 +306,23 @@ def test_demo_shows_one_plain_sample_data_note(browser, base_url, size):
         text = page.locator("body").inner_text()
         assert text.count("Demo with sample data") == 1
         assert "synthetic" not in text.lower()
-        assert "example records, not real people" in text
+        # closed by default: one short line, so the work queue starts near the top of a phone screen
         note = page.locator("[data-demo-notice]").bounding_box()
         assert note["x"] >= 0 and note["x"] + note["width"] <= size[0], f"note is clipped: {note}"
+        assert note["height"] <= 76, f"the closed note is too tall: {note['height']}px"
+        assert not page.is_visible("text=example records, not real people")
+        first = page.locator("#app-content .view:not([hidden])").first.bounding_box()
+        assert first["y"] - (note["y"] + note["height"]) <= 40, "the demo does not start right under the note"
+        # the named disclosure opens with a tap and shows every limit
+        tap(page, "[data-demo-limits] summary")
+        assert js(page, "document.querySelector('[data-demo-limits]').open") is True
+        opened = page.locator("[data-demo-notice]").inner_text()
+        for phrase in ("example records, not real people", "The role switch is part of the demo, not a sign-in",
+                       "Requests and decisions stay in this browser tab until Reset", "kept for this browser for up to 24 hours",
+                       "never change"):
+            assert phrase in opened, phrase
+        box = page.locator("[data-demo-notice]").bounding_box()
+        assert box["x"] + box["width"] <= size[0], f"open note is clipped: {box}"
         assert not page.errors, page.errors
     finally:
         ctx.close()

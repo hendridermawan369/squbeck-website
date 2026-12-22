@@ -50,7 +50,10 @@
     <main class="app-content" id="app-content" tabindex="-1">
       <noscript><div class="alert alert--error">This demo needs JavaScript. The <a href="/portfolio/{{ project.slug }}">case study</a> describes it without.</div></noscript>
       <aside class="demo-notice" aria-label="About this demo" data-demo-notice>
-        <p><strong>Demo with sample data.</strong> {% block footnote %}{% endblock %}</p>
+        <details class="demo-notice__more" data-demo-limits>
+          <summary><strong>Demo with sample data.</strong> <span class="demo-notice__toggle">What this demo keeps and changes</span></summary>
+          <p>{% block footnote %}{% endblock %}</p>
+        </details>
       </aside>
       {% block views %}{% endblock %}
       <p class="demo-foot"><a href="/portfolio/{{ project.slug }}">Read how it was built</a> · <a href="/portfolio">Back to Portfolio</a> · <button class="linklike show-sm" type="button" data-reset-proxy>Reset demo</button></p>
