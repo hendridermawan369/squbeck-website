@@ -73,7 +73,7 @@ Employee records, organization, time, leave, claims, payroll inputs, performance
 | Claims & Loans | Claim Form | Functional Demo | /portfolio/human-resources-information-system/demo#desk | Medical and other claims with receipts. |
 | Claims & Loans | Reimbursement Balance & Request | Functional Demo | /portfolio/human-resources-information-system/demo#desk | Limits per plan and position. |
 | Claims & Loans | Doctor / Hospital List | Concept | – | Provider reference list. |
-| Claims & Loans | Loan Request & Verification | Functional Demo | /portfolio/human-resources-information-system/demo#desk | Limits per loan type, affordability against last pay and the installment schedule that feeds payroll deductions. |
+| Claims & Loans | Loan Request & Verification | Functional Demo | /portfolio/human-resources-information-system/demo#desk | Limits per loan type, affordability against last pay and a proposed installment schedule for payroll deductions. |
 | Claims & Loans | Loan Upload & Report | Concept | – | Spreadsheet import of approved loans and the outstanding-balance report. |
 | Compensation & Benefits | Compensation & Benefits | Functional Demo | /portfolio/payroll-calculation-and-approval/demo#register | Components, eligibility and payroll handoff (see the payroll demo). |
 | Performance | Performance Plan, Planning & Evaluation | Concept | – | Goals, reviews and calibration. |

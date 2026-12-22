@@ -79,7 +79,7 @@
         : x.kind === "change" ? `${x.field} updated on the employee record from today; the old value stays in its history.`
         : x.kind === "duty" ? (x.stage === "Request" ? "Travel order issued; the advance goes to the next payroll run." : x.stage === "Declaration" ? "Trip settled against the advance in the next payroll." : "Trip cancelled; the advance is recovered in the next payroll.")
         : x.kind === "reimb" ? "Paid with the next payroll and taken off the employee's yearly balance."
-        : x.kind === "loan" ? `Paid out with the next payroll; ${usd(x.schedule.installment)} is deducted each month from ${x.schedule.first_period} to ${x.schedule.last_period}.`
+        : x.kind === "loan" ? `Approved in this demo only. The proposed schedule is ${usd(x.schedule.installment)} a month from ${x.schedule.first_period} to ${x.schedule.last_period}; payroll and the loan register here do not change.`
         : "Queued for reimbursement with payroll.") : "The employee sees the reason in the portal.";
       actions = `<div class="handoff handoff--done"><p><strong>${esc(s)}.</strong> ${outcome}</p></div>`;
     }
@@ -89,7 +89,7 @@
       <div class="req__what"><span class="inbox__kind k-${x.kind}">${KIND[x.kind]}</span><div><strong>${esc(x.type)}</strong><p>${esc(x.summary)}</p>
         <small>${esc(x.id)} · submitted ${date(x.submitted)} · ${esc(x.origin)}</small></div></div>
       ${x.balance ? `<div class="req__bal"><p><strong>${esc(x.plan)}</strong> · balance this year</p><table><thead><tr><th scope="col">Benefit</th><th scope="col">Limit</th><th scope="col">Used</th><th scope="col">Left</th></tr></thead><tbody>${x.balance.map((b) => `<tr class="${b.type === x.benefit ? "is-this" : ""}"><th scope="row">${esc(b.type)}</th>${b.covered ? `<td>${usd(b.limit)}</td><td>${usd(b.used)}</td><td>${usd(b.left)}</td>` : '<td colspan="3">Not in this plan</td>'}</tr>`).join("")}</tbody></table></div>` : ""}
-      ${x.schedule ? `<div class="req__bal"><p><strong>Repayment</strong> · ${x.schedule.months} installment(s) from ${esc(x.schedule.first_period)} to ${esc(x.schedule.last_period)}</p><table><thead><tr><th scope="col">Loan</th><th scope="col">Monthly</th><th scope="col">Outstanding</th></tr></thead><tbody><tr class="is-this"><th scope="row">This request · ${esc(x.loan_type)}</th><td>${usd(x.schedule.installment)}</td><td>${usd(x.principal)}</td></tr>${x.current_loans.map((l) => `<tr><th scope="row">${esc(l.loan_id)} · ${esc(l.type)}</th><td>${usd(l.monthly)}</td><td>${usd(l.outstanding)}</td></tr>`).join("")}</tbody></table></div>` : ""}
+      ${x.schedule ? `<div class="req__bal"><p><strong>Proposed repayment</strong> · ${x.schedule.months} installment(s) from ${esc(x.schedule.first_period)} to ${esc(x.schedule.last_period)}</p><table><thead><tr><th scope="col">Loan</th><th scope="col">Monthly</th><th scope="col">Outstanding</th></tr></thead><tbody><tr class="is-this"><th scope="row">This request · ${esc(x.loan_type)}</th><td>${usd(x.schedule.installment)}</td><td>${usd(x.principal)}</td></tr>${x.current_loans.map((l) => `<tr><th scope="row">${esc(l.loan_id)} · ${esc(l.type)}</th><td>${usd(l.monthly)}</td><td>${usd(l.outstanding)}</td></tr>`).join("")}</tbody></table></div>` : ""}
       <ol class="req__steps" aria-label="Status">${steps.map((k) => `<li class="${reached(k) ? "on" : ""} ${k === s ? "now" : ""}">${esc(k)}</li>`).join("")}</ol>
       <h3>Checks</h3>
       <ul class="checks">${x.checks.map((c) => `<li class="c-${c.result}"><span class="checks__i" aria-hidden="true">${ICON[c.result]}</span><div><strong>${esc(c.label)}</strong><span class="sr-only"> (${c.result})</span><p>${esc(c.detail)}</p></div></li>`).join("")}</ul>
@@ -105,7 +105,8 @@
     const err = $("[data-act-err]"); err.innerHTML = "";
     try {
       const d = await api(`${API}/requests/${encodeURIComponent(x.id)}/action`, { method: "POST", body: JSON.stringify({
-        action, state: rec.state, actor_role: st.role, verified_by_role: rec.verified_by_role || null, note: $("[data-note]")?.value || "", blocking: x.blocking }) });
+        action, state: rec.state, actor_role: st.role, verified_by_role: rec.verified_by_role || null, note: $("[data-note]")?.value || "", blocking: x.blocking,
+        ...(x.request ? { request: x.request } : {}) }) });
       const before = JSON.parse(JSON.stringify(rec));
       save(x.id, { state: d.state, verified_by_role: action === "verify" ? st.role : rec.verified_by_role, events: [...rec.events, d.event] });
       SQB.toast({ title: d.event.action, body: `${x.full_name} · ${x.type}`, undo: () => { save(x.id, before); render(); } });
@@ -163,6 +164,8 @@
     dlg.showModal();
   });
   $("[data-nr-close]").addEventListener("click", () => dlg.close());
+  const LOAN_MAX = { "Employee advance": 5000, Transport: 3000, "Housing support": 6000 };
+  $("#nr-lty")?.addEventListener("change", (e) => { $("#nr-lamt").max = LOAN_MAX[e.target.value]; });
   $("[data-nr-kind]").addEventListener("change", (e) => $$("[data-nr-for]").forEach((x) => (x.hidden = x.dataset.nrFor !== e.target.value)));
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -172,12 +175,12 @@
     if (f.kind === "overtime") Object.assign(body, { hours: Number(f.hours), day_type: f.day_type });
     if (f.kind === "claim") Object.assign(body, { category: f.category, amount: Number(f.amount) });
     if (f.kind === "change") Object.assign(body, { field: f.field });
-    if (f.kind === "loan") Object.assign(body, { loan_type: f.loan_type, amount: Number(f.loan_amount), months: Number(f.loan_months) });
+    if (f.kind === "loan") Object.assign(body, { loan_type: f.loan_type, principal: Number(f.loan_amount), months: Number(f.loan_months) });
     if (f.kind === "reimb") Object.assign(body, { benefit: f.benefit, amount: Number(f.reimb_amount) });
     if (f.kind === "duty") Object.assign(body, { destination: f.destination, days: Number(f.duty_days), ...(f.advance ? { advance: Number(f.advance) } : {}) });
     try {
       const x = await api(`${API}/requests`, { method: "POST", body: JSON.stringify(body) });
-      x.id = `${x.id}-${Date.now().toString(36).slice(-4).toUpperCase()}`;
+      x.id = `${x.id}-${Date.now().toString(36).slice(-4).toUpperCase()}`; x.request = body;
       S.set("custom", [x, ...custom()]);
       dlg.close(); st.sel = x.id; st.kind = ""; $$("[data-inbox-filter] button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.k === "")));
       render();

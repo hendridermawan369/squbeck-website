@@ -673,6 +673,27 @@ STATES = ("Submitted", "Verified", "Approved", "Rejected", "Returned to employee
 TRANSITIONS = {"verify": ("Submitted",), "approve": ("Verified",), "reject": ("Verified",), "return": ("Submitted", "Verified")}
 
 
+class NewRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    employee_id: str = Field(max_length=12)
+    kind: Literal["leave", "overtime", "claim", "change", "duty", "reimb", "loan"]
+    leave_type: Literal["Annual leave", "Sick leave", "Marriage leave", "Bereavement leave"] = "Annual leave"
+    start_date: date | None = None
+    days: int = Field(1, ge=1, le=30)
+    hours: float = Field(2, gt=0, le=16)
+    day_type: Literal["Workday", "Rest day", "Public holiday"] = "Workday"
+    category: Literal["Outpatient", "Dental", "Optical"] = "Outpatient"
+    amount: float = Field(25, gt=0, le=5000)
+    principal: float = Field(400, gt=0, le=6000)       # loans: the policy for the chosen type sets the real limit (check N2)
+    document: bool = True
+    destination: Literal["Surabaya plant", "Medan site", "Balikpapan site", "Semarang branch", "Makassar office", "Jakarta HQ"] = "Surabaya plant"
+    advance: float | None = Field(None, ge=0, le=5000)
+    benefit: Literal["Phone & internet", "Fitness", "Professional course", "Work equipment"] = "Phone & internet"
+    loan_type: Literal["Employee advance", "Transport", "Housing support"] = "Employee advance"
+    months: int = Field(1, ge=1, le=60)
+    field: Literal["Home address", "Mobile phone", "Emergency contact", "Marital status", "Dependants", "Education level", "Job title", "Department"] = "Home address"
+
+
 class ActionIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
     action: Literal["verify", "approve", "reject", "return"]
@@ -681,6 +702,7 @@ class ActionIn(BaseModel):
     verified_by_role: Literal["HR administrator", "HR manager"] | None = None
     note: str = Field("", max_length=400)
     blocking: bool = False
+    request: NewRequest | None = None        # for a request typed in the demo: what was submitted, so the server can rerun its checks
 
 
 def decide(body: ActionIn) -> dict:
@@ -712,31 +734,18 @@ def decide(body: ActionIn) -> dict:
 @router.post("/requests/{request_id}/action")
 def act(request_id: str, body: ActionIn):
     known = {x["id"]: x for x in inbox_items()}
-    if request_id not in known and not request_id.startswith("NEW-"):
-        raise HTTPException(404, "Request not found in the inbox.")
     if request_id in known:
-        body = body.model_copy(update={"blocking": known[request_id]["blocking"]})  # the server's checks, not the browser's claim
-    return decide(body)
-
-
-class NewRequest(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    employee_id: str = Field(max_length=12)
-    kind: Literal["leave", "overtime", "claim", "change", "duty", "reimb", "loan"]
-    leave_type: Literal["Annual leave", "Sick leave", "Marriage leave", "Bereavement leave"] = "Annual leave"
-    start_date: date | None = None
-    days: int = Field(1, ge=1, le=30)
-    hours: float = Field(2, gt=0, le=16)
-    day_type: Literal["Workday", "Rest day", "Public holiday"] = "Workday"
-    category: Literal["Outpatient", "Dental", "Optical"] = "Outpatient"
-    amount: float = Field(25, gt=0, le=5000)
-    document: bool = True
-    destination: Literal["Surabaya plant", "Medan site", "Balikpapan site", "Semarang branch", "Makassar office", "Jakarta HQ"] = "Surabaya plant"
-    advance: float | None = Field(None, ge=0, le=5000)
-    benefit: Literal["Phone & internet", "Fitness", "Professional course", "Work equipment"] = "Phone & internet"
-    loan_type: Literal["Employee advance", "Transport", "Housing support"] = "Employee advance"
-    months: int = Field(1, ge=1, le=60)
-    field: Literal["Home address", "Mobile phone", "Emergency contact", "Marital status", "Dependants", "Education level", "Job title", "Department"] = "Home address"
+        blocking = known[request_id]["blocking"]
+    elif request_id.startswith("NEW-"):
+        if body.request is None:
+            raise HTTPException(409, "Submit the request again so its checks can be run.")
+        x = new_request(body.request)
+        if request_id != x["id"] and not request_id.startswith(x["id"] + "-"):
+            raise HTTPException(409, "The request does not match what was submitted.")
+        blocking = x["blocking"]
+    else:
+        raise HTTPException(404, "Request not found in the inbox.")
+    return decide(body.model_copy(update={"blocking": blocking}))  # the server's checks, not the browser's claim
 
 
 @router.post("/requests")
@@ -776,7 +785,7 @@ def new_request(body: NewRequest):
         x = item("reimb", {"request_id": rid, "employee_id": body.employee_id, "type": body.benefit, "amount": round(body.amount, 2),
                            "receipt_date": (t - timedelta(days=2)).isoformat(), "submitted_date": t.isoformat(), "receipt": body.document})
     elif body.kind == "loan":
-        x = item("loan", {"request_id": rid, "employee_id": body.employee_id, "type": body.loan_type, "principal": round(body.amount, 2),
+        x = item("loan", {"request_id": rid, "employee_id": body.employee_id, "type": body.loan_type, "principal": round(body.principal, 2),
                           "months": body.months, "submitted_date": t.isoformat()})
     else:
         x = item("claim", {"claim_id": rid, "employee_id": body.employee_id, "category": body.category, "claim_date": t.isoformat(),
