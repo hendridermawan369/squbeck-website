@@ -32,7 +32,11 @@ def test_phone_order_from_usual_products_to_confirmation(browser, base_url, size
         card.scroll_into_view_if_needed()
         tap(page, ".prod:has(button[data-add]:not([disabled])) >> nth=0 >> [data-step='1']")
         tap(page, ".prod:has(button[data-add]:not([disabled])) >> nth=0 >> button[data-add]")
-        page.wait_for_function("document.querySelector('[data-cart-bar-text]').textContent.startsWith('2 products')")
+        for _ in range(40):  # polled from here: the page's strict CSP refuses Playwright's string predicates
+            if page.inner_text("[data-cart-bar-text]").startswith("2 products"):
+                break
+            page.wait_for_timeout(100)
+        assert page.inner_text("[data-cart-bar-text]").startswith("2 products")
         assert not page.is_visible(".prod__err:not(:empty)")
 
         # the bar opens the review; the server checks pass and the order is placed
