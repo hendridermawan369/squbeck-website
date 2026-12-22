@@ -54,7 +54,10 @@ def test_phone_order_from_usual_products_to_confirmation(browser, base_url, size
         assert "cases" in page.inner_text(".confirm-card")
         assert page.is_hidden("[data-cart-bar]"), "cart bar should go once the order is placed"
         assert page.is_visible("[data-show-orders]")
-        # the next step can be tapped at once: nothing sits over the confirmation's buttons
+        # the next step can be tapped at once: no toast is left on screen, and nothing sits over the confirmation's buttons
+        assert page.locator(".toasts .toast").count() == 0, "a toast is still on screen after the order is placed"
+        js(page, "document.querySelector('[data-show-orders]').scrollIntoView({ block: 'nearest' })")
+        page.wait_for_timeout(100)
         for sel in ("[data-show-orders]", "[data-back-shop]"):
             assert hit(page, sel), f"something covers {sel} right after the order is placed"
         tap(page, "[data-show-orders]")
