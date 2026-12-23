@@ -28,5 +28,5 @@
     <label class="check-row"><input type="checkbox" name="pauses_stop_clock"> Time waiting for the customer does not count</label>
     <div class="btn-row"><button class="btn btn--primary btn--small" type="submit">Recalculate clocks</button></div><div data-msg aria-live="polite"></div></form></section>
 {% endblock %}
-{% block footnote %}Synthetic tickets, sites and technicians. Calendar settings and assignments stay in this browser tab.{% endblock %}
+{% block footnote %}Tickets, sites and technicians are invented. Calendar settings and assignments stay in this browser tab.{% endblock %}
 {% block scripts %}<script src="/static/vendor/d3.min.js" defer></script><script src="/static/js/charts.js?v={{ asset_v }}" defer></script><script src="/static/js/app.js?v={{ asset_v }}" defer></script><script src="/static/js/demos/common.js?v={{ asset_v }}" defer></script><script src="/static/js/demos/servicetrack.js?v={{ asset_v }}" defer></script>{% endblock %}

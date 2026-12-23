@@ -25,7 +25,7 @@ from ..schemas import AI_HOSTS, BUDGETS, CHARTS, COMPANY_SIZES, DASHBOARD_TYPES,
 templates = Jinja2Templates(directory=str(ROOT / "frontend" / "templates"))
 templates.env.globals.update(
     catalog=c, settings=settings, CAP_GROUP_NAME=c.CAP_GROUP_NAME, year=date.today().year, GROUP_NAME=c.GROUP_NAME, suite_status=c.suite_status,
-    status_class=lambda s: "status--" + s.lower().replace(" ", "-"),
+    status_class=lambda s: "status--" + s.lower().replace(" ", "-"), status_label=c.status_label, type_label=c.type_label,
     # cache-busting for /static/css and /static/js (they are cached for a day): a new deploy means new URLs
     asset_v=(os.environ.get("VERCEL_GIT_COMMIT_SHA") or str(int(time.time())))[:8],
 )
@@ -37,7 +37,7 @@ PAGES = {  # path -> (template, title, description)
     "/about": ("pages/about.html", "About", "SQUBECK is Hendri's one-person software studio: who builds it, how the work is done, and what the site will not claim."),
     "/services": ("pages/services.html", "Services", "Discovery and paid pilots, custom applications, integration, dashboards, report automation and support."),
     "/solutions": ("pages/solutions.html", "Solutions", f"Four business lines, {len(c.SUITES)} business suites and ten reusable capabilities, each with its real implementation status."),
-    "/portfolio": ("pages/portfolio.html", "Portfolio", "Completed work only: independent demo projects with synthetic data, with working demos where they exist."),
+    "/portfolio": ("pages/portfolio.html", "Portfolio", "Completed work only: independent demo projects with sample data, with working demos where they exist."),
     "/how-we-work": ("pages/how_we_work.html", "How We Work", "From one delayed workflow to a paid pilot, implementation and optional subscription."),
     "/contact": ("pages/contact.html", "Contact", "Describe the workflow you want to fix. You get a reference number and a copy of your message."),
     "/solution-builder": ("pages/builder.html", "Describe Your Project", "Choose modules across any business area, describe your data and reporting, and download a project brief."),

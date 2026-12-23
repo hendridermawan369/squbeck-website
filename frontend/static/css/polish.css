@@ -10,7 +10,7 @@ html { scroll-behavior: smooth; }
 
 /* ---------- typography: sentence case, no tracking-heavy uppercase labels */
 .eyebrow, .tag, .crumbs, .def dt, .mega h3, .footer-grid h2, .index-list h4, .catalog-group > h3, .suite-table th,
-.status, .pill-open, .watermark, .demo-bar .label, .section-head__num, .channels .mono, .kbd, .stepper span, .cand .score {
+.status, .pill-open, .demo-bar .label, .section-head__num, .channels .mono, .kbd, .stepper span, .cand .score {
   text-transform: none; letter-spacing: 0; font-family: var(--font-body);
 }
 .eyebrow { display: inline-flex; align-items: center; gap: 8px; width: max-content; max-width: 100%; font: 600 .82rem/1 var(--font-body);
@@ -28,10 +28,12 @@ html { scroll-behavior: smooth; }
 .pipeline .mono { font-size: .78rem; }
 .status { font: 600 .74rem/1 var(--font-body); border: 0; padding: 6px 10px 6px 8px; border-radius: 999px; background: var(--paper-2); }
 .status::before { width: 7px; height: 7px; }
-.status--functional-demo { background: var(--lime-soft); color: var(--forest-2); box-shadow: inset 0 0 0 1px #D3EDA3; }
-.status--concept { background: #EFEEE8; color: var(--text-2); }
+/* Interactive demo reads as "you can open this", Concept as "planned": filled versus outlined, not two pale tints */
+.status--functional-demo { background: var(--forest); color: #FFFFFF; box-shadow: none; }
+.status--functional-demo::before { background: var(--lime); }
+.status--concept { background: transparent; color: var(--text-2); box-shadow: inset 0 0 0 1px #C9CCC1; }
+.status--concept::before { background: transparent; box-shadow: inset 0 0 0 1.5px currentColor; }
 .status--tested { background: #E8EEFC; } .status--production-deployment { background: #E6F3EA; } .status--in-development { background: #FBF0E3; }
-.watermark { font: 600 .72rem/1 var(--font-body); }
 .pill-open { font: 600 .72rem/1 var(--font-body); }
 .timeline .mono { font: 500 .8rem var(--font-body); }
 .brief { font: 400 .88rem/1.6 var(--font-body); }
@@ -553,7 +555,6 @@ td .btn-row { flex-wrap: nowrap; }
 
 @media (max-width: 1080px) {
   .site-header .nav { padding: 0 8px 0 16px; gap: 8px; min-height: 58px; }
-  .site-header.scrolled .nav { min-height: 54px; }
   .nav__logo img { height: 26px; }
   .nav__tools { margin-left: auto; gap: 6px; }
   .nav__toggle { display: inline-grid; margin-left: 0; }
@@ -562,7 +563,10 @@ td .btn-row { flex-wrap: nowrap; }
   .nav__tools .search-btn svg { width: 18px; height: 18px; }
 
   /* the menu panel */
-  .mobile-nav { margin: 8px 0 0; padding: 6px 18px 18px; border-top: 0; max-height: calc(100dvh - 96px); overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--border); }
+  /* fixed under the header, so opening it never pushes the page down; it scrolls on its own and the page behind stays put */
+  .mobile-nav { position: fixed; z-index: 60; top: var(--menu-top, 78px); left: var(--gutter); right: var(--gutter); max-width: var(--maxw); margin: 0 auto;
+    max-height: calc(100vh - var(--menu-top, 78px) - 12px); max-height: calc(100dvh - var(--menu-top, 78px) - 12px);
+    padding: 6px 18px 18px; border: 1px solid var(--border); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
   .mobile-nav details { border-bottom: 1px solid var(--border); }
   .mobile-nav summary, .mobile-nav > a.mobile-nav__link { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 54px; padding: 0 2px;
     font: 600 1.05rem/1.2 var(--font-display); letter-spacing: -0.01em; color: var(--ink); text-decoration: none; cursor: pointer; list-style: none; border-bottom: 1px solid var(--border); }
@@ -586,7 +590,10 @@ td .btn-row { flex-wrap: nowrap; }
   .mobile-nav .mobile-nav__cta { display: grid; gap: 10px; margin-top: 18px; }
   .mobile-nav .mobile-nav__cta .btn { margin: 0; width: 100%; justify-content: center; min-height: 48px; }
   .mobile-nav .mobile-nav__cta .btn--primary { justify-content: space-between; padding-left: 22px; }
-  html.menu-open, html.menu-open body { overflow: hidden; }
+  html { scrollbar-gutter: stable; }  /* the same gutter before and after the menu opens, so the page width stays put */
+  html.menu-open { overflow: hidden; }
+  /* the header keeps one height on a phone, so it never shifts the page while scrolling */
+  .site-header.scrolled .nav { min-height: 58px; }
 }
 @media (max-width: 380px) { .nav__logo img { height: 22px; } .site-header .nav { padding-left: 12px; } }
 
@@ -659,3 +666,20 @@ html[data-theme="dark"] .page-facts { background: #14251C; box-shadow: inset 0 0
 .accordion summary { grid-template-columns: minmax(0, 1fr) auto; }
 /* page-head eyebrow chips: plain label, no glowing dot */
 body:not(.app-body) .chip::before { display: none; }
+
+/* backdrop behind the phone menu: a tap on it closes the menu, and taps never reach the page underneath */
+.menu-scrim { position: fixed; inset: 0; z-index: 45; background: rgba(15, 30, 23, .38); animation: fade-in .2s var(--ease) both; }
+.menu-scrim[hidden] { display: none; }
+@media (min-width: 1081px) { .menu-scrim { display: none; } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* Solutions pages on a phone: the status badge sits on its own line above its note, and each call to action gets a full row */
+@media (max-width: 600px) {
+  .page-head .btn-row:has(> .status) { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .page-head .btn-row > .btn, .modules + .btn-row > .btn, .pill-list + .btn-row > .btn { width: 100%; justify-content: center; margin: 0; }
+  .modules + .btn-row, .pill-list + .btn-row { gap: 10px; }
+  .modules li { grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 12px 0; }
+  .modules li .status { justify-self: start; }
+  .rows li p .status { margin: 0 6px 4px 0; }
+  .suite-table td .status + .small { margin-top: 6px; }
+}

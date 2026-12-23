@@ -51,7 +51,7 @@
           <span class="due ${x.due === "Overdue" && s === "Submitted" ? "due--late" : ""}">${s === "Submitted" ? esc(x.due) : ""}</span></span></button></li>`;
     }).join("") : '<li class="empty">Nothing matches. Clear the search or pick another type.</li>';
     const ob = st.older;
-    $("[data-inbox-foot]").textContent = ob ? `Showing requests from the last 14 days. Older synthetic backlog not shown: ${ob.leave.toLocaleString("en-US")} leave, ${ob.overtime.toLocaleString("en-US")} overtime, ${ob.claims.toLocaleString("en-US")} claims.` : "";
+    $("[data-inbox-foot]").textContent = ob ? `Showing requests from the last 14 days. Older example backlog not shown: ${ob.leave.toLocaleString("en-US")} leave, ${ob.overtime.toLocaleString("en-US")} overtime, ${ob.claims.toLocaleString("en-US")} claims.` : "";
   }
 
   function detail() {

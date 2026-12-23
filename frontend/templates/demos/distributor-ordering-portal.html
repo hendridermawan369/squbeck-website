@@ -50,8 +50,8 @@
     <aside class="checkout-sum" aria-live="polite"><h2>Order summary</h2><div data-quote><p class="sub">Add products, then check the order.</p></div></aside>
   </div>
 </section>
-<section class="view" id="v-orders" aria-labelledby="h-ord" hidden><div class="view-head"><div><h1 id="h-ord">Orders</h1><p>Orders placed in this tab appear first; earlier orders come from the account's synthetic history.</p></div></div>
+<section class="view" id="v-orders" aria-labelledby="h-ord" hidden><div class="view-head"><div><h1 id="h-ord">Orders</h1><p>Orders placed in this tab appear first; earlier orders are the account's example history.</p></div></div>
   <div data-orders></div></section>
 {% endblock %}
-{% block footnote %}Synthetic catalogue, prices and accounts; product pictures are generated illustrations. Orders placed here stay in this browser tab: nothing is shipped, invoiced or charged.{% endblock %}
+{% block footnote %}The catalogue, prices and buyer accounts are examples, and product pictures are generated illustrations. Orders here are not real transactions: nothing is shipped, invoiced or charged, and they stay in this browser tab.{% endblock %}
 {% block scripts %}<script src="/static/vendor/d3.min.js" defer></script><script src="/static/js/charts.js?v={{ asset_v }}" defer></script><script src="/static/js/app.js?v={{ asset_v }}" defer></script><script src="/static/js/demos/common.js?v={{ asset_v }}" defer></script><script src="/static/js/demos/packshot.js?v={{ asset_v }}" defer></script><script src="/static/js/demos/ordering.js?v={{ asset_v }}" defer></script>{% endblock %}

@@ -39,7 +39,7 @@
       </div></fieldset>
       <fieldset><legend>Business line (optional)</legend><div class="choices">
         <label class="choice"><input type="radio" name="line" value="" checked> <span>None / not sure</span></label>
-        {% for b in catalog.BUSINESS_LINES %}<label class="choice"><input type="radio" name="line" value="{{ b.slug }}"> <span>{{ b.name }}<small>{{ b.status }}</small></span></label>{% endfor %}
+        {% for b in catalog.BUSINESS_LINES %}<label class="choice"><input type="radio" name="line" value="{{ b.slug }}"> <span>{{ b.name }}<small>{{ status_label(b.status) }}</small></span></label>{% endfor %}
       </div></fieldset>
       <fieldset><legend>Modules from any suite or capability</legend>
         <div class="picker">
@@ -52,13 +52,13 @@
               <details data-suite-block="{{ s.slug }}"><summary>{{ s.name }} <span class="count" data-count></span></summary>
                 <div class="choices">{% for grp, mods in s.module_groups %}{% for mo in mods %}
                   <label class="choice" data-mod-text="{{ (s.name ~ ' ' ~ grp ~ ' ' ~ mo.name ~ ' ' ~ mo.desc) | lower }}"><input type="checkbox" name="modules" value="{{ s.slug }}:{{ mo.key }}" data-area="{{ s.name }}">
-                    <span>{{ mo.name }}<small>{{ mo.status }}</small></span></label>{% endfor %}{% endfor %}</div></details>
+                    <span>{{ mo.name }}<small>{{ status_label(mo.status) }}</small></span></label>{% endfor %}{% endfor %}</div></details>
               {% endfor %}
             {% endfor %}
             <p class="eyebrow">Reusable capabilities</p>
             <details data-suite-block="capability" open><summary>Capabilities <span class="count" data-count></span></summary><div class="choices">
               {% for x in catalog.CAPABILITIES %}<label class="choice" data-mod-text="{{ (x.name ~ ' ' ~ x.tagline) | lower }}"><input type="checkbox" name="modules" value="capability:{{ x.slug }}" data-area="Capabilities">
-                <span>{{ x.name }}<small>{{ x.tagline }} · {{ x.status }}</small></span></label>{% endfor %}</div></details>
+                <span>{{ x.name }}<small>{{ x.tagline }} · {{ status_label(x.status) }}</small></span></label>{% endfor %}</div></details>
           </div>
           <div class="basket" aria-live="polite"><span data-basket>No modules selected.</span><button type="button" data-clear>Clear</button></div>
         </div>

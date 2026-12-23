@@ -25,7 +25,7 @@
 {% macro work_feature(p, f, heading="h3") -%}
 <article class="flag-card ed-feature brand-{{ p.slug }}">
   <a class="ed-feature__media" href="/portfolio/{{ p.slug }}/demo" aria-label="Open the {{ p.short }} demo"><img src="{{ p.image }}" alt="Screenshot: {{ f.screen | lower }}" width="1440" height="900" loading="lazy"><span class="open-hint">{{ icon("play") }} Open demo</span></a>
-  <div class="ed-meta"><span class="is-status">{{ p.type }}</span><span>Synthetic data</span><span>You play: {{ f.role }}</span></div>
+  <div class="ed-meta"><span class="is-status">{{ type_label(p) }}</span><span>You play: {{ f.role }}</span></div>
   <{{ heading }}><a href="/portfolio/{{ p.slug }}">{{ p.title }}</a></{{ heading }}>
   <p class="ed-feature__problem">{{ f.problem }}</p>
   <p class="ed-feature__try"><strong>Try:</strong> {{ f.try }}</p>
@@ -37,7 +37,7 @@
 <article class="project-card ed-tile brand-{{ p.slug }}">
   {% if p.demo %}<a class="project-card__media ed-tile__media" href="/portfolio/{{ p.slug }}/demo" aria-label="Open the {{ p.short }} demo"><img src="{{ p.image }}" alt="Screenshot of {{ p.title | lower }}" width="1440" height="900" loading="lazy"><span class="open-hint">{{ icon("play") }} Open demo</span></a>
   {% else %}<a class="ed-tile__media" href="/portfolio/{{ p.slug }}" aria-label="{{ p.title }} case study"><img src="{{ p.image }}" alt="Screenshot of {{ p.title | lower }}" width="1440" height="900" loading="lazy"></a>{% endif %}
-  <div class="ed-meta"><span class="is-status">{{ p.type }}</span><span>{{ p.categories[0] }}</span></div>
+  <div class="ed-meta"><span class="is-status">{{ type_label(p) }}</span><span>{{ p.categories[0] }}</span></div>
   <{{ heading }}><a href="/portfolio/{{ p.slug }}">{{ p.title }}</a></{{ heading }}>
   <p>{{ p.subtitle }}.</p>
   {% if p.parts %}<ul class="ed-parts" aria-label="Modules of this system">{% for slug in p.parts %}{% set x = catalog.PROJECT_BY_SLUG[slug] %}<li><a href="/portfolio/{{ x.slug }}/demo">{{ x.short }}</a></li>{% endfor %}</ul>{% endif %}
@@ -51,7 +51,7 @@
   <a class="wk__frame" href="{{ href }}" tabindex="-1" aria-hidden="true"><img src="{{ p.image }}" alt="" width="1440" height="900" loading="lazy"></a>
   <div class="wk__head">
     <{{ heading }}><a href="/portfolio/{{ p.slug }}">{{ p.short }}</a></{{ heading }}>
-    <span class="wk__tag">{{ tag or ("Demo" if p.demo else p.type) }}</span>
+    <span class="wk__tag">{{ tag or type_label(p) }}</span>
     <a class="wk__go" href="{{ href }}" aria-label="{{ 'Open the ' ~ p.short ~ ' demo' if p.demo else 'Read about ' ~ p.short }}">{{ icon("arrow-up-right") }}</a>
   </div>
   <p>{{ line or p.subtitle ~ "." }}</p>

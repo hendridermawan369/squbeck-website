@@ -1,5 +1,5 @@
 {% from "components/icons.html" import icon %}
-{% macro status(label) -%}<span class="status {{ status_class(label) }}">{{ label }}</span>{%- endmacro %}
+{% macro status(label) -%}<span class="status {{ status_class(label) }}">{{ status_label(label) }}</span>{%- endmacro %}
 
 {% macro section_head(num, eyebrow, title, lead=None, id=None) -%}
 <div class="section-head">
@@ -22,14 +22,14 @@
 <article class="project-card">
   {% if p.demo %}
   <a class="project-card__media" data-tilt href="/portfolio/{{ p.slug }}/demo" aria-label="Open the working demo: {{ p.title }}">
-    <img src="{{ p.image }}" alt="Screenshot of the {{ p.title | lower }} demo running with synthetic data" width="1440" height="900" loading="lazy">
+    <img src="{{ p.image }}" alt="Screenshot of the {{ p.title | lower }} demo running with sample data" width="1440" height="900" loading="lazy">
     <span class="open-hint">{{ icon("play") }} Open demo</span>
   </a>
   {% else %}
   <a class="project-card__media" href="/portfolio/{{ p.slug }}"><img src="{{ p.image }}" alt="Screenshot from {{ p.title }}" loading="lazy"></a>
   {% endif %}
   <div class="project-card__meta">
-    <span class="tag">{{ p.type }} · {{ p.year }}</span>
+    <span class="tag">{{ type_label(p) }} · {{ p.year }}</span>
     {% for c in p.categories %}<span class="tag">{{ c }}</span>{% endfor %}
   </div>
   <{{ heading }}><a href="/portfolio/{{ p.slug }}">{{ p.title }}</a></{{ heading }}>
@@ -69,7 +69,7 @@
 <article class="flag-card brand-{{ p.slug }}">
   <a class="flag-card__media" href="/portfolio/{{ p.slug }}/demo" aria-label="Open the {{ p.short }} demo"><img src="{{ p.image }}" alt="Screenshot: {{ f.screen | lower }}" width="1440" height="900" loading="lazy"><span class="open-hint">{{ icon("play") }} Open demo</span></a>
   <div class="flag-card__body">
-    <div class="flag-card__tags"><span class="tag tag--status">{{ p.type }}</span><span class="tag">Synthetic data</span></div>
+    <div class="flag-card__tags"><span class="tag tag--status">{{ type_label(p) }}</span></div>
     <{{ heading }}><a href="/portfolio/{{ p.slug }}">{{ p.title }}</a></{{ heading }}>
     <dl class="flag-card__facts">
       <dt>Problem</dt><dd>{{ f.problem }}</dd>

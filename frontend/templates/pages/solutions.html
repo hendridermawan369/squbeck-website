@@ -9,14 +9,14 @@
   <h1>What I build, and how far each part has got</h1>
   {% set n = catalog.COUNTS %}<p class="lead">{{ catalog.BUSINESS_LINES | length }} business lines are the commercial entry points. They draw on {{ n.suites }} business suites and {{ n.capabilities }} reusable capabilities. Pick across areas freely: a finance module and an engineering module can share one core.</p>
 </div>
-  {{ page_visual("fields.jpg", "Live status", "Know what runs today", "Every suite, module and capability shows its real status. Demos run inside this site on synthetic data.", stats=[(n.suites,"suites"),(n.modules,"modules"),(n.demos,"working demos")], icon=sicon("layers")) }}
+  {{ page_visual("fields.jpg", "Live status", "Know what runs today", "Every suite, module and capability shows its real status. Demos run inside this site on sample data.", stats=[(n.suites,"suites"),(n.modules,"modules"),(n.demos,"working demos")], icon=sicon("layers")) }}
 </div></section>
 
 <section class="section section--tight" id="status" aria-labelledby="status-h"><div class="wrap">
   <div class="split"><div class="section-head__num" aria-hidden="true"></div><div>
     <h2 id="status-h">Where things stand</h2>
     <p class="status-line"><strong>{{ n.modules_demo }} of {{ n.modules }} modules</strong> run as working demos on this site; <strong>{{ n.modules_concept }}</strong> are still concepts.</p>
-    <p class="muted">I build the remaining modules one at a time. A module moves from Concept to Functional Demo only when it works on this site and its tests pass, and its status below changes with it. These counts are read from the same catalog as every status badge, so they are never edited by hand. A module is one function inside a suite; a demo in the <a href="/portfolio">Portfolio</a> is a whole application, so the two numbers count different things.</p>
+    <p class="muted">I build the remaining modules one at a time. A module moves from Concept to Interactive demo only when it works on this site and its tests pass, and its status below changes with it. These counts are read from the same catalog as every status badge, so they are never edited by hand. A module is one function inside a suite; a demo in the <a href="/portfolio">Portfolio</a> is a whole application, so the two numbers count different things.</p>
   </div></div>
 </div></section>
 
@@ -37,7 +37,7 @@
 <section class="section section--tight" aria-labelledby="suites"><div class="wrap">
   <div class="split"><div class="section-head__num" aria-hidden="true"></div><div>
     <h2 id="suites">{{ n.suites }} business suites</h2>
-    <p class="muted">Each suite lists its modules with an individual status. Sample entities come from the synthetic demo workbooks.</p>
+    <p class="muted">Each suite lists its modules with an individual status. Sample records come from the example workbooks behind the demos.</p>
     <div class="toolbar" data-catalog-filter>
       <div class="field"><label for="suite-q">Search suites and modules</label><input id="suite-q" type="search" placeholder="e.g. invoice, leave, expiry" autocomplete="off"></div>
       <div class="field"><span class="label" id="grp-label">Group</span>
@@ -96,7 +96,7 @@
 
 <section class="section section--tight"><div class="wrap"><div class="split"><div class="section-head__num" aria-hidden="true"></div><div>
   <h2>Status definitions</h2>
-  <dl class="def">{% for k, v in catalog.STATUSES.items() %}<dt>{{ k }}</dt><dd>{{ v }}</dd>{% endfor %}</dl>
+  <dl class="def">{% for k, v in catalog.STATUSES.items() %}<dt>{{ status_label(k) }}</dt><dd>{{ v }}</dd>{% endfor %}</dl>
 </div></div></div></section>
 {{ cta_band("Need modules from different areas?", "Describe your project lets you pick, for example, cash matching from Finance and work orders from Field Service & Billing, then produces a brief you can download.") }}
 {% endblock %}

@@ -13,7 +13,7 @@
   <div>
     {% if not settings.storage_ready %}<div class="alert alert--error" role="alert">Inquiry storage is not configured on this deployment, so the form cannot save submissions right now.</div>{% endif %}
     {% if ctx_project %}<div class="ctx-card"><img src="{{ ctx_project.image }}" alt="" width="144" height="90" loading="lazy">
-      <div><span class="eyebrow">You came from</span><strong>{{ ctx_project.title }}</strong><p class="small">{{ ctx_project.type }} · synthetic data. Your message will mention it, so I can reply about a system like this one.</p></div></div>{% endif %}
+      <div><span class="eyebrow">You came from</span><strong>{{ ctx_project.title }}</strong><p class="small">{{ type_label(ctx_project) }} · sample data. Your message will mention it, so I can reply about a system like this one.</p></div></div>{% endif %}
     <div data-result aria-live="polite"></div>
     <form id="contact-form" class="contact-form" novalidate data-contact-form>
       <input type="hidden" name="project" value="{{ ctx_project.slug if ctx_project else '' }}">

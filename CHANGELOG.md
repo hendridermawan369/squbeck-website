@@ -3,6 +3,15 @@
 Every change that reaches production is listed here, newest first. Each entry matches a pull request and a tagged
 GitHub release (`vYYYY.MM.DD-N`), so the history can be read on GitHub under *Releases* or *Pull requests*.
 
+## Unreleased · Phone menu and demo drawer that never lock, plain status labels, one sample-data note
+
+- Phone menu: a fixed panel under the header with a backdrop. It scrolls on its own, the page behind stays put, and it closes on a link, a tap outside, Escape, browser Back, a page restored from the back-forward cache and a wider screen. The header keeps one height on a phone, so opening the menu or scrolling no longer shifts the page.
+- Demo sidebar on a phone: full screen height, its list scrolls between the brand and the role card so every item can be reached, a backdrop blocks the page behind, and a close button, a tap outside, Escape and Back all close it.
+- New interactive tests in Chromium (tap, swipe, Back, Escape) at 360, 390, 412 and 768 px plus desktop, run by a new CI job that also saves before and after phone pictures.
+- Badges read "Interactive demo" (filled) and "Concept" (outlined); suite lines say "7 of 8 modules can be tried" instead of repeating the badge. Project types read "Interactive demo", "SQUBECK product" or "Independent project".
+- Demos: one short "Demo with sample data" line at the top replaces the sidebar, header, chip, floating badge and footer copies. Its "What this demo keeps and changes" link opens the full limits, so on a phone the work starts right under it. The HRIS limits are kept word for word; the ordering note says orders are not real transactions.
+- On screens up to 1080 px the page keeps the same scrollbar gutter whether or not the menu or demo drawer is open, so opening either no longer narrows the page.
+
 ## v2026.12.22-15 · HRIS: doctors and hospitals list
 
 - New HRIS view "Doctors & hospitals" under Claims & Loans: 32 placeholder panel providers in four cities with network status, direct billing, contract end and the 2026 claims each received. Searchable by name, ID, city or type; filterable by status.

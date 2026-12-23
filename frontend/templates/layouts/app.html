@@ -3,7 +3,8 @@
 {% block theme %}{% endblock %}
 {% from "components/icons.html" import icon, ic %}
 {#
-  App shell for the portfolio demos. Shared: brand, topbar tools, reset, case-study link, CTA, synthetic-data footer.
+  App shell for the portfolio demos. Shared: brand, topbar tools, reset, case-study link, CTA, and one sample-data notice
+  at the top of the content (each demo fills it with {% block footnote %}).
   Each demo chooses how its work is navigated, because the people who use them work differently:
     shell = "sidebar"  deep module tree (HRIS, ERP, finance tools)            -> {% block sidenav %}
     shell = "tabs"     a few work areas switched all day (front desk)          -> {% block tabnav %}
@@ -19,9 +20,10 @@
   {% if shell == "sidebar" %}
   <aside class="sidebar" id="sidebar" aria-label="{{ app_title }} navigation">
     <div class="sidebar__brand"><img src="/static/img/logo/squbeck-symbol-light.svg" alt="" width="26" height="26">
-      <div><span>{{ app_title }}</span><small>SQUBECK · independent demo</small></div></div>
+      <div><span>{{ app_title }}</span><small>SQUBECK demo</small></div>
+      <button class="icon-round sidebar__close" type="button" data-app-close aria-label="Close navigation">{{ icon("x") }}</button></div>
     <nav>{% block sidenav %}{% endblock %}</nav>
-    <div class="sidebar__user"><span class="avatar" aria-hidden="true">{{ app_initials }}</span><div><strong>{{ app_role }}</strong><small>Demo role · synthetic data</small></div></div>
+    <div class="sidebar__user"><span class="avatar" aria-hidden="true">{{ app_initials }}</span><div><strong>{{ app_role }}</strong><small>Demo role</small></div></div>
   </aside>
   {% endif %}
   <div class="app-main">
@@ -29,13 +31,13 @@
       <button class="icon-round app-toggle" type="button" aria-controls="sidebar" aria-expanded="false" data-app-toggle aria-label="Open navigation" {% if shell != "sidebar" %}hidden{% endif %}>{{ ic("menu") }}</button>
       <a class="icon-round hide-sm" href="/portfolio" aria-label="Back to Portfolio">{{ icon("arrow-left") }}</a>
       {% if shell != "sidebar" %}
-      <div class="app-brand"><img src="/static/img/logo/squbeck-symbol-light.svg" alt="" width="24" height="24"><div><strong>{{ app_title }}</strong><small>{{ app_role }} · synthetic data</small></div></div>
+      <div class="app-brand"><img src="/static/img/logo/squbeck-symbol-light.svg" alt="" width="24" height="24"><div><strong>{{ app_title }}</strong><small>{{ app_role }}</small></div></div>
       {% else %}
       <nav class="crumb" aria-label="Breadcrumb"><span data-crumb-group></span><span aria-hidden="true">›</span><strong data-crumb-page></strong></nav>
       {% endif %}
       <span class="spacer"></span>
       {% block topbar_tools %}{% endblock %}
-      <span class="date-chip hide-sm" data-asof>Synthetic data</span>
+      <span class="date-chip hide-sm" data-asof></span>
       <button class="btn btn--secondary btn--small hide-sm" type="button" data-reset>{{ icon("rotate-ccw") }} Reset</button>
       <a class="btn btn--secondary btn--small hide-sm" href="/portfolio/{{ project.slug }}">Case study</a>
       <a class="btn btn--primary btn--small" href="/contact?project={{ project.slug }}"><span>Discuss<span class="hide-xs"> this project</span></span><span class="disc">{{ icon("arrow-right") }}</span></a>
@@ -47,10 +49,15 @@
     {% endif %}
     <main class="app-content" id="app-content" tabindex="-1">
       <noscript><div class="alert alert--error">This demo needs JavaScript. The <a href="/portfolio/{{ project.slug }}">case study</a> describes it without.</div></noscript>
+      <aside class="demo-notice" aria-label="About this demo" data-demo-notice>
+        <details class="demo-notice__more" data-demo-limits>
+          <summary><strong>Demo with sample data.</strong> <span class="demo-notice__toggle">What this demo keeps and changes</span></summary>
+          <p>{% block footnote %}{% endblock %}</p>
+        </details>
+      </aside>
       {% block views %}{% endblock %}
-      <p class="demo-foot">{% block footnote %}{% endblock %} <a href="/portfolio/{{ project.slug }}">Read how it was built</a> · <a href="/portfolio">Back to Portfolio</a> · <button class="linklike show-sm" type="button" data-reset-proxy>Reset demo</button></p>
+      <p class="demo-foot"><a href="/portfolio/{{ project.slug }}">Read how it was built</a> · <a href="/portfolio">Back to Portfolio</a> · <button class="linklike show-sm" type="button" data-reset-proxy>Reset demo</button></p>
     </main>
   </div>
 </div>
-<span class="watermark" aria-hidden="true">SYNTHETIC DATA</span>
 {% endblock %}
