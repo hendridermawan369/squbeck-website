@@ -834,9 +834,20 @@ UPLOAD_MAX_ROWS = 100
 UPLOAD_MAX_CHARS = 20_000
 
 
+class UploadedLoan(BaseModel):
+    """A loan this browser tab already added to its report from an earlier upload."""
+    model_config = ConfigDict(extra="forbid")
+    approval_ref: str = Field(min_length=1, max_length=40)
+    employee_id: str = Field(min_length=1, max_length=20)
+    loan_type: Literal["Employee advance", "Transport", "Housing support"]
+    installment: float = Field(gt=0, le=6000)
+
+
 class LoanUploadIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
     csv: str = Field(min_length=1, max_length=UPLOAD_MAX_CHARS)
+    # loans already added in this tab count as open loans, so a second file cannot add the same type again
+    existing: list[UploadedLoan] = Field(default_factory=list, max_length=500)
 
 
 def _upload_template_rows() -> list[dict]:
@@ -924,8 +935,10 @@ def loan_upload(body: LoanUploadIn):
     idx, t = hris.emp_index(), today()
     earliest = _add_months(t.replace(day=1), 1)
     latest = _add_months(earliest, 2)
-    seen_refs: dict[str, int] = {}
-    accepted: dict[str, list[dict]] = defaultdict(list)        # earlier rows of this file count as open loans for later rows
+    seen_refs: dict[str, int | str] = {x.approval_ref: "an earlier upload in this tab" for x in body.existing}
+    accepted: dict[str, list[dict]] = defaultdict(list)        # earlier rows of this file, and of earlier uploads, count as open loans
+    for x in body.existing:
+        accepted[x.employee_id].append({"line": None, "approval_ref": x.approval_ref, "loan_type": x.loan_type, "installment": x.installment})
     out = []
     for n, raw in enumerate(data, start=2):
         cell = {c: (raw[i].strip() if i < len(raw) else "") for c, i in col.items()}
@@ -934,7 +947,8 @@ def loan_upload(body: LoanUploadIn):
         if not ref:
             problems.append("U1 No approval reference.")
         elif ref in seen_refs:
-            problems.append(f"U1 Approval reference {ref} is already used on row {seen_refs[ref]}.")
+            where = seen_refs[ref]
+            problems.append(f"U1 Approval reference {ref} is already used " + (f"on row {where}." if isinstance(where, int) else f"in {where}."))
         else:
             seen_refs[ref] = n
         emp = idx.get(cell["employee_id"])
@@ -968,14 +982,16 @@ def loan_upload(body: LoanUploadIn):
                     problems.append(f"{c['code']} {c['label']}: {c['detail']}")
             sch = loan_schedule(r["principal"], r["months"], submitted)
             prev = accepted.get(emp["employee_id"], [])
-            if any(x["loan_type"] == ltype for x in prev):
-                problems.append(f"N4 No open loan of the same type: row {next(x['line'] for x in prev if x['loan_type'] == ltype)} already uploads a {ltype.lower()} loan for this employee.")
+            twin = next((x for x in prev if x["loan_type"] == ltype), None)
+            if twin:
+                where = f"row {twin['line']}" if twin["line"] else f"{twin['approval_ref']}, added in this tab from an earlier upload,"
+                problems.append(f"N4 No open loan of the same type: {where} already uploads a {ltype.lower()} loan for this employee.")
             pay = last_pay().get(emp["employee_id"])
             if prev and pay and pay["gross_pay"]:
                 current = sum(x["monthly_deduction"] for x in active_loans().get(emp["employee_id"], []))
                 share = (current + sum(x["installment"] for x in prev) + sch["installment"]) / pay["gross_pay"] * 100
                 if share > LOAN_MAX_SHARE:
-                    problems.append(f"N3 Installments affordable: with the rows above for this employee, deductions reach {share:.0f}% of last gross pay; the limit is {LOAN_MAX_SHARE:.0f}%.")
+                    problems.append(f"N3 Installments affordable: with the loans already uploaded for this employee, deductions reach {share:.0f}% of last gross pay; the limit is {LOAN_MAX_SHARE:.0f}%.")
             row.update({"installment": sch["installment"], "last_installment": sch["last_installment"], "first_period": sch["first_period"],
                         "last_period": sch["last_period"]})
         row["status"] = "rejected" if problems else "ready"

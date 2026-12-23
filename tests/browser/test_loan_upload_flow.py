@@ -49,3 +49,29 @@ def test_example_file_is_checked_and_ready_rows_join_the_report(browser, base_ur
         assert not page.errors, page.errors
     finally:
         ctx.close()
+
+
+def test_a_second_upload_cannot_add_the_same_loan_type_again(browser, base_url):
+    ctx, page = open_page(browser, base_url, PAGE, (390, 844), touch=True)
+    try:
+        page.wait_for_selector("#v-loans:not([hidden]) [data-loan-upload]")
+        wait_text(page, "[data-loan-report]", "All types")
+        press(page, "[data-loan-example]", True)
+        wait_text(page, "[data-loan-result]", "5 of 8 row(s) ready")
+        press(page, "[data-loan-add]", True)
+        wait_text(page, "[data-loan-report]", "Uploaded loans stay in this browser tab")
+        first = js(page, "JSON.parse(sessionStorage.getItem('sqb-hr-loan-uploads'))[0]")
+        tmpl = js(page, "document.querySelector('[data-loan-text]').value").splitlines()
+        fd = tmpl[1].split(",")[-1]
+        # a second batch: a new reference for the same employee and type, and an unrelated row that is fine
+        second = "\n".join([tmpl[0], f"LC-2610-01,{first['employee_id']},{first['loan_type']},500.00,5,{fd}"]) + "\n"
+        page.fill("[data-loan-text]", second)
+        press(page, "[data-loan-check]", True)
+        wait_text(page, "[data-loan-result]", "0 of 1 row(s) ready")
+        assert "N4" in page.inner_text("[data-loan-result]") and "earlier upload" in page.inner_text("[data-loan-result]")
+        assert page.locator("[data-loan-add]").count() == 0
+        assert js(page, "JSON.parse(sessionStorage.getItem('sqb-hr-loan-uploads')).length") == 5
+        assert "5 · USD 9,900.00" in page.locator("[data-loan-report] tr.is-total").inner_text()
+        assert not page.errors, page.errors
+    finally:
+        ctx.close()

@@ -7,6 +7,7 @@ GitHub release (`vYYYY.MM.DD-N`), so the history can be read on GitHub under *Re
 
 - The Loans page in the HRIS demo takes a CSV of loans approved outside the desk, for example by a loan committee. Each row is checked against the same loan policy as a loan request (who may borrow, the limit and term per type, affordability against last pay, no open loan of the same type, repaid before a leaving date) and against file rules (approval reference, employee on file, loan type and amounts, first deduction in an open payroll month).
 - Ready rows come back with their installment schedule and can be added to an outstanding-balance report by loan type. The report adds them for this browser tab only; nothing is stored or sent to payroll.
+- Loans already added in the tab go with every later upload, so a second file cannot add another loan of the same type for the same employee, reuse an approval reference, or push deductions past the affordability limit.
 - An example file with five rows that pass and three that each break a rule shows how the check reads. Loan Upload & Report is now an interactive demo: HRIS has 26 of 36 modules to try.
 
 ## Unreleased · Building AC Monitoring: a one-floor prototype on example readings

@@ -68,3 +68,26 @@ def test_hris_page_has_the_upload_and_the_module_is_tried(client):
     hr = next(s for s in catalog.SUITES if s["slug"] == "hris")
     mod = next(m for m in catalog.suite_modules(hr) if m["name"] == "Loan Upload & Report")
     assert mod["status"] == "Functional Demo" and mod["evidence"].endswith("#loans")
+
+
+def test_loans_added_from_an_earlier_upload_count_as_open_loans(client):
+    t = client.get(f"{API}/upload-template").json()
+    head, first_row = t["csv"].splitlines()[0], t["csv"].splitlines()[1]
+    first = _post(client, f"{head}\n{first_row}\n").json()["rows"][0]
+    assert first["status"] == "ready"
+    existing = [{"approval_ref": first["approval_ref"], "employee_id": first["employee_id"], "loan_type": first["loan_type"],
+                 "installment": first["installment"]}]
+    ref, emp, ltype, principal, months, fd = first_row.split(",")
+    # a second file with a new reference for the same employee and loan type is refused (N4)
+    again = client.post(f"{API}/upload", json={"csv": f"{head}\nLC-NEW-01,{emp},{ltype},{principal},{months},{fd}\n", "existing": existing}).json()
+    assert again["rows"][0]["status"] == "rejected" and "N4" in again["rows"][0]["problems"][0]
+    assert "earlier upload" in again["rows"][0]["problems"][0]
+    # the same reference cannot be used again either (U1)
+    reused = client.post(f"{API}/upload", json={"csv": f"{head}\n{ref},{emp},Employee advance,100,1,{fd}\n", "existing": existing}).json()
+    assert any(p.startswith("U1") and "earlier upload in this tab" in p for p in reused["rows"][0]["problems"])
+    # and earlier uploads count toward affordability (N3): a large tab total refuses a further loan of another type
+    heavy = [{"approval_ref": f"X-{i}", "employee_id": emp, "loan_type": "Housing support", "installment": 5000} for i in range(1)]
+    capped = client.post(f"{API}/upload", json={"csv": f"{head}\nLC-NEW-02,{emp},Employee advance,100,1,{fd}\n", "existing": heavy}).json()
+    assert capped["rows"][0]["status"] == "rejected" and any(p.startswith("N3") for p in capped["rows"][0]["problems"])
+    # without the tab's loans the same row is ready, so the refusals above come from them
+    assert _post(client, f"{head}\nLC-NEW-02,{emp},Employee advance,100,1,{fd}\n").json()["rows"][0]["status"] == "ready"

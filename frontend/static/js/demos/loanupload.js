@@ -48,7 +48,9 @@
     if (text.length > MAX_CHARS) { out.innerHTML = `<p class="alert alert--error">The file is larger than ${MAX_CHARS.toLocaleString("en-US")} characters; split it into smaller uploads.</p>`; return; }
     out.innerHTML = '<p class="small muted">Checking the rows…</p>';
     try {
-      st.last = await api(`${API}/upload`, { method: "POST", body: JSON.stringify({ csv: text }) });
+      // loans already added in this tab go with the file, so the server counts them as open loans (N3, N4) and as used references (U1)
+      const existing = saved().map((x) => ({ approval_ref: x.approval_ref, employee_id: x.employee_id, loan_type: x.loan_type, installment: x.installment }));
+      st.last = await api(`${API}/upload`, { method: "POST", body: JSON.stringify({ csv: text, existing }) });
       out.innerHTML = result(st.last);
     } catch (err) {
       const msg = Array.isArray(err.errors) ? err.errors.map((e) => e.msg || e).join(" ") : err.message;
