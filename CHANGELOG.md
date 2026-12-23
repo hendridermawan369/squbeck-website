@@ -14,6 +14,16 @@ GitHub release (`vYYYY.MM.DD-N`), so the history can be read on GitHub under *Re
 - Both charts have a numbered y-axis (kW, and 0/16/32 °C), are drawn at the width they are shown at so labels stay readable on a phone, and come with a one-line summary of the peak and the temperature drop.
 - Status changes only where the prototype works. Run status and electricity use, estimated energy cost, unusual-pattern alerts, and inspection guide and record are now interactive demos. The unit register stays Concept.
 
+## Unreleased · Distributor ordering: one market, believable prices, a phone cart
+
+- The demo now sells 48 everyday products in four categories (drinks, food, personal care, home care) from a fictional Indonesian supplier, priced in rupiah per unit and per case. A 600 ml bottle of water is Rp 2,700, sold in cases of 24.
+- Six distributors with their own names and cities (for example "CV Sinar Abadi · Bandung") replace ten copies of each name. Each has its own credit limit, open orders and delivery time.
+- First screen: "Order again" with the account's usual products, then four categories instead of 35 product-type filters. Quantities are typed and stepped in cases.
+- On a phone a cart bar stays at the bottom with the number of products and the total, and opens the review.
+- After placing an order no toast appears and earlier "Added" toasts are cleared: the confirmation card says the order is placed, so "See my orders" and "Order more" can be tapped at once.
+- The server still checks whole cases, stock, the volume discount (1.5% from Rp 25 million, 3% from Rp 60 million) and the credit limit with open orders. New tests check the data's plausibility and the whole order flow, including in Chromium on a 360 and 412 px phone.
+- The server adds up a product that appears on more than one line before it checks whole cases, stock, the discount and credit, so two lines that each fit cannot together order more than is in stock.
+
 ## Unreleased · Phone menu and demo drawer that never lock, plain status labels, one sample-data note
 
 - Phone menu: a fixed panel under the header with a backdrop. It scrolls on its own, the page behind stays put, and it closes on a link, a tap outside, Escape, browser Back, a page restored from the back-forward cache and a wider screen. The header keeps one height on a phone, so opening the menu or scrolling no longer shifts the page.

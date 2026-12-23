@@ -4,7 +4,7 @@
 {% block storenav %}
 <div class="store-top">
   <div class="store-brand"><span class="store-mark" aria-hidden="true">NP</span><div><strong>Nusa Pelita Wholesale</strong><small>Trade ordering · fictional supplier</small></div></div>
-  <form class="store-search" role="search" data-store-search><label class="sr-only" for="od-q">Search products</label><input id="od-q" type="search" placeholder="Search 320 products, brands or SKUs" data-od-q autocomplete="off">{{ icon("search") }}</form>
+  <form class="store-search" role="search" data-store-search><label class="sr-only" for="od-q">Search products</label><input id="od-q" type="search" placeholder="Search products, brands or codes" data-od-q autocomplete="off">{{ icon("search") }}</form>
   <div class="store-acct"><label class="sr-only" for="od-dist">Buying for</label><select id="od-dist" data-dist></select><span class="store-credit" data-credit-line>Credit loading…</span></div>
   <nav class="store-nav" aria-label="Store">
     <button class="nav-item" type="button" data-view="catalog" data-title="Catalogue">Catalogue</button>
@@ -16,16 +16,17 @@
 {% block views %}
 <section class="view shop" id="v-catalog" aria-labelledby="h-cat">
   <h1 id="h-cat" class="sr-only">Catalogue</h1>
+  <section class="usual" aria-labelledby="h-usual" data-usual hidden><div class="usual__head"><h2 id="h-usual">Order again</h2><p>The products this account ordered most in the last 60 days.</p></div>
+    <div class="usual__list" data-usual-list></div></section>
   <div class="shop-cats" role="group" aria-label="Category" data-cats></div>
   <div class="shop-grid">
     <aside class="shop-filter" aria-label="Filters">
       <div class="field"><label for="od-sort">Sort by</label><select id="od-sort" data-od-sort><option value="featured">Featured mix</option><option value="name">Name</option><option value="price">Price, low to high</option><option value="stock">Most in stock</option></select></div>
-      <fieldset class="shop-types"><legend>Product type</legend><div data-types></div></fieldset>
       <label class="check"><input type="checkbox" data-instock> In stock only</label>
       <div class="shop-help"><h2>How ordering works</h2><ul>
-        <li>Prices are your account's trade prices, before volume discount.</li>
-        <li>Order in full cases: the case size is the minimum and the step.</li>
-        <li>Orders of USD 2,000 get 1.5% off, USD 5,000 get 3%.</li>
+        <li>Prices are trade prices in rupiah, before the volume discount.</li>
+        <li>You order whole cases; the case size is on each product.</li>
+        <li>Orders from Rp 25 million get 1.5% off, from Rp 60 million 3%.</li>
         <li>The order must fit in your available credit.</li></ul></div>
     </aside>
     <div class="shop-main">
@@ -33,6 +34,8 @@
       <div class="product-grid shop-products" data-products><p class="loading">Loading the catalogue…</p></div>
       <div data-od-pager></div>
     </div>
+    <div class="cart-bar" data-cart-bar hidden><span class="cart-bar__text" data-cart-bar-text aria-live="polite"></span>
+      <button class="btn btn--primary btn--small" type="button" data-bar-go>Review order</button></div>
     <aside class="order-panel" aria-label="Your order">
       <section><h2>Your order</h2><ul class="mini-cart" data-mini-cart><li class="muted">Your cart is empty.</li></ul>
         <div class="disc-meter" data-disc></div>

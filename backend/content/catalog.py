@@ -672,22 +672,22 @@ PROJECTS.append({
 PROJECTS.extend([
     {
         "slug": "distributor-ordering-portal", "short": "Distributor ordering",
-        "title": "Distributor ordering portal with server-checked order rules",
-        "subtitle": "B2B catalogue, cart and order placement for an FMCG distributor network",
+        "title": "Distributor ordering",
+        "subtitle": "Distributors order everyday goods by the case, and the supplier's rules are checked before the order goes in",
         "type": "Independent Demo", "year": 2026, "categories": ["E-Commerce", "ERP"],
         "suites": ["fmcg", "commercial"], "lines": [], "capabilities": [], "demo": True,
         "image": "/static/img/screens/distributor-ordering-portal.png",
         "problem": "FMCG distributors send orders by chat or spreadsheet. Sales admins re-key them, then find out later that quantities break case sizes, stock is short or the distributor is over its credit limit.",
         "built": [
-            "Catalogue of 320 example products in three categories with search, category tabs, sorting and paging.",
-            "Account switcher for distributors with their own credit limit, region and delivery lead time.",
-            "Cart with quantity steppers in multiples of the minimum order quantity.",
-            "Server-side order check: case multiples, available stock, volume discount (1.5% from USD 2,000, 3% from USD 5,000) and credit limit including open orders.",
+            "Catalogue of 48 example products in four categories (drinks, food, personal care, home care), priced in rupiah per unit and per case, with search and sorting.",
+            "Six example distributors in different cities, each with its own credit limit, open orders and delivery lead time, and a reorder shortcut for their usual products.",
+            "Ordering in whole cases, with a cart bar that stays at the bottom of a phone screen.",
+            "Server-side order check: case multiples, available stock, volume discount (1.5% from IDR 25 million, 3% from IDR 60 million) and credit limit including open orders.",
             "Slide-to-confirm order placement and an order history that combines placed orders with the distributor's past orders.",
         ],
-        "constraints": "Example catalogue, prices and distributors. The cart and placed orders stay in your browser tab; nothing is shipped, invoiced or stored on the server. Discount thresholds are illustrative.",
+        "constraints": "Example catalogue, prices and distributors in one market (Indonesia, IDR). Orders are not real transactions: the cart and placed orders stay in your browser tab, and nothing is shipped, invoiced or stored on the server. Prices and discount thresholds are illustrative.",
         "role": "SQUBECK designed the order rules, the interface and the tests.",
-        "tech": ["FastAPI", "SQLite (read-only demo store)", "Vanilla JavaScript", "pytest"],
+        "tech": ["FastAPI", "Vanilla JavaScript", "pytest"],
         "outcome": "Not a client project, so there are no business results to report. A first project would measure orders rejected before entry, re-keying time and credit-limit breaches caught before dispatch.",
     },
     {
@@ -1168,7 +1168,7 @@ assert all(s in PROJECT_BY_SLUG for s in FLAGSHIP_PROJECTS) and set(FLAGSHIP_INF
 for _slug, _line in {
         "human-resources-information-system": "HR desk as the first screen: one inbox for leave, overtime and claim requests, server-side checks (balance, overlap, notice, team coverage, overtime limits, claim caps, receipts), verify-then-approve with maker-checker and an audit trail.",
         "clinic-and-pharmacy-operations": "Front desk as the first screen: the day's schedule by provider, check-in and waiting room, visit billing split between payer and patient under illustrative payer rules, and the document checklist before a claim is sent.",
-        "distributor-ordering-portal": "Rebuilt as a buyer's storefront: search, categories and product types, generated product pictures, case-size steppers, an order panel with credit left and delivery date, and a checkout that shows which order rule passed.",
+        "distributor-ordering-portal": "Rebuilt as a buyer's storefront: the account's usual products first, four categories, generated product pictures, whole-case steppers, an order panel with credit left and delivery date, and a checkout that shows which order rule passed.",
         "work-order-to-cash-reconciliation": "Reviewer queue as the first screen: jobs ready to invoice oldest first, payment exceptions with a suggested decision, a trace from work order to decision, and a four-step guided scenario. The Billing Summary stays as the manager view."}.items():
     PROJECT_BY_SLUG[_slug]["built"].insert(0, _line)
 for _slug, _shots in {"human-resources-information-system": [("desk", "HR desk: request inbox, verification checks and audit trail")],

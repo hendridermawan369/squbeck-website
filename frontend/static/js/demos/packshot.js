@@ -1,13 +1,13 @@
-/* Synthetic product packshots for the ordering demo: a package shape per product type, a colour per variant, the
+/* Generated product pictures for the ordering demo: a package shape per product type, a colour per variant, the
    brand initials and pack size on the label. Generated SVG, so no real product photography or trademarks are used. */
 (() => {
   "use strict";
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const PALETTE = ["#2F6B45", "#3B6FD4", "#C2413A", "#D98A2B", "#7A4FB5", "#1E8A8A", "#B4466E", "#5C7A1F", "#8A5A2B", "#2A4D8F"];
-  const TINT = { Household: ["#E8F0FB", "#F5F8FD"], "Personal Care": ["#F7E8F0", "#FCF5F8"], "Packaged Goods": ["#FBEEDC", "#FDF7EE"] };
+  const TINT = { "Home care": ["#E8F0FB", "#F5F8FD"], "Personal care": ["#F7E8F0", "#FCF5F8"], Food: ["#FBEEDC", "#FDF7EE"], Drinks: ["#E4F3EE", "#F3FAF7"] };
   const hash = (s) => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
   const TYPES = [
-    [/^(liquid detergent|dishwashing|floor cleaner|fabric softener|cooking oil|sweet soy|chili sauce)/i, "bottle"],
+    [/^(liquid detergent|dishwashing|floor cleaner|fabric softener|cooking oil|sweet soy|chili sauce|tea drink|toilet cleaner)/i, "bottle"],
     [/^(shampoo|conditioner|body wash|hand soap|baby lotion|hair oil)/i, "pump"],
     [/^(glass cleaner|bathroom cleaner|toilet cleaner)/i, "spray"],
     [/^(air freshener|insect spray)/i, "aerosol"],
@@ -39,10 +39,10 @@
 
   window.SQBPack = (p, size = 120) => {
     const kind = shape(p.name), h = hash(p.name), c = PALETTE[h % PALETTE.length];
-    const big = /(1\.5|1\.6|1\.8|2) ?L|value pack|50 pcs/i.test(p.name);
-    const [t1, t2] = TINT[p.category] || TINT["Packaged Goods"];
+    const big = /(1\.5|1\.6|1\.8|2|19) ?L|value pack|50 pcs/i.test(p.name);
+    const [t1, t2] = TINT[p.category] || TINT.Food;
     const initials = p.brand.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase();
-    const sizeTxt = (p.name.match(/(\d+(?:\.\d+)?\s?(?:x\s?\d+\s?)?(?:ml|L|g|pcs|sheets))/i) || [""])[0];
+    const sizeTxt = (p.name.match(/(\d+(?:\.\d+)?\s?(?:x\s?\d+\s?)?(?:ml|L|g|pcs|sheets|bags|pads))/i) || [""])[0];
     const labelY = kind === "bar" ? 56 : kind === "can" ? 58 : kind === "tube" ? 52 : 60;
     const label = kind === "tube" ? "" : `<rect x="34" y="${labelY - 10}" width="32" height="18" rx="4" fill="#fff" opacity=".92"/><text x="50" y="${labelY + 3}" text-anchor="middle" font-family="Manrope, sans-serif" font-size="9" font-weight="800" fill="${c}">${esc(initials)}</text>`;
     return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" role="img" aria-label="${esc(`Illustration: ${p.name}`)}">

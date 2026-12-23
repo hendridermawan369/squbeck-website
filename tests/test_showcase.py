@@ -54,7 +54,7 @@ def test_ordering_rules(client):
     dist = client.get("/api/v1/demos/ordering/distributors").json()["items"][0]
     p = _pick(client)
     ok = client.post("/api/v1/demos/ordering/quote", json={"distributor": dist["code"], "lines": [{"sku": p["sku"], "quantity": p["min_order"]}]}).json()
-    assert ok["lines"][0]["amount"] == round(p["price"] * p["min_order"], 2)
+    assert ok["lines"][0]["amount"] == p["case_price"] and ok["currency"] == "IDR"
     bad = client.post("/api/v1/demos/ordering/quote", json={"distributor": dist["code"], "lines": [{"sku": p["sku"], "quantity": p["min_order"] + 1}]}).json()
     assert not bad["can_submit"] and any("multiples" in x for x in bad["problems"])
     short = client.post("/api/v1/demos/ordering/quote", json={"distributor": dist["code"], "lines": [{"sku": p["sku"], "quantity": (p["available_units"] // p["min_order"] + 1) * p["min_order"]}]}).json()
@@ -64,14 +64,15 @@ def test_ordering_rules(client):
 
 
 def test_volume_discount_and_credit_limit():
-    from backend.api.showcase import Line, _products
-    p = max(_products().values(), key=lambda x: x["price"] * x["available_units"])
-    qty = (p["available_units"] // p["min_order"]) * p["min_order"]
-    d = {"credit_limit": 10 ** 9, "lead_days": 3}
+    from backend.api import ordering_data as OD
+    from backend.api.showcase import Line
+    p = max(OD.products().values(), key=lambda x: x["case_price"] * x["available_cases"])
+    qty = p["available_cases"] * p["case_size"]
+    d = {"credit_limit": 10 ** 12, "lead_days": 3}
     q = showcase.price_order(d, [Line(sku=p["sku"], quantity=qty)], 0)
-    rate = 0.03 if q["subtotal"] >= 5000 else 0.015 if q["subtotal"] >= 2000 else 0
-    assert q["discount"] == round(q["subtotal"] * rate, 2)
-    tight = showcase.price_order({"credit_limit": 100, "lead_days": 3}, [Line(sku=p["sku"], quantity=p["min_order"])], 99)
+    rate = 0.03 if q["subtotal"] >= 60_000_000 else 0.015 if q["subtotal"] >= 25_000_000 else 0
+    assert q["discount_rate"] == rate and q["discount"] == round(q["subtotal"] * rate)
+    tight = showcase.price_order({"credit_limit": 100_000, "lead_days": 3}, [Line(sku=p["sku"], quantity=p["case_size"])], 99_000)
     assert any("credit limit" in x for x in tight["problems"])
 
 
