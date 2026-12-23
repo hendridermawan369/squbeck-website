@@ -88,3 +88,30 @@ def test_floor_totals_say_when_they_leave_out_missing_readings(client):
     t = f["totals"]
     assert t["kwh_is_partial"] and t["partial_units"] == ["AC-705"] and t["missing_minutes"] >= 240
     assert abs(t["kwh"] - sum(u["kwh"] for u in f["units"])) < 0.2  # only received readings are added up
+
+
+def test_engineer_cases_link_back_to_the_same_alerts_and_data_gaps(client):
+    f = client.get(f"{API}/floor").json()
+    by_id = {u["unit"]: u for u in f["units"]}
+    cases = f["cases"]
+    assert [c["unit"] for c in cases] == ["AC-708", "AC-711", "AC-703", "AC-705", "AC-712"]
+    for case in cases:
+        u = by_id[case["unit"]]
+        assert case["coverage_pct"] == u["coverage_pct"]
+        assert case["confirmed_fault"] is False and case["next_check"]
+        actual = {a["rule_id"]: a["reading"] for a in u["alerts"]}
+        actual.update({gap["rule_id"]: gap["reading"] for gap in u["insufficient"]})
+        assert all(actual[o["rule_id"]] == o["reading"] for o in case["observations"])
+    assert {o["rule_id"] for o in cases[0]["observations"]} == {"R2", "R4"}
+    assert cases[3]["review"] == "Restore readings" and by_id["AC-705"]["kwh_is_partial"]
+
+
+def test_engineering_pages_show_one_case_without_claiming_live_diagnosis(client):
+    line = client.get("/solutions/lines/engineering-support-services").text
+    suite = client.get("/solutions/suites/building-ac-monitoring").text
+    for html in (line, suite):
+        assert "AC-708" in html and "No AC hardware is connected" in html
+        assert "engineer" in html.lower() and "inspection" in html.lower()
+        assert "/solutions/suites/building-ac-monitoring/prototype#AC-708" in html
+    assert "One case record" in line and "Data model" in line
+    assert "Modules and their status" not in suite and "persistent register is Concept" in suite
