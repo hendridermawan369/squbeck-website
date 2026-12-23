@@ -87,11 +87,18 @@ def hit(page, selector):
 
 
 def page_scrolls(page, x, y):
+    """True when real input at (x, y) moves the page. Tried up to three times: right after Back the browser may still be
+    restoring the scroll position, and a page restored near its end can only scroll up."""
     before = js(page, "scrollY")
-    swipe(page, x, y, 400)
-    after = js(page, "scrollY")
-    js(page, f"scrollTo(0, {before})")
-    return after > before
+    for _ in range(3):
+        start = js(page, "scrollY")
+        at_end = js(page, "scrollY + innerHeight >= document.documentElement.scrollHeight - 2")
+        swipe(page, x, y, -400 if at_end else 400)
+        if js(page, "scrollY") != start:
+            js(page, f"scrollTo({{ top: {before}, behavior: 'instant' }})")
+            return True
+        page.wait_for_timeout(300)
+    return False
 
 
 # ------------------------------------------------------------------ public site: phone menu
