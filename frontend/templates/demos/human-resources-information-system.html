@@ -162,6 +162,21 @@
 </section>
 <section class="view" id="v-loans" aria-labelledby="h-loans" hidden data-dataset="loans">
   <div class="view-head"><div><h1 id="h-loans">Loans</h1><p>Employee loans with monthly payroll deductions and outstanding balance. Click an employee ID to open the profile.</p></div></div>
+  <div class="card loan-up" data-loan-upload aria-labelledby="h-loan-up">
+    <div class="card__head"><h2 id="h-loan-up">Upload approved loans</h2><span class="small muted">CSV, up to 100 rows</span></div>
+    <p class="small">Loans approved outside the desk, for example by a loan committee, come in as a spreadsheet saved as CSV. Each row is checked against the loan policy before it can join the report. Nothing is sent to payroll.</p>
+    <div class="loan-up__in">
+      <div class="field"><label for="loan-up-file">Choose a CSV file</label><input id="loan-up-file" type="file" accept=".csv,text/csv" data-loan-file></div>
+      <div class="field"><label for="loan-up-text">Or paste the rows</label><textarea id="loan-up-text" rows="5" spellcheck="false" data-loan-text placeholder="approval_ref,employee_id,loan_type,principal,months,first_deduction"></textarea></div>
+    </div>
+    <div class="btn-row"><button class="btn btn--primary btn--small" type="button" data-loan-check>Check the file</button><button class="btn btn--secondary btn--small" type="button" data-loan-example>Use the example file</button></div>
+    <p class="small muted" data-loan-cols></p>
+    <div data-loan-result aria-live="polite"></div>
+  </div>
+  <div class="card loan-rep" aria-labelledby="h-loan-rep">
+    <div class="card__head"><h2 id="h-loan-rep">Outstanding balance by loan type</h2><button class="linklike small" type="button" data-loan-clear hidden>Remove uploaded loans</button></div>
+    <div data-loan-report><p class="small muted">Loading the report…</p></div>
+  </div>
   <div class="search-row" data-ds-filters></div><div class="tiles" data-ds-tiles></div>
   <div class="grid-even"><div class="card"><div class="card__head"><h2 data-ds-c0></h2></div><div data-ds-chart0></div></div><div class="card"><div class="card__head"><h2 data-ds-c1></h2></div><div data-ds-chart1></div></div></div>
   <div class="card table-card"><div data-ds-table></div></div>
@@ -197,4 +212,4 @@
 <dialog class="profile" data-profile aria-labelledby="pf-title"><div class="dialog__head"><h2 id="pf-title">Employee</h2><button class="icon-btn" type="button" data-pf-close aria-label="Close">{{ icon("x") }}</button></div><div class="dialog__body" data-pf-body></div></dialog>
 {% endblock %}
 {% block footnote %}The employees are example records, not real people; identity numbers, birth dates, bank, medical and family details are left out. The role switch is part of the demo, not a sign-in. Requests and decisions stay in this browser tab until Reset or until the tab closes, and report versions you approve are kept for this browser for up to 24 hours. Employee records, balances and payroll figures never change.{% endblock %}
-{% block scripts %}<script src="/static/vendor/d3.min.js" defer></script><script src="/static/js/charts.js?v={{ asset_v }}" defer></script><script src="/static/js/app.js?v={{ asset_v }}" defer></script><script src="/static/js/demos/common.js?v={{ asset_v }}" defer></script><script src="/static/js/demos/reportpilot.js?v={{ asset_v }}" defer></script><script src="/static/js/demos/hrdesk.js?v={{ asset_v }}" defer></script><script src="/static/js/demos/workforce.js?v={{ asset_v }}" defer></script><script src="/static/js/demos/hris.js?v={{ asset_v }}" defer></script>{% endblock %}
+{% block scripts %}<script src="/static/vendor/d3.min.js" defer></script><script src="/static/js/charts.js?v={{ asset_v }}" defer></script><script src="/static/js/app.js?v={{ asset_v }}" defer></script><script src="/static/js/demos/common.js?v={{ asset_v }}" defer></script><script src="/static/js/demos/reportpilot.js?v={{ asset_v }}" defer></script><script src="/static/js/demos/hrdesk.js?v={{ asset_v }}" defer></script><script src="/static/js/demos/workforce.js?v={{ asset_v }}" defer></script><script src="/static/js/demos/hris.js?v={{ asset_v }}" defer></script><script src="/static/js/demos/loanupload.js?v={{ asset_v }}" defer></script>{% endblock %}

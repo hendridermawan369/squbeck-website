@@ -8,7 +8,7 @@ Status values: **Concept** (Scoped and documented. No working software yet.), **
 
 | Suite | Group | Modules | In Functional Demo | Capabilities | Sample entities |
 |---|---|---|---|---|---|
-| HRIS | People | 36 | 25 | Workforce Analytics, Attendance & Overtime, Payroll, Monthly Reporting | 41 |
+| HRIS | People | 36 | 26 | Workforce Analytics, Attendance & Overtime, Payroll, Monthly Reporting | 41 |
 | Purchasing | Business Operations | 9 | 5 | Documents & Approvals, Inventory, Finance Dashboard | 9 |
 | Logistics | Business Operations | 7 | 3 | Inventory, Data Import & Validation | 8 |
 | Accounting | Revenue & Finance | 8 | 7 | Finance Dashboard, Data Import & Validation, Monthly Reporting | 13 |
@@ -43,7 +43,7 @@ request → validation → role-based review/approval → execution → exceptio
 
 ## HRIS — Human Resource Information System
 
-*Group:* People · *Status:* 25 of 36 modules can be tried
+*Group:* People · *Status:* 26 of 36 modules can be tried
 
 Employee records, organization, time, leave, claims, payroll inputs, performance, training and recruitment in one system with effective-dated history.
 
@@ -74,7 +74,7 @@ Employee records, organization, time, leave, claims, payroll inputs, performance
 | Claims & Loans | Reimbursement Balance & Request | Functional Demo | /portfolio/human-resources-information-system/demo#desk | Limits per plan and position. |
 | Claims & Loans | Doctor / Hospital List | Functional Demo | /portfolio/human-resources-information-system/demo#providers | Panel clinics, hospitals, dentists and optical stores by city, with network status, direct billing and claims per provider. |
 | Claims & Loans | Loan Request & Verification | Functional Demo | /portfolio/human-resources-information-system/demo#desk | Limits per loan type, affordability against last pay and a proposed installment schedule for payroll deductions. |
-| Claims & Loans | Loan Upload & Report | Concept | – | Spreadsheet import of approved loans and the outstanding-balance report. |
+| Claims & Loans | Loan Upload & Report | Functional Demo | /portfolio/human-resources-information-system/demo#loans | Spreadsheet (CSV) import of approved loans, checked row by row against the loan policy, and the outstanding-balance report by loan type. |
 | Compensation & Benefits | Compensation & Benefits | Functional Demo | /portfolio/payroll-calculation-and-approval/demo#register | Components, eligibility and payroll handoff (see the payroll demo). |
 | Performance | Performance Plan, Planning & Evaluation | Concept | – | Goals, reviews and calibration. |
 | Performance | Performance Report | Functional Demo | /portfolio/human-resources-information-system/demo#performance | Rating distribution by unit. |
