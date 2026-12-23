@@ -176,6 +176,40 @@ def data_gap(insufficient: list[dict]) -> str | None:
     return "Missing readings" if any(x["rule_id"] == "R5" for x in insufficient) else "Check not run"
 
 
+
+# A small building-maintenance case queue built from the same observations as the unit view.
+# The review order is an example workflow choice, not a diagnosis or a calculated risk score.
+CASE_ORDER = (
+    ("AC-708", "Review first", "Two different checks need the same unit inspected.", "Compare airflow and filter/coil condition, then verify sensor placement and refrigerant pressures if needed."),
+    ("AC-711", "Review", "Repeated starts call for a control and protection check.", "Check thermostat position, setpoint and controller error history."),
+    ("AC-703", "Confirm schedule", "The unit ran beyond the agreed building hours.", "Ask the floor team about room use and verify the controller timer."),
+    ("AC-705", "Restore readings", "Four hours of readings are absent; energy and cost are partial.", "Check the controller, gateway and meter feed before judging performance."),
+    ("AC-712", "Check sensor availability", "The return/supply temperature check cannot run.", "Confirm whether the controller exposes both air temperatures or if sensors are needed."),
+)
+
+
+def case_queue(units: list[dict]) -> list[dict]:
+    """Engineer review cards; all observations are derived from the current example floor response."""
+    by_id = {u["unit"]: u for u in units}
+    cases = []
+    for unit_id, review, why, next_check in CASE_ORDER:
+        u = by_id[unit_id]
+        observations = [
+            {"rule_id": a["rule_id"], "name": a["rule_name"], "reading": a["reading"]}
+            for a in u["alerts"]
+        ] + [
+            {"rule_id": gap["rule_id"], "name": "Check unavailable", "reading": gap["reading"]}
+            for gap in u["insufficient"] if unit_id in ("AC-705", "AC-712")
+        ]
+        cases.append({
+            "id": f"BM-F7-{unit_id}", "unit": unit_id, "zone": u["zone"],
+            "review": review, "why": why, "observations": observations,
+            "next_check": next_check, "coverage_pct": u["coverage_pct"],
+            "state": "Awaiting engineer review", "confirmed_fault": False,
+        })
+    return cases
+
+
 def floor_view(tariff: int) -> dict:
     all_ = _analysis()
     units = []
@@ -199,7 +233,7 @@ def floor_view(tariff: int) -> dict:
                        "kwh_is_partial": any(u["kwh_is_partial"] for u in units),
                        "partial_units": [u["unit"] for u in units if u["kwh_is_partial"]],
                        "missing_minutes": sum(all_[u["unit"]]["missing_min"] for u in units)},
-            "rules": RULES, "units": units}
+            "rules": RULES, "units": units, "cases": case_queue(units)}
 
 
 @router.get("/floor")
