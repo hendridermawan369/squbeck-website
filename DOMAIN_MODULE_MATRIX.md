@@ -13,7 +13,7 @@ Status values: **Concept** (Scoped and documented. No working software yet.), **
 | Logistics | Business Operations | 7 | 3 | Inventory, Data Import & Validation | 8 |
 | Accounting | Revenue & Finance | 8 | 7 | Finance Dashboard, Data Import & Validation, Monthly Reporting | 13 |
 | Tax | Revenue & Finance | 7 | 1 | Documents & Approvals, Monthly Reporting | 10 |
-| Building AC Monitoring | Business Operations | 5 | 0 | Monthly Reporting | 0 |
+| Building AC Monitoring | Business Operations | 5 | 4 | Monthly Reporting | 0 |
 | Field Service & Billing | Business Operations | 9 | 5 | Field Service, Documents & Approvals, Data Import & Validation | 9 |
 | Commercial | Revenue & Finance | 6 | 1 | Sales Dashboard, Monthly Reporting | 7 |
 | Finance | Revenue & Finance | 7 | 6 | Finance Dashboard, Monthly Reporting, Data Import & Validation | 10 |
@@ -265,7 +265,7 @@ Tax documents, withholding certificates, workpapers, reconciliation to the ledge
 
 ## Building AC Monitoring — Cassette AC run status, electricity use and inspection
 
-*Group:* Business Operations · *Status:* 5 modules planned, none built yet
+*Group:* Business Operations · *Status:* 4 of 5 modules can be tried
 
 Run status, electricity use and estimated cost per cassette AC unit, unusual patterns, and an inspection guide that shows a technician which reading looked wrong and what to check.
 
@@ -276,10 +276,10 @@ Run status, electricity use and estimated cost per cassette AC unit, unusual pat
 | Menu group | Module | Status | Evidence | Notes |
 |---|---|---|---|---|
 | Building AC monitoring | Building & AC Unit Register | Concept | – | Buildings, floors and cassette units with model, capacity and service history. |
-| Building AC monitoring | Run Status & Electricity Use | Concept | – | Which units are running, for how long, and how much electricity each uses (from a compatible controller or meter). |
-| Building AC monitoring | Estimated Energy Cost | Concept | – | Electricity use turned into an estimated cost per unit, floor and building at the agreed tariff. |
-| Building AC monitoring | Unusual Pattern Alerts | Concept | – | Units that run outside agreed hours or use more than similar units, with the reading that triggered the alert. |
-| Building AC monitoring | Inspection Guide & Maintenance Record | Concept | – | Usual causes and checks for each alert, and what the technician found and did. |
+| Building AC monitoring | Run Status & Electricity Use | Functional Demo | /solutions/suites/building-ac-monitoring/prototype | Which units are running, for how long, and how much electricity each uses. The prototype uses example readings; a site needs a compatible controller or meter. |
+| Building AC monitoring | Estimated Energy Cost | Functional Demo | /solutions/suites/building-ac-monitoring/prototype | Electricity use turned into an estimated cost per unit and floor at a tariff you enter. |
+| Building AC monitoring | Unusual Pattern Alerts | Functional Demo | /solutions/suites/building-ac-monitoring/prototype | Units that run outside agreed hours, draw more than similar units, start too often or cool too little, each with the reading and the rule, or marked as not enough data. |
+| Building AC monitoring | Inspection Guide & Maintenance Record | Functional Demo | /solutions/suites/building-ac-monitoring/prototype | Possible causes and the check for each alert, and what the technician found and did (kept in the browser tab in the prototype). |
 
 **Entities (synthetic workbook sheets):** –
 

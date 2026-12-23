@@ -93,6 +93,15 @@ def suite_detail(request: Request, slug: str):
                   sample=c.SAMPLES.get(suite["sample"]), status=c.suite_status(suite))
 
 
+@router.get("/solutions/suites/building-ac-monitoring/prototype", response_class=HTMLResponse)
+def ac_prototype(request: Request):
+    """One floor of cassette AC units on example readings. Not connected to any building; see backend/api/acmon.py."""
+    return render(request, "pages/ac_prototype.html", title="AC monitoring prototype · Building AC Monitoring",
+                  description="Run status, electricity use, estimated cost, unusual-pattern alerts and inspection records for one floor "
+                              "of cassette AC units, on example readings. Not connected to any building.",
+                  suite=c.SUITE_BY_SLUG["building-ac-monitoring"])
+
+
 @router.get("/solutions/capabilities/{slug}", response_class=HTMLResponse)
 def capability_detail(request: Request, slug: str):
     cap = c.CAP_BY_SLUG.get(slug) or _404()

@@ -11,11 +11,18 @@ def _main(html: str) -> str:
     return html.split('id="main"', 1)[1].split("</main>", 1)[0]
 
 
-def test_ac_line_points_only_to_its_own_concept_suite():
+PROTO = "/solutions/suites/building-ac-monitoring/prototype"
+
+
+def test_ac_line_points_only_to_its_own_suite_and_prototype():
+    # 22 Dec 2026 brief: a one-floor prototype on example readings now runs; only its working parts changed status
     line = c.LINE_BY_SLUG["engineering-support-services"]
-    assert line["suites"] == ["building-ac-monitoring"] and line["status"] == "Concept" and line["demo"] is None
+    assert line["suites"] == ["building-ac-monitoring"] and line["demo"] == PROTO
     ac = c.SUITE_BY_SLUG["building-ac-monitoring"]
-    assert c.suite_status(ac)["label"] == "Concept" and all(m["status"] == "Concept" and not m["evidence"] for m in c.suite_modules(ac))
+    mods = {m["name"]: m for m in c.suite_modules(ac)}
+    assert mods["Building & AC Unit Register"]["status"] == "Concept" and not mods["Building & AC Unit Register"]["evidence"]
+    for name in ("Run Status & Electricity Use", "Estimated Energy Cost", "Unusual Pattern Alerts", "Inspection Guide & Maintenance Record"):
+        assert mods[name]["status"] == c.FD and mods[name]["evidence"] == PROTO, name
     # The working field-service and billing modules live elsewhere and are not part of the AC line
     eng = c.SUITE_BY_SLUG["engineering"]
     assert eng["name"] == "Field Service & Billing" and c.suite_status(eng)["label"] == c.FD
@@ -24,10 +31,11 @@ def test_ac_line_points_only_to_its_own_concept_suite():
         assert "building-ac-monitoring" not in p["suites"] and "engineering-support-services" not in p["lines"], p["slug"]
 
 
-def test_ac_pages_show_concept_only_and_no_demo_as_proof(client):
+def test_ac_pages_point_to_the_prototype_and_no_portfolio_demo(client):
     for url in ("/solutions/lines/engineering-support-services", "/solutions/suites/building-ac-monitoring"):
         main = _main(client.get(url).text)
-        assert "Concept" in main and "Functional Demo" not in main and "functional demo" not in main, url
+        assert f'href="{PROTO}' in main and "Functional Demo" not in main, url
+        assert "No AC hardware is connected" in main or "no AC hardware is connected" in main, url
         assert not re.search(r'href="/portfolio/[^"]+/demo', main), url
         assert "/solutions/suites/engineering\"" not in main, url
         assert "Tell me which part of the work is late" not in main, url
@@ -36,6 +44,8 @@ def test_ac_pages_show_concept_only_and_no_demo_as_proof(client):
         assert 'href="/contact?topic=Engineering%20Support%20%26%20Services"' in main, url
     line = _main(client.get("/solutions/lines/engineering-support-services").text)
     assert "cannot prove which part has failed" in line and "are separate projects" in line
+    suite = _main(client.get("/solutions/suites/building-ac-monitoring").text)
+    assert "Concept" in suite  # the unit register is still a concept
 
 
 def test_field_service_suite_says_it_is_not_ac_monitoring(client):
@@ -53,7 +63,7 @@ def test_ac_line_metadata_names_the_concept(client):
     title = re.search(r"<title>(.*?)</title>", html).group(1)
     assert "Building AC Monitoring" in title
     desc = re.search(r'name="description" content="([^"]*)"', html).group(1)
-    assert "Concept" in desc and "no hardware is connected" in desc
+    assert "prototype on example readings" in desc and "No hardware is connected" in desc
 
 
 def test_solutions_counts_follow_the_catalog(client):
@@ -91,7 +101,7 @@ def test_old_ac_module_ids_from_saved_drafts_still_work(client):
     r = client.post("/api/v1/briefs/preview", json=p)
     assert r.status_code == 200, r.text
     md = r.json()["markdown"]
-    assert "**Building AC Monitoring**" in md and "Unusual Pattern Alerts — current status: Concept" in md
+    assert "**Building AC Monitoring**" in md and "Unusual Pattern Alerts — current status: Functional Demo" in md
     assert "**Field Service & Billing**" in md
 
 

@@ -3,6 +3,17 @@
 Every change that reaches production is listed here, newest first. Each entry matches a pull request and a tagged
 GitHub release (`vYYYY.MM.DD-N`), so the history can be read on GitHub under *Releases* or *Pull requests*.
 
+## Unreleased · Building AC Monitoring: a one-floor prototype on example readings
+
+- New page under Building AC Monitoring: twelve cassette units on one floor with one day of example readings. It shows which units run now, electricity use, and the estimated cost at a tariff you type.
+- The floor's electricity and cost add up the readings received. When a unit has missing intervals, the tiles read "Electricity recorded today" and "Estimated cost, recorded use", and they name the unit and the missing time that is not counted.
+- Four rules raise alerts, and each alert shows its reading and its rule. The rules cover running outside agreed hours, drawing more power than similar units, starting too often and a small temperature drop across the unit. Causes are listed as possibilities with the check to do, never as a confirmed fault.
+- A unit with too few readings, or without a temperature sensor, says so and is not judged on that rule. "Not enough data" means the same in the tile, the filter and the unit list: a unit with at least one check that could not run. Its badge says "Missing readings" or "Check not run".
+- Technicians can record an inspection against an alert. The server checks the record, and the browser tab keeps it.
+- One short line says the readings are examples and no AC hardware is connected; its "What it is not connected to" link lists the building, controller, meter, gateway and PLC. On a 360 px phone the first figures show without scrolling.
+- Both charts have a numbered y-axis (kW, and 0/16/32 °C), are drawn at the width they are shown at so labels stay readable on a phone, and come with a one-line summary of the peak and the temperature drop.
+- Status changes only where the prototype works. Run status and electricity use, estimated energy cost, unusual-pattern alerts, and inspection guide and record are now interactive demos. The unit register stays Concept.
+
 ## Unreleased · Distributor ordering: one market, believable prices, a phone cart
 
 - The demo now sells 48 everyday products in four categories (drinks, food, personal care, home care) from a fictional Indonesian supplier, priced in rupiah per unit and per case. A 600 ml bottle of water is Rp 2,700, sold in cases of 24.
