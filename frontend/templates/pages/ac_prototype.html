@@ -5,14 +5,19 @@
 {% block main %}
 <section class="page-head page-head--tight"><div class="wrap">
   {{ crumbs([("Solutions", "/solutions"), ("Building AC Monitoring", "/solutions/suites/building-ac-monitoring"), ("Prototype", None)]) }}
-  <span class="eyebrow">Prototype · one floor</span>
-  <h1>Which AC units are running, what they cost, and which one to check</h1>
-  <p class="note ac-disclosure" data-ac-disclosure><strong>Example readings, not a live building.</strong> One day of made-up readings for twelve cassette units on one floor. This prototype is not connected to any building, controller, meter, gateway or PLC.</p>
+  <h1 class="ac-title">AC units on one floor: running, cost and what to check</h1>
+  <details class="ac-disclosure" data-ac-disclosure>
+    <summary><strong>Prototype · Example readings, not a live building.</strong> No AC hardware is connected. <span class="ac-disclosure__more">What it is not connected to</span></summary>
+    <p>One day of made-up readings for twelve cassette units on one floor. This prototype is not connected to any building, controller, meter, gateway or PLC, so nothing on this page is live and no alert comes from a real unit.</p>
+  </details>
 </div></section>
 
 <section class="section section--tight ac" data-ac aria-label="AC monitoring prototype"><div class="wrap">
   <div class="ac-bar">
     <p class="ac-when" data-ac-when>Loading the floor…</p>
+  </div>
+  <div class="ac-tiles" data-ac-tiles aria-live="polite"></div>
+  <div class="ac-bar ac-bar--tariff">
     <form class="ac-tariff" data-ac-tariff-form>
       <label for="ac-tariff">Electricity tariff</label>
       <div class="ac-tariff__field"><span>Rp</span><input id="ac-tariff" type="number" inputmode="numeric" min="100" max="10000" step="1" value="1450" data-ac-tariff><span>per kWh</span></div>
@@ -20,7 +25,6 @@
       <p class="small muted">An example rate. Type your own to see the cost at your tariff.</p>
     </form>
   </div>
-  <div class="ac-tiles" data-ac-tiles aria-live="polite"></div>
 
   <div class="ac-grid">
     <div>

@@ -17,6 +17,15 @@ def test_alert_inspection_and_tariff(browser, base_url, size):
         cost_before = page.inner_text("[data-ac-tiles] .ac-tile:nth-child(3) strong")
         assert cost_before.startswith("Rp ")
 
+        # first screen: a short visible note, the limits behind a named disclosure, and the first figures without scrolling
+        assert page.is_visible("text=Example readings, not a live building")
+        assert not page.is_visible("text=controller, meter, gateway or PLC")
+        first = page.locator("[data-ac-tiles] .ac-tile").first.bounding_box()
+        assert first["y"] + first["height"] <= size[1], f"the first figure is below the first screen: {first}"
+        (tap(page, "[data-ac-disclosure] summary") if touch else page.click("[data-ac-disclosure] summary"))
+        assert page.is_visible("text=controller, meter, gateway or PLC")
+        (tap(page, "[data-ac-disclosure] summary") if touch else page.click("[data-ac-disclosure] summary"))
+
         # tile, filter and badges agree on "Not enough data"
         tile = int(page.inner_text("[data-ac-tiles] .ac-tile:nth-child(5) strong"))
         assert tile == page.locator("[data-ac-units] [data-ac-gap]").count() == 2
@@ -40,6 +49,13 @@ def test_alert_inspection_and_tariff(browser, base_url, size):
         detail = page.inner_text("[data-ac-detail]")
         assert "Reading:" in detail and "Possible causes, not confirmed" in detail and "Recommended check" in detail
         assert detail.count("Reading:") == 2  # R2 and R4
+        # both charts carry a numbered y-axis with its unit, labels big enough to read, and a text summary
+        axes = page.locator("[data-ac-detail] .ac-chart__axis").all_inner_texts()
+        assert "kW" in axes and "°C" in axes and {"0", "16", "32"} <= set(axes), axes
+        smallest = js(page, "Math.min(...[...document.querySelectorAll('[data-ac-detail] .ac-chart__axis')].map(t => t.getBoundingClientRect().height))")
+        assert smallest >= 9, f"chart labels render {smallest}px tall"
+        assert page.inner_text("[data-ac-summary='kw']").startswith("Peak ")
+        assert "averaged" in page.inner_text("[data-ac-summary='temp']")
         no_side_scroll(page)
 
         page.locator(".ac-alert").first.locator("summary").click()

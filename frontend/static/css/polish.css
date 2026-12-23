@@ -685,7 +685,25 @@ body:not(.app-body) .chip::before { display: none; }
 }
 
 /* ---------- Building AC Monitoring prototype (pages/ac_prototype.html) */
-.ac-disclosure { max-width: 70ch; margin-top: 14px; }
+.ac-title { max-width: 26ch; }
+.ac-disclosure { max-width: 70ch; margin-top: 12px; font-size: .9rem; color: var(--text-2); }
+.ac-disclosure summary { cursor: pointer; list-style: none; }
+.ac-disclosure summary::-webkit-details-marker { display: none; }
+.ac-disclosure summary strong { color: var(--ink); }
+.ac-disclosure__more { color: var(--forest-2); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.ac-disclosure__more::after { content: " +"; } .ac-disclosure[open] .ac-disclosure__more::after { content: " \2212"; }
+.ac-disclosure summary:focus-visible { outline: 2px solid var(--forest-2); outline-offset: 3px; border-radius: 6px; }
+.ac-disclosure p { margin: 8px 0 0; }
+.ac-chart__axis { font-size: 11px; fill: var(--text-2); font-family: var(--font-body); }
+.ac-chart__grid { stroke: var(--border); stroke-width: 1; }
+.ac-chart__summary { margin: 4px 0 0; font-size: .8rem; color: var(--text-2); }
+@media (max-width: 600px) {
+  .ac-page-head .crumbs, .page-head--tight .crumbs { margin-bottom: 6px; }
+  .ac-title { font-size: clamp(1.45rem, 6.4vw, 1.9rem); line-height: 1.15; margin-bottom: 0; }
+  .ac-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .ac-tile { padding: 10px 12px; }
+  .ac-tile strong { font-size: 1.15rem; }
+}
 .ac .wrap { display: grid; gap: 16px; }
 .ac-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px 24px; }
 .ac-when { margin: 0; font-weight: 600; }

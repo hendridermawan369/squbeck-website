@@ -13,7 +13,7 @@
 
   function tiles(f) {
     const t = f.totals;
-    $("[data-ac-when]").textContent = `${f.building}, ${f.floor} · ${new Date(f.day + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}, as at ${f.now} · agreed hours ${f.hours}`;
+    $("[data-ac-when]").textContent = `${f.building}, ${f.floor} · ${new Date(f.day + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}, as at ${f.now} · agreed hours ${f.hours}`;
     $("[data-ac-tiles]").innerHTML = [
       ["Running now", `${t.running_now} of ${t.units}`, "units drawing power at " + f.now],
       ["Electricity today", `${num(t.kwh, 1)} kWh`, "all units, from example readings"],
@@ -39,8 +39,13 @@
       || '<li class="muted">No unit matches.</li>';
   }
 
-  function chart(items, key, max, cls) {
-    const W = 600, H = 120, n = items.length - 1, x = (i) => (i / n) * W, y = (v) => H - (v / max) * (H - 8);
+  // Charts are drawn at the width they are shown at, so their labels stay readable on a phone.
+  // L is the space kept on the left for the numbered y-axis.
+  const L = 38, H = 120;
+  const niceMax = (v) => { const step = v <= 1 ? 0.25 : v <= 2 ? 0.5 : v <= 5 ? 1 : 2; return Math.ceil(v / step) * step; };
+
+  function chart(items, key, max, cls, W) {
+    const n = items.length - 1, x = (i) => L + (i / n) * (W - L), y = (v) => H - (v / max) * H;
     const segs = []; let cur = [];
     items.forEach((p, i) => { if (p[key] == null) { if (cur.length) segs.push(cur); cur = []; } else cur.push(`${x(i).toFixed(1)},${y(p[key]).toFixed(1)}`); });
     if (cur.length) segs.push(cur);
@@ -51,16 +56,39 @@
       ${segs.map((s) => `<polyline class="${cls}" points="${s.join(" ")}"/>`).join("")}`;
   }
 
+  function frame(W, max, ticks, unit) {
+    const y = (v) => H - (v / max) * H;
+    const band = `<rect class="ac-chart__hours" x="${L + (8 / 24) * (W - L)}" y="0" width="${(10 / 24) * (W - L)}" height="${H}"/>`;
+    const grid = ticks.map((v) => `<line class="ac-chart__grid" x1="${L}" x2="${W}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}"/>
+      <text class="ac-chart__axis" x="${L - 6}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end">${esc(num(v, v % 1 ? 1 : 0))}</text>`).join("");
+    const hours = (W - L) < 360 ? [0, 8, 18, 24] : [0, 6, 8, 12, 18, 24];
+    const time = hours.map((h) => `<text class="ac-chart__axis" x="${L + (h / 24) * (W - L)}" y="${H + 15}" text-anchor="${h === 0 ? "start" : h === 24 ? "end" : "middle"}">${String(h).padStart(2, "0")}:00</text>`).join("");
+    const label = `<text class="ac-chart__axis" x="0" y="-6">${esc(unit)}</text>`;
+    return { band, grid, time, label };
+  }
+
   function charts(u, items) {
-    const W = 600, H = 120, band = `<rect class="ac-chart__hours" x="${(8 / 24) * W}" y="0" width="${(10 / 24) * W}" height="${H}"/>`;
-    const axis = [0, 6, 12, 18, 24].map((h) => `<text class="ac-chart__tick" x="${Math.min(W - 14, (h / 24) * W + 2)}" y="${H + 14}">${String(h).padStart(2, "0")}:00</text>`).join("");
-    const kwMax = Math.max(0.5, ...items.map((p) => p.kw || 0)) * 1.1;
+    const box = $("[data-ac-detail]");
+    const W = Math.max(300, Math.min(760, Math.round((box && box.clientWidth) || 600) - 2));
+    const view = `viewBox="0 -16 ${W} ${H + 36}" width="${W}" height="${H + 36}"`;
+    const kws = items.filter((p) => p.kw != null);
+    const peak = kws.reduce((a, p) => (p.kw > a.kw ? p : a), { kw: 0, t: "" });
+    const kwMax = niceMax(Math.max(0.5, peak.kw * 1.05));
+    const kf = frame(W, kwMax, [0, kwMax / 2, kwMax], "kW");
+    const kwText = kws.length ? `Peak ${num(peak.kw, 2)} kW at ${peak.t}. Readings missing for ${items.length - kws.length} of ${items.length} five-minute steps.` : "No readings for this day.";
     let out = `<figure class="ac-chart"><figcaption>Power drawn through the day (kW). Shaded: agreed hours. Hatched: no readings.</figcaption>
-      <svg viewBox="0 -4 ${W} ${H + 22}" role="img" aria-label="Power drawn by ${esc(u.unit)} through the example day">${band}${chart(items, "kw", kwMax, "ac-chart__kw")}${axis}</svg></figure>`;
+      <svg ${view} role="img" aria-label="Power drawn by ${esc(u.unit)} through the example day. ${esc(kwText)}">${kf.band}${kf.grid}${chart(items, "kw", kwMax, "ac-chart__kw", W)}${kf.time}${kf.label}</svg>
+      <p class="ac-chart__summary" data-ac-summary="kw">${esc(kwText)}</p></figure>`;
     if (u.has_temp) {
-      const tMax = 32;
-      out += `<figure class="ac-chart"><figcaption>Return air <span class="ac-key ac-key--ret"></span> and supply air <span class="ac-key ac-key--sup"></span> (°C, scale 0-32).</figcaption>
-        <svg viewBox="0 -4 ${W} ${H + 22}" role="img" aria-label="Return and supply air temperature of ${esc(u.unit)}">${band}${chart(items, "return_c", tMax, "ac-chart__ret")}${chart(items, "supply_c", tMax, "ac-chart__sup")}${axis}</svg></figure>`;
+      const tMax = 32, tf = frame(W, tMax, [0, 16, 32], "°C");
+      const run = items.filter((p) => p.running && p.return_c != null && p.supply_c != null);
+      const splits = run.map((p) => p.return_c - p.supply_c);
+      const tText = splits.length
+        ? `While running, return minus supply air averaged ${num(splits.reduce((a, b) => a + b, 0) / splits.length, 1)} °C (lowest ${num(Math.min(...splits), 1)} °C, highest ${num(Math.max(...splits), 1)} °C).`
+        : "The unit did not run with both air readings today.";
+      out += `<figure class="ac-chart"><figcaption>Return air <span class="ac-key ac-key--ret"></span> and supply air <span class="ac-key ac-key--sup"></span> (°C).</figcaption>
+        <svg ${view} role="img" aria-label="Return and supply air temperature of ${esc(u.unit)}. ${esc(tText)}">${tf.band}${tf.grid}${chart(items, "return_c", tMax, "ac-chart__ret", W)}${chart(items, "supply_c", tMax, "ac-chart__sup", W)}${tf.time}${tf.label}</svg>
+        <p class="ac-chart__summary" data-ac-summary="temp">${esc(tText)}</p></figure>`;
     } else {
       out += '<p class="small muted">No air temperature sensor is fitted on this unit, so the temperature rule cannot be checked.</p>';
     }

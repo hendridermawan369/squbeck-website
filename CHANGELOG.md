@@ -9,7 +9,8 @@ GitHub release (`vYYYY.MM.DD-N`), so the history can be read on GitHub under *Re
 - Four rules raise alerts, and each alert shows its reading and its rule. The rules cover running outside agreed hours, drawing more power than similar units, starting too often and a small temperature drop across the unit. Causes are listed as possibilities with the check to do, never as a confirmed fault.
 - A unit with too few readings, or without a temperature sensor, says so and is not judged on that rule. "Not enough data" means the same in the tile, the filter and the unit list: a unit with at least one check that could not run. Its badge says "Missing readings" or "Check not run".
 - Technicians can record an inspection against an alert. The server checks the record, and the browser tab keeps it.
-- One disclosure says the readings are examples and nothing is connected to a building, controller, meter, gateway or PLC.
+- One short line says the readings are examples and no AC hardware is connected; its "What it is not connected to" link lists the building, controller, meter, gateway and PLC. On a 360 px phone the first figures show without scrolling.
+- Both charts have a numbered y-axis (kW, and 0/16/32 °C), are drawn at the width they are shown at so labels stay readable on a phone, and come with a one-line summary of the peak and the temperature drop.
 - Status changes only where the prototype works. Run status and electricity use, estimated energy cost, unusual-pattern alerts, and inspection guide and record are now interactive demos. The unit register stays Concept.
 
 ## Unreleased · Phone menu and demo drawer that never lock, plain status labels, one sample-data note
