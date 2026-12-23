@@ -854,3 +854,7 @@ html[data-theme="dark"] .ac-alert { border-color: rgba(242, 109, 109, .35); }
   .ac-case__why { grid-column: 1 / -1; grid-row: 2; }
   .ac-case__state { grid-column: 2; grid-row: 1; }
 }
+
+.ac-assessment { border-left: 3px solid var(--forest-2); background: var(--paper-2); padding: 14px 16px; }
+.ac-assessment h3 { margin: 7px 0; }
+.ac-assessment p { margin: 5px 0 0; font-size: .88rem; }
