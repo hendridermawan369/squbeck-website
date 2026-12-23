@@ -3,6 +3,92 @@
 {% from "components/icons.html" import icon %}
 {% from "components/suite_icons.html" import sicon %}
 {% block main %}
+{% if line.slug == "engineering-support-services" %}
+{% set lead_case = ac_floor.cases[0] %}
+<section class="eng-head"><div class="wrap eng-head__grid">
+  <div>
+    {{ crumbs([("Solutions", "/solutions"), (line.name, None)]) }}
+    <p class="eng-kicker">{{ line.name }} / Building AC Monitoring</p>
+    <h1>Know which AC unit needs an engineer's attention.</h1>
+    <p class="lead">One view of cassette AC readings, unusual patterns and the inspection that follows. Start with the evidence, then decide what to check on site.</p>
+    <p class="eng-scope"><strong>Example case:</strong> {{ ac_floor.building }}, {{ ac_floor.floor }} · {{ ac_floor.units | length }} cassette units · {{ ac_floor.day }}. No AC hardware is connected.</p>
+    <div class="btn-row">
+      <a class="btn btn--primary" href="{{ line.demo }}">Open the engineer desk {{ icon("arrow-right") }}</a>
+      <a class="btn btn--secondary" href="/contact?topic={{ line.name | urlencode }}">Discuss your building</a>
+    </div>
+  </div>
+  <aside class="eng-board" aria-label="Example floor review">
+    <div class="eng-board__top"><span>EXAMPLE FLOOR REVIEW</span><span>{{ ac_floor.now }}</span></div>
+    <h2>Today on Floor 7</h2>
+    <div class="eng-board__stats">
+      <div><strong>{{ ac_floor.totals.units }}</strong><span>units in view</span></div>
+      <div><strong>{{ ac_floor.totals.alerts }}</strong><span>pattern alerts</span></div>
+      <div><strong>{{ ac_floor.totals.insufficient }}</strong><span>units needing a data check</span></div>
+    </div>
+    <p class="eng-board__label">Engineer review order</p>
+    <ol class="eng-board__list">
+      {% for item in ac_floor.cases[:3] %}
+      <li><span>{{ item.unit }} <small>{{ item.zone }}</small></span><strong>{{ item.review }}</strong></li>
+      {% endfor %}
+    </ol>
+    <p class="eng-board__foot">Review order is an example. Alerts do not identify a failed component.</p>
+  </aside>
+</div></section>
+
+<section class="section section--tight"><div class="wrap">
+  <div class="eng-section-head"><span>01 / ENGINEER ANALYSIS</span><h2>Two readings point to one inspection</h2><p>AC-708 is drawing more power than comparable units and shows a smaller return-to-supply air temperature difference. The same unit appears in both checks.</p></div>
+  <div class="eng-case">
+    <div class="eng-case__evidence">
+      <div class="eng-case__title"><div><span class="eng-case__id">{{ lead_case.id }}</span><h3>{{ lead_case.unit }} · {{ lead_case.zone }}</h3></div><span class="eng-case__tag">{{ lead_case.review }}</span></div>
+      <dl class="eng-evidence">
+        {% for item in lead_case.observations %}
+        <div><dt>{{ item.rule_id }} · {{ item.name }}</dt><dd>{{ item.reading }}</dd></div>
+        {% endfor %}
+        <div><dt>Data received</dt><dd>{{ lead_case.coverage_pct }}% of the example day for this unit</dd></div>
+      </dl>
+    </div>
+    <div class="eng-case__decision"><span class="eng-case__id">ENGINEER DECISION</span>
+      <h3>Inspect the unit, then record what was found.</h3>
+      <p>{{ lead_case.next_check }}</p>
+      <p class="eng-case__limit">A dirty filter, low refrigerant charge or another cause remains a possibility until a technician checks it. Electricity readings alone cannot prove which part has failed.</p>
+      <a href="{{ line.demo }}#{{ lead_case.unit }}">Review AC-708 with its charts {{ icon("arrow-right") }}</a>
+    </div>
+  </div>
+</div></section>
+
+<section class="section section--tight eng-workflow"><div class="wrap">
+  <div class="eng-section-head"><span>02 / ONE CASE RECORD</span><h2>From a reading to a maintenance decision</h2><p>The engineer sees the source, the rule, the next check and the inspection together. A maintenance record is part of the same case, not a separate billing workflow.</p></div>
+  <ol class="eng-steps">
+    <li><span>01</span><strong>Identify the asset</strong><p>Building, floor, room, cassette unit and available sensors.</p></li>
+    <li><span>02</span><strong>Check the readings</strong><p>Run state, electrical input, air temperatures, timestamp and missing intervals.</p></li>
+    <li><span>03</span><strong>Review the pattern</strong><p>Show the measured value, peer or schedule rule, and where a check could not run.</p></li>
+    <li><span>04</span><strong>Inspect on site</strong><p>Technician records the check, finding and outcome against the alert.</p></li>
+    <li><span>05</span><strong>Verify after action</strong><p>Compare later readings with the earlier pattern. This follow-up is planned, not yet a live feature.</p></li>
+  </ol>
+</div></section>
+
+<section class="section section--tight"><div class="wrap eng-data">
+  <div class="eng-section-head"><span>03 / DATA MODEL</span><h2>What the building must provide</h2><p>Start with one floor and a verified asset list. The example on this site supplies one day of readings; a real installation needs controller or meter access confirmed at the property.</p></div>
+  <div class="table-wrap"><table class="data"><caption class="sr-only">Data required for an engineer's maintenance case</caption>
+    <thead><tr><th scope="col">Record</th><th scope="col">Key fields</th><th scope="col">Engineer uses it for</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Asset</th><td>Building, floor, zone, unit ID, capacity, sensor availability</td><td>Find the physical unit and comparable peers</td></tr>
+      <tr><th scope="row">Reading</th><td>Time, kW, run state, return/supply °C, source and completeness</td><td>Reconstruct the day and identify gaps</td></tr>
+      <tr><th scope="row">Condition event</th><td>Unit, rule, observation, comparison window, review state</td><td>Decide which unit to inspect and why</td></tr>
+      <tr><th scope="row">Inspection</th><td>Technician, check, finding, action, outcome, time</td><td>Record what was actually confirmed on site</td></tr>
+    </tbody></table></div>
+  <p class="small muted">The interactive prototype runs the readings, rules and browser-tab inspection form. A persistent asset register, assigned cases and verification over subsequent days are planned for a site project.</p>
+</div></section>
+
+<section class="section section--tight"><div class="wrap eng-next">
+  <div><h2>Try the complete example</h2><p>Choose a unit, review its power and temperature curves, inspect the rule behind an alert and enter a finding. The readings are examples and the record stays in this browser tab.</p>
+    <p class="small muted">{{ line.related }}</p></div>
+  <div class="btn-row"><a class="btn btn--primary" href="{{ line.demo }}">Open the engineer desk {{ icon("arrow-right") }}</a>
+    <a class="btn btn--secondary" href="/solutions/suites/building-ac-monitoring">View scope and status</a></div>
+</div></section>
+{% if line.cta %}{{ cta_band(line.cta[0], line.cta[1], topic=line.name, line=line.slug) }}{% endif %}
+{% else %}
+
 <section class="page-head"><div class="wrap">
   {{ crumbs([("Solutions", "/solutions"), (line.name, None)]) }}
   <span class="eyebrow">{% if line.headline %}{{ line.name }}{% else %}Business line{% endif %} · {{ line.scope }}</span>
@@ -36,4 +122,5 @@
   </div>
 </div></section>
 {% if line.cta %}{{ cta_band(line.cta[0], line.cta[1], topic=line.name, line=line.slug) }}{% else %}{{ cta_band(topic=line.name, line=line.slug) }}{% endif %}
+{% endif %}
 {% endblock %}
