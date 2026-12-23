@@ -8,13 +8,12 @@
 <section class="eng-head"><div class="wrap eng-head__grid">
   <div>
     {{ crumbs([("Solutions", "/solutions"), (line.name, None)]) }}
-    <p class="eng-kicker">{{ line.name }} / Building AC Monitoring</p>
-    <h1>Know which AC unit needs an engineer's attention.</h1>
-    <p class="lead">One view of cassette AC readings, unusual patterns and the inspection that follows. Start with the evidence, then decide what to check on site.</p>
-    <p class="eng-scope"><strong>Example case:</strong> {{ ac_floor.building }}, {{ ac_floor.floor }} · {{ ac_floor.units | length }} cassette units · {{ ac_floor.day }}. No AC hardware is connected.</p>
+    <p class="eng-kicker">{{ line.name }}</p>
+    <h1>Building AC Monitoring</h1>
+    <p class="lead">See unusual readings across a floor, what the engineer should check, and what the technician found.</p>
+    <p class="eng-scope"><strong>Example floor:</strong> {{ ac_floor.units | length }} cassette units. Readings are generated; No AC hardware is connected.</p>
     <div class="btn-row">
       <a class="btn btn--primary" href="{{ line.demo }}">Open the engineer desk {{ icon("arrow-right") }}</a>
-      <a class="btn btn--secondary" href="/contact?topic={{ line.name | urlencode }}">Discuss your building</a>
     </div>
   </div>
   <aside class="eng-board" aria-label="Example floor review">
