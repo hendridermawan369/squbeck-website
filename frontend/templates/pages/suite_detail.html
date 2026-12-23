@@ -104,6 +104,6 @@
 {% endif %}
 {% set owner = catalog.BUSINESS_LINES | selectattr("suites", "contains", suite.slug) | list %}
 {% if owner and owner[0].cta %}{{ cta_band(owner[0].cta[0], owner[0].cta[1], topic=owner[0].name, line=owner[0].slug) }}{% else %}{{ cta_band() }}{% endif %}
+{% endif %}
 {% endblock %}
-{% block scripts %}<script src="/static/js/suite.js?v={{ asset_v }}" defer></script>{% endif %}
-{% endblock %}
+{% block scripts %}<script src="/static/js/suite.js?v={{ asset_v }}" defer></script>{% endblock %}
