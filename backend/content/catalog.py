@@ -275,7 +275,7 @@ SUITES: list[dict] = [
         "roles": ["Service coordinator", "Technician", "Customer approver", "Billing officer"],
         "problem": "Completed jobs wait for photos and signatures sent by chat, so billing is late and approved work is forgotten.",
         "note": "These modules and their demos cover field work and billing for a service contractor. They do not monitor AC units; "
-                "Building AC Monitoring is a separate suite and is still a Concept.",
+                "Building AC Monitoring is a separate suite: it has an example one-floor monitoring prototype, not a live building connection.",
         "module_groups": [("Work execution", [
             m("Service Contracts & Rate Cards", "Scope, SLA hours and rates."), m("Client Assets & Maintenance Plans", "Assets by site with service frequency."),
             m("Work Orders", "Requests through completion with full history.", FD, DEMO_ENG),
