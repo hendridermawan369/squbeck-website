@@ -38,6 +38,15 @@ def test_alert_inspection_and_tariff(browser, base_url, size):
         assert page.is_visible("text=controller, meter, gateway or PLC")
         press(page, "[data-ac-disclosure] summary", touch)
 
+        # the engineer's case queue opens the unit evidence in the same workspace
+        assert page.locator("[data-ac-case]").count() == 5
+        press(page, "[data-ac-case='AC-708']", touch)
+        page.wait_for_selector(".ac-assessment")
+        assessment = page.inner_text(".ac-assessment")
+        assert "ENGINEER REVIEW" in assessment and "Next check" in assessment
+        assert "not a confirmed fault" in assessment
+        no_side_scroll(page)
+
         # tile, filter and badges agree on "Not enough data"
         tile = int(page.inner_text("[data-ac-tiles] .ac-tile:nth-child(5) strong"))
         assert tile == page.locator("[data-ac-units] [data-ac-gap]").count() == 2
@@ -78,6 +87,7 @@ def test_alert_inspection_and_tariff(browser, base_url, size):
         form.locator("button[type=submit]").click()
         page.wait_for_selector(".ac-record")
         assert "Inspection: Fixed" in page.inner_text(".ac-record")
+        assert "Inspection recorded" in page.inner_text("[data-ac-case='AC-708']")
 
         # a unit without enough readings says so instead of raising alerts
         press(page, "[data-ac-unit='AC-705']", touch)
