@@ -11,6 +11,7 @@ GitHub release (`vYYYY.MM.DD-N`), so the history can be read on GitHub under *Re
 - On a phone a cart bar stays at the bottom with the number of products and the total, and opens the review.
 - After placing an order no toast appears and earlier "Added" toasts are cleared: the confirmation card says the order is placed, so "See my orders" and "Order more" can be tapped at once.
 - The server still checks whole cases, stock, the volume discount (1.5% from Rp 25 million, 3% from Rp 60 million) and the credit limit with open orders. New tests check the data's plausibility and the whole order flow, including in Chromium on a 360 and 412 px phone.
+- The server adds up a product that appears on more than one line before it checks whole cases, stock, the discount and credit, so two lines that each fit cannot together order more than is in stock.
 
 ## Unreleased · Phone menu and demo drawer that never lock, plain status labels, one sample-data note
 

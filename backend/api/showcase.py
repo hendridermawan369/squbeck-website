@@ -108,16 +108,20 @@ class QuoteIn(BaseModel):
 def price_order(dist: dict, lines: list[Line], open_value: int) -> dict:
     """Server-side order rules: whole cases, stock, volume discount, credit limit. Amounts in rupiah."""
     prods, out, problems = OD.products(), [], []
+    # one product on several lines counts as one line: case size, stock, subtotal and credit are checked on the total
+    merged: dict[str, int] = {}
     for ln in lines:
-        p = prods.get(ln.sku)
+        merged[ln.sku] = merged.get(ln.sku, 0) + ln.quantity
+    for sku, qty in merged.items():
+        p = prods.get(sku)
         if not p:
-            problems.append(f"{ln.sku}: unknown product"); continue
-        if ln.quantity % p["case_size"]:
+            problems.append(f"{sku}: unknown product"); continue
+        if qty % p["case_size"]:
             problems.append(f"{p['name']}: order in multiples of {p['case_size']} (one case)")
-        if ln.quantity > p["available_units"]:
+        if qty > p["available_units"]:
             problems.append(f"{p['name']}: only {p['available_units']} units available" if p["available_units"] else f"{p['name']}: out of stock")
-        out.append({"sku": p["sku"], "name": p["name"], "quantity": ln.quantity, "cases": ln.quantity / p["case_size"],
-                    "unit_price": p["unit_price"], "amount": p["unit_price"] * ln.quantity})
+        out.append({"sku": p["sku"], "name": p["name"], "quantity": qty, "cases": qty / p["case_size"],
+                    "unit_price": p["unit_price"], "amount": p["unit_price"] * qty})
     subtotal = sum(x["amount"] for x in out)
     rate = OD.discount_rate(subtotal)
     discount = round(subtotal * rate)

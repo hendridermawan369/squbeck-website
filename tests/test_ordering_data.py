@@ -81,6 +81,21 @@ def test_full_order_flow_with_every_server_check(client):
     assert any("credit limit" in x for x in small["problems"])
 
 
+
+def test_one_product_on_two_lines_is_checked_on_its_total(client):
+    acct = "D-SBY-021"  # the largest credit limit, so only stock can refuse this quote
+    p = next(x for x in OD.products().values() if x["available_cases"] >= 2 and x["available_cases"] % 2 == 0)
+    half = p["available_units"] // 2 + p["case_size"]  # each line alone fits in stock; together they exceed it
+    lines = [{"sku": p["sku"], "quantity": half}, {"sku": p["sku"], "quantity": half}]
+    assert half <= p["available_units"] < 2 * half
+    q = client.post(f"{API}/quote", json={"distributor": acct, "lines": lines}).json()
+    assert not q["can_submit"] and any(f"only {p['available_units']} units" in x for x in q["problems"]), q["problems"]
+    assert len(q["lines"]) == 1 and q["lines"][0]["quantity"] == 2 * half
+    assert q["subtotal"] == 2 * half * p["unit_price"]
+    # two lines that together fit are priced as one line, at the combined quantity
+    one = client.post(f"{API}/quote", json={"distributor": acct, "lines": [{"sku": p["sku"], "quantity": p["case_size"]}] * 2}).json()
+    assert one["can_submit"] and len(one["lines"]) == 1 and one["lines"][0]["cases"] == 2
+
 def test_demo_page_has_a_short_title_and_a_mobile_cart_bar(client):
     from backend.content import catalog
     assert catalog.PROJECT_BY_SLUG["distributor-ordering-portal"]["title"] == "Distributor ordering"
