@@ -113,5 +113,5 @@ def test_engineering_pages_show_one_case_without_claiming_live_diagnosis(client)
         assert "AC-708" in html and "No AC hardware is connected" in html
         assert "engineer" in html.lower() and "inspection" in html.lower()
         assert "/solutions/suites/building-ac-monitoring/prototype#AC-708" in html
-    assert "One case record" in line and "Data model" in line
+    assert "ONE CASE RECORD" in line and "DATA MODEL" in line
     assert "Modules and their status" not in suite and "persistent register is Concept" in suite
