@@ -81,3 +81,10 @@ def test_one_definition_of_not_enough_data(client):
     # the tile counts exactly the units that the filter lists and that carry a badge: every unit with a check that could not run
     assert gaps == [u["unit"] for u in f["units"] if u["insufficient"]] == ["AC-705", "AC-712"]
     assert f["totals"]["insufficient"] == len(gaps)
+
+
+def test_floor_totals_say_when_they_leave_out_missing_readings(client):
+    f = client.get(f"{API}/floor").json()
+    t = f["totals"]
+    assert t["kwh_is_partial"] and t["partial_units"] == ["AC-705"] and t["missing_minutes"] >= 240
+    assert abs(t["kwh"] - sum(u["kwh"] for u in f["units"])) < 0.2  # only received readings are added up

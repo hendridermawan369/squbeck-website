@@ -11,13 +11,18 @@
   const records = () => { try { return JSON.parse(sessionStorage.getItem(KEY) || "[]"); } catch (e) { return []; } };
   const saveRecords = (r) => { try { sessionStorage.setItem(KEY, JSON.stringify(r)); } catch (e) { /* storage off */ } };
 
+  const fmtMin = (m) => (m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ""}` : `${m} min`);
+
   function tiles(f) {
     const t = f.totals;
     $("[data-ac-when]").textContent = `${f.building}, ${f.floor} · ${new Date(f.day + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}, as at ${f.now} · agreed hours ${f.hours}`;
     $("[data-ac-tiles]").innerHTML = [
       ["Running now", `${t.running_now} of ${t.units}`, "units drawing power at " + f.now],
-      ["Electricity today", `${num(t.kwh, 1)} kWh`, "all units, from example readings"],
-      ["Estimated cost today", rp(t.cost), `at ${rp(f.tariff)} per kWh`],
+      // these add up the readings received; when a unit has missing intervals the tiles say so and name it
+      [t.kwh_is_partial ? "Electricity recorded today" : "Electricity today", `${num(t.kwh, 1)} kWh${t.kwh_is_partial ? "*" : ""}`,
+        t.kwh_is_partial ? `partial: ${fmtMin(t.missing_minutes)} missing on ${t.partial_units.join(", ")}, not counted` : "all units, from example readings"],
+      [t.kwh_is_partial ? "Estimated cost, recorded use" : "Estimated cost today", `${rp(t.cost)}${t.kwh_is_partial ? "*" : ""}`,
+        `at ${rp(f.tariff)} per kWh${t.kwh_is_partial ? "; missing intervals excluded" : ""}`],
       ["Alerts", String(t.alerts), "each with its reading and rule"],
       ["Not enough data", String(t.insufficient), "units with a check that could not run"],
     ].map(([l, v, s]) => `<div class="ac-tile"><span>${esc(l)}</span><strong>${esc(v)}</strong><small>${esc(s)}</small></div>`).join("");

@@ -6,6 +6,7 @@ GitHub release (`vYYYY.MM.DD-N`), so the history can be read on GitHub under *Re
 ## Unreleased · Building AC Monitoring: a one-floor prototype on example readings
 
 - New page under Building AC Monitoring: twelve cassette units on one floor with one day of example readings. It shows which units run now, electricity use, and the estimated cost at a tariff you type.
+- The floor's electricity and cost add up the readings received. When a unit has missing intervals, the tiles read "Electricity recorded today" and "Estimated cost, recorded use", and they name the unit and the missing time that is not counted.
 - Four rules raise alerts, and each alert shows its reading and its rule. The rules cover running outside agreed hours, drawing more power than similar units, starting too often and a small temperature drop across the unit. Causes are listed as possibilities with the check to do, never as a confirmed fault.
 - A unit with too few readings, or without a temperature sensor, says so and is not judged on that rule. "Not enough data" means the same in the tile, the filter and the unit list: a unit with at least one check that could not run. Its badge says "Missing readings" or "Check not run".
 - Technicians can record an inspection against an alert. The server checks the record, and the browser tab keeps it.

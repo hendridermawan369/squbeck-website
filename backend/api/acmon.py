@@ -194,7 +194,11 @@ def floor_view(tariff: int) -> dict:
             "disclosure": "Example readings for one day. This prototype is not connected to any building, controller, meter, gateway or PLC.",
             "totals": {"units": len(units), "running_now": sum(u["state_now"] == "Running" for u in units), "kwh": total_kwh,
                        "cost": round(total_kwh * tariff), "alerts": sum(len(u["alerts"]) for u in units),
-                       "insufficient": sum(u["data_gap"] is not None for u in units)},
+                       "insufficient": sum(u["data_gap"] is not None for u in units),
+                       # kWh and cost add up the readings received; units with missing intervals make them partial
+                       "kwh_is_partial": any(u["kwh_is_partial"] for u in units),
+                       "partial_units": [u["unit"] for u in units if u["kwh_is_partial"]],
+                       "missing_minutes": sum(all_[u["unit"]]["missing_min"] for u in units)},
             "rules": RULES, "units": units}
 
 

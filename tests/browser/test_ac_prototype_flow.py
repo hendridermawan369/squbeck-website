@@ -24,6 +24,10 @@ def test_alert_inspection_and_tariff(browser, base_url, size):
         no_side_scroll(page)
         cost_before = page.inner_text("[data-ac-tiles] .ac-tile:nth-child(3) strong")
         assert cost_before.startswith("Rp ")
+        # AC-705 has missing intervals, so the floor's kWh and cost say they are recorded, partial totals
+        tiles = page.inner_text("[data-ac-tiles]")
+        assert "Electricity recorded today" in tiles and "Estimated cost, recorded use" in tiles
+        assert "missing on AC-705, not counted" in tiles and "missing intervals excluded" in tiles
 
         # first screen: a short visible note, the limits behind a named disclosure, and the first figures without scrolling
         assert page.is_visible("text=Example readings, not a live building")
