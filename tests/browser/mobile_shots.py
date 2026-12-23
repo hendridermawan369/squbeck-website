@@ -58,5 +58,16 @@ with sync_playwright() as pw:
                     page.wait_for_timeout(200)
             page.screenshot(path=str(OUT / f"{w}-{name}.png"))
             ctx.close()
+    # Desktop first screens for the engineering redesign, alongside the phone comparisons.
+    for name, path in [
+        ("line-engineering", "/solutions/lines/engineering-support-services"),
+        ("ac-suite", "/solutions/suites/building-ac-monitoring"),
+        ("ac-prototype", "/solutions/suites/building-ac-monitoring/prototype"),
+    ]:
+        ctx = browser.new_context(viewport={"width": 1366, "height": 900}, device_scale_factor=1)
+        page = ctx.new_page()
+        page.goto(BASE + path, wait_until="networkidle")
+        page.screenshot(path=str(OUT / f"1366-{name}.png"))
+        ctx.close()
     browser.close()
-print(f"wrote {len(SIZES) * len(SHOTS)} pictures to {OUT}")
+print(f"wrote {len(SIZES) * len(SHOTS) + 3} pictures to {OUT}")
