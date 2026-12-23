@@ -21,6 +21,8 @@
     setTimeout(close, seconds * 1000);
     return close;
   };
+  /* drops every toast at once, e.g. when a confirmation card takes over the screen */
+  SQB.clearToasts = () => { if (stack) stack.replaceChildren(); };
 
   /* ---------- liquid tabs: a blob slides to the active item */
   SQB.liquid = (group) => {
