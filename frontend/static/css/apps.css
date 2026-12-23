@@ -455,3 +455,22 @@ body.tone-ledger { background: #EEF0EE; }
 @media (max-width: 520px) { .usual__list { grid-template-columns: minmax(0, 1fr); } }
 /* toasts sit above the phone cart bar, so "Added to order" never covers "Review order" */
 @media (max-width: 960px) { body:has(.cart-bar:not([hidden])) .toasts { bottom: calc(76px + env(safe-area-inset-bottom)); } }
+
+/* HRIS · Loan Upload & Report (loanupload.js) */
+.loan-up, .loan-rep { margin-bottom: 16px; display: grid; gap: 10px; }
+.loan-up > p { margin: 0; }
+.loan-up__in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 12px; }
+.loan-up__in .field { margin: 0; }
+.loan-up__in textarea { font-family: var(--font-mono); font-size: .78rem; width: 100%; }
+.loan-up__sum { margin: 0; }
+.loan-up__ok, .loan-up__bad { display: inline-block; font-size: .76rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
+.loan-up__ok { background: var(--lime-soft); color: var(--forest); }
+.loan-up__bad { background: #FBE7E4; color: #9A2B22; }
+.loan-up__why { margin: 4px 0 0; padding-left: 16px; font-size: .76rem; color: var(--text-2); max-width: 46ch; }
+.loan-up tr.is-bad td { background: color-mix(in srgb, #FBE7E4 35%, transparent); }
+.loan-rep tr.is-total th, .loan-rep tr.is-total td { border-top: 2px solid var(--border); font-weight: 600; }
+.loan-rep > p, .loan-rep .small { margin: 0; }
+html[data-theme="dark"] .loan-up__ok { background: rgba(198, 241, 101, .16); color: #C6F165; }
+html[data-theme="dark"] .loan-up__bad { background: rgba(232, 106, 92, .18); color: #F3A79D; }
+html[data-theme="dark"] .loan-up tr.is-bad td { background: rgba(232, 106, 92, .07); }
+@media (max-width: 760px) { .loan-up__in { grid-template-columns: minmax(0, 1fr); } }

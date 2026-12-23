@@ -823,3 +823,173 @@ def reimbursement_balance(employee_id: str):
     return {"employee_id": employee_id, "full_name": emp["full_name"], "grade": emp["grade"], "employment_type": emp["employment_type"],
             "plan": reimb_plan(emp), "year": today().year, "items": reimb_balance(emp)}
 
+
+
+# --------------------------------------------------------------------------- loan upload & report
+# Loan Upload & Report: HR uploads a spreadsheet (CSV) of loans approved outside the desk, e.g. by a committee.
+# Each row is checked against the same policy as a loan request (N1-N5) plus file rules (U1-U4); nothing is stored.
+# Rows that pass are returned with their schedule so the browser tab can add them to the outstanding-balance report.
+UPLOAD_COLUMNS = ["approval_ref", "employee_id", "loan_type", "principal", "months", "first_deduction"]
+UPLOAD_MAX_ROWS = 100
+UPLOAD_MAX_CHARS = 20_000
+
+
+class LoanUploadIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    csv: str = Field(min_length=1, max_length=UPLOAD_MAX_CHARS)
+
+
+def _upload_template_rows() -> list[dict]:
+    """Eight example rows: five that pass and three that each break one rule, so the check has something to show."""
+    t = today()
+    pay = last_pay()
+    act = active_loans()
+    pool = sorted((e for e in demos._employees() if demos.active_on(e, t) and e["employee_id"] in pay
+                   and e["employment_type"] == "Permanent" and (t - _d(e["join_date"])).days > 400 and not act.get(e["employee_id"])),
+                  key=lambda e: e["employee_id"])
+    first = _add_months(t.replace(day=1), 1).strftime("%Y-%m")
+    picks = [pool[(i * 211 + 17) % len(pool)] for i in range(6)]
+    plan = [("Transport", 1500.0, 15), ("Housing support", 4200.0, 30), ("Employee advance", 300.0, 2), ("Transport", 900.0, 12),
+            ("Housing support", 3000.0, 24), ("Transport", 3600.0, 18)]            # the last is above the transport limit
+    rows = [{"approval_ref": f"LC-2609-{i + 1:02d}", "employee_id": e["employee_id"], "loan_type": ltype, "principal": f"{p:.2f}",
+             "months": str(m), "first_deduction": first} for i, (e, (ltype, p, m)) in enumerate(zip(picks, plan))]
+    with_loan = next(e for e in sorted(demos._employees(), key=lambda e: e["employee_id"])
+                     if any(x["loan_type"] == "Transport" for x in act.get(e["employee_id"], [])) and demos.active_on(e, t))
+    rows.append({"approval_ref": "LC-2609-07", "employee_id": with_loan["employee_id"], "loan_type": "Transport", "principal": "800.00",
+                 "months": "8", "first_deduction": first})                         # already repays a transport loan
+    rows.append({"approval_ref": "LC-2609-07", "employee_id": "EMP-99999", "loan_type": "Employee advance", "principal": "250.00",
+                 "months": "1", "first_deduction": first})                         # unknown employee and a repeated reference
+    return rows
+
+
+@router.get("/loans/upload-template")
+def loan_upload_template():
+    """The columns the upload expects, with eight example rows (synthetic) to try the check with."""
+    rows = _upload_template_rows()
+    lines = [",".join(UPLOAD_COLUMNS)] + [",".join(r[c] for c in UPLOAD_COLUMNS) for r in rows]
+    return {"columns": UPLOAD_COLUMNS, "csv": "\n".join(lines) + "\n", "max_rows": UPLOAD_MAX_ROWS,
+            "policy": [{"type": k, "max": v["max"], "months": v["months"], "fixed_term": v["fixed_term"]} for k, v in LOAN_POLICY.items()],
+            "max_share": LOAN_MAX_SHARE}
+
+
+def _num(s: str) -> float | None:
+    try:
+        v = float(s.replace(",", ""))
+    except (ValueError, AttributeError):
+        return None
+    return v if v == v and abs(v) != float("inf") else None
+
+
+def loan_report(extra: list[dict] | None = None) -> dict:
+    """Outstanding-balance report: active loans by type, plus uploaded rows not yet deducted."""
+    act = [r for r in hris.table("hr_loans") if r["status"] == "Active"]
+    extra = extra or []
+    rows = []
+    for t in LOAN_TYPES:
+        a = [r for r in act if r["loan_type"] == t]
+        x = [r for r in extra if r["loan_type"] == t]
+        rows.append({"loan_type": t, "loans": len(a), "outstanding": round(sum(r["outstanding"] for r in a), 2),
+                     "monthly": round(sum(r["monthly_deduction"] for r in a), 2),
+                     "uploaded": len(x), "uploaded_principal": round(sum(r["principal"] for r in x), 2),
+                     "uploaded_monthly": round(sum(r["installment"] for r in x), 2)})
+    tot = {k: round(sum(r[k] for r in rows), 2) for k in ("loans", "outstanding", "monthly", "uploaded", "uploaded_principal", "uploaded_monthly")}
+    return {"currency": "USD", "rows": rows, "total": tot,
+            "note": "Outstanding is what active loans still owe; uploaded loans count at their full principal until the first deduction."}
+
+
+@router.post("/loans/upload")
+def loan_upload(body: LoanUploadIn):
+    """Check an uploaded CSV of approved loans row by row; return each row's result, the schedule and the report."""
+    import csv as _csv
+    import io
+
+    text = body.csv.lstrip("\ufeff")
+    reader = _csv.reader(io.StringIO(text))
+    try:
+        table = [r for r in reader if any(c.strip() for c in r)]
+    except _csv.Error as e:
+        raise HTTPException(422, f"The file could not be read as CSV: {e}.")
+    if not table:
+        raise HTTPException(422, "The file is empty.")
+    head = [c.strip().lower() for c in table[0]]
+    missing = [c for c in UPLOAD_COLUMNS if c not in head]
+    if missing:
+        raise HTTPException(422, f"Missing column(s): {', '.join(missing)}. The first row must name the columns: {', '.join(UPLOAD_COLUMNS)}.")
+    data = table[1:]
+    if not data:
+        raise HTTPException(422, "The file has column names but no rows.")
+    if len(data) > UPLOAD_MAX_ROWS:
+        raise HTTPException(422, f"At most {UPLOAD_MAX_ROWS} rows per upload; this file has {len(data)}.")
+    col = {c: head.index(c) for c in UPLOAD_COLUMNS}
+    idx, t = hris.emp_index(), today()
+    earliest = _add_months(t.replace(day=1), 1)
+    latest = _add_months(earliest, 2)
+    seen_refs: dict[str, int] = {}
+    accepted: dict[str, list[dict]] = defaultdict(list)        # earlier rows of this file count as open loans for later rows
+    out = []
+    for n, raw in enumerate(data, start=2):
+        cell = {c: (raw[i].strip() if i < len(raw) else "") for c, i in col.items()}
+        problems: list[str] = []
+        ref = cell["approval_ref"]
+        if not ref:
+            problems.append("U1 No approval reference.")
+        elif ref in seen_refs:
+            problems.append(f"U1 Approval reference {ref} is already used on row {seen_refs[ref]}.")
+        else:
+            seen_refs[ref] = n
+        emp = idx.get(cell["employee_id"])
+        if not emp:
+            problems.append(f"U2 Employee {cell['employee_id'] or '(blank)'} is not on file.")
+        elif not demos.active_on(emp, t):
+            problems.append(f"U2 {emp['employee_id']} is not employed on {t.isoformat()}.")
+        ltype = next((k for k in LOAN_TYPES if k.lower() == cell["loan_type"].lower()), None)
+        if not ltype:
+            problems.append(f"U3 Loan type '{cell['loan_type']}' is not one of: {', '.join(LOAN_TYPES)}.")
+        principal, months = _num(cell["principal"]), _num(cell["months"])
+        if principal is None or principal <= 0:
+            problems.append("U3 Principal must be a positive amount in USD.")
+        if months is None or months < 1 or months != int(months):
+            problems.append("U3 Months must be a whole number of 1 or more.")
+        try:
+            fd = datetime.strptime(cell["first_deduction"], "%Y-%m").date()
+        except ValueError:
+            fd = None
+            problems.append("U4 First deduction must be a month written as YYYY-MM.")
+        if fd and not earliest <= fd <= latest:
+            problems.append(f"U4 First deduction must be between {earliest:%Y-%m} and {latest:%Y-%m}; payroll for earlier months is closed.")
+        row = {"line": n, "approval_ref": ref, "employee_id": cell["employee_id"], "full_name": emp["full_name"] if emp else None,
+               "department": emp["department"] if emp else None, "loan_type": ltype or cell["loan_type"],
+               "principal": round(principal, 2) if principal else principal, "months": int(months) if months and months == int(months) else months}
+        if not problems and emp and ltype and fd:
+            submitted = _add_months(fd, -1)                       # the schedule starts the month after "submission"
+            r = {"type": ltype, "principal": round(principal, 2), "months": int(months), "submitted_date": submitted.isoformat()}
+            for c in loan_checks(r, emp):
+                if c["result"] == "fail":
+                    problems.append(f"{c['code']} {c['label']}: {c['detail']}")
+            sch = loan_schedule(r["principal"], r["months"], submitted)
+            prev = accepted.get(emp["employee_id"], [])
+            if any(x["loan_type"] == ltype for x in prev):
+                problems.append(f"N4 No open loan of the same type: row {next(x['line'] for x in prev if x['loan_type'] == ltype)} already uploads a {ltype.lower()} loan for this employee.")
+            pay = last_pay().get(emp["employee_id"])
+            if prev and pay and pay["gross_pay"]:
+                current = sum(x["monthly_deduction"] for x in active_loans().get(emp["employee_id"], []))
+                share = (current + sum(x["installment"] for x in prev) + sch["installment"]) / pay["gross_pay"] * 100
+                if share > LOAN_MAX_SHARE:
+                    problems.append(f"N3 Installments affordable: with the rows above for this employee, deductions reach {share:.0f}% of last gross pay; the limit is {LOAN_MAX_SHARE:.0f}%.")
+            row.update({"installment": sch["installment"], "last_installment": sch["last_installment"], "first_period": sch["first_period"],
+                        "last_period": sch["last_period"]})
+        row["status"] = "rejected" if problems else "ready"
+        row["problems"] = problems
+        if not problems:
+            accepted[emp["employee_id"]].append(row)
+        out.append(row)
+    ready = [r for r in out if r["status"] == "ready"]
+    return {"rows": out, "ready": len(ready), "rejected": len(out) - len(ready),
+            "principal": round(sum(r["principal"] for r in ready), 2), "monthly": round(sum(r["installment"] for r in ready), 2),
+            "report": loan_report(ready), "stored": False}
+
+
+@router.get("/loans/report")
+def loan_report_view():
+    """The outstanding-balance report on its own, before any upload."""
+    return loan_report()

@@ -141,7 +141,7 @@ SUITES: list[dict] = [
                                 m("Reimbursement Balance & Request", "Limits per plan and position.", FD, DEMO_HR + "#desk"),
                                 m("Doctor / Hospital List", "Panel clinics, hospitals, dentists and optical stores by city, with network status, direct billing and claims per provider.", FD, DEMO_HR + "#providers"),
                                 m("Loan Request & Verification", "Limits per loan type, affordability against last pay and a proposed installment schedule for payroll deductions.", FD, DEMO_HR + "#desk"),
-                                m("Loan Upload & Report", "Spreadsheet import of approved loans and the outstanding-balance report.")]),
+                                m("Loan Upload & Report", "Spreadsheet (CSV) import of approved loans, checked row by row against the loan policy, and the outstanding-balance report by loan type.", FD, DEMO_HR + "#loans")]),
             ("Compensation & Benefits", [m("Compensation & Benefits", "Components, eligibility and payroll handoff (see the payroll demo).")]),
             ("Performance", [m("Performance Plan, Planning & Evaluation", "Goals, reviews and calibration."), m("Performance Report", "Rating distribution by unit.")]),
             ("Training", [m("My Training, Training Request & E-Learning", "Requests, attendance and completion."), m("Training Report", "Hours and cost by unit.")]),
