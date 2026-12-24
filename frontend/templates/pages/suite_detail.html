@@ -3,6 +3,47 @@
 {% from "components/icons.html" import icon %}
 {% from "components/suite_icons.html" import sicon %}
 {% block main %}
+{% if suite.slug == "building-ac-monitoring" %}
+<section class="eng-suite-head"><div class="wrap">
+  {{ crumbs([("Solutions", "/solutions"), ("Engineering Support & Services", "/solutions/lines/engineering-support-services"), ("Building AC Monitoring", None)]) }}
+  <p class="eng-kicker">ENGINEERING SUPPORT & SERVICES / CASSETTE AC</p>
+  <h1>Building AC Monitoring</h1>
+  <p class="lead">An engineer reviews a unit's readings, the pattern that needs checking and the inspection finding in one place.</p>
+  <div class="eng-suite-head__meta"><span class="eng-case__tag">Interactive prototype</span><span>Example office building · one floor · {{ ac_floor.totals.units }} cassette units</span></div>
+  <div class="btn-row"><a class="btn btn--primary" href="/solutions/suites/building-ac-monitoring/prototype">Open the engineer desk {{ icon("arrow-right") }}</a>
+    <a class="btn btn--secondary" href="/contact?topic={{ 'Engineering Support & Services' | urlencode }}">Discuss your building</a></div>
+  <p class="small muted">No AC hardware is connected. The readings and alerts are examples, not reports from a client building.</p>
+</div></section>
+<section class="section section--tight"><div class="wrap">
+  <div class="eng-section-head"><span>HOW THE WORK FITS TOGETHER</span><h2>One maintenance case, five kinds of information</h2><p>These are fields in the same engineer view. The prototype starts with AC readings; the asset register is still a planned integration.</p></div>
+  <div class="table-wrap"><table class="data eng-scope-table"><caption class="sr-only">Building AC monitoring scope and prototype status</caption>
+    <thead><tr><th scope="col">In the case</th><th scope="col">What the engineer sees</th><th scope="col">Status here</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Building and asset</th><td>Floor, room, unit ID, capacity and sensor availability</td><td>Example unit list; persistent register is Concept</td></tr>
+      <tr><th scope="row">Operation and electricity</th><td>Running state, hours, kWh per unit and recorded floor total</td><td>Interactive example</td></tr>
+      <tr><th scope="row">Cost</th><td>Recorded kWh at an entered tariff; gaps excluded</td><td>Interactive estimate, not a utility bill</td></tr>
+      <tr><th scope="row">Engineer review</th><td>Unusual reading, rule and data quality; possible causes remain unconfirmed</td><td>Interactive example</td></tr>
+      <tr><th scope="row">Inspection</th><td>What the technician checked, found and decided</td><td>Browser-tab record; no server history</td></tr>
+    </tbody></table></div>
+  <p class="small muted">After-action comparison, technician assignment and a permanent maintenance history require a site implementation.</p>
+</div></section>
+<section class="section section--tight eng-workflow"><div class="wrap eng-suite-case">
+  <div><span class="eng-case__id">EXAMPLE ENGINEER REVIEW</span><h2>AC-708 · {{ ac_floor.cases[0].zone }}</h2>
+    <p>{{ ac_floor.cases[0].why }}</p>
+    <ul class="checklist">{% for obs in ac_floor.cases[0].observations %}<li>{{ obs.reading }}</li>{% endfor %}</ul>
+    <a class="eng-text-link" href="/solutions/suites/building-ac-monitoring/prototype#AC-708">Inspect the readings and rules {{ icon("arrow-right") }}</a></div>
+  <div><span class="eng-case__id">NEXT CHECK</span><h3>Verify on site</h3><p>{{ ac_floor.cases[0].next_check }}</p>
+    <p class="small muted">Electricity readings alone cannot prove which component failed. The engineer or technician records the finding after inspection.</p></div>
+</div></section>
+<section class="section section--tight"><div class="wrap eng-next"><div>
+  <h2>Start with one floor</h2><p>{{ suite.pilot }} Confirm controller or meter access, available air sensors and the units' location before planning live monitoring.</p>
+  <p class="small muted">Field Service &amp; Billing is a separate project; its demos do not monitor AC units.</p>
+</div><div class="btn-row"><a class="btn btn--primary" href="/solutions/suites/building-ac-monitoring/prototype">Open the prototype {{ icon("arrow-right") }}</a>
+  <a class="btn btn--secondary" href="/solutions/lines/engineering-support-services">See the building case</a></div></div></section>
+{% set owner = catalog.BUSINESS_LINES | selectattr("suites", "contains", suite.slug) | list %}
+{% if owner and owner[0].cta %}{{ cta_band(owner[0].cta[0], owner[0].cta[1], topic=owner[0].name, line=owner[0].slug) }}{% endif %}
+{% else %}
+
 <section class="page-head"><div class="wrap">
   {{ crumbs([("Solutions", "/solutions"), (suite.name ~ " suite", None)]) }}
   <span class="eyebrow">{{ GROUP_NAME[suite.group] }} · {{ suite.full }}</span>
@@ -63,5 +104,6 @@
 {% endif %}
 {% set owner = catalog.BUSINESS_LINES | selectattr("suites", "contains", suite.slug) | list %}
 {% if owner and owner[0].cta %}{{ cta_band(owner[0].cta[0], owner[0].cta[1], topic=owner[0].name, line=owner[0].slug) }}{% else %}{{ cta_band() }}{% endif %}
+{% endif %}
 {% endblock %}
 {% block scripts %}<script src="/static/js/suite.js?v={{ asset_v }}" defer></script>{% endblock %}

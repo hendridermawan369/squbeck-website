@@ -20,6 +20,7 @@ from ..portal_auth import RANK
 from ..portal_auth import read as portal_read
 from ..security import read_session
 from ..content import catalog as c
+from ..api import acmon
 from ..schemas import AI_HOSTS, BUDGETS, CHARTS, COMPANY_SIZES, DASHBOARD_TYPES, DATA_SOURCES, DEPLOYMENTS, FEATURES, REPORT_FORMATS, TIMELINES
 
 templates = Jinja2Templates(directory=str(ROOT / "frontend" / "templates"))
@@ -83,14 +84,16 @@ def line_detail(request: Request, slug: str):
     line = c.LINE_BY_SLUG.get(slug) or _404()
     # A line with a headline is known by it (Engineering Support & Services = Building AC Monitoring); keep both in the title.
     title = f"{line['headline']} · {line['name']}" if line.get("headline") else line["name"]
-    return render(request, "pages/line_detail.html", title=title, description=line.get("meta") or line["handoff"], line=line)
+    return render(request, "pages/line_detail.html", title=title, description=line.get("meta") or line["handoff"], line=line,
+                  ac_floor=acmon.floor_view(acmon.DEFAULT_TARIFF) if slug == "engineering-support-services" else None)
 
 
 @router.get("/solutions/suites/{slug}", response_class=HTMLResponse)
 def suite_detail(request: Request, slug: str):
     suite = c.SUITE_BY_SLUG.get(slug) or _404()
     return render(request, "pages/suite_detail.html", title=f"{suite['name']} suite", description=suite["summary"], suite=suite,
-                  sample=c.SAMPLES.get(suite["sample"]), status=c.suite_status(suite))
+                  sample=c.SAMPLES.get(suite["sample"]), status=c.suite_status(suite),
+                  ac_floor=acmon.floor_view(acmon.DEFAULT_TARIFF) if slug == "building-ac-monitoring" else None)
 
 
 @router.get("/solutions/suites/building-ac-monitoring/prototype", response_class=HTMLResponse)

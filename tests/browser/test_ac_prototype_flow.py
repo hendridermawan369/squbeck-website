@@ -38,6 +38,15 @@ def test_alert_inspection_and_tariff(browser, base_url, size):
         assert page.is_visible("text=controller, meter, gateway or PLC")
         press(page, "[data-ac-disclosure] summary", touch)
 
+        # the engineer's case queue opens the unit evidence in the same workspace
+        assert page.locator("[data-ac-case]").count() == 5
+        press(page, "[data-ac-case='AC-708']", touch)
+        page.wait_for_selector(".ac-assessment")
+        assessment = page.inner_text(".ac-assessment")
+        assert "ENGINEER REVIEW" in assessment and "Next check" in assessment
+        assert "not a confirmed fault" in assessment
+        no_side_scroll(page)
+
         # tile, filter and badges agree on "Not enough data"
         tile = int(page.inner_text("[data-ac-tiles] .ac-tile:nth-child(5) strong"))
         assert tile == page.locator("[data-ac-units] [data-ac-gap]").count() == 2
@@ -78,6 +87,7 @@ def test_alert_inspection_and_tariff(browser, base_url, size):
         form.locator("button[type=submit]").click()
         page.wait_for_selector(".ac-record")
         assert "Inspection: Fixed" in page.inner_text(".ac-record")
+        assert "Inspection recorded" in page.inner_text("[data-ac-case='AC-708']")
 
         # a unit without enough readings says so instead of raising alerts
         press(page, "[data-ac-unit='AC-705']", touch)
@@ -91,6 +101,33 @@ def test_alert_inspection_and_tariff(browser, base_url, size):
                 break
             page.wait_for_timeout(100)
         assert "Rp 2.900" in page.inner_text("[data-ac-tiles]")
+        assert not page.errors, page.errors
+    finally:
+        ctx.close()
+
+def test_late_readings_do_not_replace_the_selected_case(browser, base_url):
+    ctx, page = open_page(browser, base_url, PAGE, (1440, 900), touch=False)
+    earlier_url = "**/api/v1/demos/ac/units/AC-708/readings"
+    pending = []
+    page.route(earlier_url, lambda route: pending.append(route))
+    try:
+        with page.expect_request(earlier_url):
+            press(page, "[data-ac-case='AC-708']", touch=False)
+        press(page, "[data-ac-case='AC-711']", touch=False)
+        page.wait_for_selector(".ac-detail__head h2:has-text('AC-711')")
+
+        # The first unit responds only after the second unit is already displayed.
+        assert len(pending) == 1
+        with page.expect_response(earlier_url) as earlier:
+            pending[0].continue_()
+        assert earlier.value.finished() is None
+        # Give the client a paint after it reads the response body.
+        js(page, "new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))")
+
+        assert page.url.endswith("#AC-711")
+        assert page.locator("[data-ac-case][aria-current='true']").get_attribute("data-ac-case") == "AC-711"
+        assert page.locator(".ac-detail__head h2").inner_text().startswith("AC-711")
+        assert page.locator("[data-ac-detail] [data-ac-inspect]").first.get_attribute("data-unit") == "AC-711"
         assert not page.errors, page.errors
     finally:
         ctx.close()

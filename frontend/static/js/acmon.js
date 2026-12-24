@@ -8,6 +8,7 @@
   const API = "/api/v1/demos/ac", KEY = "sqb-ac-inspections";
   const rp = (v) => "Rp " + Math.round(v).toLocaleString("id-ID");
   const st = { floor: null, show: "all", unit: location.hash.slice(1) || null, series: {} };
+  let detailRequest = 0;
   const records = () => { try { return JSON.parse(sessionStorage.getItem(KEY) || "[]"); } catch (e) { return []; } };
   const saveRecords = (r) => { try { sessionStorage.setItem(KEY, JSON.stringify(r)); } catch (e) { /* storage off */ } };
 
@@ -32,6 +33,19 @@
   function badge(u) {
     // data_gap is the server's one definition of "Not enough data"; the badge names which kind of gap it is
     return `${u.alerts.length ? `<span class="ac-badge ac-badge--alert">${u.alerts.length} alert${u.alerts.length > 1 ? "s" : ""}</span>` : ""}${u.data_gap ? `<span class="ac-badge ac-badge--gap" data-ac-gap>${esc(u.data_gap)}</span>` : ""}`;
+  }
+
+  function cases() {
+    const box = $("[data-ac-cases]");
+    box.innerHTML = st.floor.cases.map((item) => {
+      const recs = records().filter((r) => r.unit === item.unit);
+      const state = recs.length ? "Inspection recorded" : item.review;
+      return `<button type="button" class="ac-case" data-ac-case="${esc(item.unit)}" aria-current="${item.unit === st.unit}">
+        <span class="ac-case__asset">${esc(item.unit)}<small>${esc(item.zone)}</small></span>
+        <span class="ac-case__why">${esc(item.why)}<small>${esc(item.observations.map((x) => x.rule_id).join(" + "))} · ${item.coverage_pct}% of readings received</small></span>
+        <span class="ac-case__state">${esc(state)}</span>
+      </button>`;
+    }).join("");
   }
 
   function list() {
@@ -118,14 +132,32 @@
         </form></details></article>`;
   }
 
-  async function detail() {
+  async function detail(moveFocus = false) {
+    const request = ++detailRequest;
     const box = $("[data-ac-detail]"), u = st.floor.units.find((x) => x.unit === st.unit);
     if (!u) { box.innerHTML = '<p class="muted">Choose a unit to see its day, its alerts and the inspection record.</p>'; return; }
-    if (!st.series[u.unit]) st.series[u.unit] = (await api(`${API}/units/${encodeURIComponent(u.unit)}/readings`)).items;
+    if (!st.series[u.unit]) {
+      box.innerHTML = `<p class="muted">Loading readings for ${esc(u.unit)}…</p>`;
+      try {
+        const { items } = await api(`${API}/units/${encodeURIComponent(u.unit)}/readings`);
+        st.series[u.unit] = items;
+      } catch {
+        if (request === detailRequest) {
+          box.innerHTML = `<p class="alert alert--error" role="alert">Could not load readings for ${esc(u.unit)}. Select the unit again to retry.</p>`;
+        }
+        return;
+      }
+    }
+    if (request !== detailRequest) return;
     const gap = u.insufficient;
+    const caseFile = st.floor.cases.find((item) => item.unit === u.unit);
     box.innerHTML = `<header class="ac-detail__head"><div><h2 class="h3-size">${esc(u.unit)} · ${esc(u.zone)}</h2>
         <p class="small muted">${u.capacity_kw} kW cassette unit · ${u.has_temp ? "air temperature sensor fitted" : "no air temperature sensor"}</p></div>
         <span class="ac-state ac-state--${esc(u.state_now.toLowerCase().replace(/\s+/g, "-"))}">${esc(u.state_now)} at ${esc(st.floor.now)}</span></header>
+      ${caseFile ? `<section class="ac-assessment"><span class="eng-case__id">ENGINEER REVIEW · ${esc(caseFile.id)}</span>
+        <h3 class="h4-size">${esc(caseFile.why)}</h3>
+        <p><strong>Next check:</strong> ${esc(caseFile.next_check)}</p>
+        <p class="small muted">Example review order: ${esc(caseFile.review)}. A possible cause is not a confirmed fault.</p></section>` : ""}
       <dl class="ac-facts"><div><dt>Ran today</dt><dd>${num(u.run_hours, 1)} h</dd></div><div><dt>Electricity</dt><dd>${num(u.kwh, 1)} kWh${u.kwh_is_partial ? "*" : ""}</dd></div>
         <div><dt>Estimated cost</dt><dd>${rp(u.cost)}</dd></div><div><dt>Readings received</dt><dd>${u.coverage_pct}%</dd></div></dl>
       ${u.kwh_is_partial ? '<p class="small muted">* Counted from the readings received; the hours without readings are not included.</p>' : ""}
@@ -133,20 +165,31 @@
       ${gap.length ? `<div class="ac-insufficient"><h3 class="h4-size">Insufficient data</h3><ul>${gap.map((x) => `<li><strong>${esc(x.rule_id)}:</strong> ${esc(x.reading)} <span class="small muted">${esc(x.rule)}</span></li>`).join("")}</ul></div>` : ""}
       <h3 class="h4-size">${u.alerts.length ? `Alerts (${u.alerts.length})` : "No alert today"}</h3>
       ${u.alerts.length ? u.alerts.map((a) => alertCard(u, a)).join("") : '<p class="small muted">None of the rules found an unusual pattern for this unit on this day.</p>'}`;
+    if (moveFocus) {
+      box.focus({ preventScroll: true });
+      if (matchMedia("(max-width: 900px)").matches) box.scrollIntoView({ block: "start" });
+    }
   }
 
   async function load(tariff) {
     try {
       st.floor = await api(`${API}/floor?tariff=${encodeURIComponent(tariff)}`);
-      tiles(st.floor); list(); await detail();
+      tiles(st.floor); cases(); list(); await detail();
     } catch (err) {
       $("[data-ac-tiles]").innerHTML = `<div class="alert alert--error">${esc(err.message)}</div>`;
     }
   }
 
   root.addEventListener("click", (e) => {
-    const b = e.target.closest("[data-ac-unit]");
-    if (b) { st.unit = b.dataset.acUnit; history.replaceState(null, "", "#" + st.unit); list(); detail().then(() => { const d = $("[data-ac-detail]"); d.focus({ preventScroll: true }); if (matchMedia("(max-width: 900px)").matches) d.scrollIntoView({ block: "start" }); }); return; }
+    const b = e.target.closest("[data-ac-unit], [data-ac-case]");
+    if (b) {
+      st.unit = b.dataset.acUnit || b.dataset.acCase;
+      history.replaceState(null, "", "#" + st.unit);
+      list();
+      cases();
+      detail(true);
+      return;
+    }
     const f = e.target.closest("[data-ac-show]");
     if (f) { st.show = f.dataset.acShow; $$("[data-ac-show]").forEach((x) => x.setAttribute("aria-pressed", String(x === f))); list(); }
   });
@@ -164,11 +207,11 @@
       try {
         const rec = await api(`${API}/inspections`, { method: "POST", body: JSON.stringify({ unit: form.dataset.unit, rule_id: form.dataset.rule,
           technician: fd.get("technician").trim(), checked: fd.get("checked").trim(), found: fd.get("found").trim(), outcome: fd.get("outcome") }) });
-        saveRecords([...records(), rec]); await detail();
+        saveRecords([...records(), rec]); cases(); await detail();
         if (SQB.toast) SQB.toast({ title: "Inspection saved", body: `${rec.unit} · ${rec.outcome}` });
       } catch (ex) { err.textContent = ex.errors?.length ? ex.errors.map((x) => x.message).join(" ") : ex.message; }
     }
   });
-  addEventListener("hashchange", () => { const v = location.hash.slice(1); if (st.floor?.units.some((u) => u.unit === v)) { st.unit = v; list(); detail(); } });
+  addEventListener("hashchange", () => { const v = location.hash.slice(1); if (st.floor?.units.some((u) => u.unit === v)) { st.unit = v; list(); cases(); detail(); } });
   load(Number($("[data-ac-tariff]").value) || 1450);
 })();
