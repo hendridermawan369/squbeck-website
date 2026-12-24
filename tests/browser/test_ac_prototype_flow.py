@@ -109,7 +109,7 @@ def test_late_readings_do_not_replace_the_selected_case(browser, base_url):
     ctx, page = open_page(browser, base_url, PAGE, (1440, 900), touch=False)
     earlier_url = "**/api/v1/demos/ac/units/AC-708/readings"
     pending = []
-    page.route(earlier_url, pending.append)
+    page.route(earlier_url, lambda route: pending.append(route))
     try:
         with page.expect_request(earlier_url):
             press(page, "[data-ac-case='AC-708']", touch=False)
