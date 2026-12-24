@@ -65,3 +65,8 @@ Local dev server, warm: demo summary endpoints and page renders respond in tens 
 - CI on the branch: pytest (SQLite) and migrations (PostgreSQL 16) green.
 - Vercel preview checked in a 500px-wide browser (narrowest the review browser allows): home, services, solutions, contact, solution builder in both themes; phone menu with Solutions open; search on a touch-size screen (no key hints, Cancel closes it); theme choice carried to the next page with no flash; HRIS demo stays light while the site is dark.
 - Not run: `tests/browser/capture.py` (Playwright browsers are not installed in this workspace), so `docs/screenshots/` were not regenerated.
+
+## 24 Dec 2026 · Building AC case selection
+
+- A local JavaScript harness used the example floor response and returned AC-708's readings after AC-711 was already selected. The original script replaced AC-711's chart and inspection form. The corrected script kept AC-711's evidence and focus, showed a retry message on a failed request, and recovered on retry.
+- Added a Chromium regression for this request order in `tests/browser/test_ac_prototype_flow.py`. The PR's Actions run records the browser result. Direct Vercel preview review requires access to the deployment.

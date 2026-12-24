@@ -8,6 +8,7 @@
   const API = "/api/v1/demos/ac", KEY = "sqb-ac-inspections";
   const rp = (v) => "Rp " + Math.round(v).toLocaleString("id-ID");
   const st = { floor: null, show: "all", unit: location.hash.slice(1) || null, series: {} };
+  let detailRequest = 0;
   const records = () => { try { return JSON.parse(sessionStorage.getItem(KEY) || "[]"); } catch (e) { return []; } };
   const saveRecords = (r) => { try { sessionStorage.setItem(KEY, JSON.stringify(r)); } catch (e) { /* storage off */ } };
 
@@ -131,10 +132,23 @@
         </form></details></article>`;
   }
 
-  async function detail() {
+  async function detail(moveFocus = false) {
+    const request = ++detailRequest;
     const box = $("[data-ac-detail]"), u = st.floor.units.find((x) => x.unit === st.unit);
     if (!u) { box.innerHTML = '<p class="muted">Choose a unit to see its day, its alerts and the inspection record.</p>'; return; }
-    if (!st.series[u.unit]) st.series[u.unit] = (await api(`${API}/units/${encodeURIComponent(u.unit)}/readings`)).items;
+    if (!st.series[u.unit]) {
+      box.innerHTML = `<p class="muted">Loading readings for ${esc(u.unit)}…</p>`;
+      try {
+        const { items } = await api(`${API}/units/${encodeURIComponent(u.unit)}/readings`);
+        st.series[u.unit] = items;
+      } catch {
+        if (request === detailRequest) {
+          box.innerHTML = `<p class="alert alert--error" role="alert">Could not load readings for ${esc(u.unit)}. Select the unit again to retry.</p>`;
+        }
+        return;
+      }
+    }
+    if (request !== detailRequest) return;
     const gap = u.insufficient;
     const caseFile = st.floor.cases.find((item) => item.unit === u.unit);
     box.innerHTML = `<header class="ac-detail__head"><div><h2 class="h3-size">${esc(u.unit)} · ${esc(u.zone)}</h2>
@@ -151,6 +165,10 @@
       ${gap.length ? `<div class="ac-insufficient"><h3 class="h4-size">Insufficient data</h3><ul>${gap.map((x) => `<li><strong>${esc(x.rule_id)}:</strong> ${esc(x.reading)} <span class="small muted">${esc(x.rule)}</span></li>`).join("")}</ul></div>` : ""}
       <h3 class="h4-size">${u.alerts.length ? `Alerts (${u.alerts.length})` : "No alert today"}</h3>
       ${u.alerts.length ? u.alerts.map((a) => alertCard(u, a)).join("") : '<p class="small muted">None of the rules found an unusual pattern for this unit on this day.</p>'}`;
+    if (moveFocus) {
+      box.focus({ preventScroll: true });
+      if (matchMedia("(max-width: 900px)").matches) box.scrollIntoView({ block: "start" });
+    }
   }
 
   async function load(tariff) {
@@ -164,7 +182,14 @@
 
   root.addEventListener("click", (e) => {
     const b = e.target.closest("[data-ac-unit], [data-ac-case]");
-    if (b) { st.unit = b.dataset.acUnit || b.dataset.acCase; history.replaceState(null, "", "#" + st.unit); list(); cases(); detail().then(() => { const d = $("[data-ac-detail]"); d.focus({ preventScroll: true }); if (matchMedia("(max-width: 900px)").matches) d.scrollIntoView({ block: "start" }); }); return; }
+    if (b) {
+      st.unit = b.dataset.acUnit || b.dataset.acCase;
+      history.replaceState(null, "", "#" + st.unit);
+      list();
+      cases();
+      detail(true);
+      return;
+    }
     const f = e.target.closest("[data-ac-show]");
     if (f) { st.show = f.dataset.acShow; $$("[data-ac-show]").forEach((x) => x.setAttribute("aria-pressed", String(x === f))); list(); }
   });

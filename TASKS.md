@@ -67,7 +67,9 @@ Updated 9 Dec 2026, second pass: theme v2 from owner references + Phase 3 DataBr
 - [x] AC-specific call to action with the line kept as contact topic; AC page title and description name the Concept
 - [x] Portfolio first screen: compact heading, three cards per row, count explanation unchanged
 - [x] HRIS case study and demo state what can be tried and what is kept
-- [ ] Building AC Monitoring stays a Concept until a real or explicitly simulated dashboard exists; first step is a site survey of which controllers or meters can be read
+- [x] One floor of example cassette AC readings in a working prototype with an engineer review queue, unit charts and inspection notes.
+- [x] Keep the selected unit's readings and inspection form in view when another unit responds late.
+- [ ] Survey the site for accessible controller and meter points before connecting the prototype to a building.
 
 ## Done in pass 10 (distinct flagship demos, owner request 13 Dec 2026)
 - [x] Shared app shell with three navigation shapes (sidebar, tabs, storefront); per-demo layouts in `apps.css`

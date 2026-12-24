@@ -104,3 +104,30 @@ def test_alert_inspection_and_tariff(browser, base_url, size):
         assert not page.errors, page.errors
     finally:
         ctx.close()
+
+def test_late_readings_do_not_replace_the_selected_case(browser, base_url):
+    ctx, page = open_page(browser, base_url, PAGE, (1440, 900), touch=False)
+    earlier_url = "**/api/v1/demos/ac/units/AC-708/readings"
+    pending = []
+    page.route(earlier_url, pending.append)
+    try:
+        with page.expect_request(earlier_url):
+            press(page, "[data-ac-case='AC-708']", touch=False)
+        press(page, "[data-ac-case='AC-711']", touch=False)
+        page.wait_for_selector(".ac-detail__head h2:has-text('AC-711')")
+
+        # The first unit responds only after the second unit is already displayed.
+        assert len(pending) == 1
+        with page.expect_response(earlier_url) as earlier:
+            pending[0].continue_()
+        assert earlier.value.finished() is None
+        # Give the client a paint after it reads the response body.
+        js(page, "new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))")
+
+        assert page.url.endswith("#AC-711")
+        assert page.locator("[data-ac-case][aria-current='true']").get_attribute("data-ac-case") == "AC-711"
+        assert page.locator(".ac-detail__head h2").inner_text().startswith("AC-711")
+        assert page.locator("[data-ac-detail] [data-ac-inspect]").first.get_attribute("data-unit") == "AC-711"
+        assert not page.errors, page.errors
+    finally:
+        ctx.close()
